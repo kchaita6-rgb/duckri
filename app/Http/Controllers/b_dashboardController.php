@@ -20,6 +20,10 @@ class b_dashboardController extends BaseController
     {
         return view('backend/dashboard/index');
     }
+    public function login(Request $request)
+    {
+        return view('backend/login/login-v2');
+    }
 }
 
 

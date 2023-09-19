@@ -16,5 +16,6 @@ use Illuminate\Support\Facades\Artisan;
 Route::get('/', function () {
     return view('welcome');
 });
+Route::get('/login','b_dashboardController@login');
 Route::get('/dashboard','b_dashboardController@index');
 Route::resource('/contacts','ContactController');

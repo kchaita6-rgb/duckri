@@ -1,5 +1,5 @@
 
-@extends('backend.layouts.layout') 
+@extends('backend.layouts.dashboard') 
 @section('content')
 
 <!-- Content Header (Page header) -->
