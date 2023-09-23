@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -19,3 +20,13 @@ Route::get('/', function () {
 Route::get('/login','b_dashboardController@login');
 Route::get('/dashboard','b_dashboardController@index');
 Route::resource('/contacts','ContactController');
+
+Route::get('/mail','b_dashboardController@mail');
+Route::get('/send-mail',function(){
+    $details = [
+        "title" => "Mail from PGM",
+        'body' => "This is my body send from laravel framework"
+    ];
+    \Mail::to('addiydoeh@gmail.com')->send(new \App\Mail\DuckMail($details));
+    echo "Email has been sent";
+});

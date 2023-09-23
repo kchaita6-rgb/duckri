@@ -81,12 +81,12 @@
 
             <div class="content">
                 <div class="title m-b-md">
-                    Duck rider
+                    Duckriders
                 </div>
 
                 <div class="links">
                     <a href="/dashboard">Backend</a>
-                    <a href="/login">login</a>
+                    <a href="/login">login</a>                
                     <a href="/contacts">Contact</a>
                 </div>
             </div>
