@@ -80,13 +80,13 @@
             @endif
 
             <div class="content">
-                <div class="title m-b-md">
+                <!-- <div class="title m-b-md">
                     Duckriders
-                </div>
-
+                </div>         -->
+                <img src="backend/img/logo.jpg" alt="Product 1" class="img-circle img-size-32 mr-2">        
                 <div class="links">
                     <a href="/dashboard">Backend</a>
-                    <a href="/login">login</a>                
+                    <a href="/backend-login">login</a>                
                     <a href="/contacts">Contact</a>
                 </div>
             </div>

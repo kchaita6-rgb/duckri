@@ -43,5 +43,7 @@
     <script src="{{ asset('backend/dist/js/demo.js')  }}"></script>
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
     <script src="{{ asset('backend/dist/js/pages/dashboard3.js')  }}"></script>
+
+    <script src="https://kit.fontawesome.com/c56f7d8f61.js" crossorigin="anonymous"></script>
 </body>
 </html>

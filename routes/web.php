@@ -17,16 +17,12 @@ use Illuminate\Support\Facades\Artisan;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/login','b_dashboardController@login');
-Route::get('/dashboard','b_dashboardController@index');
-Route::resource('/contacts','ContactController');
 
-Route::get('/mail','b_dashboardController@mail');
-Route::get('/send-mail',function(){
-    $details = [
-        "title" => "Mail from PGM",
-        'body' => "This is my body send from laravel framework"
-    ];
-    \Mail::to('addiydoeh@gmail.com')->send(new \App\Mail\DuckMail($details));
-    echo "Email has been sent";
-});
+/* Backend rount */
+Route::match(['get','post'], '/backend-login','b_dashboardController@login');
+Route::get('/backend-logout','b_dashboardController@logout');
+
+Route::get('/dashboard','b_dashboardController@index');
+/* Mail */
+Route::get('/send-mail','b_mailController@sendMail');
+Route::resource('/contacts','ContactController');

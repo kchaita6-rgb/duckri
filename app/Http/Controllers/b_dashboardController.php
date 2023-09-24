@@ -10,6 +10,9 @@ use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Exception;
+
+/* My include */
+
 use Carbon\Carbon;
 
 class b_dashboardController extends BaseController
@@ -22,8 +25,41 @@ class b_dashboardController extends BaseController
     }
     public function login(Request $request)
     {
-        return view('backend/login/login-v2');
+        //dd(session()->has('logined'));
+        if(false == session()->has('logined')) { 
+
+            if(strtolower($request->method()) == 'post'){
+                //dd($request->input());
+                if(isset($request->email) && isset($request->password)) {
+
+                    if($request->email == "admin@duckrider.co.th" && $request->password == "Aa112233") {
+
+                        session([
+                            "username" => "admin",
+                            "logined" => "true",
+                        ]);
+                        return view('backend/dashboard/index');
+                    }else{
+                        return redirect("/backend-login")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+                    }                
+                }
+            }
+            return view('backend/login/login');
+
+        }else{
+            return view('backend/dashboard/index');
+        }
+        
     }
+    public function logout(Request $request)
+    {
+        session()->forget('logined');
+        session()->forget('username');
+
+        return view('welcome');
+       
+    }
+    
 }
 
 

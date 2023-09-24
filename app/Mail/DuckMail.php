@@ -11,15 +11,17 @@ class DuckMail extends Mailable
 {
     use Queueable, SerializesModels;
     public $details;
+    public $subject2;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($details)
+    public function __construct($details, $subject2)
     {
         $this->details = $details;
+        $this->subject2 = $subject2;
     }
 
     /**
@@ -30,7 +32,7 @@ class DuckMail extends Mailable
     public function build()
     {
         //return $this->view('view.name');
-        return $this->subject('Mail from Laravel web')
-        ->view('backend.dashboard.sendmail');
+        return $this->subject($this->subject2)
+        ->view('backend.mail_template.sendmail');
     }
 }
