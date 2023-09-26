@@ -84,10 +84,8 @@
                     Duckriders
                 </div>         -->
                 <img src="backend/img/logo.jpg" alt="Product 1" class="img-circle img-size-32 mr-2">        
-                <div class="links">
-                    <a href="/dashboard">Backend</a>
-                    <a href="/backend-login">login</a>                
-                    <a href="/contacts">Contact</a>
+                <div class="links">                    
+                    <a href="/backend-login">login</a>                          
                 </div>
             </div>
         </div>

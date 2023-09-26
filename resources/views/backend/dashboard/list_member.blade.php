@@ -1,0 +1,145 @@
+
+@extends('backend.layouts.tablejs') 
+@section('content')
+
+
+<!-- Content Header (Page header) -->
+<div class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6">
+        <h1 class="m-0">รายการสมาชิก</h1>
+      </div><!-- /.col -->
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
+          <li class="breadcrumb-item active">รายการสมาชิก</li>
+        </ol>
+      </div><!-- /.col -->
+    </div><!-- /.row -->
+  </div><!-- /.container-fluid -->
+</div>
+<!-- /.content-header -->
+
+<!-- Main content -->
+<div class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">รายชื่อลูกค้าทั้งหมด {{ $loop }}</h3>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <table id="tablejs_link" class="table table-bordered">
+              <thead>
+                <tr>
+                  <th style="width: 10px">#</th>
+                  <th>E-mail</th>
+                  <th>Name</th>
+                  <th>Surname</th>
+                  <th>Phone</th>
+                  <th style="width: 40px">Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for ($i = 1; $i < 16; $i++)                                  
+                <tr>
+                  <td>{{ $i }}</td>
+                  <td>example@gmail.com</td>
+                  <td>ชื่อสมมติ</td>
+                  <td>นามสกุลสมมติ</td>
+                  <td>
+                    089-999-9999
+                  </td>
+                  <td><span class="badge bg-success"> ปกติ </span></td>
+                  <td>
+                    <a href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>
+                    &nbsp;
+                    <a href="/member_edit"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                  </td>
+                </tr>             
+                @endfor
+              </tbody>
+            </table>
+          </div>      
+          {{-- <div class="card-footer clearfix">
+            <ul class="pagination pagination-sm m-0 float-right">
+              <li class="page-item"><a class="page-link" href="#">&laquo;</a></li>
+              <li class="page-item"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#">3</a></li>
+              <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
+            </ul>
+          </div> --}}
+        </div>
+        <!-- /.card -->      
+      </div>
+      <!-- /.col -->
+    </div>
+    <!-- /.row -->
+    
+  </div>
+  <!-- /.container-fluid -->
+</div>
+<!-- /.content -->
+<div class="modal fade" id="modal-xl">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">View <small>สมาชิก</small></h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fa-solid fa-address-book"></i>
+                Description
+              </h3>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+              <dl class="row">
+                <dt class="col-sm-4">E-mail</dt>
+                <dd class="col-sm-8">example@gmail.com</dd>
+                
+                <dt class="col-sm-4">ชื่อ-นามสกุล</dt>
+                <dd class="col-sm-8">นายสมหมาย มากมี</dd>
+                
+                <dt class="col-sm-4">ที่อยู่</dt>
+                <dd class="col-sm-8">57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</dd>
+                <dd class="col-sm-8 offset-sm-4">Machine Maker ,CNC ,Automation Machine ,
+                  PLC Programing ,IOT ,Smart Factory ,other</dd>
+                
+                <dt class="col-sm-4">เบอร์โทร</dt>
+                <dd class="col-sm-8">02 103 4404</dd>
+
+                <dt class="col-sm-4">สถานะ</dt>
+                <dd class="col-sm-8"><span class="badge bg-success"> ปกติ </span></dd>
+                
+              </dl>
+            </div>
+            <!-- /.card-body -->
+          </div>
+          <!-- /.card -->
+        </div>
+        <!-- ./col -->
+      </div>
+      <div class="modal-footer justify-content-between">        
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+
+@endsection

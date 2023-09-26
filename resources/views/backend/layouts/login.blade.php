@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
   <!-- Theme style -->  
   <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css')  }}">
+
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/fontawesome.css')  }}">
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/brands.css')  }}">
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/solid.css')  }}">
 </head>
 <body>
     <div id="page-container" class="sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed ">
@@ -22,7 +26,6 @@
 
 
     </div>
-    <script src="{{ asset('js/oneui.app.min.js')  }}"></script>
     <!-- REQUIRED SCRIPTS -->
     <!-- jQuery -->
     <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
@@ -37,6 +40,5 @@
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
     <script src="{{ asset('backend/dist/js/pages/dashboard3.js')  }}"></script>
 
-    <script src="https://kit.fontawesome.com/c56f7d8f61.js" crossorigin="anonymous"></script>
 </body>
 </html>

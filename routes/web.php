@@ -23,6 +23,31 @@ Route::match(['get','post'], '/backend-login','b_dashboardController@login');
 Route::get('/backend-logout','b_dashboardController@logout');
 
 Route::get('/dashboard','b_dashboardController@index');
+Route::get('/member','b_dashboardController@list_member');
+
+Route::get('/listproduct','b_dashboardController@index');
+Route::get('/listmachine','b_dashboardController@index');
+Route::get('/newproduct','b_dashboardController@index');
+Route::get('/newmachine','b_dashboardController@index');
+
+Route::get('/list_order','b_dashboardController@index');
+Route::get('/list_quotation','b_dashboardController@index');
+
+Route::get('/link_program','b_dashboardController@index');
+Route::get('/article_manage','b_dashboardController@index');
+
+Route::get('/setting_profile','b_dashboardController@index');
+Route::get('/widgets', function(){
+    return view('backend/dashboard/404');
+});
+
 /* Mail */
 Route::get('/send-mail','b_mailController@sendMail');
 Route::resource('/contacts','ContactController');
+
+/**
+ * Backend 404 Errors
+ */
+Route::fallback(function () {
+    return view('backend/dashboard/404');
+});

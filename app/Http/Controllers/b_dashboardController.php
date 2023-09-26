@@ -38,16 +38,17 @@ class b_dashboardController extends BaseController
                             "username" => "admin",
                             "logined" => "true",
                         ]);
-                        return view('backend/dashboard/index');
+                        return redirect("/dashboard");
                     }else{
                         return redirect("/backend-login")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
                     }                
                 }
             }
             return view('backend/login/login');
-
+            
         }else{
-            return view('backend/dashboard/index');
+            
+            return redirect("/dashboard");
         }
         
     }
@@ -58,6 +59,11 @@ class b_dashboardController extends BaseController
 
         return view('welcome');
        
+    }
+    public function list_member(Request $request)
+    {
+        $data['loop'] = 15;
+        return view('backend/dashboard/list_member')->with($data);
     }
     
 }
