@@ -62,10 +62,19 @@ class b_dashboardController extends BaseController
     }
     public function list_member(Request $request)
     {
-        $data['loop'] = 15;
+        $data = null;
         return view('backend/dashboard/list_member')->with($data);
     }
-    
+    public function member_edit(Request $request)
+    {
+        $data['user_id'] = $request->id;
+        return view('backend/dashboard/member_edit')->with($data);
+    }
+    public function member_update(Request $request)
+    {
+        
+        return redirect('/member')->with("red_status","บันทึกข้อมูลเรียบร้อย");
+    }
 }
 
 

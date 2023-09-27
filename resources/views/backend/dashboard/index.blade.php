@@ -332,5 +332,12 @@
 </div>
 <!-- /.content -->
 
+<!-- jQuery -->
+<script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+<script>
+$( document ).ready(function() {
+
+});
+</script>
 @endsection

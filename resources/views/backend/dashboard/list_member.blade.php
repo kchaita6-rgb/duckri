@@ -1,7 +1,8 @@
 
-@extends('backend.layouts.tablejs') 
+@extends('backend.layouts.dashboard') 
 @section('content')
 
+@include('backend.layouts._global.css_table')
 
 <!-- Content Header (Page header) -->
 <div class="content-header">
@@ -26,9 +27,18 @@
   <div class="container-fluid">
     <div class="row">
       <div class="col-md-12">
+        @if("" != session()->get('red_status'))
+        <div class="alert alert-success alert-dismissable" role="alert">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+            <p class="mb-0">{!! session()->get('red_status') !!}</p>
+        </div>
+        @enderror    
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">รายชื่อลูกค้าทั้งหมด {{ $loop }}</h3>
+            <h3 class="card-title">รายชื่อลูกค้าทั้งหมด</h3>
           </div>
           <!-- /.card-header -->
           <div class="card-body">
@@ -49,8 +59,8 @@
                 <tr>
                   <td>{{ $i }}</td>
                   <td>example@gmail.com</td>
-                  <td>ชื่อสมมติ</td>
-                  <td>นามสกุลสมมติ</td>
+                  <td>นายสมหมาย</td>
+                  <td>มากมี</td>
                   <td>
                     089-999-9999
                   </td>
@@ -58,22 +68,13 @@
                   <td>
                     <a href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>
                     &nbsp;
-                    <a href="/member_edit"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    <a href="/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
                   </td>
                 </tr>             
                 @endfor
               </tbody>
             </table>
           </div>      
-          {{-- <div class="card-footer clearfix">
-            <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item"><a class="page-link" href="#">&laquo;</a></li>
-              <li class="page-item"><a class="page-link" href="#">1</a></li>
-              <li class="page-item"><a class="page-link" href="#">2</a></li>
-              <li class="page-item"><a class="page-link" href="#">3</a></li>
-              <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
-            </ul>
-          </div> --}}
         </div>
         <!-- /.card -->      
       </div>
@@ -141,5 +142,19 @@
 </div>
 <!-- /.modal -->
 
+<!-- jQuery -->
+<script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
+
+@include('backend.layouts._global.js_table')
+
+<script>
+  $( document ).ready(function() {
+    
+    $("#tablejs_link").DataTable({
+      "responsive": true, "lengthChange": false, "autoWidth": false,
+      "buttons": ["copy", "excel", "print", "colvis"]
+    }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
+  });
+</script>
 
 @endsection

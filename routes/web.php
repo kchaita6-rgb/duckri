@@ -24,8 +24,12 @@ Route::get('/backend-logout','b_dashboardController@logout');
 
 Route::get('/dashboard','b_dashboardController@index');
 Route::get('/member','b_dashboardController@list_member');
+Route::get('/member_edit/{id}','b_dashboardController@member_edit');
+Route::match(['get','post'], '/member_update','b_dashboardController@member_update');
 
-Route::get('/listproduct','b_dashboardController@index');
+Route::get('/listproduct','b_goodsController@listproduct');
+Route::get('/viewproduct','b_goodsController@viewproduct');
+
 Route::get('/listmachine','b_dashboardController@index');
 Route::get('/newproduct','b_dashboardController@index');
 Route::get('/newmachine','b_dashboardController@index');
