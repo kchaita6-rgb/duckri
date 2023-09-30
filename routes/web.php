@@ -14,9 +14,23 @@ use Illuminate\Support\Facades\Artisan;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+
+Route::get('/', 'fn_page_control@home');
+Route::get('/home', 'fn_page_control@home');
+Route::get('/project', 'fn_page_control@project');
+Route::get('/product', 'fn_page_control@product');
+Route::get('/products', 'fn_page_control@products');
+Route::get('/service', 'fn_page_control@service');
+Route::get('/blogs', 'fn_page_control@blogs');
+Route::get('/blog', 'fn_page_control@blog');
+Route::get('/contact', 'fn_page_control@contact');
+Route::get('/cart', 'fn_page_control@cart');
+Route::get('/checkout', 'fn_page_control@checkout');
+Route::get('/about', 'fn_page_control@about');
+
 
 /* Backend rount */
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
