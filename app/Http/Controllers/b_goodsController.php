@@ -77,7 +77,7 @@ class b_goodsController extends BaseController
     }
     public function product_upload_img(Request $request)
     {
-        $local = false;
+
         /* check filename */
         $image = $request->file('file');
         $fileClient = $image->getClientOriginalName();        
@@ -89,15 +89,8 @@ class b_goodsController extends BaseController
         $imageName = $fileImgName."_".uniqid(). '.'. $image->extension();
 
         /* put in public */
-        if($local) {
-            /* Local server */
-            $image->move(public_path('backend/img/products'),$imageName);
-        }else{
-            /* Server duckrider */
-            $path = getcwd();
-            $image->move($path."/backend/img/products",$imageName);
-            //$image->move(public_path('app/public/img/product'),$imageName);
-        }
+        $path = getcwd(); /* This code can use in real server and local host*/        
+        $image->move($path."/backend/img/products",$imageName); 
                         
         /* return to json */
         return response()->json([
