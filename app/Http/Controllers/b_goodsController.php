@@ -58,12 +58,9 @@ class b_goodsController extends BaseController
             $data['image_amount'] = 2;
             $data['spec_amount'] = 3;
         }
-        
-        $filesInFolder = File::files('backend\img\products');    
-        
-        //dd($getLength);
+
         return view('backend/goods/edit_product')->with($data);
-        return view('backend/goods/filedrop_product2')->with($data);
+        //return view('backend/goods/filedrop_product2')->with($data);
         
     }
     public function add_img_product(Request $request)
@@ -80,6 +77,43 @@ class b_goodsController extends BaseController
     }
     public function product_upload_img(Request $request)
     {
+        $local = false;
+        /* check filename */
+        $image = $request->file('file');
+        $fileClient = $image->getClientOriginalName();        
+        $splitName = explode("_",$fileClient);
+        $fileImgName = $splitName[0];
+
+                        
+        /* re name to increate number of file */
+        $imageName = $fileImgName."_".uniqid(). '.'. $image->extension();
+
+        /* put in public */
+        if($local) {
+            /* Local server */
+            $image->move(public_path('backend/img/products'),$imageName);
+        }else{
+            /* Server duckrider */
+            $path = getcwd();
+            $image->move($path."/backend/img/products",$imageName);
+            //$image->move(public_path('app/public/img/product'),$imageName);
+        }
+                        
+        /* return to json */
+        return response()->json([
+            'success' => $imageName,
+            "debug" => $fileClient,
+            "storage_path" => storage_path(),
+            "public_path" => public_path(),
+            "html_public" => $path
+        ]);
+        
+    }
+
+    /* Not used : uploader image with count length */
+    public function old_product_upload_img(Request $request)
+    {
+        $local = false;
         /* check filename */
         $image = $request->file('file');
         $fileClient = $image->getClientOriginalName();        
@@ -97,8 +131,9 @@ class b_goodsController extends BaseController
             
             if(strpos($ex->getMessage(), "directory does not exist")) {
                 
-                $filesInFolder = "testProduct"; 
+                $filesInFolder = "testProduct";                
                 $path = public_path().'/backend/img/products/' . $filesInFolder;
+                
                 File::makeDirectory($path, $mode = 0777, true, true);  
                 $getLength = 1;         
             }
@@ -108,12 +143,22 @@ class b_goodsController extends BaseController
         $imageName = $fileImgName."_".$getLength. '.'. $image->extension();
 
         /* put in public */
-        $image->move(public_path('backend\img\products\\'.$fileImgName),$imageName);
-        
+
+        if($local) {
+            /* Local server */
+            $image->move(public_path('backend\img\products\\'.$fileImgName),$imageName);
+        }else{
+            /* Server duckrider */
+            $image->move(storage_path('app/public/img/product'),$imageName);
+        }
+                
         /* return to json */
         return response()->json([
             'success'=>$imageName,
-            "debug"=>$fileClient
+            "debug"=>$fileClient,
+            "filesInFolder"=>$filesInFolder,
+            "getLength"=>$getLength,
+            "publicPath"=>public_path()
         ]);
         
     }
