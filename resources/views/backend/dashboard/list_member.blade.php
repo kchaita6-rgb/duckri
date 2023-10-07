@@ -68,7 +68,7 @@
                   <td>
                     <a href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>
                     &nbsp;
-                    <a href="/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    <a href="/backend/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
                   </td>
                 </tr>             
                 @endfor

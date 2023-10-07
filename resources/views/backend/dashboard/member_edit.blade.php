@@ -11,8 +11,8 @@
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item"><a href="/member">รายการสมาชิก</a></li>
+          <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
+          <li class="breadcrumb-item"><a href="/backend/member">รายการสมาชิก</a></li>
           <li class="breadcrumb-item active">แก้ไขสมาชิก ID: {{ $user_id }}</li>
         </ol>
       </div><!-- /.col -->
@@ -32,7 +32,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
-          <form action="/member_update" method="post">
+          <form action="/backend/member_update" method="post">
             @csrf
             <div class="card-body">
               <div class="form-group">

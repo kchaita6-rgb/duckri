@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Exception;
 
 /* My include */
+use File;
 
 use Carbon\Carbon;
 
@@ -23,9 +24,98 @@ class b_goodsController extends BaseController
     {
         return view('backend/goods/list_product');
     }
-    public function viewproduct(Request $request)
+    public function viewproduct($id, Request $request)
     {
-        return view('backend/goods/view_product');
+        $data = array();
+        if($id == 1) {
+            $data['model'] = "S7200A200-GHR";
+            $data['name'] = "High Power Igniter";
+            $data['brand'] = "Flame Safeguard system";
+            $data['image_amount'] = 5;
+            $data['spec_amount'] = 2;
+        }else if($id == 2){
+            $data['model'] = "FTH50K";
+            $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
+            $data['brand'] = "Keyence";
+            $data['image_amount'] = 2;
+            $data['spec_amount'] = 3;
+        }
+        return view('backend/goods/view_product')->with($data);
+    }
+    public function editproduct($id, Request $request)
+    {
+        $data = array();
+        if($id == 1) {
+            $data['model'] = "S7200A200-GHR";
+            $data['name'] = "High Power Igniter";
+            $data['brand'] = "Flame Safeguard system";
+            $data['image_amount'] = 5;
+            $data['spec_amount'] = 2;
+        }else if($id == 2){
+            $data['model'] = "FTH50K";
+            $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
+            $data['brand'] = "Keyence";
+            $data['image_amount'] = 2;
+            $data['spec_amount'] = 3;
+        }
+        
+        $filesInFolder = File::files('backend\img\products');    
+        
+        //dd($getLength);
+        return view('backend/goods/edit_product')->with($data);
+        return view('backend/goods/filedrop_product2')->with($data);
+        
+    }
+    public function add_img_product(Request $request)
+    {
+        
+        $data['model'] = "S7200A200-GHR";
+
+        return view('backend/goods/filedrop_product2')->with($data);;
+        
+    }
+    public function product_update(Request $request)
+    {
+        return redirect('/backend/listproduct')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+    }
+    public function product_upload_img(Request $request)
+    {
+        /* check filename */
+        $image = $request->file('file');
+        $fileClient = $image->getClientOriginalName();        
+        $splitName = explode("_",$fileClient);
+        $fileImgName = $splitName[0];
+
+        /* get folder img */
+        $getLength = 0;
+        $filesInFolder = "dummy";
+        try{
+            $filesInFolder = File::files('backend\img\products\testProduct'); 
+            /* get length file */
+            $getLength = sizeof($filesInFolder) + 1; 
+        }catch(Exception $ex) {
+            
+            if(strpos($ex->getMessage(), "directory does not exist")) {
+                
+                $filesInFolder = "testProduct"; 
+                $path = public_path().'/backend/img/products/' . $filesInFolder;
+                File::makeDirectory($path, $mode = 0777, true, true);  
+                $getLength = 1;         
+            }
+        }
+                        
+        /* re name to increate number of file */
+        $imageName = $fileImgName."_".$getLength. '.'. $image->extension();
+
+        /* put in public */
+        $image->move(public_path('backend\img\products\\'.$fileImgName),$imageName);
+        
+        /* return to json */
+        return response()->json([
+            'success'=>$imageName,
+            "debug"=>$fileClient
+        ]);
+        
     }
 }
 

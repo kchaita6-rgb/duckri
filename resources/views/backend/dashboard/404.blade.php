@@ -11,7 +11,7 @@
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>          
+          <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -26,7 +26,7 @@
 
     <p>
       We could not find the page you were looking for.
-      Meanwhile, you may <a href="/dashboard">return to dashboard</a>
+      Meanwhile, you may <a href="/backend/dashboard">return to dashboard</a>
     </p>
 
   </div>

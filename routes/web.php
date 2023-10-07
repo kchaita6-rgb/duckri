@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Artisan;
 //     return view('welcome');
 // });
 
+/* Frontend routes */
 Route::get('/', 'fn_page_control@home');
 Route::get('/home', 'fn_page_control@home');
 Route::get('/project', 'fn_page_control@project');
@@ -32,36 +33,38 @@ Route::get('/checkout', 'fn_page_control@checkout');
 Route::get('/about', 'fn_page_control@about');
 
 
-/* Backend rount */
+/* Backend routes */
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
 Route::get('/backend-logout','b_dashboardController@logout');
 
-Route::get('/dashboard','b_dashboardController@index');
-Route::get('/member','b_dashboardController@list_member');
-Route::get('/member_edit/{id}','b_dashboardController@member_edit');
-Route::match(['get','post'], '/member_update','b_dashboardController@member_update');
+Route::get('/backend/dashboard','b_dashboardController@index');
+Route::get('/backend/member','b_dashboardController@list_member');
+Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');
+Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
 
-Route::get('/listproduct','b_goodsController@listproduct');
-Route::get('/viewproduct','b_goodsController@viewproduct');
+Route::get('/backend/listproduct','b_goodsController@listproduct');
+Route::get('/backend/viewproduct/{id}','b_goodsController@viewproduct');
+Route::get('/backend/editproduct/{id}','b_goodsController@editproduct');
+Route::get('/backend/add_img_product','b_goodsController@add_img_product');
 
-Route::get('/listmachine','b_dashboardController@index');
-Route::get('/newproduct','b_dashboardController@index');
-Route::get('/newmachine','b_dashboardController@index');
+Route::match(['get','post'], '/backend/product_update','b_goodsController@product_update');
+Route::match(['get','post'], '/backend/product_upload_img','b_goodsController@product_upload_img');
 
-Route::get('/list_order','b_dashboardController@index');
-Route::get('/list_quotation','b_dashboardController@index');
+Route::get('/backend/listmachine','b_dashboardController@index');
+Route::get('/backend/newproduct','b_dashboardController@index');
+Route::get('/backend/newmachine','b_dashboardController@index');
 
-Route::get('/link_program','b_dashboardController@index');
-Route::get('/article_manage','b_dashboardController@index');
+Route::get('/backend/list_order','b_dashboardController@index');
+Route::get('/backend/list_quotation','b_dashboardController@index');
 
-Route::get('/setting_profile','b_dashboardController@index');
-Route::get('/widgets', function(){
-    return view('backend/dashboard/404');
-});
+Route::get('/backend/link_program','b_dashboardController@index');
+Route::get('/backend/article_manage','b_dashboardController@index');
+
+Route::get('/backend/setting_profile','b_dashboardController@index');
 
 /* Mail */
-Route::get('/send-mail','b_mailController@sendMail');
-Route::resource('/contacts','ContactController');
+Route::get('/backend/send-mail','b_mailController@sendMail');
+Route::resource('/backend/contacts','ContactController');
 
 /**
  * Backend 404 Errors

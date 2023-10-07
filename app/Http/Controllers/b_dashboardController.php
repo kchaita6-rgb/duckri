@@ -38,7 +38,7 @@ class b_dashboardController extends BaseController
                             "username" => "admin",
                             "logined" => "true",
                         ]);
-                        return redirect("/dashboard");
+                        return redirect("/backend/dashboard");
                     }else{
                         return redirect("/backend-login")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
                     }                
@@ -48,7 +48,7 @@ class b_dashboardController extends BaseController
             
         }else{
             
-            return redirect("/dashboard");
+            return redirect("/backend/dashboard");
         }
         
     }
@@ -73,7 +73,7 @@ class b_dashboardController extends BaseController
     public function member_update(Request $request)
     {
         
-        return redirect('/member')->with("red_status","บันทึกข้อมูลเรียบร้อย");
+        return redirect('/backend/member')->with("red_status","บันทึกข้อมูลเรียบร้อย");
     }
 }
 

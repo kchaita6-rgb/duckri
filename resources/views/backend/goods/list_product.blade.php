@@ -14,7 +14,7 @@
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">รายการสมาชิก</li>
+          <li class="breadcrumb-item active">รายการสินค้า</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -63,9 +63,9 @@
                   <td>Flame Safeguard system</td>                 
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
-                    <a href="/viewproduct"><i class="fa-solid fa-magnifying-glass"></i> view</a>
+                    <a href="/backend/viewproduct/1"><i class="fa-solid fa-magnifying-glass"></i> view</a>
                     &nbsp;
-                    <a href="#/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    <a href="/backend/editproduct/1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
                   </td>
                 </tr>    
                 @else
@@ -76,9 +76,9 @@
                   <td>Keyence</td>                 
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
-                    <a href="/viewproduct"><i class="fa-solid fa-magnifying-glass"></i> view</a>
+                    <a href="/backend/viewproduct/2"><i class="fa-solid fa-magnifying-glass"></i> view</a>
                     &nbsp;
-                    <a href="#/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    <a href="/backend/editproduct/2"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
                   </td>
                 </tr> 
                 @endif         
@@ -97,61 +97,6 @@
   <!-- /.container-fluid -->
 </div>
 <!-- /.content -->
-<div class="modal fade" id="modal-xl">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">View <small>สมาชิก</small></h4>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">
-                <i class="fa-solid fa-address-book"></i>
-                Description
-              </h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-              <dl class="row">
-                <dt class="col-sm-4">E-mail</dt>
-                <dd class="col-sm-8">example@gmail.com</dd>
-                
-                <dt class="col-sm-4">ชื่อ-นามสกุล</dt>
-                <dd class="col-sm-8">นายสมหมาย มากมี</dd>
-                
-                <dt class="col-sm-4">ที่อยู่</dt>
-                <dd class="col-sm-8">57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</dd>
-                <dd class="col-sm-8 offset-sm-4">Machine Maker ,CNC ,Automation Machine ,
-                  PLC Programing ,IOT ,Smart Factory ,other</dd>
-                
-                <dt class="col-sm-4">เบอร์โทร</dt>
-                <dd class="col-sm-8">02 103 4404</dd>
-
-                <dt class="col-sm-4">สถานะ</dt>
-                <dd class="col-sm-8"><span class="badge bg-success"> ปกติ </span></dd>
-                
-              </dl>
-            </div>
-            <!-- /.card-body -->
-          </div>
-          <!-- /.card -->
-        </div>
-        <!-- ./col -->
-      </div>
-      <div class="modal-footer justify-content-between">        
-        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-      </div>
-    </div>
-    <!-- /.modal-content -->
-  </div>
-  <!-- /.modal-dialog -->
-</div>
-<!-- /.modal -->
 
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>

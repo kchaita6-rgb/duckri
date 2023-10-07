@@ -1,7 +1,7 @@
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->
-  <a href="/dashboard" class="brand-link">
+  <a href="/backend/dashboard" class="brand-link">
     <img src="/backend/img/logo_circuit.jpg" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
     <span class="brand-text font-weight-light">Duckriders</span>
   </a>
@@ -24,7 +24,7 @@
         <!-- Add icons to the links using the .nav-icon class
               with font-awesome or any other icon font library -->
         <li class="nav-item">
-          <a href="/dashboard" class="nav-link 
+          <a href="/backend/dashboard" class="nav-link 
           <?php if(strpos($_SERVER['REQUEST_URI'], "dashboard")) { echo "active";} ?>">
             <i class="nav-icon fas fa-tachometer-alt"></i>
             <p>
@@ -49,7 +49,7 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/member" class="nav-link 
+              <a href="/backend/member" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "member")) { echo "active";} ?>">
                 <i class="far fa-circle nav-icon"></i>
                 <p>รายการสมาชิก</p>
@@ -79,28 +79,28 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/listproduct" class="nav-link 
+              <a href="/backend/listproduct" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "listproduct")) { echo "active";} ?>"">
                 <i class="far fa-circle nav-icon"></i>
                 <p>รายการสินค้าทั้งหมด</p>
               </a>
             </li>  
             <li class="nav-item">
-              <a href="/listmachine" class="nav-link 
+              <a href="/backend/listmachine" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "listmachine")) { echo "active";} ?>"">
                 <i class="far fa-circle nav-icon"></i>
                 <p>รายการเครื่องจักรทั้งหมด</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/newproduct" class="nav-link 
+              <a href="/backend/newproduct" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "newproduct")) { echo "active";} ?>"">
                 <i class="far fa-circle nav-icon"></i>
                 <p>เพิ่มสินค้าใหม่</p>
               </a>
             </li>   
             <li class="nav-item">
-              <a href="/newmachine" class="nav-link 
+              <a href="/backend/newmachine" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "newmachine")) { echo "active";} ?>"">
                 <i class="far fa-circle nav-icon"></i>
                 <p>เพิ่มเครื่องจักรใหม่</p>
@@ -129,7 +129,7 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/list_order" class="nav-link 
+              <a href="/backend/list_order" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "list_order")) { echo "active";} ?>
               ">
                 <i class="far fa-circle nav-icon"></i>
@@ -138,7 +138,7 @@
               </a>
             </li>     
             <li class="nav-item">
-              <a href="/list_quotation" class="nav-link 
+              <a href="/backend/list_quotation" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "list_quotation")) { echo "active";} ?>
               ">
                 <i class="far fa-circle nav-icon"></i>
