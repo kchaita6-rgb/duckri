@@ -40,7 +40,7 @@
                 <input type="email" class="form-control" value="example@gmail.com" readonly placeholder="Enter email">
               </div>
               <div class="form-group">
-                <label for="exampleInputEmail1">Phone number *(0- 10)</label>
+                <label for="exampleInputEmail1">Phone number <code>*(0- 10)</code></label>
                 <input type="text" class="form-control" id="phone" value="08987654321" placeholder="Enter phone">
               </div>
               <div class="form-group col-4">
@@ -61,17 +61,26 @@
                 <input type="text" class="form-control" value="มากมี" placeholder="กรุณาใส่นามสกุล">
               </div>    
               <div class="form-group">
-                <label for="exampleInputEmail1">ที่อยู่ 1 (บ้านเลขที่/ซอย/ถนน/ตำบล)</label>
+                <label for="exampleInputEmail1">ที่อยู่ 1 <code>(บ้านเลขที่/ซอย/ถนน/ตำบล)</code></label>
                 <input type="text" class="form-control" value="57 2 ตำบล บางแก้ว" placeholder="กรุณาใส่นามสกุล">
               </div>      
               <div class="form-group">
-                <label for="exampleInputEmail1">ที่อยู่ 2 (อำเภอ/จังหวัด)</label>
+                <label for="exampleInputEmail1">ที่อยู่ 2 <code>(อำเภอ/จังหวัด)</code></label>
                 <input type="text" class="form-control" value="อำเภอบางพลี สมุทรปราการ" placeholder="กรุณาใส่นามสกุล">
               </div>      
               <div class="form-group">
-                <label for="exampleInputEmail1">รหัสไปรษณีย์ *(0-5)</label>
+                <label for="exampleInputEmail1">รหัสไปรษณีย์ <code>*(0-5)</code></label>
                 <input type="text" class="form-control" value="10540" id="postcode" placeholder="กรุณาใส่นามสกุล">
-              </div>      
+              </div>     
+              <div class="form-group col-4">
+                <label for="exampleSelectRounded0">Level <code>(*1-3)</code> </label>
+                <select class="custom-select rounded-0">
+                  <option selected>0</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                </select>
+              </div> 
               <!-- radio -->
               <div class="form-group">
                 <label for="exampleInputEmail1">สถานะ</label>
@@ -84,6 +93,7 @@
                   <label for="customRadio2" class="custom-control-label">ระงับการใช้</label>
                 </div>                
               </div>
+
             </div>
             <!-- /.card-body -->
 

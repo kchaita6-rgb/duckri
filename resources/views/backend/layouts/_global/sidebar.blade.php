@@ -115,7 +115,7 @@
             ) 
             { echo "menu-open";} ?>">
           <a href="#" class="nav-link 
-          <?php if(strpos($_SERVER['REQUEST_URI'], "list_order")
+          <?php if(strpos($_SERVER['REQUEST_URI'], "list_purchaseorder")
           || strpos($_SERVER['REQUEST_URI'], "list_quotation")
           ) 
           { echo "active";} ?>
@@ -129,8 +129,8 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/backend/list_order" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "list_order")) { echo "active";} ?>
+              <a href="/backend/list_purchaseorder" class="nav-link 
+              <?php if(strpos($_SERVER['REQUEST_URI'], "list_purchaseorder")) { echo "active";} ?>
               ">
                 <i class="far fa-circle nav-icon"></i>
                 <p>รายการสั่งซื้อสินค้า</p>

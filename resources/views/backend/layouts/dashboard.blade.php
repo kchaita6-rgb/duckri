@@ -17,6 +17,10 @@
   <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/fontawesome.css')  }}">
   <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/brands.css')  }}">
   <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/solid.css')  }}">
+
+
+
+
 </head>
 <body>
     <div id="page-container" class="sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed ">
@@ -45,6 +49,6 @@
     <script src="{{ asset('backend/dist/js/demo.js')  }}"></script>
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
     <script src="{{ asset('backend/dist/js/pages/dashboard3.js')  }}"></script>
-
+    
 </body>
 </html>

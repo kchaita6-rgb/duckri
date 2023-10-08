@@ -37,13 +37,17 @@
     <li class="nav-item dropdown">
       <a class="nav-link" data-toggle="dropdown" href="#">
         <i class="far fa-bell"></i>
-        <span class="badge badge-danger navbar-badge">2</span>
+        <span class="badge badge-danger navbar-badge">3</span>
       </a>
       <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-        <span class="dropdown-item dropdown-header">2 Notifications</span>
+        <span class="dropdown-item dropdown-header">3 Notifications</span>
         <div class="dropdown-divider"></div>
         <a href="#" class="dropdown-item">
-          <i class="fas fa-envelope mr-2"></i> คุณมี 2 ยอดสั่งซื้อ
+          <i class="fa-solid fa-bag-shopping"></i> คุณมี 2 ออเดอร์ใหม่
+          <span class="float-right text-muted text-sm"></span>
+        </a>
+        <a href="#" class="dropdown-item">
+          <i class="fa-solid fa-scroll"></i> คุณมี 1 คำขอใบเสนอราคา
           <span class="float-right text-muted text-sm"></span>
         </a>
         <div class="dropdown-divider"></div>

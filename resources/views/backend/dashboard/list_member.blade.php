@@ -42,6 +42,35 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">
+            <div class="row">
+              <div class="form-group">
+                <label for="exampleInputEmail1">เบอร์โทร</label>
+                <input type="text" class="form-control" id="phone" value="" placeholder="ค้นหาด้วยเบอร์โทร">
+              </div> 
+              <div class="form-group col-2">
+                <label for="exampleSelectRounded0">Level</label>
+                <select class="custom-select rounded-0">
+                  <option selected>ทั้งหมด</option>
+                  <option>0</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                </select>
+              </div> 
+              <div class="form-group col-2">
+                <label for="exampleSelectRounded0">สถานะ</label>
+                <select class="custom-select rounded-0">
+                  <option>ปกติ</option>
+                  <option>ระงับการใช้</option>
+                </select>
+              </div> 
+                           
+            </div>
+            <div class="row mb-3">
+              <a href="/backend/member" class="btn btn-primary">
+                <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
+              </a>
+            </div>
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>

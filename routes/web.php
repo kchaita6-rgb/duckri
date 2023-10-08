@@ -18,6 +18,15 @@ use Illuminate\Support\Facades\Artisan;
 //     return view('welcome');
 // });
 
+/*
+
+███████╗██████╗░░█████╗░███╗░░██╗████████╗███████╗███╗░░██╗██████╗░
+██╔════╝██╔══██╗██╔══██╗████╗░██║╚══██╔══╝██╔════╝████╗░██║██╔══██╗
+█████╗░░██████╔╝██║░░██║██╔██╗██║░░░██║░░░█████╗░░██╔██╗██║██║░░██║
+██╔══╝░░██╔══██╗██║░░██║██║╚████║░░░██║░░░██╔══╝░░██║╚████║██║░░██║
+██║░░░░░██║░░██║╚█████╔╝██║░╚███║░░░██║░░░███████╗██║░╚███║██████╔╝
+╚═╝░░░░░╚═╝░░╚═╝░╚════╝░╚═╝░░╚══╝░░░╚═╝░░░╚══════╝╚═╝░░╚══╝╚═════╝░
+*/
 /* Frontend routes */
 Route::get('/', 'fn_page_control@home');
 Route::get('/home', 'fn_page_control@home');
@@ -33,6 +42,15 @@ Route::get('/checkout', 'fn_page_control@checkout');
 Route::get('/about', 'fn_page_control@about');
 
 
+/*
+
+██████╗░░█████╗░░█████╗░██╗░░██╗███████╗███╗░░██╗██████╗░
+██╔══██╗██╔══██╗██╔══██╗██║░██╔╝██╔════╝████╗░██║██╔══██╗
+██████╦╝███████║██║░░╚═╝█████═╝░█████╗░░██╔██╗██║██║░░██║
+██╔══██╗██╔══██║██║░░██╗██╔═██╗░██╔══╝░░██║╚████║██║░░██║
+██████╦╝██║░░██║╚█████╔╝██║░╚██╗███████╗██║░╚███║██████╔╝
+╚═════╝░╚═╝░░╚═╝░╚════╝░╚═╝░░╚═╝╚══════╝╚═╝░░╚══╝╚═════╝░
+*/
 /* Backend routes */
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
 Route::get('/backend-logout','b_dashboardController@logout');
@@ -63,8 +81,12 @@ Route::match(['get','post'], '/backend/machine_update','b_machinesController@mac
 Route::match(['get','post'], '/backend/machine_insert','b_machinesController@machine_insert');
 Route::match(['get','post'], '/backend/machine_upload_img','b_machinesController@machine_upload_img');
 
+/* purchaseorder */
+Route::get('/backend/list_purchaseorder','b_purchaseorderController@list_purchaseorder');
+Route::get('/backend/purchaseorder_view/{id}','b_purchaseorderController@purchaseorder_view');
+Route::match(['get','post'], '/backend/purchaseorder_update','b_purchaseorderController@purchaseorder_update');
+Route::match(['get','post'], '/backend/purchaseorder_cancle','b_purchaseorderController@purchaseorder_cancle');
 
-Route::get('/backend/list_order','b_dashboardController@index');
 Route::get('/backend/list_quotation','b_dashboardController@index');
 
 Route::get('/backend/link_program','b_dashboardController@index');
