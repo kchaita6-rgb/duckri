@@ -42,6 +42,79 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">
+            <div class="row">
+              <div class="form-group col-4">
+                <label for="exampleSelectRounded0">ประเภทสินค้า </label>
+                <select class="custom-select rounded-0">
+                  <option>ระบบอัตโนมัติ</option>
+                  <option>ระบบเครื่องจักร</option>
+                  <option>เครื่องมือและอุปกรณ์ในโรงงาน</option>
+                  <option>Sensor & Vision</option>
+                  <option>เครื่องมือเครื่องจักร machining tools</option>
+                </select>
+              </div>
+              <div class="form-group col-4">
+                <label for="exampleSelectRounded0">หมวดหมู่ </label>
+                <select class="custom-select rounded-0">
+                  <option>Circuit breaker</option>
+                  <option>Switch/Lamp</option>
+                  <option>Electronice</option>
+                  <option>Sensor & Vision</option>
+                  <option>Relay</option>
+                  <option>อื่นๆ</option>
+                </select>
+              </div>
+              <div class="form-group col-4">
+                <label for="exampleSelectRounded0">Brand </label>
+                <select class="custom-select rounded-0">
+                  <option>Mitsubishi			</option>		
+                  <option>Delta			    </option>
+                  <option>SMC		            </option>
+                  <option>Keyence			    </option>
+                  <option>Panasonic			</option>
+                  <option>Festo		        </option>
+                  <option>Omron				</option>		
+                  <option>CKD		            </option>
+                  <option>Allen bradley		</option>	
+                  <option>Proface			    </option>
+                  <option>Airtac		        </option>
+                  <option>Rockwell automation	</option>		
+                  <option>Samkoon				</option>	
+                  <option>Siemens				</option>		
+                  <option>Vertex		        </option>
+                  <option>ABB			        </option>
+                  <option>KUKA				</option>	
+                  <option>Schneider			</option>
+                  <option>DOOSAN			    </option>
+                  <option>Mitutoyo		    </option>
+                  <option>Fuji			    </option>
+                  <option>FANUC			    </option>
+                  <option>Insize		        </option>
+                  <option>Haco			    </option>
+                  <option>Yaskawa             </option>
+                  <option>Nachi			    </option>
+                  <option>Kycors		        </option>
+                  <option>Azbil				</option>		
+                  <option>Sumitomo		    </option>
+                  <option>MOXA				</option>	
+                  <option>IDEC			    </option>
+                  <option>Ewon			    </option>
+                  <option>YG turn		        </option>
+                  <option>LINK			    </option>
+                  <option>Kennametal		    </option>
+                  <option>JJLAP				</option>				
+                  <option>Helukabel           </option>
+                  <option>YAZAKI				</option>	
+                  <option>NYX Cable			</option>					
+                  <option>Meanwell			</option>
+                  <option>Leadshine			</option>		
+                  <option>RS					</option>			
+                </select>
+              </div>
+            </div>
+            <a href="/backend/listproduct" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i>ค้นหา</a>
+            <hr>
+
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>

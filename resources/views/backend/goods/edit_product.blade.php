@@ -56,6 +56,17 @@
                 </select>
               </div>
               <div class="form-group col-4">
+                <label for="exampleSelectRounded0">หมวดหมู่ </label>
+                <select class="custom-select rounded-0">
+                  <option>Circuit breaker</option>
+                  <option>Switch/Lamp</option>
+                  <option>Electronice</option>
+                  <option>Sensor & Vision</option>
+                  <option>Relay</option>
+                  <option>อื่นๆ</option>
+                </select>
+              </div>
+              <div class="form-group col-4">
                 <label for="exampleSelectRounded0">Brand </label>
                 <select class="custom-select rounded-0">
                   <option>Mitsubishi			</option>		

@@ -37,22 +37,32 @@ Route::get('/about', 'fn_page_control@about');
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
 Route::get('/backend-logout','b_dashboardController@logout');
 
+/* member */
 Route::get('/backend/dashboard','b_dashboardController@index');
 Route::get('/backend/member','b_dashboardController@list_member');
 Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');
 Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
 
+/* product */
 Route::get('/backend/listproduct','b_goodsController@listproduct');
+Route::get('/backend/newproduct','b_goodsController@newproduct');
 Route::get('/backend/viewproduct/{id}','b_goodsController@viewproduct');
 Route::get('/backend/editproduct/{id}','b_goodsController@editproduct');
 Route::get('/backend/add_img_product','b_goodsController@add_img_product');
-
 Route::match(['get','post'], '/backend/product_update','b_goodsController@product_update');
+Route::match(['get','post'], '/backend/product_insert','b_goodsController@product_insert');
 Route::match(['get','post'], '/backend/product_upload_img','b_goodsController@product_upload_img');
 
-Route::get('/backend/listmachine','b_dashboardController@index');
-Route::get('/backend/newproduct','b_dashboardController@index');
-Route::get('/backend/newmachine','b_dashboardController@index');
+/* solution */
+Route::get('/backend/listmachine','b_machinesController@listmachine');
+Route::get('/backend/newmachine','b_machinesController@newmachine');
+Route::get('/backend/viewmachine/{id}','b_machinesController@viewmachine');
+Route::get('/backend/editmachine/{id}','b_machinesController@editmachine');
+Route::get('/backend/add_img_machine','b_machinesController@add_img_machine');
+Route::match(['get','post'], '/backend/machine_update','b_machinesController@machine_update');
+Route::match(['get','post'], '/backend/machine_insert','b_machinesController@machine_insert');
+Route::match(['get','post'], '/backend/machine_upload_img','b_machinesController@machine_upload_img');
+
 
 Route::get('/backend/list_order','b_dashboardController@index');
 Route::get('/backend/list_quotation','b_dashboardController@index');

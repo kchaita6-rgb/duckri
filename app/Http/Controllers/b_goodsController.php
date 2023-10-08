@@ -24,6 +24,10 @@ class b_goodsController extends BaseController
     {
         return view('backend/goods/list_product');
     }
+    public function newproduct(Request $request)
+    {
+        return view('backend/goods/add_product');
+    }
     public function viewproduct($id, Request $request)
     {
         $data = array();
@@ -70,6 +74,10 @@ class b_goodsController extends BaseController
 
         return view('backend/goods/filedrop_product2')->with($data);;
         
+    }
+    public function product_insert(Request $request)
+    {
+        return redirect('/backend/listproduct')->with("red_status","เพิ่มข้อมูล สินค้า เรียบร้อย");        
     }
     public function product_update(Request $request)
     {
