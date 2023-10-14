@@ -87,10 +87,28 @@ Route::get('/backend/purchaseorder_view/{id}','b_purchaseorderController@purchas
 Route::match(['get','post'], '/backend/purchaseorder_update','b_purchaseorderController@purchaseorder_update');
 Route::match(['get','post'], '/backend/purchaseorder_cancle','b_purchaseorderController@purchaseorder_cancle');
 
-Route::get('/backend/list_quotation','b_dashboardController@index');
+/* quotation */
+Route::get('/backend/list_quotation','b_purchaseorderController@list_quotation');
+Route::match(['get','post'], '/backend/update_quotation','b_purchaseorderController@update_quotation');
 
-Route::get('/backend/link_program','b_dashboardController@index');
-Route::get('/backend/article_manage','b_dashboardController@index');
+/* link program */
+Route::get('/backend/link_program','b_systemSettingController@link_program');
+Route::get('/backend/add_link_program','b_systemSettingController@add_link_program');
+Route::get('/backend/edit_link_program/{id}','b_systemSettingController@edit_link_program');
+Route::match(['get','post'], '/backend/store_link_program','b_systemSettingController@store_link_program');
+Route::match(['get','post'], '/backend/update_link_program','b_systemSettingController@update_link_program');
+Route::get('/backend/delete_link_program/{id}','b_systemSettingController@delete_link_program');
+
+/* article */
+Route::get('/backend/list_article','b_systemSettingController@list_article');
+Route::get('/backend/add_article','b_systemSettingController@add_article');
+Route::get('/backend/edit_article/{id}','b_systemSettingController@edit_article');
+Route::get('/backend/add_img_article/{id}','b_systemSettingController@add_img_article');
+Route::match(['get','post'], '/backend/update_article','b_systemSettingController@update_article');
+Route::match(['get','post'], '/backend/store_article','b_systemSettingController@store_article');
+Route::get('/backend/delete_article/{id}','b_systemSettingController@delete_article');
+Route::match(['get','post'], '/backend/article_upload_img','b_systemSettingController@article_upload_img');
+
 
 Route::get('/backend/setting_profile','b_dashboardController@index');
 

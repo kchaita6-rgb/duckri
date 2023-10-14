@@ -122,6 +122,7 @@
                   <th>Name</th>
                   <th>Model No.</th>
                   <th>Brands</th>
+                  <th>ราคา</th>
                   <th style="width: 40px">Status</th>
                   <th>Action</th>
                 </tr>
@@ -133,7 +134,8 @@
                   <td>{{ $i }}</td>
                   <td>High Power Igniter</td>
                   <td>S7200A200-GHR</td>
-                  <td>Flame Safeguard system</td>                 
+                  <td>Flame Safeguard system</td> 
+                  <td>{{ number_format(180, 2) }}</td> 
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
                     <a href="/backend/viewproduct/1"><i class="fa-solid fa-magnifying-glass"></i> view</a>
@@ -146,7 +148,8 @@
                   <td>{{ $i }}</td>
                   <td>Temperature Sensor Ultra-Compact digital Radiation</td>
                   <td>FTH50K</td>
-                  <td>Keyence</td>                 
+                  <td>Keyence</td>           
+                  <td>{{ number_format(540, 2) }}</td>       
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
                     <a href="/backend/viewproduct/2"><i class="fa-solid fa-magnifying-glass"></i> view</a>

@@ -124,7 +124,7 @@
             <p>
               ยอดสั่งซื้อ
               <i class="fas fa-angle-left right"></i>
-              <span class="badge badge-danger right">2</span>
+              <span class="badge badge-danger right">3</span>
             </p>
           </a>
           <ul class="nav nav-treeview">
@@ -143,6 +143,7 @@
               ">
                 <i class="far fa-circle nav-icon"></i>
                 <p>ขอใบเสนอราคา</p>
+                <span class="badge badge-danger right">1</span>
               </a>
             </li>        
           </ul>          
@@ -150,7 +151,7 @@
         <!-- ตั้งค่าระบบ -->
         <li class="nav-item 
           <?php if(strpos($_SERVER['REQUEST_URI'], "link_program")
-          || strpos($_SERVER['REQUEST_URI'], "article_manage")
+          || strpos($_SERVER['REQUEST_URI'], "list_article")
           ) 
           { echo "menu-open";} ?>
           ">
@@ -169,30 +170,21 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/link_program" class="nav-link 
+              <a href="/backend/link_program" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "link_program")) { echo "active";} ?>">
                 <i class="far fa-circle nav-icon"></i>
                 <p>จัดการลิ้งโปรแกรม</p>
               </a>
             </li>     
             <li class="nav-item">
-              <a href="/article_manage" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "article_manage")) { echo "active";} ?>">
+              <a href="/backend/list_article" class="nav-link 
+              <?php if(strpos($_SERVER['REQUEST_URI'], "list_article")) { echo "active";} ?>">
                 <i class="far fa-circle nav-icon"></i>
                 <p>จัดการบทความ</p>
               </a>
             </li>        
           </ul>          
-        </li> 
-        <li class="nav-item">
-          <a href="/widgets" class="nav-link">
-            <i class="nav-icon fas fa-th"></i>
-            <p>
-              Widgets
-              <span class="right badge badge-danger">New</span>
-            </p>
-          </a>
-        </li>                
+        </li>                       
       </ul>
     </nav>
     <!-- /.sidebar-menu -->

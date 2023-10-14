@@ -35,6 +35,14 @@ class b_purchaseorderController extends BaseController
     {
         return redirect('/backend/list_purchaseorder')->with("red_fail","ยกเลิกคำสั่งออเดอร์");        
     }
+    public function list_quotation(Request $request)
+    {
+        return view('backend/purchaseorder/list_quatation');
+    }
+    public function update_quotation(Request $request)
+    {
+        return redirect('/backend/list_quotation')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+    }
 }
 
 

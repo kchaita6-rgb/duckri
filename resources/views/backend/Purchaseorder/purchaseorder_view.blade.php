@@ -23,6 +23,22 @@
 
 <section class="content">
   <div class="container-fluid">
+    {{-- <div class="alert alert-primary alert-dismissible">  
+      <h5><i class="fa-brands fa-shopify"></i> สถานะใบออเดอร์ #OR-00123</h5>
+      ออเดอร์ใหม่ รอชำระเงิน!
+    </div>
+    <div class="alert alert-warning alert-dismissible">  
+      <h5><i class="fa-solid fa-money-check-dollar"></i> สถานะใบออเดอร์ #OR-00123</h5>
+      รอการตรวจสอบ การชำระเงิน!
+    </div> --}}
+    <div class="alert alert-success alert-dismissible">  
+      <h5><i class="fa-solid fa-truck-fast"></i> สถานะใบออเดอร์ #OR-00123</h5>
+      เสร็จสิ้น จัดส่งแล้ว!
+    </div>
+    {{-- <div class="alert alert-danger alert-dismissible">  
+      <h5><i class="fa-solid fa-trash-can"></i> สถานะใบออเดอร์ #OR-00123</h5>
+      ยกเลิก หรือหมดอายุ!
+    </div> --}}
     <div class="row">
       <div class="col-12">
         <!-- Main content -->
@@ -149,21 +165,36 @@
             <!-- /.col -->
           </div>
           <!-- /.row -->
-          <form action="/backend/purchaseorder_update" method="post">
-            @csrf
-            <!-- this row will not appear when printing -->
-            <div class="row no-print">
-              <div class="col-12">              
-                <button type="submit" class="btn btn-success float-right">
-                  <i class="fa-solid fa-circle-check"></i>
-                  ยืนยันออเดอร์
-                </button>
-                <a href="/backend/purchaseorder_cancle" class="btn btn-danger float-right" style="margin-right: 5px;">
-                  <i class="fa-regular fa-rectangle-xmark"></i> ยกเลิก
-                </a>
-              </div>
+          <div class="row">
+            <div class="col-6"></div>
+            <div class="col-6">
+              <form action="/backend/purchaseorder_update" method="post">
+                @csrf
+                <div class="form-group ">
+                  <label for="exampleSelectRounded0">สถานะออเดอร์</label>
+                  <select class="custom-select rounded-0">                    
+                    <option><i class="fa-solid fa-cart-shopping"></i> ออเดอร์ใหม่</option>
+                    <option>รอการชำระเงิน</option>
+                    <option selected>เสร็จสิ้น/จัดส่งแล้ว</option>
+                    <option>ยกเลิก/หมดอายุ</option>                    
+                  </select>
+                </div>
+                <!-- this row will not appear when printing -->
+                <div class="row no-print">
+                  <div class="col-12">              
+                    <button type="submit" class="btn btn-success float-right">
+                      <i class="fa-solid fa-circle-check"></i>
+                      บันทึกออเดอร์
+                    </button>
+                    <a href="/backend/list_purchaseorder" class="btn btn-danger float-right" style="margin-right: 5px;">
+                      <i class="fa-regular fa-rectangle-xmark"></i> ยกเลิก
+                    </a>
+                  </div>
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
+          
         </div>
         <!-- /.invoice -->
       </div><!-- /.col -->

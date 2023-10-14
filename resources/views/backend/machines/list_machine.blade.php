@@ -47,7 +47,8 @@
                 <tr>
                   <th style="width: 10px">#</th>                  
                   <th>Name</th>
-                  <th>Description</th>                  
+                  <th>Description</th>    
+                  <th>ราคา</th>                        
                   <th>รูป</th>  
                   <th style="width: 40px">Status</th>
                   <th>Action</th>
@@ -60,6 +61,7 @@
                   <td>{{ $i }}</td>
                   <td>Auto Brazing</td>
                   <td>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้</td>
+                  <td>{{ number_format( 24000, 2)  }}</td>
                   <td><img src="/backend/img/solutions/solution1.jpg" style="width:100px;height:150px;"></td>                 
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
@@ -73,6 +75,7 @@
                   <td>{{ $i }}</td>
                   <td>Robot/cobot stand</td>
                   <td> Robot Stand Cobot Stand is easy to use, can be used in a variety of ways, can be adjusted up and down, can move around, heavy and stable, smooth wheels, easy to move, complete set, ready to use, good price. โรบอทสแตน โคบอทสแตน ใช้งานง่าย ใช้งานได้หลากหลาย ปรับขึ้นลง ขยับได้รอบ หนักมั่นคง ล้อลื่น เคลื่อนย้ายง่าย ครบชุด พร้อมใช้งาน</td>
+                  <td>{{ number_format( 68000, 2)  }}</td>
                   <td><img src="/backend/img/solutions/solution2.jpg" style="width:100px;height:150px;"></td>                 
                   <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>

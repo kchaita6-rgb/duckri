@@ -67,7 +67,7 @@
               <div class="inner">
                 <h3>1</h3>
 
-                <p>รอการชำระเงิน</p>
+                <p>รอตรวจสอบการเงิน</p>
               </div>
               <div class="icon">
                 {{-- <i class="ion ion-person"></i> --}}
@@ -140,7 +140,7 @@
                 <div class="form-group">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">รอชำระเงิน</label>
+                    <label class="form-check-label">ตรวจสอบการเงิน</label>
                   </div>
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked> 
@@ -183,7 +183,7 @@
                   <td>นายเขมินทร์ จอมขวัญ</td>
                   <td class="text-primary">{{ number_format(1500, 2) }}</td>
                                    
-                  <td><span class="badge bg-warning"> รอชำระเงิน </span></td>
+                  <td><span class="badge bg-warning"> ตรวจสอบการเงิน </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
@@ -198,7 +198,7 @@
                   <td><span class="badge bg-success"> เสร็จสิ้น </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
                   </td>
                 </tr>   
                 <tr>
@@ -220,7 +220,7 @@
                   <td><span class="badge bg-primary"> รอดำเนินการ </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
                   </td>
                 </tr>    
                 <tr>
@@ -242,7 +242,7 @@
                   <td><span class="badge bg-danger"> ยกเลิก </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
                   </td>
                 </tr>                                           
               </tbody>
