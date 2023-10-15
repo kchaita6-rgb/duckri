@@ -1,75 +1,113 @@
-@extends('frontend.layouts.default') 
+@extends('frontend.layouts.default')
 @section('content')
-<div class="hero-wrap hero-bread" style="background-image: url('/frontend/images/bg_6.jpg');">
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center">
-          <div class="col-md-9 ftco-animate text-center">
-          	<p class="breadcrumbs"><span class="mr-2"><a href="/">ติดต่อเรา</a></span></p>
-            <h1 class="mb-0 bread">Contact Us</h1>
-          </div>
+<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
+  <div class="container">
+    <div class="row no-gutters slider-text align-items-center justify-content-center">
+      <div class="col-md-9 ftco-animate text-center">
+        <p class="breadcrumbs"><span class="mr-2"><a href="/">ติดต่อเรา</a></span></p>
+        <h1 class="mb-0 bread">Contact Us</h1>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-md-12 text-center py-5">
+      <h1 class="f1_color">DUCK RIDERS DEVELOPMENT CO.,LTD.</h1>
+      <h1 class="f1_color">บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</h1>
+      <div class="dot-1"><i></i></div>
+    </div>
+
+ 
+
+
+    <div class="col-md-12 text-center">
+      <div class="row">
+        <div class="col-md-4 text-center p-2">
+          <p class="p-2 bg-light"><span class="icon icon-map-marker"></span> 
+          <span>89/4 ,Moo 9, soi Wat Nam Dang, Nam Dang-Bangplee Rd., Bangkeaw, Bangplee, Samutprakarn 10540 Thailand.</span>
+</br>
+<span>Phone:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832">+66 275 378 32</a>
+<span>Fax:</span> <a href="#" class="f2_color">+66 275 378 33</a>
+        </p>
+
         </div>
+
+        <div class="col-md-4 text-center p-2">
+        <p  class="p-2 bg-light"><span class="icon icon-map-marker"></span> 
+          <span>89/4 ม.9, ซอยวัดหนามแดง ถนนหนามแดง-บางพลี, ต.บางแก้ว อ.บางพลี จ.สมุทรปราการ 10540</span>
+          </br>
+          <span>โทร:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832">+66 275 378 32</a>
+<span>แฟกซ์:</span> <a href="#" class="f2_color">+66 275 378 33</a>
+
+
+        </p>
+        </div>
+
+        <div class="col-md-4 text-center p-2">
+        <p  class="p-2 bg-light"> 
+          
+        <span class="icon icon-envelope"></span>  center@duckriders.co.th
+        </br>
+         <span class="icon icon-envelope"></span> sales@duckriders.co.th
+          </br>
+          <span>Facebook:</span>DuckRiders
+          </br>
+          <span>Line:</span>DuckRiders
+        </p>
+        </div>
+
+
       </div>
     </div>
 
-    <section class="ftco-section contact-section bg-light">
-      <div class="container">
-      	<div class="row d-flex mb-5 contact-info">
-          <div class="w-100"></div>
-          <div class="col-md-3 d-flex">
-          	<div class="info bg-white p-4">
-	            <p><span>Address:</span> 198 West 21th Street, Suite 721 New York NY 10016</p>
-	          </div>
-          </div>
-          <div class="col-md-3 d-flex">
-          	<div class="info bg-white p-4">
-	            <p><span>Phone:</span> <a href="tel://1234567920">+ 1235 2355 98</a></p>
-	          </div>
-          </div>
-          <div class="col-md-3 d-flex">
-          	<div class="info bg-white p-4">
-	            <p><span>Email:</span> <a href="mailto:info@yoursite.com">info@yoursite.com</a></p>
-	          </div>
-          </div>
-          <div class="col-md-3 d-flex">
-          	<div class="info bg-white p-4">
-	            <p><span>Website</span> <a href="#">yoursite.com</a></p>
-	          </div>
-          </div>
-        </div>
-        <div class="row block-9">
-          <div class="col-md-6 order-md-last d-flex">
-            <form action="#" class="bg-white p-5 contact-form">
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Your Name">
-              </div>
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Your Email">
-              </div>
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Subject">
-              </div>
-              <div class="form-group">
-                <textarea name="" id="" cols="30" rows="7" class="form-control" placeholder="Message"></textarea>
-              </div>
-              <div class="form-group">
-                <input type="submit" value="Send Message" class="btn btn-primary py-3 px-5">
-              </div>
-            </form>
-          
-          </div>
+    <!-- <div class="col-md-12 text-center">
+      <p  class="p-2 bg-light">
 
-          <div class="col-md-6 d-flex hero-wrap">
-          <!-- .hero-wrap, .img, .blog-img, .user-img {
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center center; -->
-         
+          <span>Email:</span> center@duckriders.co.th , sales@duckriders.co.th
+          </br>
+          <span>Facebook:</span>DuckRiders
+          </br>
+          <span>Line:</span>DuckRiders
+        </p>
+    </div> -->
 
-          <img class="img-fluid" src="/frontend/img/contact.jpg" alt="Colorlib Template">
-          	<!-- <div id="map" class="bg-white"></div> -->
+
+    <div class="col-md-12 text-center">
+      <img style="width:100%;" src="/frontend/img/map.png">
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- <section class="ftco-section contact-section p-0">
+  <div class="container">
+    <div class="row block-9">
+      <div class="col-md-12 order-md-last d-flex">
+        <form action="#" class="bg-white p-5 contact-form">
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="Your Name">
           </div>
-        </div>
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="Your Email">
+          </div>
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="Subject">
+          </div>
+          <div class="form-group">
+            <textarea name="" id="" cols="30" rows="7" class="form-control" placeholder="Message"></textarea>
+          </div>
+          <div class="form-group">
+            <input type="submit" value="Send Message" class="btn btn-primary py-3 px-5">
+          </div>
+        </form>
+
       </div>
-    </section> 
+    </div>
+  </div>
+</section> -->
 
 @endsection

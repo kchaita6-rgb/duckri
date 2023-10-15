@@ -34,9 +34,11 @@ class fn_page_control extends BaseController
         ];
 
     private static $banner = [
-            "/frontend/img/LINE_ALBUM_2023.9.18_230925.jpg",
-            "/frontend/img/LINE_ALBUM_2023.9.18_230925.jpg",
-            "/frontend/img/LINE_ALBUM_2023.9.18_230925.jpg",
+            "/frontend/img/banner_main.jpg",
+            "/frontend/img/banner_main.jpg",
+            "/frontend/img/banner_main.jpg",
+            "/frontend/img/banner_main.jpg",
+            "/frontend/img/banner_main.jpg",
         ];
     public function home(Request $request)
     {

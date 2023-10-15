@@ -18,7 +18,75 @@
     <link rel="stylesheet" href="/frontend/css/flaticon.css">
     <link rel="stylesheet" href="/frontend/css/icomoon.css">
     <link rel="stylesheet" href="/frontend/css/style.css">
+    <style>
+	.f1_color {
+		color: #0d9444 !important;
+	}
+	.f2_color {
+		color: #fd7e14 !important;
+	}
+  .font_7 {
+		font-size: 1rem;
+	}
+	.font_8 {
+		font-size: 1.2rem;
+	}
+
+  .dot-1 {
+    text-align: center;
+}
+.dot-1 i {
+    background-color: #b1b1b1;
+}
+.dot-1:before {
+    content: "";
+    margin-right: 6px;
+    background-color: #28a745;
+}
+.dot-1 i, .dot-1:before {
+    display: inline-block;
+    height: 7.21px;
+    width: 6px;
+    transform: skewX(-20deg);
+}
+.dot-1:after, .dot-2:before {
+    content: "";
+    display: inline-block;
+    height: 7.21px;
+    width: 6px;
+    transform: skewX(-20deg);
+}
+.dot-1:after {
+    margin-left: 6px;
+    background-color: #dc3545;
+}
+.bg_section2{
+  backdrop-filter: blur(10px);
+    background: #afafaf17;
+}
+.img_center{
+  display: flex;
+    justify-content: center;
+}
+
+.img_center .h100{
+  max-height: 100px;
+}
+
+.img_center .h200{
+  max-height: 300px;
+}
+.b_shadow{
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+  background: #ffa45c !important;
+  color: #000 !important;
+  border: 2px solid #ebe8e8 !important;
+  /* animation: pulse 3s infinite; */
+}
+
+</style>
   </head>
+  
   <body class="goto-here">
   @include('frontend.layouts._global.navbar')
 

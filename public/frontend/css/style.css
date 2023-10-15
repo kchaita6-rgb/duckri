@@ -8046,7 +8046,8 @@ h1, h2, h3, h4, h5,
   padding: 0; }
   @media (max-width: 991.98px) {
     .ftco-navbar-light {
-      background: #000000 !important;
+
+      /* background: #000000 !important; */
       position: relative;
       top: 0;
       padding: 10px 15px; } }
@@ -8079,11 +8080,12 @@ h1, h2, h3, h4, h5,
       color: #000000; }
     @media (max-width: 991.98px) {
       .ftco-navbar-light .navbar-nav > .nav-item > .nav-link {
-        padding-left: 0;
+        /* padding-left: 0;
         padding-right: 0;
         padding-top: .9rem;
         padding-bottom: .9rem;
-        color: rgba(255, 255, 255, 0.7); }
+        color: rgba(255, 255, 255, 0.7); */
+       }
         .ftco-navbar-light .navbar-nav > .nav-item > .nav-link:hover {
           color: #fff; } }
   .ftco-navbar-light .navbar-nav > .nav-item .dropdown-menu {
@@ -8141,7 +8143,7 @@ h1, h2, h3, h4, h5,
         color: #fff; } }
   .ftco-navbar-light .navbar-toggler {
     border: none;
-    color: rgba(255, 255, 255, 0.5) !important;
+        color: rgb(27 27 27 / 71%) !important;
     cursor: pointer;
     padding-right: 0;
     text-transform: uppercase;
@@ -8227,6 +8229,11 @@ h1, h2, h3, h4, h5,
     width: 50%;
     background: #ffa45c; }
   .hero-wrap .slider-text {
+    border-radius: 4px;
+    backdrop-filter: blur(3px);
+    padding: 3em;
+    background: #4141419c;
+
     color: #fff;
     position: relative; }
     .hero-wrap .slider-text .breadcrumbs {
@@ -8237,13 +8244,13 @@ h1, h2, h3, h4, h5,
       z-index: 99;
       font-weight: 300; }
       .hero-wrap .slider-text .breadcrumbs span {
-        color: black; }
+        color: #fff; }
         .hero-wrap .slider-text .breadcrumbs span a {
-          color: #000000; }
+          color: #fff; }
     .hero-wrap .slider-text .bread {
       font-weight: 800;
-      color: #000000;
-      font-size: 30px;
+      color: #fff;
+      font-size: 2em;
       font-family: "Open Sans", Arial, sans-serif;
       letter-spacing: 3px;
       text-transform: uppercase; }
@@ -8257,7 +8264,7 @@ h1, h2, h3, h4, h5,
         background: #fff !important;
         color: #000000; }
   .hero-wrap.hero-bread {
-    padding: 10em 0; }
+    padding: 8em 0; }
 
 .mouse {
   position: absolute;

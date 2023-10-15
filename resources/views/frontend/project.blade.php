@@ -1,7 +1,7 @@
 @extends('frontend.layouts.default')
 @section('content')
 
-<div class="hero-wrap hero-bread" style="background-image: url('/frontend/images/bg_6.jpg');">
+<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
 	<div class="container">
 		<div class="row no-gutters slider-text align-items-center justify-content-center">
 			<div class="col-md-9 ftco-animate text-center">
@@ -12,7 +12,7 @@
 	</div>
 </div>
 <section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4">
-	<div class="container">
+	<div class="container pt-5">
 		<div class="row">
 			<div class="col-md-6 d-flex align-items-stretch">
 				<div class="img" style="background-image: url(/frontend/img/pj1.png); width:65%;   background-color: #eeedeed6;"></div>
