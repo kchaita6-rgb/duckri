@@ -57,7 +57,7 @@ class b_dashboardController extends BaseController
         session()->forget('logined');
         session()->forget('username');
 
-        return view('welcome');
+        return redirect('/backend-login');
        
     }
     public function list_member(Request $request)

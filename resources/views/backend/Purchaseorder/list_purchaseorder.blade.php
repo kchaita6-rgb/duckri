@@ -206,7 +206,7 @@
                   <td>นางสาวญาณิดา ณัชชนม์</td>
                   <td class="text-primary">{{ number_format(750, 2) }}</td>
                                   
-                  <td><span class="badge bg-primary"> รอดำเนินการ </span></td>
+                  <td><span class="badge bg-primary"> ออเดอร์ใหม่ </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
@@ -217,7 +217,7 @@
                   <td>นายอนันยช ไววิทย์</td>
                   <td class="text-primary">{{ number_format(25000, 2) }}</td>
                                   
-                  <td><span class="badge bg-primary"> รอดำเนินการ </span></td>
+                  <td><span class="badge bg-primary"> ออเดอร์ใหม่ </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     

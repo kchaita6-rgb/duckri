@@ -67,8 +67,11 @@ Route::get('/backend/newproduct','b_goodsController@newproduct');
 Route::get('/backend/viewproduct/{id}','b_goodsController@viewproduct');
 Route::get('/backend/editproduct/{id}','b_goodsController@editproduct');
 Route::get('/backend/add_img_product','b_goodsController@add_img_product');
+Route::get('/backend/manage_type_product','b_goodsController@manage_type_product');
+
 Route::match(['get','post'], '/backend/product_update','b_goodsController@product_update');
 Route::match(['get','post'], '/backend/product_insert','b_goodsController@product_insert');
+Route::match(['get','post'], '/backend/type_update','b_goodsController@type_update');
 Route::match(['get','post'], '/backend/product_upload_img','b_goodsController@product_upload_img');
 
 /* solution */

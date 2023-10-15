@@ -46,7 +46,9 @@
                 <input type="text" class="form-control" value="" placeholder="กรุณากรอกจำนวนต่อหน่วย">
               </div>
               <div class="form-group col-4">
-                <label for="exampleSelectRounded0">ประเภทสินค้า </label>
+                <label for="exampleSelectRounded0">ประเภทสินค้า 
+                  <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
+                </label>
                 <select class="custom-select rounded-0">
                   <option selected>กรุณาเลือก</option>
                   <option>ระบบอัตโนมัติ</option>
@@ -57,7 +59,9 @@
                 </select>
               </div>
               <div class="form-group col-4">
-                <label for="exampleSelectRounded0">หมวดหมู่ </label>
+                <label for="exampleSelectRounded0">หมวดหมู่ 
+                  <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
+                </label>
                 <select class="custom-select rounded-0">
                   <option selected>กรุณาเลือก</option>
                   <option>Circuit breaker</option>
@@ -69,7 +73,9 @@
                 </select>
               </div>
               <div class="form-group col-4">
-                <label for="exampleSelectRounded0">Brand </label>
+                <label for="exampleSelectRounded0">Brand 
+                  <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
+                </label>
                 <select class="custom-select rounded-0">
                   <option selected>กรุณาเลือก</option>
                   <option>Mitsubishi			</option>		

@@ -75,9 +75,19 @@ class b_goodsController extends BaseController
         return view('backend/goods/filedrop_product2')->with($data);;
         
     }
+    public function manage_type_product(Request $request)
+    {
+        
+        return view('backend/goods/manage_type_product');
+        
+    }
     public function product_insert(Request $request)
     {
         return redirect('/backend/listproduct')->with("red_status","เพิ่มข้อมูล สินค้า เรียบร้อย");        
+    }    
+    public function type_update(Request $request)
+    {
+        return redirect('/backend/manage_type_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");        
     }
     public function product_update(Request $request)
     {

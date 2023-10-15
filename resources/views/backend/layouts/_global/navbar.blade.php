@@ -6,7 +6,7 @@
       <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
-      <a href="/setting_profile" class="nav-link">My Profile</a>
+      <a href="javascript:void(0)" class="nav-link">สวัสดีคุณ {{ Session::get('username') }}</a>
     </li>
   </ul>
 
@@ -14,7 +14,7 @@
   <ul class="navbar-nav ml-auto">
     <!-- Navbar Search -->
     <li class="nav-item">
-      <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+      {{-- <a class="nav-link" data-widget="navbar-search" href="#" role="button">
         <i class="fas fa-search"></i>
       </a>
       <div class="navbar-search-block">
@@ -31,7 +31,7 @@
             </div>
           </div>
         </form>
-      </div>
+      </div> --}}
     </li>
     <!-- Notifications Dropdown Menu -->
     <li class="nav-item dropdown">

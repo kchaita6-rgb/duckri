@@ -9,14 +9,14 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <!-- Sidebar user panel (optional) -->
-    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+    {{-- <div class="user-panel mt-3 pb-3 mb-3 d-flex">
       <div class="image">
         <img src="/backend/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
       </div>
       <div class="info">
         <a href="#" class="d-block">สวัสดีคุณ {{ Session::get('username') }} </a>
       </div>
-    </div>
+    </div> --}}
 
     <!-- Sidebar Menu -->
     <nav class="mt-2">
@@ -181,6 +181,13 @@
               <?php if(strpos($_SERVER['REQUEST_URI'], "list_article")) { echo "active";} ?>">
                 <i class="far fa-circle nav-icon"></i>
                 <p>จัดการบทความ</p>
+              </a>
+            </li>   
+            <li class="nav-item">
+              <a href="/backend/list_article" class="nav-link 
+              <?php if(strpos($_SERVER['REQUEST_URI'], "list_article")) { echo "active";} ?>">
+                <i class="far fa-circle nav-icon"></i>
+                <p>E-mail</p>
               </a>
             </li>        
           </ul>          
