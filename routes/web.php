@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Artisan;
 /* Frontend routes */
 Route::get('/', 'fn_page_control@home');
 Route::get('/home', 'fn_page_control@home');
-Route::get('/project', 'fn_page_control@project');
+Route::get('/solutions', 'fn_page_control@solutions');
 Route::get('/product', 'fn_page_control@product');
 Route::get('/products', 'fn_page_control@products');
 Route::get('/service', 'fn_page_control@service');

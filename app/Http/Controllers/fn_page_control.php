@@ -22,7 +22,7 @@ class fn_page_control extends BaseController
             'home' => ['activeBanner' => true, 'pageName'=> 'home',  'name_eng' => 'home',   'name_th' => 'หน้าแรก' , 'link' => '/'],
             'product' => [ 'activeBanner' => false,'pageName'=> 'product',  'name_eng' => 'product',   'name_th' => 'สินค้า' , 'link' => '/product'],
             'products' => [ 'activeBanner' => false,'pageName'=> 'products',  'name_eng' => 'products',   'name_th' => 'สินค้า' , 'link' => '/products'],
-            'project' => [ 'activeBanner' => false,'pageName'=> 'project',  'name_eng' => 'project',   'name_th' => 'เครื่องจักร' , 'link' => '/project'],
+            'solutions' => [ 'activeBanner' => false,'pageName'=> 'solutions',  'name_eng' => 'solutions',   'name_th' => 'เครื่องจักร' , 'link' => '/solutions'],
             'service' => [ 'activeBanner' => false,'pageName'=> 'service',  'name_eng' => 'service',   'name_th' => 'บริการ' , 'link' => '/service'],
             'blogs' => [ 'activeBanner' => false,'pageName'=> 'blogs',  'name_eng' => 'blogs',   'name_th' => 'บทความ' , 'link' => '/blogs'],
             'blog' => [ 'activeBanner' => false,'pageName'=> 'blog',  'name_eng' => 'blog',   'name_th' => 'บทความ' , 'link' => '/blog'],
@@ -52,7 +52,7 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    public function project(Request $request)
+    public function solutions(Request $request)
     {
         return self::getView($request, null);
     }

@@ -8715,6 +8715,7 @@ h1, h2, h3, h4, h5,
     .product {
       margin-bottom: 30px; } }
   .product .img-prod {
+    background: #8080802e;
     position: relative;
     display: block;
     overflow: hidden; }
@@ -9259,6 +9260,7 @@ textarea.form-control {
   letter-spacing: 1px; }
 
 .ftco-choose .img {
+  border-radius: 10px;
   width: 100%; }
   @media (max-width: 767.98px) {
     .ftco-choose .img {
@@ -9951,19 +9953,45 @@ textarea.form-control {
 .sidebar-box-2 {
   display: block;
   width: 100%;
-  margin-bottom: 40px; }
+  margin-bottom: 20px; }
   .sidebar-box-2 .heading {
-    font-size: 20px;
-    text-transform: uppercase; }
+    cursor: pointer;
+    /* text-align: center; */
+    font-size: 15px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    padding: 6px 0px 5px 15px;
+    background-color: #bebebe57;
+  }
+  .sidebar-box-2 .active, .sidebar-box-2 .heading:hover{
+    background-color: #ffa45c !important;
+  }
+  .sidebar-box-2 ul li:hover{
+    background-color: #ffa45c !important;
+    padding: 6px 0px 5px 15px;
+    border-radius: 6px;
+  }
+
+  .
+
+  /* .sidebar-box-2 ul li .active{
+    background-color: #ffa45c99;
+    border-radius: 6px;
+    padding: 6px 0px 5px 15px;
+  } */
+
+
     .sidebar-box-2 .heading a {
       color: #000000; }
   .sidebar-box-2 ul {
     margin: 0;
     padding: 0; }
     .sidebar-box-2 ul li {
+      padding-top: 5px;
+      border-top: 1px solid #ddd;
       font-size: 12px;
       list-style: none;
-      margin-bottom: 10px; }
+      margin-bottom: 4px; }
       .sidebar-box-2 ul li a {
         color: #000000; }
 

@@ -1,6 +1,26 @@
 @extends('frontend.layouts.default')
 @section('content')
+<style>
+    .product-image-thumbs {
+        -ms-flex-align: stretch;
+        align-items: stretch;
+        display: -ms-flexbox;
+        display: flex;
+        margin-top: 2rem;
+    }
 
+    .product-image-thumb {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .075);
+        border-radius: 0.25rem;
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        display: -ms-flexbox;
+        display: flex;
+        margin-right: 1rem;
+        max-width: 7rem;
+        padding: 0.5rem;
+    }
+</style>
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -12,34 +32,56 @@
     </div>
 </div>
 
-<section class="ftco-section">
+<section class="ftco-section pt-5">
     <div class="container">
+    <nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a href="#">หน้าแรก</a></li>
+				<li class="breadcrumb-item"><a href="#">ระบบอัตโนมัติ Automation system</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Circuit breaker</li>
+			</ol>
+		</nav>
+
+
         <div class="row">
             <div class="col-lg-6 mb-5 ftco-animate">
-                <a href="/frontend/images/menu-2.jpg" class="image-popup"><img src="/frontend/images/product-1.jpg" class="img-fluid" alt="Colorlib Template"></a>
+                <div class="col-lg-12 text-center">
+                    <img data-toggle="modal" data-target="#image_model_1" src="/frontend/img/pj4.png"  style="max-height: 400px;" class="img-fluid product-image" alt="Colorlib Template">
+                </div>
+                <div class="col-lg-12 text-center">
+                    <div class="col-12 product-image-thumbs">
+                        <div class="product-image-thumb active">
+                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
+                        </div>
+                        <div class="product-image-thumb active">
+                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
+                        </div>
+                        <div class="product-image-thumb active">
+                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
+                        </div>
+                        <div class="product-image-thumb active">
+                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
+                        </div>
+                    </div>
+                </div>
+
             </div>
             <div class="col-lg-6 product-details pl-md-5 ftco-animate">
-                <h3>Young Woman Wearing Dress</h3>
-                <!-- <div class="rating d-flex">
-							<p class="text-left mr-4">
-								<a href="#" class="mr-2">5.0</a>
-								<a href="#"><span class="ion-ios-star-outline"></span></a>
-								<a href="#"><span class="ion-ios-star-outline"></span></a>
-								<a href="#"><span class="ion-ios-star-outline"></span></a>
-								<a href="#"><span class="ion-ios-star-outline"></span></a>
-								<a href="#"><span class="ion-ios-star-outline"></span></a>
-							</p>
-							<p class="text-left mr-4">
-								<a href="#" class="mr-2" style="color: #000;">100 <span style="color: #bbb;">Rating</span></a>
-							</p>
-							<p class="text-left">
-								<a href="#" class="mr-2" style="color: #000;">500 <span style="color: #bbb;">Sold</span></a>
-							</p>
-						</div> -->
+                <h3>ROBOT/COBOT STAND</h3>
                 <p class="price"><span>$120.00</span></p>
-                <p>A small river named Duden flows by their place and supplies it with the necessary regelialia. It is a paradisematic country, in which roasted parts of sentences fly into your mouth.</p>
-                <p>On her way she met a copy. The copy warned the Little Blind Text, that where it came from it would have been rewritten a thousand times and everything that was left from its origin would be the word "and" and the Little Blind Text should turn around and return to its own, safe country. But nothing the copy said could convince her and so it didn’t take long until a few insidious Copy Writers ambushed her, made her drunk with Longe and Parole and dragged her into their agency, where they abused her for their.
-                </p>
+
+                <p class="m-0">Brands : Flame Safeguard system</p>
+                <p class="m-0">ประเภท : เครื่องมือและอุปกรณ์ในโรงงาน</p>
+                <p class="m-0">Brands : Flame Safeguard system</p>
+                <p>หมวดหมู่ : Circuit breaker</p>
+                <!-- <div class="rating d-flex">
+                    <p class="text-left">
+                        <a href="#" class="mr-2" style="color: #000;">500 <span style="color: #bbb;">Sold</span></a>
+                    </p>
+                </div> -->
+
+                <p>High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง</p>
+
                 <div class="row mt-4">
                     <!-- <div class="col-md-6">
                         <div class="form-group d-flex">
@@ -70,12 +112,67 @@
                     </div>
                     <div class="w-100"></div>
                     <div class="col-md-12">
-                        <p style="color: #000;">80 piece available</p>
+                        <!-- <p style="color: #000;">80 piece available</p> -->
+                        <p style="color: #000;">Available</p>
                     </div>
                 </div>
-                <p><a href="cart.html" class="btn btn-black py-3 px-5">Add to Cart</a></p>
+                <p><a href="/cart" class="btn btn-black py-3 px-5">Add to Cart</a></p>
             </div>
+
+            <div class="col-lg-12 product-details pl-md-5 ftco-animate">
+                <div class="row mt-4">
+                    <nav class="w-100">
+                        <div class="nav nav-tabs" id="product-tab" role="tablist">
+                            <a class="nav-item nav-link active" id="product-desc-tab" data-toggle="tab" href="#product-desc" role="tab" aria-controls="product-desc" aria-selected="true">Description</a>
+                            <a class="nav-item nav-link" id="product-comments-tab" data-toggle="tab" href="#product-comments" role="tab" aria-controls="product-comments" aria-selected="false">Specification</a>
+                        </div>
+                    </nav>
+                    <div class="tab-content p-3" id="nav-tabContent">
+                        <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab">
+                            High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง
+                            เช่น เติมน้ำมันหล่อเย็น ระบบจ่ายเชื้อเพลิงในอุตสาหกรรม หรือแม้กระทั่งในการทดสอบหรือทดลองกับวัสดุที่ต้องการการทดสอบแรงเผาผลาญที่สูง ๆ
+                            แบบไฮเปอร์เรจเทอร์เจน ตัวอุปกรณ์นี้มักจะใช้ไฟฟ้าเพื่อสร้างปลายของพลังงานสูงที่สามารถจุดไฟในสภาวะที่ยากลำบากได้
+                        </div>
+                        <div class="tab-pane fade" id="product-comments" role="tabpanel" aria-labelledby="product-comments-tab">
+                            @for($i = 1; $i <= 4; $i++) <img data-toggle="modal" data-target="#image_model_1" src="/backend/img/products/S7200A200-GHR/S7200A200-GHR_spec_1.png" class="img-fluid" alt="Product Image">
+                                @endfor
+                        </div>
+                        <a href="#" onclick="topFunction()">Go to Top</a>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </section>
+<div class="modal fade" id="image_model_1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">ROBOT/COBOT STAND </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <img src="/frontend/img/pj4.png" class="img-fluid  product-image" alt="ROBOT/COBOT STAND">
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+                <!-- ./col -->
+            </div>
+            <div class="modal-footer justify-content-between text-right">
+                <div></div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
 @endsection

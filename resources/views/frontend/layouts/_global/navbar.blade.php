@@ -18,6 +18,7 @@
     color: #fff;
 }
 	</style>
+	
 <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
 	    <div class="container">
 	      <a class="navbar-brand" href="/home"><img height="40px" src="/frontend/img/p12.png"></img></a>
@@ -38,16 +39,18 @@
                 <a class="dropdown-item" href="/checkout">Sensor & Vision</a>
               </div>
             </li> -->
-			  <li class="nav-item"><a href="/project" class="nav-link">เครื่องจักร</br>Project</a></li>
+			  <li class="nav-item"><a href="/solutions" class="nav-link">เครื่องจักร</br>Solutions</a></li>
 	          <li class="nav-item"><a href="/service" class="nav-link">บริการ</br>Service</a></li>
 			  <li class="nav-item"><a href="/about" class="nav-link">เกี่ยวกับเรา</br>About</a></li>
 	          <li class="nav-item"><a href="/blogs" class="nav-link">บทความ</br>Blog</a></li>
 	          <li class="nav-item"><a href="/contact" class="nav-link">ติดต่อเรา</br>Contact</a></li>
 	          <li class="nav-item cta cta-colored"><a href="/cart" class="nav-link"><span class="icon-shopping_cart"></span>[0]</a></li>
 			  <li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
-                  <a href="/singin" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0">Sign In</a>
+                  <a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
                 </li>
 	        </ul>
 	      </div>
 	    </div>
 	  </nav>
+
+	  

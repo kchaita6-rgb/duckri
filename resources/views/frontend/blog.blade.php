@@ -12,8 +12,16 @@
       </div>
     </div>
 
-		<section class="ftco-section ftco-degree-bg">
+		<section class="ftco-section ftco-degree-bg pt-4">
       <div class="container">
+      <nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+				<li class="breadcrumb-item"><a href="/blogs">บทความ</a></li>
+				<li class="breadcrumb-item active" aria-current="page">SINGLE BLOG</li>
+			</ol>
+		</nav>
+    
         <div class="row">
           <div class="col-lg-12 ftco-animate">
 						<h2 class="mb-3">8 Tips For Shopping</h2>
@@ -32,7 +40,7 @@
             <p>Adipisci vero culpa, eius nobis soluta. Dolore, maxime ullam ipsam quidem, dolor distinctio similique asperiores voluptas enim, exercitationem ratione aut adipisci modi quod quibusdam iusto, voluptates beatae iure nemo itaque laborum. Consequuntur et pariatur totam fuga eligendi vero dolorum provident. Voluptatibus, veritatis. Beatae numquam nam ab voluptatibus culpa, tenetur recusandae!</p>
             <p>Voluptas dolores dignissimos dolorum temporibus, autem aliquam ducimus at officia adipisci quasi nemo a perspiciatis provident magni laboriosam repudiandae iure iusto commodi debitis est blanditiis alias laborum sint dolore. Dolores, iure, reprehenderit. Error provident, pariatur cupiditate soluta doloremque aut ratione. Harum voluptates mollitia illo minus praesentium, rerum ipsa debitis, inventore?</p>
             
-            <div class="about-author d-flex p-4 bg-light">
+            <!-- <div class="about-author d-flex p-4 bg-light">
               <div class="bio align-self-md-center mr-4">
                 <img src="/frontend/images/person_1.jpg" alt="Image placeholder" class="img-fluid mb-4">
               </div>
@@ -40,7 +48,7 @@
                 <h3>Lance Smith</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus itaque, autem necessitatibus voluptate quod mollitia delectus aut, sunt placeat nam vero culpa sapiente consectetur similique, inventore eos fugit cupiditate numquam!</p>
               </div>
-            </div>
+            </div> -->
 
 
           </div> <!-- .col-md-8 -->

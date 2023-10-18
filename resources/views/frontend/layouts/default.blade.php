@@ -18,6 +18,16 @@
     <link rel="stylesheet" href="/frontend/css/flaticon.css">
     <link rel="stylesheet" href="/frontend/css/icomoon.css">
     <link rel="stylesheet" href="/frontend/css/style.css">
+    
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
+</style>
+  <style>
+        body,td,th,tr,table,a,p,h1,h2,h3,h4,h5,span,div {
+            font-family: 'Prompt', sans-serif;
+        }
+    </style>
+    
     <style>
 	.f1_color {
 		color: #0d9444 !important;
@@ -99,6 +109,93 @@
     @include('frontend.layouts._global.footer')
   <!-- loader -->
   <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
+
+<style>
+  .modal-content{
+    backdrop-filter: blur(10px);
+    background-color: #f7f7f7b0 !important;
+  }
+  .form-group .form-control {
+    border-radius: 9px !important;
+  }
+  .btn-main{
+    font-size: 1.3em;
+
+    color: #fff;
+    background-color: #ffa45c !important;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  }
+  .text-black{
+    color: #575757;
+  }
+
+  /* .form-control {
+    display: block;
+    width: 100%;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    border-color: #00ac96 !important;
+    border-style: solid !important;
+    border-width: 0 0 1px 0 !important;
+    padding: 0px !important;
+    color: #495057;
+    height: auto;
+    border-radius: 0;
+    background-color: #fff;
+    background-clip: padding-box;
+} */
+</style>
+<div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header border-bottom-0">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-title text-center">
+          <h4 class="text-black py-3">Login</h4>
+          <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
+        </div>
+        <div class="d-flex flex-column text-center">
+          <form>
+            <div class="form-group">
+              <input type="email" class="form-control" id="email1"placeholder="Your email address...">
+            </div>
+            <div class="form-group mb-1">
+              <input type="password" class="form-control" id="password1" placeholder="Your password...">
+            </div>
+            <div class="text-right text-muted delimiter pb-3"><a href="/forget_password" class="text-black">For get password ?</a> </div>
+            <button type="button" class="btn btn-main btn-block btn-round text-black">Login</button>
+          </form>
+ 
+      </div>
+        <!-- <div class="col-md-">
+      <h3 class="signin-text mb-3"> Sign In</h3>
+      <form>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" name="password" class="form-control">
+        </div>
+        <div class="form-group form-check">
+          <input type="checkbox" name="checkbox" class="form-check-input" id="checkbox">
+          <label class="form-check-label" for="checkbox">Remember Me</label>
+        </div>
+        <button class="btn btn-class">Login</button>
+      </form>
+    </div> -->
+    </div>
+      <div class="modal-footer d-flex justify-content-center">
+        <div class="signup-section text-black">ยังไม่มี Account ? <a href="#a" class="text-info"> Sign Up</a>.</div>
+      </div>
+  </div>
+</div>
 
 
   <script src="/frontend/js/jquery.min.js"></script>

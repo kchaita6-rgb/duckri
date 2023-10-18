@@ -243,7 +243,7 @@
 	<div class="container">
 		<div class="row justify-content-center mb-3 pb-3">
 			<div class="col-md-12 heading-section text-center ftco-animate mb-4">
-				<h2 class="m-0">Projects</h2>
+				<h2 class="m-0">Solutions</h2>
 				<p class="m-0">เครื่องจักร</p>
 				<div class="dot-1"><i></i></div>
 			</div>

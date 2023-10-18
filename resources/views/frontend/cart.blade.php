@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <section class="ftco-section ftco-cart">
+    <section class="ftco-section ftco-cart pt-4">
 			<div class="container">
 				<div class="row">
     			<div class="col-md-12 ftco-animate">
@@ -32,14 +32,14 @@
 						      <tr class="text-center">
 						        <td class="product-remove"><a href="#"><span class="ion-ios-close"></span></a></td>
 						        
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/images//product-3.jpg);"></div></td>
+						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
 						        
 						        <td class="product-name">
-						        	<h3>Young Woman Wearing Dress</h3>
-						        	<p>Far far away, behind the word mountains, far from the countries</p>
+						        	<h3>ROBOT/COBOT STAND</h3>
+						        	<p>xxxxx</p>
 						        </td>
 						        
-						        <td class="price">$4.90</td>
+						        <td class="price">120.00</td>
 						        
 						        <td class="quantity">
 						        	<div class="input-group mb-3">
@@ -47,20 +47,20 @@
 					          	</div>
 					          </td>
 						        
-						        <td class="total">$4.90</td>
+						        <td class="total">120.00</td>
 						      </tr><!-- END TR-->
 
-						      <tr class="text-center">
+							  <tr class="text-center">
 						        <td class="product-remove"><a href="#"><span class="ion-ios-close"></span></a></td>
 						        
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/images//product-4.jpg);"></div></td>
+						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
 						        
 						        <td class="product-name">
-						        	<h3>Young Woman Wearing Dress</h3>
-						        	<p>Far far away, behind the word mountains, far from the countries</p>
+						        	<h3>ROBOT/COBOT STAND v2</h3>
+						        	<p>xxxxx</p>
 						        </td>
 						        
-						        <td class="price">$15.70</td>
+						        <td class="price">120.00</td>
 						        
 						        <td class="quantity">
 						        	<div class="input-group mb-3">
@@ -68,8 +68,9 @@
 					          	</div>
 					          </td>
 						        
-						        <td class="total">$15.70</td>
+						        <td class="total">120.00</td>
 						      </tr><!-- END TR-->
+
 						    </tbody>
 						  </table>
 					  </div>
@@ -81,20 +82,25 @@
     					<h3>Cart Totals</h3>
     					<p class="d-flex">
     						<span>Subtotal</span>
-    						<span>$20.60</span>
+    						<span>240.00 บาท</span>
     					</p>
-    					<p class="d-flex">
+    					<!-- <p class="d-flex">
     						<span>Delivery</span>
     						<span>$0.00</span>
-    					</p>
-    					<p class="d-flex">
+    					</p> -->
+    					<!-- <p class="d-flex">
     						<span>Discount</span>
     						<span>$3.00</span>
-    					</p>
+    					</p> -->
     					<hr>
+						<p class="d-flex">
+    						<span>Vat</span>
+    						<span>16.8 บาท</span>
+    					</p>
+						<hr>
     					<p class="d-flex total-price">
     						<span>Total</span>
-    						<span>$17.60</span>
+    						<span>256.80 บาท</span>
     					</p>
     				</div>
     				<p class="text-center"><a href="/checkout" class="btn btn-primary py-3 px-4">Proceed to Checkout</a></p>
