@@ -37,6 +37,50 @@
 		/* background-color: #f5f5f5; */
 	}
 
+
+	.search{
+       position: relative;
+       box-shadow: 0 0 40px rgba(51, 51, 51, .1);
+         
+       }
+
+       .search input{
+
+        height: 60px;
+        text-indent: 25px;
+        border: 2px solid #d6d4d4;
+
+
+       }
+
+
+       .search input:focus{
+
+        box-shadow: none;
+        border: 2px solid #d5d5d5;
+
+
+       }
+
+       .search .fa-search{
+
+        position: absolute;
+        top: 20px;
+        left: 16px;
+
+       }
+
+       .search button{
+
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        height: 50px;
+        width: 110px;
+        background: blue;
+
+       }
+
 	
 </style>
 
@@ -73,7 +117,7 @@
 							ระบบอัตโนมัติ</br>Automation system
 						</div>
 						<div class="col-3 col-md-3 text-center head_menu">
-							<span class="f_2em span_deactive">Hide</span>
+							<span class="f_2em span_deactive">ซ่อน</span>
 						</div>
 						
 					</div>
@@ -95,7 +139,7 @@
 						ระบบเครื่องจักร</br>Machine system
 						</div>
 						<div class="col-3 col-md-3 text-center head_menu">
-							<span class="f_2em span_deactive">Hide</span>
+							<span class="f_2em span_deactive">ซ่อน</span>
 						</div>
 						
 					</div>
@@ -115,7 +159,7 @@
 						เครื่องมือและอุปกรณ์ในโรงงาน</br>Maintenance tools
 						</div>
 						<div class="col-3 col-md-3 text-center head_menu">
-							<span class="f_2em span_deactive">Hide</span>
+							<span class="f_2em span_deactive">ซ่อน</span>
 						</div>
 						
 					</div>
@@ -134,7 +178,7 @@
 						Sensor &amp; Vision</br>
 						</div>
 						<div class="col-3 col-md-3 text-center head_menu">
-							<span class="f_2em span_deactive">Show</span>
+							<span class="f_2em span_deactive">แสดง</span>
 						</div>
 						
 					</div>
@@ -152,7 +196,7 @@
 						เครื่องมือเครื่องจักร</br>machining tools
 						</div>
 						<div class="col-3 col-md-3 text-center head_menu">
-							<span class="f_2em span_deactive">Show</span>
+							<span class="f_2em span_deactive">แสดง</span>
 						</div>
 						
 					</div>
@@ -169,8 +213,20 @@
 
 				<div class="row">
 
+				<div class="col-md-12">
+
+<div class="search">
+  <i class="fa fa-search"></i>
+  <input type="text" class="form-control" placeholder="Search...">
+  <button class="btn btn-primary" style="    height: 40px;">Search</button>
+</div>
+
+</div>
+
 					<div class="col-sm-12 col-md-12 col-lg-12">
+				
 						<div class="shop-control-bar">
+							
 							<h1 class="page-title">Circuit breaker</h1>
 						</div>
 					</div>

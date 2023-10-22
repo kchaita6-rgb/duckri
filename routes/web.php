@@ -41,6 +41,16 @@ Route::get('/cart', 'fn_page_control@cart');
 Route::get('/checkout', 'fn_page_control@checkout');
 Route::get('/about', 'fn_page_control@about');
 
+Route::get('/profile', 'fn_page_control@profile');
+Route::get('/security', 'fn_page_control@security');
+Route::get('/purchase_history', 'fn_page_control@purchase_history');
+Route::get('/order_detail', 'fn_page_control@order_detail');
+
+
+Route::get('/logout', 'fn_page_control@logout');
+Route::get('/test_login', 'fn_page_control@test_login');
+
+
 
 /*
 

@@ -5,7 +5,7 @@
       <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
           <div class="col-md-9 ftco-animate text-center">
-          	<p class="breadcrumbs"><span class="mr-2"><a href="index.html">Home</a></span> <span>Checkout</span></p>
+          	<p class="breadcrumbs"><span class="mr-2"><a href="#">สรุปรายการสั่งซื้อ</a></span></p>
             <h1 class="mb-0 bread">Checkout</h1>
           </div>
         </div>
@@ -37,20 +37,6 @@
 							<label for="streetaddress">Country</label>
 							<input type="text" class="form-control" placeholder="House number and street name">
 						</div>
-		            	<!-- <div class="form-group">
-		            		<label for="country">State / Country</label>
-		            		<div class="select-wrap">
-		                  <div class="icon"><span class="ion-ios-arrow-down"></span></div>
-		                  <select name="" id="" class="form-control">
-		                  	<option value="">France</option>
-		                    <option value="">Italy</option>
-		                    <option value="">Philippines</option>
-		                    <option value="">South Korea</option>
-		                    <option value="">Hongkong</option>
-		                    <option value="">Japan</option>
-		                  </select>
-		                </div>
-		            	</div> -->
 		            </div>
 		            <div class="w-100"></div>
 		            <div class="col-md-6">
@@ -163,7 +149,7 @@
 											</div>
 										</div>
 									</div>
-									<p><a href="#"class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p>
+									<p><a href="/order_detail"class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p>
 								</div>
 	          	</div>
 	          </div>

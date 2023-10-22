@@ -1,135 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <title>Duck-Riders - Design and Solution for machine</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/css/open-iconic-bootstrap.min.css">
-    <link rel="stylesheet" href="/frontend/css/animate.css">
-    <link rel="stylesheet" href="/frontend/css/owl.carousel.min.css">
-    <link rel="stylesheet" href="/frontend/css/owl.theme.default.min.css">
-    <link rel="stylesheet" href="/frontend/css/magnific-popup.css">
-    <link rel="stylesheet" href="/frontend/css/aos.css">
-    <link rel="stylesheet" href="/frontend/css/ionicons.min.css">
-    <link rel="stylesheet" href="/frontend/css/bootstrap-datepicker.css">
-    <link rel="stylesheet" href="css/jquery.timepicker.css">
-    <link rel="stylesheet" href="/frontend/css/flaticon.css">
-    <link rel="stylesheet" href="/frontend/css/icomoon.css">
-    <link rel="stylesheet" href="/frontend/css/style.css">
-    
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
-</style>
-  <style>
-        body,td,th,tr,table,a,p,h1,h2,h3,h4,h5,span,div {
-            font-family: 'Prompt', sans-serif;
-        }
-    </style>
-    
-    <style>
-	.f1_color {
-		color: #0d9444 !important;
-	}
-	.f2_color {
-		color: #fd7e14 !important;
-	}
-  .font_7 {
-		font-size: 1rem;
-	}
-	.font_8 {
-		font-size: 1.2rem;
-	}
 
-  .dot-1 {
-    text-align: center;
-}
-.dot-1 i {
-    background-color: #b1b1b1;
-}
-.dot-1:before {
-    content: "";
-    margin-right: 6px;
-    background-color: #28a745;
-}
-.dot-1 i, .dot-1:before {
-    display: inline-block;
-    height: 7.21px;
-    width: 6px;
-    transform: skewX(-20deg);
-}
-.dot-1:after, .dot-2:before {
-    content: "";
-    display: inline-block;
-    height: 7.21px;
-    width: 6px;
-    transform: skewX(-20deg);
-}
-.dot-1:after {
-    margin-left: 6px;
-    background-color: #dc3545;
-}
-.bg_section2{
-  backdrop-filter: blur(10px);
-    background: #afafaf17;
-}
-.img_center{
-  display: flex;
-    justify-content: center;
-}
+<head>
+  <title>Duck-Riders - Design and Solution for machine</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-.img_center .h100{
-  max-height: 100px;
-}
-
-.img_center .h200{
-  max-height: 300px;
-}
-.b_shadow{
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-  background: #ffa45c !important;
-  color: #000 !important;
-  border: 2px solid #ebe8e8 !important;
-  /* animation: pulse 3s infinite; */
-}
-
-</style>
-  </head>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/open-iconic-bootstrap.min.css">
+  <link rel="stylesheet" href="/frontend/css/animate.css">
+  <link rel="stylesheet" href="/frontend/css/owl.carousel.min.css">
+  <link rel="stylesheet" href="/frontend/css/owl.theme.default.min.css">
+  <link rel="stylesheet" href="/frontend/css/magnific-popup.css">
+  <link rel="stylesheet" href="/frontend/css/aos.css">
+  <link rel="stylesheet" href="/frontend/css/ionicons.min.css">
+  <link rel="stylesheet" href="/frontend/css/bootstrap-datepicker.css">
+  <link rel="stylesheet" href="css/jquery.timepicker.css">
+  <link rel="stylesheet" href="/frontend/css/flaticon.css">
+  <link rel="stylesheet" href="/frontend/css/icomoon.css">
+  <link rel="stylesheet" href="/frontend/css/style.css">
+  <link rel="stylesheet" href="/frontend/css/font-awesome-4.7.0/css/font-awesome.min.css">
+  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
   
-  <body class="goto-here">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
+  </style>
+  <style>
+    body,
+    td,
+    th,
+    tr,
+    table,
+    a,
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    span,
+    div {
+      font-family: 'Prompt', sans-serif;
+    }
+  </style>
+
+  <style>
+    .f1_color {
+      color: #0d9444 !important;
+    }
+
+    .f2_color {
+      color: #fd7e14 !important;
+    }
+
+    .font_7 {
+      font-size: 1rem;
+    }
+
+    .font_8 {
+      font-size: 1.2rem;
+    }
+
+    .dot-1 {
+      text-align: center;
+    }
+
+    .dot-1 i {
+      background-color: #b1b1b1;
+    }
+
+    .dot-1:before {
+      content: "";
+      margin-right: 6px;
+      background-color: #28a745;
+    }
+
+    .dot-1 i,
+    .dot-1:before {
+      display: inline-block;
+      height: 7.21px;
+      width: 6px;
+      transform: skewX(-20deg);
+    }
+
+    .dot-1:after,
+    .dot-2:before {
+      content: "";
+      display: inline-block;
+      height: 7.21px;
+      width: 6px;
+      transform: skewX(-20deg);
+    }
+
+    .dot-1:after {
+      margin-left: 6px;
+      background-color: #dc3545;
+    }
+
+    .bg_section2 {
+      backdrop-filter: blur(10px);
+      background: #afafaf17;
+    }
+
+    .img_center {
+      display: flex;
+      justify-content: center;
+    }
+
+    .img_center .h100 {
+      max-height: 100px;
+    }
+
+    .img_center .h200 {
+      max-height: 300px;
+    }
+
+    .b_shadow {
+      box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+      background: #ffa45c !important;
+      color: #000 !important;
+      border: 2px solid #ebe8e8 !important;
+      /* animation: pulse 3s infinite; */
+    }
+    .form-control:disabled, .form-control[readonly] {
+        background-color: #e9ecef !important;
+    }
+  </style>
+</head>
+
+<body class="goto-here">
   @include('frontend.layouts._global.navbar')
 
-    <!-- END nav -->
-    @if($detailPage['activeBanner'])
-    @include('frontend.layouts._global.banner')
-    @endif
+  <!-- END nav -->
+  @if($detailPage['activeBanner'])
+  @include('frontend.layouts._global.banner')
+  @endif
 
-    @yield('content')
-    @include('frontend.layouts._global.footer')
+  @yield('content')
+  @include('frontend.layouts._global.footer')
   <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
+  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px">
+      <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
+      <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
+    </svg></div>
 
-<style>
-  .modal-content{
-    backdrop-filter: blur(10px);
-    background-color: #f7f7f7b0 !important;
-  }
-  .form-group .form-control {
-    border-radius: 9px !important;
-  }
-  .btn-main{
-    font-size: 1.3em;
+  <style>
+    .modal-content {
+      backdrop-filter: blur(10px);
+      background-color: #f7f7f7b0 !important;
+    }
 
-    color: #fff;
-    background-color: #ffa45c !important;
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
-  }
-  .text-black{
-    color: #575757;
-  }
+    .form-group .form-control {
+      border-radius: 9px !important;
+    }
 
-  /* .form-control {
+    .btn-main {
+      font-size: 1.3em;
+
+      color: #fff;
+      background-color: #ffa45c !important;
+      box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    }
+
+    .text-black {
+      color: #575757;
+    }
+
+    /* .form-control {
     display: block;
     width: 100%;
     font-size: 1rem;
@@ -145,59 +183,111 @@
     background-color: #fff;
     background-clip: padding-box;
 } */
-</style>
-<div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-header border-bottom-0">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
+  </style>
+  <div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-bottom-0">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-title text-center">
+            <h4 class="text-black py-3">Login</h4>
+            <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
+          </div>
+          <div class="d-flex flex-column text-center">
+            <form>
+              <div class="form-group">
+                <input type="email" class="form-control" id="email1" placeholder="Your email address...">
+              </div>
+              <div class="form-group mb-1">
+                <input type="password" class="form-control" id="password1" placeholder="Your password...">
+              </div>
+              <div class="text-right text-muted delimiter pb-3"><a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#forgetPasswordModal" class="text-black">For get password ?</a> </div>
+              <a href="/test_login" type="button" class="btn btn-main btn-block btn-round text-black">Login</a>
+            </form>
+
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-center">
+          <div class="signup-section text-black">ยังไม่มี Account ? <a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#registerModal" class="text-info"> Sign Up</a>.</div>
+        </div>
       </div>
-      <div class="modal-body">
-        <div class="form-title text-center">
-          <h4 class="text-black py-3">Login</h4>
-          <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
-        </div>
-        <div class="d-flex flex-column text-center">
-          <form>
-            <div class="form-group">
-              <input type="email" class="form-control" id="email1"placeholder="Your email address...">
-            </div>
-            <div class="form-group mb-1">
-              <input type="password" class="form-control" id="password1" placeholder="Your password...">
-            </div>
-            <div class="text-right text-muted delimiter pb-3"><a href="/forget_password" class="text-black">For get password ?</a> </div>
-            <button type="button" class="btn btn-main btn-block btn-round text-black">Login</button>
-          </form>
- 
-      </div>
-        <!-- <div class="col-md-">
-      <h3 class="signin-text mb-3"> Sign In</h3>
-      <form>
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" name="email" class="form-control">
-        </div>
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" name="password" class="form-control">
-        </div>
-        <div class="form-group form-check">
-          <input type="checkbox" name="checkbox" class="form-check-input" id="checkbox">
-          <label class="form-check-label" for="checkbox">Remember Me</label>
-        </div>
-        <button class="btn btn-class">Login</button>
-      </form>
-    </div> -->
     </div>
-      <div class="modal-footer d-flex justify-content-center">
-        <div class="signup-section text-black">ยังไม่มี Account ? <a href="#a" class="text-info"> Sign Up</a>.</div>
-      </div>
   </div>
-</div>
+  <div class="modal fade" id="registerModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-bottom-0">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-title text-center">
+            <h4 class="text-black py-3">Register</h4>
+            <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
+          </div>
+          <div class="d-flex flex-column text-center">
+            <form>
+              <div class="form-group text-left m-0">
+                Email:
+                <input type="email" class="form-control" id="email" name="email" placeholder="Your email address...">
+              </div>
+              <div class="form-group text-left m-0">
+                Phone:
+                <input type="email" class="form-control" id="email" name="email" placeholder="Your phone number...">
+              </div>
+              <div class="form-group text-left m-0 ">
+                Password:
+                <input type="password" class="form-control" id="password" name="password" placeholder="Your password...">
+              </div>
+              <div class="form-group text-left m-0 mb-4 ">
+                Confirm Password:
+                <input type="password" class="form-control" id="confirm_password"  name="confirm_password" placeholder="Your password...">
+              </div>
+              <button  type="button" class="btn btn-main btn-block btn-round text-black">Register</button>
+            </form>
 
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-center">
+          <div class="signup-section text-black">มี Account ? <a href="#" onclick="$('#registerModal').modal('hide');" data-toggle="modal" data-target="#loginModal" class="text-info"> Sign Up</a>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  <div class="modal fade" id="forgetPasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-bottom-0">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-title text-center">
+            <h4 class="text-black py-3">Forget password </h4>
+            <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
+          </div>
+          <div class="d-flex flex-column text-center">
+            <form>
+              <div class="form-group text-left m-0 mb-4">
+                Email:
+                <input type="email" class="form-control" id="email" name="email" placeholder="Your email address...">
+              </div>
+              <button type="button" class="btn btn-main btn-block btn-round text-black">ยืนยันตัวต้น</button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
   <script src="/frontend/js/jquery.min.js"></script>
   <script src="/frontend/js/jquery-migrate-3.0.1.min.js"></script>
   <script src="/frontend/js/popper.min.js"></script>
@@ -214,6 +304,9 @@
   <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script> -->
   <script src="/frontend/js/google-map.js"></script>
   <script src="/frontend/js/main.js"></script>
-    
-  </body>
+  <script>
+    // $('#forgetPasswordModal').modal('show');
+  </script>
+</body>
+
 </html>

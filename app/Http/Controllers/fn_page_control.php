@@ -28,7 +28,11 @@ class fn_page_control extends BaseController
             'blog' => [ 'activeBanner' => false,'pageName'=> 'blog',  'name_eng' => 'blog',   'name_th' => 'บทความ' , 'link' => '/blog'],
             'contact' => [ 'activeBanner' => false,'pageName'=> 'contact',  'name_eng' => 'contact',   'name_th' => 'ติดต่อเรา' , 'link' => '/contact'],   
             'about' => [ 'activeBanner' => false,'pageName'=> 'about',  'name_eng' => 'about',   'name_th' => 'เกี่ยวกับเรา' , 'link' => '/about'],   
-            
+            'profile' => [ 'activeBanner' => false,'pageName'=> 'profile',  'name_eng' => 'profile',   'name_th' => 'โปรไฟล์' , 'link' => '/profile'],   
+            'order_detail' => [ 'activeBanner' => false,'pageName'=> 'order_detail',  'name_eng' => 'order_detail',   'name_th' => 'โปรไฟล์' , 'link' => '/order_detail'],   
+            'purchase_history' => [ 'activeBanner' => false,'pageName'=> 'purchase_history',  'name_eng' => 'purchase_history',   'name_th' => 'ประวิคการสั่งซื้อ' , 'link' => '/purchase_history'],   
+            'security' => [ 'activeBanner' => false,'pageName'=> 'security',  'name_eng' => 'security',   'name_th' => 'ความปลอดภัย' , 'link' => '/security'],   
+
             'cart' => [ 'activeBanner' => false,'pageName'=> 'cart',  'name_eng' => 'cart',   'name_th' => 'ตะกร้าสินค้า' , 'link' => '/cart'],   
             'checkout' => [ 'activeBanner' => false,'pageName'=> 'checkout',  'name_eng' => 'checkout',   'name_th' => 'ชำระเงืน' , 'link' => '/checkout'],   
         ];
@@ -40,6 +44,7 @@ class fn_page_control extends BaseController
             "/frontend/img/banner_main.jpg",
             "/frontend/img/banner_main.jpg",
         ];
+
     public function home(Request $request)
     {
         return self::getView($request, null);
@@ -84,6 +89,39 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, $name);
     }
+
+    public function profile(Request $request)
+    {
+        return self::getView($request, $name = null);
+    }
+    public function security(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    public function purchase_history(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    public function order_detail(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    
+
+    public function test_login(Request $request)
+    {
+        session()->put('user_id','1');
+        return redirect('/');
+    }
+
+    public function logout(Request $request)
+    {
+        session()->forget('user_id');
+        return redirect('/');
+    }
+    
+
+    
     
     
     /* Internal function */

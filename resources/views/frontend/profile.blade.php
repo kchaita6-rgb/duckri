@@ -1,0 +1,147 @@
+@extends('frontend.layouts.default')
+@section('content')
+<style>
+    .product-image-thumbs {
+        -ms-flex-align: stretch;
+        align-items: stretch;
+        display: -ms-flexbox;
+        display: flex;
+        margin-top: 2rem;
+    }
+
+    .product-image-thumb {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .075);
+        border-radius: 0.25rem;
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        display: -ms-flexbox;
+        display: flex;
+        margin-right: 1rem;
+        max-width: 7rem;
+        padding: 0.5rem;
+    }
+
+.profile-btn-active {
+    background-color: #FF9500;
+}
+.profile-btn{
+    background-color: #999999;
+}
+.profile-btn-font{
+    font-size: 13px;
+}
+</style>
+
+<!-- CSS Just for demo purpose, don't include it in your project -->
+<link href="assets/css/demo.css" rel="stylesheet" />
+<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center">
+            <div class="col-md-9 ftco-animate text-center">
+                <p class="breadcrumbs"><span class="mr-2">โปรไฟล์</span> </p>
+                <h1 class="mb-0 bread">Profile</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section pt-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+                <li class="breadcrumb-item active" aria-current="page">โปรไฟล์</li>
+            </ol>
+        </nav>
+
+
+        <div class="row p-3">
+                <div class="col-sm-4 text-center profile-btn-active p-2">
+                    <a href="/profile"><p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p></a>
+                </div>
+                <div class="col-sm-4 text-center profile-btn  p-2">
+                    <a href="/security"><p class="m-0 text-white profile-btn-font">ความปลอดภัย</p></a>
+                </div>
+                <div class="col-sm-4 text-center profile-btn  p-2">
+                    <a href="/purchase_history"><p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p></a>
+                </div>
+            <div class="col-sm-12 p-3">
+                <div class=" card row p-3">
+                <form action="#" class="biling-form">
+							<h3 class="mb-4 billing-heading">ที่อยู่การจัดส่ง </h3>
+	          	<div class="row align-items-end">
+	          		<div class="col-md-6">
+	                <div class="form-group">
+	                	<label for="firstname">Firt Name</label>
+	                  <input type="text" class="form-control" placeholder="">
+	                </div>
+	              </div>
+	              <div class="col-md-6">
+	                <div class="form-group">
+	                	<label for="lastname">Last Name</label>
+	                  <input type="text" class="form-control" placeholder="">
+	                </div>
+                </div>
+                <div class="w-100"></div>
+		
+		            <div class="w-100"></div>
+		            <div class="col-md-6">
+						<div class="form-group">
+							<label for="streetaddress">Street Address</label>
+							<input type="text" class="form-control" placeholder="House number and street name">
+						</div>
+		            </div>
+		            <div class="col-md-6">
+		            	<div class="form-group">
+	                  <input type="text" class="form-control" placeholder="Appartment, suite, unit etc: (optional)">
+	                </div>
+		            </div>
+		            <div class="w-100"></div>
+		            <div class="col-md-6">
+		            	<div class="form-group">
+	                	<label for="towncity">Town / City</label>
+	                  <input type="text" class="form-control" placeholder="">
+	                </div>
+		            </div>
+		            <div class="col-md-6">
+		            	<div class="form-group">
+		            		<label for="postcodezip">Postcode / ZIP *</label>
+	                  <input type="text" class="form-control" placeholder="">
+	                </div>
+		            </div>
+                    <div class="col-md-12">
+						<div class="form-group">
+							<label for="streetaddress">Country</label>
+							<input type="text" class="form-control" placeholder="Country ...">
+						</div>
+		            </div>
+		            <div class="w-100"></div>
+		            <div class="col-md-6">
+	                <div class="form-group">
+	                	<label for="phone">Phone</label>
+	                  <input type="text" class="form-control" placeholder="">
+	                </div>
+	              </div>
+	              <div class="col-md-6">
+	                <div class="form-group">
+	                	<label for="emailaddress">Email Address</label>
+	                  <input type="text" class="form-control" value="customer@email.com" placeholder="" disabled>
+	                </div>
+                </div>
+                <div class="w-100"></div>
+                <div class="col-md-12 text-rigth">
+                    <p class="text-center"><a href="/save" class="btn btn-primary py-3 px-4">บันทึก</a></p>
+	
+                </div>
+              
+	            </div>
+	          </form><!-- END -->
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@endsection
