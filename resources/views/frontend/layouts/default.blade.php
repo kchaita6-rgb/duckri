@@ -3,6 +3,8 @@
 
 <head>
   <title>Duck-Riders - Design and Solution for machine</title>
+  <meta name="description" content="รับออกแบบและสร้างเครื่องจักรอัตโนมัติให้โรงงานอุตสาหกรรมต่างๆ ออกแบบระบบคอนโทรล ตู้คอนโทรล Wiring รับประกอบเครื่องจักรตามแบบ รับผลิตชิ้นส่วนเครื่องจักร ตามแบบ โดยเครื่องจักรที่เราออกแบบก็จะมีลักษณะรูปร่างการทำงานที่แตกต่าง การทำงานที่ต่างกันไป ตามแต่ลูกค้าจะต้องการ" />
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
@@ -130,6 +132,9 @@
 </head>
 
 <body class="goto-here">
+
+
+@include('frontend.layouts._global.navbar_top')
   @include('frontend.layouts._global.navbar')
 
   <!-- END nav -->

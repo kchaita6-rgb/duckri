@@ -1,0 +1,97 @@
+<style>
+
+@media (min-width:1200px) and (max-width:1399px){
+	.top-bar {
+    	font-size: .8em;
+	}
+}
+.top-bar {
+    width: 100vw;
+    position: relative;
+    margin-left: -50vw;
+    left: 50%;
+    background-color: #f9f9f9;
+    font-size: 0.875em;
+    line-height: 2.714em;
+    font-weight: 300;
+}
+.top-bar .col-full{ 
+	display: flex;
+    justify-content: center;
+    font-family: 'Prompt', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+
+	padding-left: 4.6875% !important;
+    padding-right: 4.6875% !important;
+}
+
+.top-bar .menu-top-bar-right {
+    justify-content: flex-end;
+}
+.f_logout{
+	color: #bb0f0f;
+}
+.facebook{
+	border-radius: 3px;
+    background: #015fc4;
+    padding: 3px 4px;
+    color: white;
+}
+</style>
+<div class="top-bar top-bar-v10">
+	<div class="col-full">
+		<div class="row" style="width: 100%;">
+			<div class="col-8 col-md-6 col-sm-6 col-xs-6">
+				<div style="display: inline-flex;">
+					<span style="font-size:15px;">ติดตามเราได้ที่ : </span>
+					<a title="facebook" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 10px;">
+						<!-- <i class="icon-facebook facebook"></i> -->
+						<img src="/frontend/img/facebook-icon.png" data-src="/frontend/img/facebook-icon.png" class="lazy loaded" data-was-processed="true">
+					</a>
+					<a title="Line" href="#" style="padding: 0px 6px 1px 10px;">
+						<img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"></a>
+				</div>
+			</div>
+			<div class="col-4 col-md-6 col-sm-6 col-xs-6">
+				<ul id="menu-top-bar-right" class="nav menu-top-bar-right">
+					<!-- <li class="hidden-sm-down menu-item animate-dropdown">
+						<a title="Track Your Order" href="https://santatechnology.com/track-your-order">
+							<i class="tm tm-order-tracking"></i>ติดตามสถานะสินค้าของคุณ</a>
+					</li> -->
+					<!-- <li class="menu-item menu-item-has-children animate-dropdown dropdown">
+						<a title="Language (TH)" data-toggle="dropdown" class="dropdown-toggle" href="#">
+							ภาษาไทย <span class="caret"></span>
+						</a>
+						<ul role="menu" class="dropdown-menu">
+							<li class="menu-item animate-dropdown">
+								<a title="TH" href="https://santatechnology.com/lg.php?lg=TH&amp;uri=https://santatechnology.com/">TH</a>
+							</li>
+							<li class="menu-item animate-dropdown">
+								<a title="EN" href="https://santatechnology.com/lg.php?lg=EN&amp;uri=https://santatechnology.com/">EN</a>
+							</li>
+						</ul>
+					</li> -->
+					@if(false == $isLogin)
+					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">เข้าสู่ระบบ</span></a></li>
+
+					<!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">
+						<a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
+					</li> -->
+					@else
+					<li class="menu-item"><a href="/logout"  class=" f_logout">
+						<!-- <span class="icon icon-user"></span> -->
+					 <span style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">ออกจากระบบ</span></a></li>
+
+					<!-- <li class="nav-item"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
+					<li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
+						<a href="/logout" class="btn btn-sm text-white bg-danger  mb-0 me-1 mt-2 mt-md-0" >Logout</a>
+					</li> -->
+					@endif
+
+					
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>

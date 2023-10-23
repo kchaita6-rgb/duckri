@@ -28,8 +28,8 @@
 
 	      <div class="collapse navbar-collapse" id="ftco-nav">
 	        <ul class="navbar-nav ml-auto">
-	          <li class="nav-item active"><a href="/home" class="nav-link">หน้าแรก</br>Home</a></li>
-			  <li class="nav-item"><a href="/products" class="nav-link">สินค้า</br>Products</a></li>
+	          <li class="nav-item {{ ($detailPage['pageName'] == 'home') ? 'active' : '' }}"><a href="/home" class="nav-link">หน้าแรก</br>Home</a></li>
+			  <li class="nav-item {{ ($detailPage['pageName'] == 'products') ? 'active' : '' }}"><a href="/products" class="nav-link">สินค้า</br>Products</a></li>
 	          <!-- <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" id="dropdown04" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">สินค้า</br>Products</a>
               <div class="dropdown-menu" aria-labelledby="dropdown04">
@@ -39,22 +39,22 @@
                 <a class="dropdown-item" href="/checkout">Sensor & Vision</a>
               </div>
             </li> -->
-			  <li class="nav-item"><a href="/solutions" class="nav-link">เครื่องจักร</br>Solutions</a></li>
-	          <li class="nav-item"><a href="/service" class="nav-link">บริการ</br>Service</a></li>
-			  <li class="nav-item"><a href="/about" class="nav-link">เกี่ยวกับเรา</br>About</a></li>
-	          <li class="nav-item"><a href="/blogs" class="nav-link">บทความ</br>Blog</a></li>
-	          <li class="nav-item"><a href="/contact" class="nav-link">ติดต่อเรา</br>Contact</a></li>
+			  <li class="nav-item {{ ($detailPage['pageName'] == 'solutions') ? 'active' : '' }}"><a href="/solutions" class="nav-link">เครื่องจักร</br>Solutions</a></li>
+	          <li class="nav-item {{ ($detailPage['pageName'] == 'service') ? 'active' : '' }}"><a href="/service" class="nav-link">บริการ</br>Service</a></li>
+			  <li class="nav-item {{ ($detailPage['pageName'] == 'about') ? 'active' : '' }}"><a href="/about" class="nav-link">เกี่ยวกับเรา</br>About</a></li>
+	          <li class="nav-item {{ ($detailPage['pageName'] == 'blogs' || $detailPage['pageName'] == 'blog') ? 'active' : '' }}"><a href="/blogs" class="nav-link">บทความ</br>Blog</a></li>
+	          <li class="nav-item {{ ($detailPage['pageName'] == 'contact') ? 'active' : '' }}"><a href="/contact" class="nav-link">ติดต่อเรา</br>Contact</a></li>
 	          <li class="nav-item cta cta-colored"><a href="/cart" class="nav-link py-3"><span class="icon-shopping_cart"></span>[0]</a></li>
 		
 			  @if(false == $isLogin)
-			  <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">
+			  <!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">
                   <a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
-              </li>
+              </li> -->
 			  @else
 			  <li class="nav-item"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
-			  <li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
+			  <!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
                   <a href="/logout" class="btn btn-sm text-white bg-danger  mb-0 me-1 mt-2 mt-md-0" >Logout</a>
-              </li>
+              </li> -->
 			  @endif
 	        </ul>
 	      </div>

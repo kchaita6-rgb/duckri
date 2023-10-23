@@ -215,12 +215,20 @@
 
 				<div class="col-md-12">
 
-<div class="search">
+<!-- <div class="search">
   <i class="fa fa-search"></i>
   <input type="text" class="form-control" placeholder="Search...">
   <button class="btn btn-primary" style="    height: 40px;">Search</button>
-</div>
+</div> -->
 
+<!-- <div class="sidebar-box"> -->
+                    <div action="#" class="search-form">
+                        <div class="form-group">
+                            <span class="icon ion-ios-search"></span>
+                            <input type="text" class="form-control" placeholder="Type a keyword and hit enter">
+                        </div>
+                    </div>
+                <!-- </div> -->
 </div>
 
 					<div class="col-sm-12 col-md-12 col-lg-12">

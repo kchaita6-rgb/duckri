@@ -156,6 +156,11 @@
 
 		<h4 class="pt-4">Upload หลักฐานการจ่ายเงิน</h4>
 		<div class="row p-3 bg-hl">
+			<div class="col-md-6 col-12 p-1">
+				<p class="m-0 f1_color">ชื่อ บัญชี xxxxxxxxxxxxxx </p>
+				<p  class="m-0 f1_color">เลขที่บัญชี  xxxxxxxxxxxxxx </p>
+				<p  class="f1_color">ธนาคาร  xxxxxxxxxxxxxx </p>
+			</div>
 			<input class="form-control" type="file" id="formFile">
 			<a href="/save" class="btn btn-primary btn-save mt-2">บันทึก</a>
 		</div>

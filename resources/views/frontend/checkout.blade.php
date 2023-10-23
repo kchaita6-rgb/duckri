@@ -1,134 +1,128 @@
-@extends('frontend.layouts.default') 
+@extends('frontend.layouts.default')
 @section('content')
 
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/images//bg_6.jpg');">
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center">
-          <div class="col-md-9 ftco-animate text-center">
-          	<p class="breadcrumbs"><span class="mr-2"><a href="#">สรุปรายการสั่งซื้อ</a></span></p>
-            <h1 class="mb-0 bread">Checkout</h1>
-          </div>
-        </div>
-      </div>
-    </div>
+	<div class="container">
+		<div class="row no-gutters slider-text align-items-center justify-content-center">
+			<div class="col-md-9 ftco-animate text-center">
+				<p class="breadcrumbs"><span class="mr-2"><a href="#">สรุปรายการสั่งซื้อ</a></span></p>
+				<h1 class="mb-0 bread">Checkout</h1>
+			</div>
+		</div>
+	</div>
+</div>
 
-    <section class="ftco-section pt-4">
-      <div class="container">
-        <div class="row justify-content-center">
-          <div class="col-xl-8 ftco-animate">
-						<form action="#" class="billing-form">
-							<h3 class="mb-4 billing-heading">Billing Details</h3>
-	          	<div class="row align-items-end">
-	          		<div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="firstname">Firt Name</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-	              </div>
-	              <div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="lastname">Last Name</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-                </div>
-                <div class="w-100"></div>
-		            <div class="col-md-12">
-						<div class="form-group">
-							<label for="streetaddress">Country</label>
-							<input type="text" class="form-control" placeholder="House number and street name">
+<section class="ftco-section pt-4">
+	<div class="container">
+		<div class="row justify-content-center">
+			<div class="col-xl-8 ftco-animate">
+				<form action="#" class="billing-form">
+					<h3 class="mb-4 billing-heading">Billing Details</h3>
+					<div class="row align-items-end">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="firstname">Firt Name/ชื่อ</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
 						</div>
-		            </div>
-		            <div class="w-100"></div>
-		            <div class="col-md-6">
-						<div class="form-group">
-							<label for="streetaddress">Street Address</label>
-							<input type="text" class="form-control" placeholder="House number and street name">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="lastname">Last Name / นามสกุล</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
 						</div>
-		            </div>
-		            <div class="col-md-6">
-		            	<div class="form-group">
-	                  <input type="text" class="form-control" placeholder="Appartment, suite, unit etc: (optional)">
-	                </div>
-		            </div>
-		            <div class="w-100"></div>
-		            <div class="col-md-6">
-		            	<div class="form-group">
-	                	<label for="towncity">Town / City</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-		            </div>
-		            <div class="col-md-6">
-		            	<div class="form-group">
-		            		<label for="postcodezip">Postcode / ZIP *</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-		            </div>
-		            <div class="w-100"></div>
-		            <div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="phone">Phone</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-	              </div>
-	              <div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="emailaddress">Email Address</label>
-	                  <input type="text" class="form-control" placeholder="">
-	                </div>
-                </div>
-                <div class="w-100"></div>
-                <div class="col-md-12">
-                	<div class="form-group mt-4">
-										<div class="radio">
-										  <label class="mr-3"><input type="radio" name="optradio"> Create an Account? </label>
-										  <label><input type="radio" name="optradio"> Ship to different address</label>
-										</div>
-									</div>
-                </div>
-	            </div>
-	          </form><!-- END -->
+						<div class="w-100"></div>
+						<div class="col-md-12">
+							<div class="form-group">
+								<label for="streetaddress">Street Address / ที่อยู่</label>
+								<input type="text" class="form-control" placeholder="House number and street name">
+							</div>
+						</div>
+						<div class="w-100"></div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="towncity">Town / City / อำเภอ</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group">
+								<label for="streetaddress">Country / ประเทศ</label>
+								<input type="text" class="form-control" placeholder="House number and street name">
+							</div>
+						</div>
+						<div class="w-100"></div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="phone">Phone / เบอร์</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label for="emailaddress">Email Address</label>
+								<input type="text" class="form-control" placeholder="">
+							</div>
+						</div>
+						<div class="w-100"></div>
+						<div class="col-md-12">
+							<div class="form-group mt-4">
+								<div class="radio">
+									<label class="mr-3"><input type="radio" name="optradio"> Create an Account / สร้างบัญชีใหม่ด้วยข้อมูลนี้ ? </label>
+									<label><input type="radio" name="optradio"> Ship to different address / ส่งด้วยที่อยู่ที่แตกต่างกัน</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</form><!-- END -->
 
 
 
-	          <div class="row mt-5 pt-3 d-flex">
-	          	<div class="col-md-6 d-flex">
-	          		<div class="cart-detail cart-total bg-light p-3 p-md-4">
-	          			<h3 class="billing-heading mb-4">Cart Total</h3>
-	          			<p class="d-flex">
-						  <span>Subtotal</span>
-							<span>240.00 บาท</span>
-						</p>
-						<p class="d-flex">
-							<span>Delivery</span>
-							<span>$0.00</span>
-						</p>
-						<!-- <p class="d-flex">
+				<div class="row mt-5 pt-3 d-flex">
+					<div class="col-md-6 d-flex">
+						<div class="cart-detail cart-total bg-light p-3 p-md-4">
+							<h3 class="billing-heading mb-4">Cart Total</h3>
+							<p class="d-flex">
+								<span>Subtotal</span>
+								<span>240.00 บาท</span>
+							</p>
+							<p class="d-flex">
+								<span>Delivery</span>
+								<span>$0.00</span>
+							</p>
+							<!-- <p class="d-flex">
 							<span>Discount</span>
 							<span>$3.00</span>
 						</p> -->
-						<hr>
-						<p class="d-flex">
-    						<span>Vat</span>
-    						<span>16.8 บาท</span>
-    					</p>
-						<hr>
-						<p class="d-flex total-price">
-							<span>Total</span>
-    						<span>256.80 บาท</span>
-						</p>
+							<hr>
+							<p class="d-flex">
+								<span>Vat</span>
+								<span>16.8 บาท</span>
+							</p>
+							<hr>
+							<p class="d-flex total-price">
+								<span>Total</span>
+								<span>256.80 บาท</span>
+							</p>
 						</div>
-	          	</div>
-	          	<div class="col-md-6">
-	          		<div class="cart-detail bg-light p-3 p-md-4">
-	          			<h3 class="billing-heading mb-4">Payment Method</h3>
-									<div class="form-group">
-										<div class="col-md-12">
-											<div class="radio">
-											   <label><input type="radio" name="optradio" class="mr-2"> Direct Bank Tranfer</label>
-											</div>
-										</div>
+					</div>
+					<div class="col-md-6">
+						<div class="cart-detail bg-light p-3 p-md-4">
+							<h3 class="billing-heading mb-4">Payment Method / โอนเงิน</h3>
+							<div class="form-group">
+								<div class="col-md-12">
+									<div class="radio">
+										<label><input type="radio" name="optradio" class="mr-2"> Direct Bank Tranfer</label>
 									</div>
-									<!-- <div class="form-group">
+								</div>
+							</div>
+							<!-- <div class="form-group">
 										<div class="col-md-12">
 											<div class="radio">
 											   <label><input type="radio" name="optradio" class="mr-2"> Check Payment</label>
@@ -142,21 +136,21 @@
 											</div>
 										</div>
 									</div> -->
-									<div class="form-group">
+							<!-- <div class="form-group">
 										<div class="col-md-12">
 											<div class="checkbox">
 											   <label><input type="checkbox" value="" class="mr-2"> I have read and accept the terms and conditions</label>
 											</div>
 										</div>
-									</div>
-									<p><a href="/order_detail"class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p>
-								</div>
-	          	</div>
-	          </div>
-          </div> <!-- .col-md-8 -->
-        </div>
-      </div>
-    </section> <!-- .section -->
+									</div> -->
+							<p><a href="/order_detail" class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p>
+						</div>
+					</div>
+				</div>
+			</div> <!-- .col-md-8 -->
+		</div>
+	</div>
+</section> <!-- .section -->
 
 
 @endsection

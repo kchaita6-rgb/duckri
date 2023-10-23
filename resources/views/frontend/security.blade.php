@@ -21,15 +21,17 @@
         padding: 0.5rem;
     }
 
-.profile-btn-active {
-    background-color: #FF9500;
-}
-.profile-btn{
-    background-color: #999999;
-}
-.profile-btn-font{
-    font-size: 13px;
-}
+    .profile-btn-active {
+        background-color: #FF9500;
+    }
+
+    .profile-btn {
+        background-color: #999999;
+    }
+
+    .profile-btn-font {
+        font-size: 13px;
+    }
 </style>
 
 <!-- CSS Just for demo purpose, don't include it in your project -->
@@ -56,40 +58,46 @@
 
 
         <div class="row p-3">
-                <div class="col-sm-4 text-center profile-btn p-2">
-                    <a href="/profile"><p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p></a>
-                </div>
-                <div class="col-sm-4 text-center profile-btn-active  p-2">
-                    <a href="/security"><p class="m-0 text-white profile-btn-font">ความปลอดภัย</p></a>
-                </div>
-                <div class="col-sm-4 text-center profile-btn  p-2">
-                    <a href="/purchase_history"><p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p></a>
-                </div>
+            <div class="col-sm-4 text-center profile-btn p-2">
+                <a href="/profile">
+                    <p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p>
+                </a>
+            </div>
+            <div class="col-sm-4 text-center profile-btn-active  p-2">
+                <a href="/security">
+                    <p class="m-0 text-white profile-btn-font">ความปลอดภัย</p>
+                </a>
+            </div>
+            <div class="col-sm-4 text-center profile-btn  p-2">
+                <a href="/purchase_history">
+                    <p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p>
+                </a>
+            </div>
             <div class="col-sm-12 p-3">
                 <div class=" card row p-3">
-                <form action="#" class="biling-form">
-							<h3 class="mb-4 billing-heading">รหัสความปลอดภัย</h3>
-	          	<div class="row align-items-end">
-	          		<div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="firstname">Password</label>
-	                  <input type="password" class="form-control" placeholder="">
-	                </div>
-	              </div>
-	              <div class="col-md-6">
-	                <div class="form-group">
-	                	<label for="lastname">Confirm Password</label>
-	                  <input type="password" class="form-control" placeholder="">
-	                </div>
-                </div>
-                <div class="w-100"></div>
-                <div class="col-md-12 text-rigth">
-                    <p class="text-center"><a href="/save" class="btn btn-primary py-3 px-4">บันทึก</a></p>
-	
-                </div>
-              
-	            </div>
-	          </form><!-- END -->
+                    <form action="#" class="biling-form">
+                        <h3 class="mb-4 billing-heading">รหัสความปลอดภัย</h3>
+                        <div class="row align-items-end">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="firstname">New Password / รหัสผ่านใหม่</label>
+                                    <input type="password" class="form-control" placeholder="">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="lastname">New Confirm Password  / ยืนยันรหัสผ่านใหม่</label>
+                                    <input type="password" class="form-control" placeholder="">
+                                </div>
+                            </div>
+                            <div class="w-100"></div>
+                            <div class="col-md-12 text-rigth">
+                                <p class="text-center"><a href="/save" class="btn btn-primary py-3 px-4">บันทึก</a></p>
+
+                            </div>
+
+                        </div>
+                    </form><!-- END -->
                 </div>
 
             </div>
