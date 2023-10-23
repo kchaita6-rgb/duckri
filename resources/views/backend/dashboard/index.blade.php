@@ -2,6 +2,7 @@
 @extends('backend.layouts.dashboard') 
 @section('content')
 
+@include('backend.layouts._global.css_table')
 <!-- Content Header (Page header) -->
 <div class="content-header">
   <div class="container-fluid">
@@ -141,14 +142,15 @@
               </a>
             </div>
           </div>
-          <div class="card-body table-responsive p-0">
-            <table class="table table-striped table-valign-middle">
+          <div class="card-body table-responsive p-2">
+            <table class="table table-striped table-valign-middle" id="tablejs_link">
               <thead>
               <tr>
                 <th>สินค้า</th>
                 <th>รหัส</th>
                 <th>ราคา/บาท</th>
                 <th>ยอดขาย</th>
+                <th>ประเภท</th>
                 <th>เพิ่มเติม</th>
               </tr>
               </thead>
@@ -161,6 +163,9 @@
                 <td>180</td>
                 <td>                  
                   560 ชิ้น
+                </td>
+                <td>                  
+                  เครื่องมือและอุปกรณ์ในโรงงาน
                 </td>
                 <td>
                   <a href="/backend/viewproduct/1" class="text-muted">
@@ -177,6 +182,9 @@
                 <td>                  
                   230 ชิ้น
                 </td>
+                <td>                  
+                  เครื่องมือและอุปกรณ์ในโรงงาน 
+                </td>
                 <td>
                   <a href="/backend/viewproduct/2" class="text-muted">
                     <i class="fas fa-search"></i>
@@ -191,6 +199,9 @@
                 <td>540</td>
                 <td>                 
                   120 ชิ้น
+                </td>
+                <td>                  
+                  ระบบเครื่องจักร 
                 </td>
                 <td>
                   <a href="/backend/viewproduct/2" class="text-muted">
@@ -335,6 +346,7 @@
 
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
+@include('backend.layouts._global.js_table')
 
 <script>
 $(function () {
@@ -479,6 +491,12 @@ $(function () {
       }
     }
   })
+
+  $("#tablejs_link").DataTable({
+    "responsive": true, "lengthChange": false, "autoWidth": false,
+    "buttons": ["copy", "excel", "colvis"]
+  }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
+  
 })
 </script>
 

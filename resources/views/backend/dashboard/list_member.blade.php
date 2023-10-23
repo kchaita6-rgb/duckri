@@ -27,21 +27,22 @@
   <div class="container-fluid">
     <div class="row">
       <div class="col-md-12">
-        @if("" != session()->get('red_status'))
-        <div class="alert alert-success alert-dismissable" role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-            <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
-            <p class="mb-0">{!! session()->get('red_status') !!}</p>
-        </div>
-        @enderror    
+          
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">รายชื่อลูกค้าทั้งหมด</h3>
           </div>
           <!-- /.card-header -->
           <div class="card-body">
+            @if("" != session()->get('red_status'))
+            <div class="alert alert-success alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+                <p class="mb-0">{!! session()->get('red_status') !!}</p>
+            </div>
+            @enderror 
             <div class="row">
               <div class="form-group">
                 <label for="exampleInputEmail1">เบอร์โทร</label>
@@ -95,9 +96,20 @@
                   </td>
                   <td><span class="badge bg-success"> ปกติ </span></td>
                   <td>
-                    <a href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                        <span class="sr-only">Toggle Dropdown</span>
+                      </button>
+                      <div class="dropdown-menu" role="menu">                                                
+                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>                                                
+                        <a class="dropdown-item" href="/backend/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                        <a class="dropdown-item" href="/backend/member_reset_password/{{ $i }}"><i class="fa-solid fa-unlock-keyhole"></i> Reset Password</a>
+                      </div>
+                    </div>
+                    
                     &nbsp;
-                    <a href="/backend/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    
                   </td>
                 </tr>             
                 @endfor

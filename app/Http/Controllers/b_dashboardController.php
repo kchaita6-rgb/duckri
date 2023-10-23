@@ -70,11 +70,32 @@ class b_dashboardController extends BaseController
         $data['user_id'] = $request->id;
         return view('backend/dashboard/member_edit')->with($data);
     }
+    public function member_reset_password(Request $request)
+    {
+        $data['user_id'] = $request->id;
+        return view('backend/dashboard/member_reset_password')->with($data);
+    }
+    public function member_address(Request $request)
+    {
+        $data['user_id'] = $request->id;
+        return view('backend/dashboard/member_address')->with($data);
+    }
     public function member_update(Request $request)
     {
         
         return redirect('/backend/member')->with("red_status","บันทึกข้อมูลเรียบร้อย");
     }
+    public function member_add_address(Request $request)
+    {
+        
+        return redirect('/backend/member_edit/1')->with("red_status","บันทึกข้อมูลเรียบร้อย");
+    }
+    public function member_update_password(Request $request)
+    {
+        
+        return redirect('/backend/member')->with("red_status","Reset Password เรียบร้อย");
+    }
+    
 }
 
 

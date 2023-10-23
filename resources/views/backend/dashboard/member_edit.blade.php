@@ -35,6 +35,15 @@
           <form action="/backend/member_update" method="post">
             @csrf
             <div class="card-body">
+              @if("" != session()->get('red_status'))
+              <div class="alert alert-success alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+                  <p class="mb-0">{!! session()->get('red_status') !!}</p>
+              </div>
+              @enderror  
               <div class="form-group">
                 <label for="exampleInputEmail1">Email address</label>
                 <input type="email" class="form-control" value="example@gmail.com" readonly placeholder="Enter email">
@@ -59,28 +68,46 @@
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">นามสกุล</label>
                 <input type="text" class="form-control" value="มากมี" placeholder="กรุณาใส่นามสกุล">
-              </div>    
-              <div class="form-group">
-                <label for="exampleInputEmail1">ที่อยู่ 1 <code>(บ้านเลขที่/ซอย/ถนน/ตำบล)</code></label>
-                <input type="text" class="form-control" value="57 2 ตำบล บางแก้ว" placeholder="กรุณาใส่นามสกุล">
-              </div>      
-              <div class="form-group">
-                <label for="exampleInputEmail1">ที่อยู่ 2 <code>(อำเภอ/จังหวัด)</code></label>
-                <input type="text" class="form-control" value="อำเภอบางพลี สมุทรปราการ" placeholder="กรุณาใส่นามสกุล">
-              </div>      
-              <div class="form-group">
-                <label for="exampleInputEmail1">รหัสไปรษณีย์ <code>*(0-5)</code></label>
-                <input type="text" class="form-control" value="10540" id="postcode" placeholder="กรุณาใส่นามสกุล">
-              </div>     
+              </div>   
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">Level <code>(*1-3)</code> </label>
                 <select class="custom-select rounded-0">
-                  <option selected>0</option>
-                  <option>1</option>
+                  <option selected>1</option>
                   <option>2</option>
                   <option>3</option>
                 </select>
-              </div> 
+              </div>  
+              <hr>
+              <a href="/backend/member_address/1" ><i class="fa-solid fa-plus-minus"></i> เพิ่มที่อยู่ใหม่</a>
+              <br><br>
+              <table>
+                <tr>
+                  <td>
+                    <div class="pr-3">
+                      <div class="callout callout-info highlight">
+                        <h5>ที่อยู่ บ้าน</h5>
+                        <p>57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</p>
+                      </div>
+                    </div>  
+                  </td>
+                  <td>
+                    <a href="javascript:void(null)" onclick="confirm('ต้องการจะลบใช่หรือไม่?')" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a> 
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="pr-3">
+                      <div class="callout callout-info highlight">
+                        <h5>ที่อยู่ ที่ทำงาน</h5>
+                        <p>518/1 ถนนสุขุมวิท ตำบลปากน้ำ อ.เมืองสมุทรปราการ 10280</p>
+                      </div>
+                    </div>  
+                  </td>
+                  <td>
+                    <a href="javascript:void(null)" onclick="confirm('ต้องการจะลบใช่หรือไม่?')" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a> 
+                  </td>
+                </tr>
+              </table>                                      
               <!-- radio -->
               <div class="form-group">
                 <label for="exampleInputEmail1">สถานะ</label>
@@ -116,6 +143,9 @@
 .input-error{
   outline: 1px solid red;
 }
+.highlight:hover {
+  color: #2c1ac7b7;
+} 
 </style>
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>

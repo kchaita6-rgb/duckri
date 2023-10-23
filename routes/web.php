@@ -69,7 +69,11 @@ Route::get('/backend-logout','b_dashboardController@logout');
 Route::get('/backend/dashboard','b_dashboardController@index');
 Route::get('/backend/member','b_dashboardController@list_member');
 Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');
+Route::get('/backend/member_reset_password/{id}','b_dashboardController@member_reset_password');
+Route::get('/backend/member_address/{id}','b_dashboardController@member_address');
 Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
+Route::match(['get','post'], '/backend/member_add_address','b_dashboardController@member_add_address');
+Route::match(['get','post'], '/backend/member_update_password','b_dashboardController@member_update_password');
 
 /* product */
 Route::get('/backend/listproduct','b_goodsController@listproduct');

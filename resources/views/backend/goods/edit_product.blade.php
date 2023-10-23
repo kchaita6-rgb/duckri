@@ -118,9 +118,14 @@
                 <input type="text" class="form-control" value="{{ $model }}" placeholder="กรุณาใส่ชื่อ model">
               </div>
               <div class="form-group col-9">
-                <label>ราคา <code>(*บาท)</code></label>
+                <label>ราคาก่อนลด <code>(*บาท)</code></label>
+                <input type="text" class="form-control" value="240" placeholder="กรุณาใส่ราคาสินค้านี้">
+              </div>
+              <div class="form-group col-9">
+                <label>ราคาหลังลด <code>(*บาท)</code></label>
                 <input type="text" class="form-control" value="180" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
+              
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>
                 <input type="text" class="form-control" value="" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">

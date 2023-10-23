@@ -79,7 +79,7 @@
           </div>
           <div class="bg-gray py-2 px-3 mt-4">
             <h2 class="mb-0">
-              180.00 บาท
+              <s class=""><small>240.00</small></s> <span class="">180.00 บาท</span>
             </h2>
             <h4 class="mt-0">
               <small>รวม Tax: {{ 180 * 1.07 }} </small>
