@@ -51,7 +51,7 @@
                   <a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
               </li> -->
 			  @else
-			  <li class="nav-item"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
+			  <li class="nav-item" style="    background: #fee3cd;"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
 			  <!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
                   <a href="/logout" class="btn btn-sm text-white bg-danger  mb-0 me-1 mt-2 mt-md-0" >Logout</a>
               </li> -->

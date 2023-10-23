@@ -42,7 +42,7 @@
 <div class="top-bar top-bar-v10">
 	<div class="col-full">
 		<div class="row" style="width: 100%;">
-			<div class="col-8 col-md-6 col-sm-6 col-xs-6">
+			<div class="col-7 col-md-6 col-sm-6 col-xs-6">
 				<div style="display: inline-flex;">
 					<span style="font-size:15px;">ติดตามเราได้ที่ : </span>
 					<a title="facebook" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 10px;">
@@ -53,7 +53,7 @@
 						<img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"></a>
 				</div>
 			</div>
-			<div class="col-4 col-md-6 col-sm-6 col-xs-6">
+			<div class="col-5 col-md-6 col-sm-6 col-xs-6">
 				<ul id="menu-top-bar-right" class="nav menu-top-bar-right">
 					<!-- <li class="hidden-sm-down menu-item animate-dropdown">
 						<a title="Track Your Order" href="https://santatechnology.com/track-your-order">
