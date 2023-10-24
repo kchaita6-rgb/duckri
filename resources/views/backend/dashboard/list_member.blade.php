@@ -154,10 +154,13 @@
                 <dt class="col-sm-4">ชื่อ-นามสกุล</dt>
                 <dd class="col-sm-8">นายสมหมาย มากมี</dd>
                 
-                <dt class="col-sm-4">ที่อยู่</dt>
+                <dt class="col-sm-4">ที่อยู่ 1 ที่บ้าน</dt>
                 <dd class="col-sm-8">57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</dd>
                 <dd class="col-sm-8 offset-sm-4">Machine Maker ,CNC ,Automation Machine ,
                   PLC Programing ,IOT ,Smart Factory ,other</dd>
+
+                <dt class="col-sm-4">ที่อยู่ 2 ที่ทำงาน</dt>
+                <dd class="col-sm-8">518/1 ถนนสุขุมวิท ตำบลปากน้ำ อ.เมืองสมุทรปราการ 10280</dd>                
                 
                 <dt class="col-sm-4">เบอร์โทร</dt>
                 <dd class="col-sm-8">02 103 4404</dd>

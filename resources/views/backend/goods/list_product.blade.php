@@ -45,23 +45,18 @@
             <div class="row">
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">ประเภทสินค้า </label>
-                <select class="custom-select rounded-0">
-                  <option>ระบบอัตโนมัติ</option>
-                  <option>ระบบเครื่องจักร</option>
-                  <option>เครื่องมือและอุปกรณ์ในโรงงาน</option>
-                  <option>Sensor & Vision</option>
-                  <option>เครื่องมือเครื่องจักร machining tools</option>
+                <select class="custom-select rounded-0" id="type" onchange="getCategory()">
+                  @foreach($type as $key => $item)
+                  <option value="{{ $key }}">{{ $item }}</option>
+                  @endforeach 
                 </select>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">หมวดหมู่ </label>
-                <select class="custom-select rounded-0">
-                  <option>Circuit breaker</option>
-                  <option>Switch/Lamp</option>
-                  <option>Electronice</option>
-                  <option>Sensor & Vision</option>
-                  <option>Relay</option>
-                  <option>อื่นๆ</option>
+                <select class="custom-select rounded-0" id="category">
+                  @foreach($category as $key => $item)
+                  <option value="{{ $key }}">{{ $item }}</option>
+                  @endforeach 
                 </select>
               </div>
               <div class="form-group col-4">
@@ -183,6 +178,59 @@
 @include('backend.layouts._global.js_table')
 
 <script>
+  function getCategory() {
+    var myType = document.getElementById("type").value;  
+    
+    /* Remove all options from the select list */
+    $('#category').empty();
+
+    /* Insert the new ones from the array above */
+    if(myType == 1) {
+      $("#category").html(""
+      + "<option>HMI</option>"
+      + "<option>PLC</option>"
+      + "<option>Collaborative Robots</option>"
+      + "<option>IOT</option>"
+      + "<option>Servo / Stepping /Invertor</option>"
+      + "<option>Mobile Robots</option>"
+      + "<option>Cable</option>"
+      );
+    }else if(myType == 2){
+      $("#category").html(""
+      + "<option>นิวเมติกส์ pneumatic</option>"
+      + "<option>เครื่องมือเสริม CNC</option>"
+      + "<option>เครื่องลับ tools</option>"
+      + "<option>อุปกรณ์การวัด</option>"
+      + "<option>เครื่องมือเครื่องจักร machining tools</option>"
+      );
+    }
+    else if(myType == 3){
+      $("#category").html(""
+      + "<option>Circuit breaker</option>"
+      + "<option>Switch/Lamp</option>"
+      + "<option>Electronice</option>"
+      + "<option>Power Supply</option>"
+      + "<option>Relay</option>"
+      + "<option>อื่นๆ</option>"
+      );
+    }
+    else if(myType == 4){
+      $("#category").html(""
+      + "<option>Photo Sensor</option>"
+      + "<option>Proximity</option>"
+      + "<option>Limit switch</option>"
+      + "<option>Sefety Sensor</option>"
+      + "<option>Noise filter</option>"
+      + "<option>Temp sensor</option>"
+      + "<option>Flow sensor</option>"
+      );
+    }else{
+      $("#category").html(""
+      + "<option>All</option>"
+      );
+    }
+  }
+
   $( document ).ready(function() {
     
     $("#tablejs_link").DataTable({

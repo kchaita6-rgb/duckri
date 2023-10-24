@@ -42,8 +42,9 @@
           {!! session()->get('red_fail') !!}
         </div>
         @enderror  
-        <!-- Small boxes (Stat box) -->
+        <!-- Small boxes (Stat box) -->       
         <div class="row">
+        
           <div class="col-lg-3 col-6">
             <!-- small box -->
             <div class="small-box bg-info">
@@ -56,7 +57,7 @@
                 {{-- <i class="ion ion-bag"></i> --}}
                 <i class="fa-brands fa-shopify"></i>
               </div>              
-              <a href="javascript: void(0)" class="small-box-footer">&nbsp;</a>
+              <a href="javascript: void(0)" class="small-box-footer">รอตรวจสอบการชำระเงิน</a>
             </div>
             
           </div>
@@ -67,13 +68,29 @@
               <div class="inner">
                 <h3>1</h3>
 
-                <p>รอตรวจสอบการเงิน</p>
+                <p>ชำระเงินเสร็จสิ้น</p>
               </div>
               <div class="icon">
                 {{-- <i class="ion ion-person"></i> --}}
                 <i class="fa-solid fa-money-check-dollar"></i>
               </div>
-              <a href="javascript: void(0)" class="small-box-footer">&nbsp;</a>
+              <a href="javascript: void(0)" class="small-box-footer">กำลังเตรียมสินค้า</a>
+            </div>
+          </div>
+          <!-- ./col -->
+          <div class="col-lg-3 col-6">
+            <!-- small box -->
+            <div class="small-box bg-primary">
+              <div class="inner">
+                <h3>1</h3>
+
+                <p>เตรียมสินค้าเสร็จสิ้น</p>
+              </div>
+              <div class="icon">
+                {{-- <i class="ion ion-person"></i> --}}
+                <i class="fa-solid fa-dolly"></i>
+              </div>
+              <a href="javascript: void(0)" class="small-box-footer">กำลังเตรียมจัดส่ง</a>
             </div>
           </div>
           <!-- ./col -->
@@ -89,26 +106,11 @@
                 {{-- <i class="ion ion-stats-bars"></i> --}}
                 <i class="fa-solid fa-truck-fast"></i>
               </div>
-              <a href="javascript: void(0)" class="small-box-footer">&nbsp;</a>
+              <a href="javascript: void(0)" class="small-box-footer">ออเดอร์สมบูรณ์</a>
             </div>
           </div>
-          <!-- ./col -->          
-          <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-danger">
-              <div class="inner">
-                <h3>2</h3>
-
-                <p>ยกเลิก/หมดอายุ</p>
-              </div>
-              <div class="icon">
-                {{-- <i class="ion ion-pie-graph"></i> --}}
-                <i class="fa-solid fa-trash-can"></i>
-              </div>              
-              <a href="javascript: void(0)" class="small-box-footer">&nbsp;</a>
-            </div>
-          </div>
-          <!-- ./col -->
+          <!-- ./col -->                    
+        
         </div>
         <!-- /.row -->
         
@@ -140,15 +142,19 @@
                 <div class="form-group">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">ตรวจสอบการเงิน</label>
+                    <label class="form-check-label">ออเดอร์ใหม่</label>
                   </div>
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked> 
-                    <label class="form-check-label">รอดำเนินการ</label>
+                    <label class="form-check-label">ชำระเงินเสร็จสิ้น</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" checked> 
+                    <label class="form-check-label">เตรียมสินค้าเสร็จสิ้น</label>
                   </div>
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">เสร็จสิ้น</label>
+                    <label class="form-check-label">เสร็จสิ้น/จัดส่งแล้ว</label>
                   </div>
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" checked>
@@ -183,7 +189,7 @@
                   <td>นายเขมินทร์ จอมขวัญ</td>
                   <td class="text-primary">{{ number_format(1500, 2) }}</td>
                                    
-                  <td><span class="badge bg-warning"> ตรวจสอบการเงิน </span></td>
+                  <td><span class="badge bg-warning"> ชำระเงินเสร็จสิ้น </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
@@ -206,7 +212,7 @@
                   <td>นางสาวญาณิดา ณัชชนม์</td>
                   <td class="text-primary">{{ number_format(750, 2) }}</td>
                                   
-                  <td><span class="badge bg-primary"> ออเดอร์ใหม่ </span></td>
+                  <td><span class="badge bg-info"> ออเดอร์ใหม่ </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
@@ -217,7 +223,7 @@
                   <td>นายอนันยช ไววิทย์</td>
                   <td class="text-primary">{{ number_format(25000, 2) }}</td>
                                   
-                  <td><span class="badge bg-primary"> ออเดอร์ใหม่ </span></td>
+                  <td><span class="badge bg-info"> ออเดอร์ใหม่ </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
@@ -228,7 +234,7 @@
                   <td>นางสาวฝนทิพย์ พนิตอนงค์</td>
                   <td class="text-primary">{{ number_format(200, 2) }}</td>
                                   
-                  <td><span class="badge bg-danger"> ยกเลิก </span></td>
+                  <td><span class="badge bg-primary"> เตรียมสินค้าเสร็จสิ้น </span></td>
                   <td>2023-10-08 17:30</td>
                   <td>
                     <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     

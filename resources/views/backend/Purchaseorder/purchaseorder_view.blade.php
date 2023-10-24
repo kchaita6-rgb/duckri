@@ -174,7 +174,8 @@
                   <label for="exampleSelectRounded0">สถานะออเดอร์</label>
                   <select class="custom-select rounded-0">                    
                     <option><i class="fa-solid fa-cart-shopping"></i> ออเดอร์ใหม่</option>
-                    <option>รอการชำระเงิน</option>
+                    <option>ชำระเงินเสร็จสิ้น</option>
+                    <option>เตรียมสินค้าเสร็จสิ้น</option>
                     <option selected>เสร็จสิ้น/จัดส่งแล้ว</option>
                     <option>ยกเลิก/หมดอายุ</option>                    
                   </select>

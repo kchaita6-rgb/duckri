@@ -22,7 +22,19 @@ class b_goodsController extends BaseController
 
     public function listproduct(Request $request)
     {
-        return view('backend/goods/list_product');
+
+        $data['type'] = ['All',        
+        'Automation system',
+        'Machine system',
+        'Maintenance tools',
+        'Sensor & Vision'];
+
+
+
+        $data['category'] = ['All'];
+
+
+        return view('backend/goods/list_product')->with($data);
     }
     public function newproduct(Request $request)
     {
