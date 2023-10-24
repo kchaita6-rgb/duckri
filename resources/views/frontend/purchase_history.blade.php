@@ -118,7 +118,7 @@
                                                     <span class="badge text-success bg-light-success">Paid</span>
                                                 </td> -->
                                                 <td>
-                                                    $120.00
+                                                    120.00
                                                 </td>
 
                                                 <td>

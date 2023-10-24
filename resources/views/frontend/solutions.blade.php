@@ -21,7 +21,7 @@
 				<div class="text py-3 py-md-5">
 					<h2 class="mb-4">Auto Brazing</h2>
 					<p>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้</p>
-					<p><a href="#" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<p><a onclick="setFrom('Auto Brazing')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
 		</div>
@@ -34,7 +34,7 @@
 				<div class="text text-2 py-md-5">
 					<h2 class="mb-4">MINI MODULE SYSTEM TRAINING KIT</h2>
 					<p>ชุดฝึกจำลองการผลิตอัตโนมัติในอุตสาหกรรม ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer และอื่นๆ</p>
-					<p><a href="#" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<p><a onclick="setFrom('MINI MODULE SYSTEM TRAINING KIT')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
 		</div>
@@ -50,7 +50,7 @@
 				<div class="text py-3 py-md-5">
 					<h2 class="mb-4">SMART MODULE SYSTEM TRAINING KIT</h2>
 					<p>ชุดจำลองการผลิตอัตโนมัติและการควบคุมทางไกล ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer ที่สามรถควบคุมระยะไกล และอื่นๆ</p>
-					<p><a href="#" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<p><a onclick="setFrom('SMART MODULE SYSTEM TRAINING KIT')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
 		</div>
@@ -63,7 +63,7 @@
 				<div class="text text-2 py-md-5">
 					<h2 class="mb-4">Robot/cobot stand</h2>
 					<p>Robot Stand Cobot Stand is easy to use, can be used in a variety of ways, can be adjusted up and down, can move around, heavy and stable, smooth wheels, easy to move, complete set, ready to use, good price. โรบอทสแตน โคบอทสแตน ใช้งานง่าย ใช้งานได้หลากหลาย ปรับขึ้นลง ขยับได้รอบ หนักมั่นคง ล้อลื่น เคลื่อนย้ายง่าย ครบชุด พร้อมใช้งาน</p>
-					<p><a href="#" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<p><a onclick="setFrom('Robot/cobot stand')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
 		</div>
@@ -77,15 +77,15 @@
 			</div>
 			<div class="col-md-6  ftco-animate">
 				<div class="text py-3 py-md-5">
-					<h2 class="mb-4">auto brazzing 3 way</h2>
+					<h2 class="mb-4">Auto brazzing 3 way</h2>
 					<p>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI ที่สามารถเชื่อมพร้อมกัน3ช่องทาง</p>
-					<p><a href="#" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<p><a onclick="setFrom('Auto brazzing 3 way')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
 		</div>
 	</div>
 </section>
-<div class="container">
+<div class="container" id="section_from">
 	<div class="comment-form-wrap pt-5">
 
 		<form action="#" class="p-5 bg-light">
@@ -100,7 +100,7 @@
 			</div>
 			<div class="form-group">
 				<label for="website">สินค้า</label>
-				<input type="url" class="form-control" id="website">
+				<input type="url" class="form-control" id="product">
 			</div>
 
 			<div class="form-group">
@@ -114,4 +114,10 @@
 		</form>
 	</div>
 </div>
+<script>
+	function setFrom(name){
+		document.getElementById("product").value = name;
+	}
+	
+</script>
 @endsection

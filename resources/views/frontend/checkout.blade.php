@@ -94,7 +94,7 @@
 							</p>
 							<p class="d-flex">
 								<span>Delivery</span>
-								<span>$0.00</span>
+								<span>0.00</span>
 							</p>
 							<!-- <p class="d-flex">
 							<span>Discount</span>

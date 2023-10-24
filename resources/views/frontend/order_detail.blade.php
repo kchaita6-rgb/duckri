@@ -21,7 +21,7 @@
 #progressbar li {
     list-style-type: none;
     font-size: 13px;
-    width: 25%;
+    width: 33.33%;
     float: left;
     position: relative;
     font-weight: 400;
@@ -166,7 +166,7 @@
 		</div>
 
 		
-		<h4 class="pt-4">Shipping Address</h4>
+		<h4 class="pt-4">Shipping Address / ที่อยู่การจัดส่ง</h4>
 		<div class="row p-3 bg-hl">
 
                   <div class="col-md-6 col-12">
@@ -198,42 +198,42 @@
                 </div>
 
 
-		<h4 class="pt-4">Shipping Status : <span>Order Shipped</span></h4>
+		<h4 class="pt-4">Shipping Status / สถานะสินค้า <span></span></h4>
         <div class="row d-flex justify-content-center bg-hl">
             <div class="col-12">
             <ul id="progressbar" class="text-center">
                 <li class="active step0"></li>
                 <li class="active step0"></li>
-                <li class="active step0"></li>
-                <li class="step0"></li>
+                <li class=" step0"></li>
+                <!-- <li class="step0"></li> -->
             </ul>
             </div>
 			<div class="col-12">
 			<div class="row justify-content-between top px-1">
-				<div class="col-3  col-md-3 ftco-animate text-center">
+				<div class="col-4  col-md-4 ftco-animate text-center">
 					<img class="icon m-0" src="/frontend/img/step1.png">
 					<div class="d-flex flex-column">
-						<p class="font-weight-bold">Order<br>Confirmed</p>
+						<p class="font-weight-bold">Order Confirmed<br>ชำระเงินเสร็จสิ้น</p>
 					</div>
 				</div>
-				<div class="col-3  col-md-3 ftco-animate text-center">
+				<div class="col-4  col-md-4 ftco-animate text-center">
 				<img class="icon  m-0" src="/frontend/img/step2.png">
 					<div class="d-flex flex-column">
-						<p class="font-weight-bold">Order<br>Processed</p>
+						<p class="font-weight-bold">Order Processed<br>เตรียมสินค้าเสร็จสิ้น</p>
 					</div>
 				</div>
-				<div class=" col-3 col-md-3 ftco-animate text-center">
+				<div class=" col-4 col-md-4 ftco-animate text-center">
 				<img class="icon  m-0" src="/frontend/img/step3.png">
 					<div class="d-flex flex-column">
-						<p class="font-weight-bold">Order<br>Shipped</p>
+						<p class="font-weight-bold">Order Shipped<br>จัดส่งสินค้าแล้ว </p>
 					</div>
 				</div>
-				<div class="col-3  col-md-3 ftco-animate text-center">
+				<!-- <div class="col-3  col-md-3 ftco-animate text-center">
 				<img class="icon  m-0" src="/frontend/img/step4.png">
 					<div class="d-flex flex-column">
 						<p class="font-weight-bold">Order<br>En Route</p>
 					</div>
-				</div>
+				</div> -->
 			</div>
 			</div>
         </div>
@@ -241,7 +241,7 @@
 		
 
 		
-		<h4 class="pt-4">Shipping Order</h4>
+		<h4 class="pt-4">Shipping Order / รายการสั่งซื้อ</h4>
 				<div class="row">
 
 

@@ -36,9 +36,10 @@
     <div class="container">
     <nav aria-label="breadcrumb">
 			<ol class="breadcrumb">
-				<li class="breadcrumb-item"><a href="#">หน้าแรก</a></li>
-				<li class="breadcrumb-item"><a href="#">ระบบอัตโนมัติ Automation system</a></li>
-				<li class="breadcrumb-item active" aria-current="page">Circuit breaker</li>
+				<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+				<li class="breadcrumb-item"><a href="/products">ระบบอัตโนมัติ Automation system</a></li>
+                <li class="breadcrumb-item"><a href="/products">Circuit breaker</a></li>
+				<!-- <li class="breadcrumb-item active" aria-current="page">Circuit breaker</li> -->
 			</ol>
 		</nav>
 
@@ -68,11 +69,10 @@
             </div>
             <div class="col-lg-6 product-details pl-md-5 ftco-animate">
                 <h3>ROBOT/COBOT STAND</h3>
-                <p class="price"><span>$120.00</span></p>
+                <p class="price"><span>120.00</span></p>
 
                 <p class="m-0">Brands : Flame Safeguard system</p>
                 <p class="m-0">ประเภท : เครื่องมือและอุปกรณ์ในโรงงาน</p>
-                <p class="m-0">Brands : Flame Safeguard system</p>
                 <p>หมวดหมู่ : Circuit breaker</p>
                 <!-- <div class="rating d-flex">
                     <p class="text-left">
