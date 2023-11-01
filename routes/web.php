@@ -127,7 +127,8 @@ Route::get('/backend/delete_article/{id}','b_systemSettingController@delete_arti
 Route::match(['get','post'], '/backend/article_upload_img','b_systemSettingController@article_upload_img');
 
 /* Mail */
-Route::get('/backend/send-mail','b_mailController@sendMail');
+Route::get('/backend/mail','b_mailController@index');
+Route::get('/backend/sendmail','b_mailController@sendMail');
 Route::resource('/backend/contacts','ContactController');
 
 /**

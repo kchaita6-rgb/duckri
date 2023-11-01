@@ -20,23 +20,27 @@ class b_mailController extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    public function index(Request $request) {
+        return view("backend/mail/mailtest");
+    }
     public function sendMail(Request $request) {
 
         $details = [
-            "title" => "Hi K'Addiydoeh",
-            'body' => "This is my body send from duckrider website"            
+            "title" => $request->title,
+            'body' => $request->body           
         ];
-        $subject = "Normal notice2";
-        $emailTo = "addiydoeh@gmail.com";
+        $subject = $request->subject;
+        $emailTo = $request->tomail;
         \Mail::to($emailTo)            
             ->send(new DuckMail($details, $subject));
         
         if (\Mail::failures()) {
-            return "Fail , Can't send Email";
+            return redirect('/backend/mail')->with("red_fail","Fail , ไม่สามารถส่ง Email");
         }
 
-        return "Email has been sent";
+        return redirect('/backend/mail')->with("red_status","ส่งอีเมลถึง ". $emailTo ." เรียบร้อย");
     }
+
 }
 
 

@@ -152,12 +152,14 @@
         <li class="nav-item 
           <?php if(strpos($_SERVER['REQUEST_URI'], "link_program")
           || strpos($_SERVER['REQUEST_URI'], "list_article")
+          || strpos($_SERVER['REQUEST_URI'], "mail")
           ) 
           { echo "menu-open";} ?>
           ">
           <a href="#" class="nav-link 
           <?php if(strpos($_SERVER['REQUEST_URI'], "link_program")
           || strpos($_SERVER['REQUEST_URI'], "article_manage")
+          || strpos($_SERVER['REQUEST_URI'], "mail")
           ) 
           { echo "active";} ?>
           ">
@@ -184,8 +186,8 @@
               </a>
             </li>   
             <li class="nav-item">
-              <a href="/backend/list_article" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "list_article")) { echo "active";} ?>">
+              <a href="/backend/mail" class="nav-link 
+              <?php if(strpos($_SERVER['REQUEST_URI'], "mail")) { echo "active";} ?>">
                 <i class="far fa-circle nav-icon"></i>
                 <p>E-mail</p>
               </a>

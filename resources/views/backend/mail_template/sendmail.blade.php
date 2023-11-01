@@ -8,6 +8,7 @@
 <body>
   <h1>{{ $details['title'] }}</h1>
   <p>{{ $details['body'] }}</p>
-  <p>Thank you & Best Regard</p>  
+  <p style="color: blue">Thank you & Best Regard</p>  
+  <p>Duckrider Services</p>
 </body>
 </html>
