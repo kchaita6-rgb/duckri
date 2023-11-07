@@ -23,7 +23,24 @@
   <link rel="stylesheet" href="/frontend/css/style.css">
   <link rel="stylesheet" href="/frontend/css/font-awesome-4.7.0/css/font-awesome.min.css">
   <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+
+  <!-- owlcarousel2 Stylesheets -->
+  <!-- <link href="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+<link href="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/assets/owl.theme.default.min.css" rel="stylesheet">
+<script src="https://owlcarousel2.github.io/OwlCarousel2/assets/vendors/jquery.min.js">
+</script>
+ <script src="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/owl.carousel.js">
+   </script> -->
+
+
+   <!-- <link href="/frontend/owl-carousel/owl.carousel.css" rel="stylesheet">
+    <link href="/frontend/owl-carousel/owl.theme.css" rel="stylesheet"> -->
+
+
   
+    <!-- Owl Stylesheets -->
+    <!-- <link rel="stylesheet" href="/frontend/assets/owlcarousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="/frontend/assets/owlcarousel/assets/owl.theme.default.min.css"> -->
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
@@ -309,6 +326,11 @@
   <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script> -->
   <!-- <script src="/frontend/js/google-map.js"></script> -->
   <script src="/frontend/js/main.js"></script>
+
+
+
+
+
   <script>
     // $('#forgetPasswordModal').modal('show');
   </script>

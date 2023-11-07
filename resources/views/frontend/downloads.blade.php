@@ -1,0 +1,116 @@
+@extends('frontend.layouts.default')
+@section('content')
+<style>
+    .product-image-thumbs {
+        -ms-flex-align: stretch;
+        align-items: stretch;
+        display: -ms-flexbox;
+        display: flex;
+        margin-top: 2rem;
+    }
+
+    .product-image-thumb {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .075);
+        border-radius: 0.25rem;
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        display: -ms-flexbox;
+        display: flex;
+        margin-right: 1rem;
+        max-width: 7rem;
+        padding: 0.5rem;
+    }
+
+    .profile-btn-active {
+        background-color: #FF9500;
+    }
+
+    .profile-btn {
+        background-color: #999999;
+    }
+
+    .profile-btn-font {
+        font-size: 13px;
+    }
+    .table-sm td, .table-sm th {
+    padding: 0.3rem !important;
+}
+
+</style>
+
+<!-- CSS Just for demo purpose, don't include it in your project -->
+<link href="assets/css/demo.css" rel="stylesheet" />
+<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center">
+            <div class="col-md-9 ftco-animate text-center">
+                <p class="breadcrumbs"><span class="mr-2">ความปลอดภัย</span> </p>
+                <h1 class="mb-0 bread">Security</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section pt-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+                <li class="breadcrumb-item active" aria-current="page">ความปลอดภัย</li>
+            </ol>
+        </nav>
+
+
+        <div class="row p-3">
+            <div class="col-sm-3 text-center profile-btn p-2">
+                <a href="/profile">
+                    <p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p>
+                </a>
+            </div>
+            <div class="col-sm-3 text-center profile-btn  p-2">
+                <a href="/security">
+                    <p class="m-0 text-white profile-btn-font">ความปลอดภัย</p>
+                </a>
+            </div>
+            <div class="col-sm-3 text-center profile-btn  p-2">
+                <a href="/purchase_history">
+                    <p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p>
+                </a>
+            </div>
+            <div class="col-sm-3 text-center profile-btn-active  p-2">
+                <a href="/downloads">
+                    <p class="m-0 text-white profile-btn-font">ดาว์โหลด / เอกสาร</p>
+                </a>
+            </div>
+            <div class="col-sm-12 p-3">
+                <div class=" card row p-3">
+                    <table class="table table-sm">
+                        <thead  class="thead-dark">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">รายการ</th>
+                                <th scope="col">Link</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">1</th>
+                                <td>คู่มือเอกสาร xxxxxxxx</td>
+                                <td><a href="www.google.com">Link</a></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">2</th>
+                                <td>คู่มือเอกสาร xxxxxxxx</td>
+                                <td><a href="www.google.com">Link</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@endsection

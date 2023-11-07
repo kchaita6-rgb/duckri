@@ -40,7 +40,8 @@ Route::get('/contact', 'fn_page_control@contact');
 Route::get('/cart', 'fn_page_control@cart');
 Route::get('/checkout', 'fn_page_control@checkout');
 Route::get('/about', 'fn_page_control@about');
-
+Route::get('/solution', 'fn_page_control@solution');
+Route::get('/downloads', 'fn_page_control@downloads');
 Route::get('/profile', 'fn_page_control@profile');
 Route::get('/security', 'fn_page_control@security');
 Route::get('/purchase_history', 'fn_page_control@purchase_history');

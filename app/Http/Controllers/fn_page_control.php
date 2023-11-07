@@ -23,6 +23,7 @@ class fn_page_control extends BaseController
             'product' => [ 'activeBanner' => false,'pageName'=> 'product',  'name_eng' => 'product',   'name_th' => 'สินค้า' , 'link' => '/product'],
             'products' => [ 'activeBanner' => false,'pageName'=> 'products',  'name_eng' => 'products',   'name_th' => 'สินค้า' , 'link' => '/products'],
             'solutions' => [ 'activeBanner' => false,'pageName'=> 'solutions',  'name_eng' => 'solutions',   'name_th' => 'เครื่องจักร' , 'link' => '/solutions'],
+            'solution' => [ 'activeBanner' => false,'pageName'=> 'solution',  'name_eng' => 'solution',   'name_th' => 'เครื่องจักร' , 'link' => '/solution'],
             'service' => [ 'activeBanner' => false,'pageName'=> 'service',  'name_eng' => 'service',   'name_th' => 'บริการ' , 'link' => '/service'],
             'blogs' => [ 'activeBanner' => false,'pageName'=> 'blogs',  'name_eng' => 'blogs',   'name_th' => 'บทความ' , 'link' => '/blogs'],
             'blog' => [ 'activeBanner' => false,'pageName'=> 'blog',  'name_eng' => 'blog',   'name_th' => 'บทความ' , 'link' => '/blog'],
@@ -32,6 +33,10 @@ class fn_page_control extends BaseController
             'order_detail' => [ 'activeBanner' => false,'pageName'=> 'order_detail',  'name_eng' => 'order_detail',   'name_th' => 'โปรไฟล์' , 'link' => '/order_detail'],   
             'purchase_history' => [ 'activeBanner' => false,'pageName'=> 'purchase_history',  'name_eng' => 'purchase_history',   'name_th' => 'ประวิคการสั่งซื้อ' , 'link' => '/purchase_history'],   
             'security' => [ 'activeBanner' => false,'pageName'=> 'security',  'name_eng' => 'security',   'name_th' => 'ความปลอดภัย' , 'link' => '/security'],   
+            'downloads' => [ 'activeBanner' => false,'pageName'=> 'downloads',  'name_eng' => 'downloads',   'name_th' => 'ดาว์โหลด / เอกสาร' , 'link' => '/downloads'],   
+
+
+            
 
             'cart' => [ 'activeBanner' => false,'pageName'=> 'cart',  'name_eng' => 'cart',   'name_th' => 'ตะกร้าสินค้า' , 'link' => '/cart'],   
             'checkout' => [ 'activeBanner' => false,'pageName'=> 'checkout',  'name_eng' => 'checkout',   'name_th' => 'ชำระเงืน' , 'link' => '/checkout'],   
@@ -54,6 +59,10 @@ class fn_page_control extends BaseController
         return self::getView($request, null);
     }
     public function products(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    public function solution(Request $request)
     {
         return self::getView($request, null);
     }
@@ -103,6 +112,10 @@ class fn_page_control extends BaseController
         return self::getView($request, null);
     }
     public function order_detail(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    public function downloads(Request $request)
     {
         return self::getView($request, null);
     }

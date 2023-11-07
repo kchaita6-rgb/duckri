@@ -154,9 +154,40 @@
             </div>
         </div>
 
+		<div class="row justify-content-center">
+    			<div class="col col-lg-5 col-md-6 mt-5 cart-wrap ftco-animate">
+    				<div class="cart-total mb-3">
+    					<h3>Cart Totals</h3>
+    					<p class="d-flex">
+    						<span>Subtotal</span>
+    						<span>240.00 บาท</span>
+    					</p>
+    					<!-- <p class="d-flex">
+    						<span>Delivery</span>
+    						<span>$0.00</span>
+    					</p> -->
+    					<!-- <p class="d-flex">
+    						<span>Discount</span>
+    						<span>$3.00</span>
+    					</p> -->
+    					<hr>
+						<p class="d-flex">
+    						<span>Vat</span>
+    						<span>16.8 บาท</span>
+    					</p>
+						<hr>
+    					<p class="d-flex total-price">
+    						<span>Total</span>
+    						<span>256.80 บาท</span>
+    					</p>
+    				</div>
+    			</div>
+    		</div>
+
 		<h4 class="pt-4">Upload หลักฐานการจ่ายเงิน</h4>
 		<div class="row p-3 bg-hl">
 			<div class="col-md-6 col-12 p-1">
+				<img class="p-3" style="width:100%; max-width:300px;" src="/frontend/img/qrcode.png" alt="Product Image">
 				<p class="m-0 f1_color">ชื่อ บัญชี xxxxxxxxxxxxxx </p>
 				<p  class="m-0 f1_color">เลขที่บัญชี  xxxxxxxxxxxxxx </p>
 				<p  class="f1_color">ธนาคาร  xxxxxxxxxxxxxx </p>
@@ -304,35 +335,7 @@
 					  </div>
     			</div>
     		</div>
-    		<div class="row justify-content-center">
-    			<div class="col col-lg-5 col-md-6 mt-5 cart-wrap ftco-animate">
-    				<div class="cart-total mb-3">
-    					<h3>Cart Totals</h3>
-    					<p class="d-flex">
-    						<span>Subtotal</span>
-    						<span>240.00 บาท</span>
-    					</p>
-    					<!-- <p class="d-flex">
-    						<span>Delivery</span>
-    						<span>$0.00</span>
-    					</p> -->
-    					<!-- <p class="d-flex">
-    						<span>Discount</span>
-    						<span>$3.00</span>
-    					</p> -->
-    					<hr>
-						<p class="d-flex">
-    						<span>Vat</span>
-    						<span>16.8 บาท</span>
-    					</p>
-						<hr>
-    					<p class="d-flex total-price">
-    						<span>Total</span>
-    						<span>256.80 บาท</span>
-    					</p>
-    				</div>
-    			</div>
-    		</div>
+    	
 			</div>
 		</section>
 

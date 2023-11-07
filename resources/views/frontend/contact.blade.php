@@ -72,6 +72,18 @@
           <span>Line:</span>DuckRiders
         </p>
     </div> -->
+    <div class="col-md-12 text-center">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15510.15762912053!2d100.646068!3d13.6249192!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d5f1246f2fcfd%3A0x455f5912a4bbbd6c!2sDuck%20Riders%20Development.co.%2Cltd!5e0!3m2!1sth!2sth!4v1699243100439!5m2!1sth!2sth" 
+        style="width:100%;
+            min-height: 400px;
+         border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+
+    <!-- https://maps.app.goo.gl/ygVR1KmeM9LdnQMz6 -->
+
 
 
     <div class="col-md-12 text-center">

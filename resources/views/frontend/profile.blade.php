@@ -58,19 +58,25 @@
 
 
         <div class="row p-3">
-            <div class="col-sm-4 text-center profile-btn-active p-2">
+
+            <div class="col-sm-3 text-center profile-btn-active p-2">
                 <a href="/profile">
                     <p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p>
                 </a>
             </div>
-            <div class="col-sm-4 text-center profile-btn  p-2">
+            <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/security">
                     <p class="m-0 text-white profile-btn-font">ความปลอดภัย</p>
                 </a>
             </div>
-            <div class="col-sm-4 text-center profile-btn  p-2">
+            <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/purchase_history">
                     <p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p>
+                </a>
+            </div>
+            <div class="col-sm-3 text-center profile-btn  p-2">
+                <a href="/downloads">
+                    <p class="m-0 text-white profile-btn-font">ดาว์โหลด / เอกสาร</p>
                 </a>
             </div>
             <div class="col-sm-12 p-3">
