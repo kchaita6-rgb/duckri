@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Exception;
 
 /* My include */
+use App\Models\users;
 
 use Carbon\Carbon;
 
@@ -32,10 +33,17 @@ class b_dashboardController extends BaseController
                 //dd($request->input());
                 if(isset($request->email) && isset($request->password)) {
 
-                    if($request->email == "admin@duckrider.co.th" && $request->password == "Aa112233") {
+                    $pass = hash('sha256', $request->password);          
+                    $user = users::select('id','username','user_type')
+                    ->where('email',$request->email)
+                    ->where('password',$pass)
+                    ->first();
+                    
+                    if(isset($user)) {
 
                         session([
-                            "username" => "admin",
+                            "username" => $user->username,
+                            "user_type" => $user->user_type,
                             "logined" => "true",
                         ]);
                         return redirect("/backend/dashboard");
@@ -54,8 +62,10 @@ class b_dashboardController extends BaseController
     }
     public function logout(Request $request)
     {
-        session()->forget('logined');
+        
         session()->forget('username');
+        session()->forget('user_type');
+        session()->forget('logined');
 
         return redirect('/backend-login');
        
@@ -97,6 +107,7 @@ class b_dashboardController extends BaseController
     }
     
 }
+
 
 
 
