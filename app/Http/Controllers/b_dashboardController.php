@@ -22,6 +22,7 @@ class b_dashboardController extends BaseController
 
     public function index(Request $request)
     {
+       
         return view('backend/dashboard/index');
     }
     public function login(Request $request)
@@ -38,7 +39,7 @@ class b_dashboardController extends BaseController
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->first();
-                    
+                   
                     if(isset($user)) {
 
                         session([

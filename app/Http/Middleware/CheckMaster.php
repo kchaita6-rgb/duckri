@@ -23,16 +23,20 @@ class CheckMaster
      */
     public function handle($request, Closure $next)
     {
+        
         if(session()->has('logined')) {
+            
             $loginStatus = session()->get('logined','false');
             $userType = session()->get('user_type');
             if($loginStatus == 'true' && 
-                (($userType) == 8)
+                (($userType == 8) || ($userType == 4)) 
                 )            
             {                
+                
                 return $next($request);
             }
         }
+        
         return redirect('/backend-login');
     }
 }
