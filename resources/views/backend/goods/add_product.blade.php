@@ -4,6 +4,8 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/min/dropzone.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js"></script>
+
+<meta name="csrf-token" content="{{ csrf_token() }}" />
 <!-- Content Header (Page header) -->
 <div class="content-header">
   <div class="container-fluid">
@@ -36,107 +38,73 @@
           <!-- form start -->
           <form action="/backend/product_insert" method="post" enctype="multipart/form-data" >
             @csrf
+            
             <div class="card-body">
+              @if ($errors->any())
+                  <div class=" alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif 
               <div class="form-group">
                 <label>ชื่อสินค้า</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณากรอกชื่อสินค้า">
+                <input type="text" class="form-control" value="{{ old('name') }}" name="name" placeholder="กรุณากรอกชื่อสินค้า">
               </div>
               <div class="form-group">
                 <label>จำนวนต่อหน่วย <code>(*number only)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณากรอกจำนวนต่อหน่วย">
+                <input type="text" class="form-control" value="{{ old('amount_units') }}" name="amount_units" placeholder="กรุณากรอกจำนวนต่อหน่วย">
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">ประเภทสินค้า 
                   <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
                 </label>
-                <select class="custom-select rounded-0">
-                  <option selected>กรุณาเลือก</option>
-                  <option>ระบบอัตโนมัติ</option>
-                  <option>ระบบเครื่องจักร</option>
-                  <option>เครื่องมือและอุปกรณ์ในโรงงาน</option>
-                  <option>Sensor & Vision</option>
-                  <option>เครื่องมือเครื่องจักร machining tools</option>
+                <select class="custom-select rounded-0" name="product_type_id" onchange="type_change(this)">
+                  <option value="" selected>กรุณาเลือก</option>
+                  @foreach ($product_type as $item)
+                  <option value="{{ $item->id }}">{{ $item->name }}</option>
+                  @endforeach                  
                 </select>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">หมวดหมู่ 
-                  <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
+                  <a href="/backend/manage_category_product" class="text-warning"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
                 </label>
-                <select class="custom-select rounded-0">
-                  <option selected>กรุณาเลือก</option>
-                  <option>Circuit breaker</option>
-                  <option>Switch/Lamp</option>
-                  <option>Electronice</option>
-                  <option>Sensor & Vision</option>
-                  <option>Relay</option>
-                  <option>อื่นๆ</option>
+                <select class="custom-select rounded-0" id="product_category_id" name="product_category_id">
+                  <option value="" selected>กรุณาเลือก</option>
+                  @foreach ($product_category as $item)
+                  <option value="{{ $item->id }}">{{ $item->name }}</option>
+                  @endforeach    
                 </select>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">Brand 
-                  <a href="/backend/manage_type_product"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
+                  <a href="/backend/manage_brand_product" class="text-danger"><i class="fa-solid fa-screwdriver-wrench"></i> แก้ไข</a> 
                 </label>
-                <select class="custom-select rounded-0">
-                  <option selected>กรุณาเลือก</option>
-                  <option>Mitsubishi			</option>		
-                  <option>Delta			    </option>
-                  <option>SMC		            </option>
-                  <option>Keyence			    </option>
-                  <option>Panasonic			</option>
-                  <option>Festo		        </option>
-                  <option>Omron				</option>		
-                  <option>CKD		            </option>
-                  <option>Allen bradley		</option>	
-                  <option>Proface			    </option>
-                  <option>Airtac		        </option>
-                  <option>Rockwell automation	</option>		
-                  <option>Samkoon				</option>	
-                  <option>Siemens				</option>		
-                  <option>Vertex		        </option>
-                  <option>ABB			        </option>
-                  <option>KUKA				</option>	
-                  <option>Schneider			</option>
-                  <option>DOOSAN			    </option>
-                  <option>Mitutoyo		    </option>
-                  <option>Fuji			    </option>
-                  <option>FANUC			    </option>
-                  <option>Insize		        </option>
-                  <option>Haco			    </option>
-                  <option>Yaskawa             </option>
-                  <option>Nachi			    </option>
-                  <option>Kycors		        </option>
-                  <option>Azbil				</option>		
-                  <option>Sumitomo		    </option>
-                  <option>MOXA				</option>	
-                  <option>IDEC			    </option>
-                  <option>Ewon			    </option>
-                  <option>YG turn		        </option>
-                  <option>LINK			    </option>
-                  <option>Kennametal		    </option>
-                  <option>JJLAP				</option>				
-                  <option>Helukabel           </option>
-                  <option>YAZAKI				</option>	
-                  <option>NYX Cable			</option>					
-                  <option>Meanwell			</option>
-                  <option>Leadshine			</option>		
-                  <option>RS					</option>			
+                <select class="custom-select rounded-0" name="product_brand_id">
+                  <option value="" selected>กรุณาเลือก</option>
+                  @foreach ($product_brand as $item)
+                  <option value="{{ $item->id }}">{{ $item->name }}</option>
+                  @endforeach    		
                 </select>
               </div>
               <div class="form-group col-9">
                 <label>Model</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ชื่อ model">
+                <input type="text" class="form-control" value="{{ old('model_name') }}" name="model_name" placeholder="กรุณาใส่ชื่อ model">
               </div>
               <div class="form-group col-9">
                 <label>ราคาก่อนลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ old('original_price') }}" name="original_price" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               <div class="form-group col-9">
                 <label>ราคาหลังลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ old('sale_price') }}" name="sale_price" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
+                <input type="text" class="form-control" value="{{ old('about') }}" name="about" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
               </div>
               <hr>              
               <div class="row">
@@ -144,7 +112,7 @@
                   <!-- textarea -->
                   <div class="form-group">
                     <label>Description</label>
-                    <textarea class="form-control" rows="3" placeholder="Enter ..."></textarea>
+                    <textarea class="form-control" rows="3" name="description"  placeholder="Enter ...">{{ old('description') }}</textarea>
                   </div>
                 </div>              
               </div>
@@ -153,12 +121,12 @@
               <div class="form-group">
                 <label>สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
-                  <label for="customRadio1" class="custom-control-label">มีสินค้า</label>
+                  <input class="custom-control-input" type="radio" id="customRadio1" name="status" value="1" checked>
+                  <label for="customRadio1" class="custom-control-label" >มีสินค้า</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
-                  <label for="customRadio2" class="custom-control-label">สินค้าหมด</label>
+                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="status" value="0">
+                  <label for="customRadio2" class="custom-control-label" >สินค้าหมด</label>
                 </div>         
               </div>
             
@@ -195,7 +163,32 @@
 
 <script>
   
-
+  function type_change(id) {
+    $.ajax({  
+      type: 'post', 
+      dataType: 'json',
+      url: "/backend/get_category",
+      async: false,
+      data:{
+        _token: "{{ csrf_token() }}",
+        id:id.value
+      },
+      success:function(response){
+        //console.log(response[0]['name']);        
+        $("#product_category_id").empty();
+    
+        var option = $('<option></option>').attr("value", "").text("ทั้งหมด");
+        $("#product_category_id").append(option);
+        
+        $.each( response, function( key, value ) {
+          //console.log( key + ": " + value );
+          var option = $('<option></option>').attr("value", value['id']).text(value['name']);
+          $("#product_category_id").append(option);
+        });
+        
+      }
+    });
+  }
   $( document ).ready(function() {
     
     

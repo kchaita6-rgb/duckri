@@ -44,10 +44,28 @@
                 <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
                 <p class="mb-0">{!! session()->get('red_status') !!}</p>
             </div>
-            @enderror    
+            @elseif("" != session()->get('fail_status'))
+            <div class="alert alert-warning alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+            </div>
+            @enderror 
+            
+            @if ($errors->any())
+                <div class=" alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif 
 
-            <div class="col-4">
-              <table class="table table-bordered">
+            <div class="col-6">
+              <table class="table table-sm table-striped table-hover table-bordered">
                 <thead>
                   <tr>
                     <th style="width: 10px">#</th>                  
@@ -55,62 +73,28 @@
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody>                                    
+                <tbody>              
+                  @foreach($items as $key=>$item)                      
                   <tr>
-                    <td>1</td>
-                    <td>ระบบอัตโนมัติ</td>                    
+                    <td>{{ $key + 1 }}</td>
+                    <td>{{ $item->name }}</td>                    
                     <td>
-                      <a href="javascript:void(0);" class="text-danger">
+                      <a href="/backend/delete_type_product/{{ $item->id }}" class="text-danger">
                         <i class="fa-solid fa-trash-can"></i> Delete
                       </a>                      
                     </td>
                   </tr>
-                  <tr>
-                    <td>2</td>
-                    <td>ระบบเครื่องจักร</td>                    
-                    <td>
-                      <a href="javascript:void(0);" class="text-danger">
-                        <i class="fa-solid fa-trash-can"></i> Delete
-                      </a>                      
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>3</td>
-                    <td>เครื่องมือและอุปกรณ์ในโรงงาน</td>                    
-                    <td>
-                      <a href="javascript:void(0);" class="text-danger">
-                        <i class="fa-solid fa-trash-can"></i> Delete
-                      </a>                      
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>4</td>
-                    <td>Sensor & Vision</td>                    
-                    <td>
-                      <a href="javascript:void(0);" class="text-danger">
-                        <i class="fa-solid fa-trash-can"></i> Delete
-                      </a>                      
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>5</td>
-                    <td>เครื่องมือเครื่องจักร machining tools</td>                    
-                    <td>
-                      <a href="javascript:void(0);" class="text-danger">
-                        <i class="fa-solid fa-trash-can"></i> Delete
-                      </a>                      
-                    </td>
-                  </tr>
+                  @endforeach
                 </tbody>
               </table>
             </div>            
             <!-- /.card-body -->
             <!-- form start -->
-            <form action="/backend/type_update" method="post" enctype="multipart/form-data" >
+            <form action="/backend/type_update" method="post">
               @csrf
               <div class="form-group col-4">
                 <label>เพิ่ม </label>
-                <input type="text" class="form-control" value="" placeholder="เพิ่มประเภทใหม่">
+                <input type="text" class="form-control" value="" name="name" placeholder="เพิ่มประเภทใหม่">
               </div>
           </div>
           <div class="card-footer text-right">

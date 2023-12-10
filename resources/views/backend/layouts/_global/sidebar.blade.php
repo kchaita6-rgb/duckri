@@ -80,29 +80,29 @@
           <ul class="nav nav-treeview">
             <li class="nav-item">
               <a href="/backend/listproduct" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "listproduct")) { echo "active";} ?>"">
-                <i class="far fa-circle nav-icon"></i>
+              <?php if(strpos($_SERVER['REQUEST_URI'], "listproduct")) { echo "active";} ?>"">                
+                <i class="fa-brands fa-shopify nav-icon"></i>
                 <p>รายการสินค้าทั้งหมด</p>
               </a>
             </li>  
             <li class="nav-item">
               <a href="/backend/listmachine" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "listmachine")) { echo "active";} ?>"">
-                <i class="far fa-circle nav-icon"></i>
+              <?php if(strpos($_SERVER['REQUEST_URI'], "listmachine")) { echo "active";} ?>"">      
+                <i class="fa-solid fa-people-arrows nav-icon"></i>
                 <p>รายการเครื่องจักรทั้งหมด</p>
               </a>
             </li>
             <li class="nav-item">
               <a href="/backend/newproduct" class="nav-link 
-              <?php if(strpos($_SERVER['REQUEST_URI'], "newproduct")) { echo "active";} ?>"">
-                <i class="far fa-circle nav-icon"></i>
+              <?php if(strpos($_SERVER['REQUEST_URI'], "newproduct")) { echo "active";} ?>"">                
+                <i class="fa-solid fa-plus nav-icon"></i>
                 <p>เพิ่มสินค้าใหม่</p>
               </a>
             </li>   
             <li class="nav-item">
               <a href="/backend/newmachine" class="nav-link 
               <?php if(strpos($_SERVER['REQUEST_URI'], "newmachine")) { echo "active";} ?>"">
-                <i class="far fa-circle nav-icon"></i>
+                <i class="fa-solid fa-plus nav-icon"></i>
                 <p>เพิ่มเครื่องจักรใหม่</p>
               </a>
             </li>          

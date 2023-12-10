@@ -15,7 +15,7 @@
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/listproduct">รายการสินค้า</a></li>
-          <li class="breadcrumb-item active">{{ $model }}</li>
+          <li class="breadcrumb-item active">{{ $item->model_name ?? '' }}</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -34,101 +34,67 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
-          <form action="/backend/product_update" method="post" enctype="multipart/form-data" >
+          <form action="/backend/product_update" method="post">
             @csrf
+            <input type="hidden" name="id" value="{{ $item->id }}">
             <div class="card-body">
+              @if ($errors->any())
+                  <div class=" alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif 
               <div class="form-group">
                 <label>ชื่อสินค้า</label>
-                <input type="text" class="form-control" value="{{ $name }}" readonly placeholder="กรุณากรอกชื่อสินค้า">
+                <input type="text" class="form-control" value="{{ $item->name }}" name="name" placeholder="กรุณากรอกชื่อสินค้า">
               </div>
               <div class="form-group">
                 <label>จำนวนต่อหน่วย <code>(*number only)</code></label>
-                <input type="text" class="form-control" value="1" placeholder="กรุณากรอกจำนวนต่อหน่วย">
+                <input type="text" class="form-control" value="{{ $item->amount_units }}" name="amount_units" placeholder="กรุณากรอกจำนวนต่อหน่วย">
               </div>
               <div class="form-group col-4">
-                <label for="exampleSelectRounded0">ประเภทสินค้า </label>
-                <select class="custom-select rounded-0">
-                  <option>ระบบอัตโนมัติ</option>
-                  <option>ระบบเครื่องจักร</option>
-                  <option>เครื่องมือและอุปกรณ์ในโรงงาน</option>
-                  <option>Sensor & Vision</option>
-                  <option>เครื่องมือเครื่องจักร machining tools</option>
+                <label for="exampleSelectRounded0">ประเภทสินค้า</label>
+                <select class="custom-select rounded-0" name="product_type_id" onchange="type_change(this)">                  
+                  @foreach ($product_type as $sel_item)
+                  <option value="{{ $sel_item->id }}" <?php if($item->product_type_id == $sel_item->id) { echo "selected";} ?>>{{ $sel_item->name }}</option>
+                  @endforeach                  
                 </select>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">หมวดหมู่ </label>
-                <select class="custom-select rounded-0">
-                  <option>Circuit breaker</option>
-                  <option>Switch/Lamp</option>
-                  <option>Electronice</option>
-                  <option>Sensor & Vision</option>
-                  <option>Relay</option>
-                  <option>อื่นๆ</option>
+                <select class="custom-select rounded-0" id="product_category_id" name="product_category_id">                  
+                  @foreach ($product_category as $sel_item)
+                  <option value="{{ $sel_item->id }}" <?php if($item->product_category_id == $sel_item->id) { echo "selected";} ?>>{{ $sel_item->name }}</option>
+                  @endforeach    
                 </select>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">Brand </label>
-                <select class="custom-select rounded-0">
-                  <option>Mitsubishi			</option>		
-                  <option>Delta			    </option>
-                  <option>SMC		            </option>
-                  <option>Keyence			    </option>
-                  <option>Panasonic			</option>
-                  <option>Festo		        </option>
-                  <option>Omron				</option>		
-                  <option>CKD		            </option>
-                  <option>Allen bradley		</option>	
-                  <option>Proface			    </option>
-                  <option>Airtac		        </option>
-                  <option>Rockwell automation	</option>		
-                  <option>Samkoon				</option>	
-                  <option>Siemens				</option>		
-                  <option>Vertex		        </option>
-                  <option>ABB			        </option>
-                  <option>KUKA				</option>	
-                  <option>Schneider			</option>
-                  <option>DOOSAN			    </option>
-                  <option>Mitutoyo		    </option>
-                  <option>Fuji			    </option>
-                  <option>FANUC			    </option>
-                  <option>Insize		        </option>
-                  <option>Haco			    </option>
-                  <option>Yaskawa             </option>
-                  <option>Nachi			    </option>
-                  <option>Kycors		        </option>
-                  <option>Azbil				</option>		
-                  <option>Sumitomo		    </option>
-                  <option>MOXA				</option>	
-                  <option>IDEC			    </option>
-                  <option>Ewon			    </option>
-                  <option>YG turn		        </option>
-                  <option>LINK			    </option>
-                  <option>Kennametal		    </option>
-                  <option>JJLAP				</option>				
-                  <option>Helukabel           </option>
-                  <option>YAZAKI				</option>	
-                  <option>NYX Cable			</option>					
-                  <option>Meanwell			</option>
-                  <option>Leadshine			</option>		
-                  <option>RS					</option>			
+                <select class="custom-select rounded-0" name="product_brand_id">                  
+                  @foreach ($product_brand as $sel_item)
+                  <option value="{{ $sel_item->id }}" <?php if($item->product_brand_id == $sel_item->id) { echo "selected";} ?>>{{ $sel_item->name }}</option>
+                  @endforeach    		
                 </select>
               </div>
               <div class="form-group col-9">
                 <label>Model</label>
-                <input type="text" class="form-control" value="{{ $model }}" placeholder="กรุณาใส่ชื่อ model">
+                <input type="text" class="form-control" value="{{ $item->model_name }}" name="model_name" placeholder="กรุณาใส่ชื่อ model">
               </div>
               <div class="form-group col-9">
                 <label>ราคาก่อนลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="240" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ $item->original_price }}" name="original_price" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               <div class="form-group col-9">
                 <label>ราคาหลังลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="180" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ $item->sale_price }}" name="sale_price" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
+                <input type="text" class="form-control" value="{{ $item->about }}" name="about" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
               </div>
               <hr>              
               <div class="row">
@@ -136,7 +102,7 @@
                   <!-- textarea -->
                   <div class="form-group">
                     <label>Description</label>
-                    <textarea class="form-control" rows="3" placeholder="Enter ..."></textarea>
+                    <textarea class="form-control" rows="3" name="description" placeholder="Enter ...">{{ $item->description }}</textarea>
                   </div>
                 </div>              
               </div>
@@ -145,11 +111,13 @@
               <div class="form-group">
                 <label>สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" id="customRadio1" 
+                  value="1" name="status" <?php if($item->status == 1) {echo "checked";}?>>
                   <label for="customRadio1" class="custom-control-label">มีสินค้า</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" 
+                  value="0" name="status" <?php if($item->status == 0) {echo "checked";}?>>
                   <label for="customRadio2" class="custom-control-label">สินค้าหมด</label>
                 </div>         
               </div>
@@ -292,7 +260,29 @@
 
 <script>
   
-
+  function type_change(id) {
+    $.ajax({  
+      type: 'post', 
+      dataType: 'json',
+      url: "/backend/get_category",
+      async: false,
+      data:{
+        _token: "{{ csrf_token() }}",
+        id:id.value
+      },
+      success:function(response){
+        //console.log(response[0]['name']);        
+        $("#product_category_id").empty();
+          
+        $.each( response, function( key, value ) {
+          //console.log( key + ": " + value );
+          var option = $('<option></option>').attr("value", value['id']).text(value['name']);
+          $("#product_category_id").append(option);
+        });
+        
+      }
+    });
+  }
   $( document ).ready(function() {
     
     

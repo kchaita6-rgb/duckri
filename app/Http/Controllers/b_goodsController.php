@@ -13,6 +13,10 @@ use Exception;
 
 /* My include */
 use File;
+use App\Models\product;
+use App\Models\product_type;
+use App\Models\product_brand;
+use App\Models\product_category;
 
 use Carbon\Carbon;
 
@@ -22,23 +26,62 @@ class b_goodsController extends BaseController
 
     public function listproduct(Request $request)
     {
+        $data['product_type'] = product_type::get();
+        $data['product_category'] = product_category::get();
+        $data['product_brand'] = product_brand::get();
+        $data['product_type_id'] = "";
+        $data['product_category_id'] = "";
+        $data['product_brand_id'] = "";
+        $data['status'] = "2";
 
-        $data['type'] = ['All',        
-        'Automation system',
-        'Machine system',
-        'Maintenance tools',
-        'Sensor & Vision'];
+        $data['items'] = product::select('product.id',
+        'product.name',
+        'product.model_name',
+        'product.sale_price',
+        'product.status',
+        'product_type.name as type_name',
+        'product_category.name as category_name',
+        'product_brand.name as brand_name'
+        )
+        ->leftJoin('product_type','product_type.id','=','product.product_type_id')
+        ->leftJoin('product_category','product_category.id','=','product.product_category_id')
+        ->leftJoin('product_brand','product_brand.id','=','product.product_brand_id');
 
+        if(isset($request->product_type_id)) {     
+            
+            $data['product_type_id'] = $request->product_type_id;
+            $data['items']->where('product.product_type_id', $request->product_type_id);
 
+            $data['product_category'] = product_category::where('product_type_id',$request->product_type_id)->get();
+        }
+        if(isset($request->product_category_id)) {   
+            $data['product_category_id'] = $request->product_category_id;         
+            $data['items']->where('product.product_category_id', $request->product_category_id);
+        }
+        if(isset($request->product_brand_id)) {
+            $data['product_brand_id'] = $request->product_brand_id;
+            $data['items']->where('product.product_brand_id', $request->product_brand_id);
+        }
+        if(isset($request->status)) {
+            if(2 != ($request->status)) {
+                $data['status'] = $request->status;
+                $data['items']->where('status', $request->status);
+            }
+        }
+        
+        $data['items'] = $data['items']->get();
 
-        $data['category'] = ['All'];
-
+        //dd($data['items']);
 
         return view('backend/goods/list_product')->with($data);
     }
     public function newproduct(Request $request)
-    {
-        return view('backend/goods/add_product');
+    {       
+        $data = null;
+        $data['product_type'] = product_type::get();
+        $data['product_category'] = product_category::get();
+        $data['product_brand'] = product_brand::get();
+        return view('backend/goods/add_product')->with($data);
     }
     public function viewproduct($id, Request $request)
     {
@@ -60,20 +103,23 @@ class b_goodsController extends BaseController
     }
     public function editproduct($id, Request $request)
     {
-        $data = array();
-        if($id == 1) {
-            $data['model'] = "S7200A200-GHR";
-            $data['name'] = "High Power Igniter";
-            $data['brand'] = "Flame Safeguard system";
-            $data['image_amount'] = 5;
-            $data['spec_amount'] = 2;
-        }else if($id == 2){
-            $data['model'] = "FTH50K";
-            $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
-            $data['brand'] = "Keyence";
-            $data['image_amount'] = 2;
-            $data['spec_amount'] = 3;
+
+        $data = null;
+        $data['model'] = "S7200A200-GHR";
+        $data['name'] = "High Power Igniter";
+        $data['brand'] = "Flame Safeguard system";
+        $data['image_amount'] = 5;
+        $data['spec_amount'] = 2;
+
+
+        $data['product_type'] = product_type::get();
+        $data['product_category'] = product_category::get();
+        $data['product_brand'] = product_brand::get();
+        $data['item'] = product::where('id',$id)->first();
+        if(false == isset($data['item'])) {
+            return redirect('/backend/listproduct')->with("fail_status","ไม่พบ Product");
         }
+        $data['product_category'] = product_category::where('product_type_id',$data['item']->product_type_id)->get();
 
         return view('backend/goods/edit_product')->with($data);
         //return view('backend/goods/filedrop_product2')->with($data);
@@ -89,22 +135,250 @@ class b_goodsController extends BaseController
     }
     public function manage_type_product(Request $request)
     {
-        
-        return view('backend/goods/manage_type_product');
-        
+        $data = null;
+        $data['items'] = product_type::get();        
+        return view('backend/goods/manage_type_product')->with($data);        
+    }
+    public function manage_category_product(Request $request)
+    {
+        $data = null;
+        $data['product_type'] = product_type::get();
+        $data['items'] = product_category::select('product_category.id',
+        'product_category.name',
+        'product_type.name as product_type_name',
+        )
+        ->leftJoin('product_type','product_type.id','=','product_category.product_type_id')
+        ->orderBy('product_type.id',"ASC")
+        ->get();
+
+        return view('backend/goods/manage_category_product')->with($data);        
+    }
+    public function manage_brand_product(Request $request)
+    {
+        $data = null;
+        $data['items'] = product_brand::get();
+        return view('backend/goods/manage_brand_product')->with($data);           
     }
     public function product_insert(Request $request)
     {
-        return redirect('/backend/listproduct')->with("red_status","เพิ่มข้อมูล สินค้า เรียบร้อย");        
+        if ($request->isMethod('post'))
+        {
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:256',
+                'product_type_id' => 'required',
+                'product_category_id' => 'required',
+                'product_brand_id' => 'required',
+                'amount_units' => 'required|numeric',
+                'model_name' => 'required|max:256',
+                'original_price' => 'required|numeric',
+                'sale_price' => 'required|numeric',
+                'about' => 'required|max:256',
+                'description' => 'required',
+                'status' => 'required|numeric',     
+            ]); 
+
+            try{
+                $user = new product();
+                $user->product_type_id = $request->product_type_id;               
+                $user->product_category_id = $request->product_category_id;
+                $user->product_brand_id = $request->product_brand_id;
+                $user->name = $request->name;
+                $user->amount_units = $request->amount_units;
+                $user->model_name = $request->model_name;
+                $user->original_price = $request->original_price;
+                $user->sale_price = $request->sale_price;
+                $user->about = $request->about;
+                $user->description = $request->description;
+                $user->status = $request->status;          
+                $user->save();
+                
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/listproduct')->with("fail_status",$ex->getMessage());
+            }
+
+            return redirect('/backend/listproduct')->with("red_status","เพิ่มข้อมูล สินค้า เรียบร้อย");        
+        }else{
+            return redirect('/backend/listproduct')->with("fail_status","เพิ่มข้อมูล สินค้า ล้มเหลว");   
+        }
+
+        
     }    
+    public function product_update(Request $request)
+    {        
+        if ($request->isMethod('post'))
+        {
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:256',
+                'product_type_id' => 'required',
+                'product_category_id' => 'required',
+                'product_brand_id' => 'required',
+                'amount_units' => 'required|numeric',
+                'model_name' => 'required|max:256',
+                'original_price' => 'required|numeric',
+                'sale_price' => 'required|numeric',
+                'about' => 'required|max:256',
+                'description' => 'required',
+                'status' => 'required|numeric',     
+            ]); 
+
+            try{
+                
+                $item = product::where('id',$request->id)->first();
+                if(isset($item)) {
+                    $item->product_type_id = $request->product_type_id;               
+                    $item->product_category_id = $request->product_category_id;
+                    $item->product_brand_id = $request->product_brand_id;
+                    $item->name = $request->name;
+                    $item->amount_units = $request->amount_units;
+                    $item->model_name = $request->model_name;
+                    $item->original_price = $request->original_price;
+                    $item->sale_price = $request->sale_price;
+                    $item->about = $request->about;
+                    $item->description = $request->description;
+                    $item->status = $request->status;          
+                    $item->update();
+                }else{
+                    return redirect('/backend/listproduct')->with("fail_status","ไม่พบสินค้า");   
+                }
+                
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/listproduct')->with("fail_status",$ex->getMessage());
+            }
+
+            return redirect('/backend/listproduct')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+        }else{
+            return redirect('/backend/listproduct')->with("fail_status","เเก้ไขข้อมูล สินค้า ล้มเหลว");   
+        }       
+    }
+    /* Type, Category, Brand */
     public function type_update(Request $request)
     {
-        return redirect('/backend/manage_type_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");        
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:64'          
+            ]); 
+            
+            try{                           
+                $user = new product_type();
+                $user->name = $request->name;
+                $user->save();
+
+                return redirect('/backend/manage_type_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_type_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
     }
-    public function product_update(Request $request)
+    public function category_update(Request $request)
     {
-        return redirect('/backend/listproduct')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:64',
+                'product_type_id' => 'required'
+            ]); 
+            
+            try{                           
+                $user = new product_category();
+                $user->name = $request->name;
+                $user->product_type_id = $request->product_type_id;
+                $user->save();
+
+                return redirect('/backend/manage_category_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_category_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
     }
+    public function brand_update(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:64'          
+            ]); 
+            
+            try{                           
+                $user = new product_brand();
+                $user->name = $request->name;
+                $user->save();
+
+                return redirect('/backend/manage_brand_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_brand_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }    
+    public function delete_type_product(Request $request)
+    {
+        if ($request->isMethod('get'))
+        {                                              
+            try{                           
+                $data = product_type::where('id',$request->id)->first();
+                $data->delete();
+                
+                return redirect('/backend/manage_type_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_type_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }
+    public function delete_category_product(Request $request)
+    {
+        if ($request->isMethod('get'))
+        {                                              
+            try{                           
+                $data = product_category::where('id',$request->id)->first();
+                $data->delete();
+                
+                return redirect('/backend/manage_category_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_category_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }
+    public function delete_brand_product(Request $request)
+    {
+        if ($request->isMethod('get'))
+        {                                              
+            try{                           
+                $data = product_brand::where('id',$request->id)->first();
+                $data->delete();
+                
+                return redirect('/backend/manage_brand_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_brand_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }   
+    public function get_category(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {       
+            $item = product_category::where('product_type_id',$request->id)->get()->toArray();
+            
+            return $item;
+        }else{
+            return "error";
+        }              
+    }    
+    
+    /* End Type, Category, Brand */    
     public function product_upload_img(Request $request)
     {
 

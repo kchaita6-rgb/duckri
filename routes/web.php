@@ -89,10 +89,19 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::get('/backend/editproduct/{id}','b_goodsController@editproduct');
     Route::get('/backend/add_img_product','b_goodsController@add_img_product');
     Route::get('/backend/manage_type_product','b_goodsController@manage_type_product');
-
+    Route::get('/backend/manage_category_product','b_goodsController@manage_category_product');
+    Route::get('/backend/manage_brand_product','b_goodsController@manage_brand_product');
+    Route::post('/backend/get_category','b_goodsController@get_category');
+    
+    /* product query */
     Route::match(['get','post'], '/backend/product_update','b_goodsController@product_update');
     Route::match(['get','post'], '/backend/product_insert','b_goodsController@product_insert');
     Route::match(['get','post'], '/backend/type_update','b_goodsController@type_update');
+    Route::match(['get','post'], '/backend/category_update','b_goodsController@category_update');
+    Route::match(['get','post'], '/backend/brand_update','b_goodsController@brand_update');
+    Route::get('/backend/delete_type_product/{id}','b_goodsController@delete_type_product');
+    Route::get('/backend/delete_category_product/{id}','b_goodsController@delete_category_product');
+    Route::get('/backend/delete_brand_product/{id}','b_goodsController@delete_brand_product');
     Route::match(['get','post'], '/backend/product_upload_img','b_goodsController@product_upload_img');
 
     /* solution */
