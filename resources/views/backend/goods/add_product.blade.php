@@ -51,11 +51,11 @@
               @endif 
               <div class="form-group">
                 <label>ชื่อสินค้า</label>
-                <input type="text" class="form-control" value="{{ old('name') }}" name="name" placeholder="กรุณากรอกชื่อสินค้า">
+                <input type="text" class="form-control" value="{{ old('name') }}" name="name" placeholder="กรุณากรอกชื่อสินค้า" required>
               </div>
               <div class="form-group">
                 <label>จำนวนต่อหน่วย <code>(*number only)</code></label>
-                <input type="text" class="form-control" value="{{ old('amount_units') }}" name="amount_units" placeholder="กรุณากรอกจำนวนต่อหน่วย">
+                <input type="text" class="form-control" value="{{ old('amount_units') }}" name="amount_units" placeholder="กรุณากรอกจำนวนต่อหน่วย" required>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">ประเภทสินค้า 
@@ -92,15 +92,15 @@
               </div>
               <div class="form-group col-9">
                 <label>Model</label>
-                <input type="text" class="form-control" value="{{ old('model_name') }}" name="model_name" placeholder="กรุณาใส่ชื่อ model">
+                <input type="text" class="form-control" value="{{ old('model_name') }}" name="model_name" placeholder="กรุณาใส่ชื่อ model" required>
               </div>
               <div class="form-group col-9">
                 <label>ราคาก่อนลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="{{ old('original_price') }}" name="original_price" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ old('original_price') }}" name="original_price" placeholder="กรุณาใส่ราคาสินค้านี้" required>
               </div>
               <div class="form-group col-9">
                 <label>ราคาหลังลด <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="{{ old('sale_price') }}" name="sale_price" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" value="{{ old('sale_price') }}" name="sale_price" placeholder="กรุณาใส่ราคาสินค้านี้" required>
               </div>
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>

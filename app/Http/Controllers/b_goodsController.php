@@ -86,19 +86,19 @@ class b_goodsController extends BaseController
     public function viewproduct($id, Request $request)
     {
         $data = array();
-        if($id == 1) {
+        // if($id == 1) {
             $data['model'] = "S7200A200-GHR";
             $data['name'] = "High Power Igniter";
             $data['brand'] = "Flame Safeguard system";
             $data['image_amount'] = 5;
             $data['spec_amount'] = 2;
-        }else if($id == 2){
-            $data['model'] = "FTH50K";
-            $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
-            $data['brand'] = "Keyence";
-            $data['image_amount'] = 2;
-            $data['spec_amount'] = 3;
-        }
+        // }else if($id == 2){
+        //     $data['model'] = "FTH50K";
+        //     $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
+        //     $data['brand'] = "Keyence";
+        //     $data['image_amount'] = 2;
+        //     $data['spec_amount'] = 3;
+        // }
         return view('backend/goods/view_product')->with($data);
     }
     public function editproduct($id, Request $request)
