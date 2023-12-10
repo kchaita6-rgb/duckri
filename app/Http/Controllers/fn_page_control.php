@@ -43,11 +43,17 @@ class fn_page_control extends BaseController
         ];
 
     private static $banner = [
-            "/frontend/img/banner_main.jpg",
-            "/frontend/img/banner_main02.jpg",
-            "/frontend/img/banner_main.jpg",
-            "/frontend/img/banner_main.jpg",
-            "/frontend/img/banner_main.jpg",
+            // "/frontend/img/banner_main.jpg",
+            // "/frontend/img/banner_main02.jpg",
+            // "/frontend/img/banner_main.jpg",
+            // "/frontend/img/banner_main.jpg",
+            // "/frontend/img/banner_main.jpg",
+            "/frontend/img/banner_main2.png",
+            "/frontend/img/banner_main2.png",
+            "/frontend/img/banner_main2.png",
+            "/frontend/img/banner_main2.png",
+            "/frontend/img/banner_main2.png",
+            "/frontend/img/banner_main2.png",
         ];
 
     public function home(Request $request)
