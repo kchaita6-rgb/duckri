@@ -34,6 +34,7 @@
           <!-- form start -->
           <form action="/backend/member_update_password" method="post">
             @csrf
+            <input type="hidden" name="id" value="{{ $item->id }}">
             <div class="card-body">                            
               <div class="input-group mb-3 col-5">
                 <div class="input-group-append">

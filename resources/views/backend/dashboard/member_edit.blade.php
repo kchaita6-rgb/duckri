@@ -34,6 +34,7 @@
           <!-- form start -->
           <form action="/backend/member_update" method="post">
             @csrf
+            <input type="hidden" name="id" value="{{ $item->id }}">
             <div class="card-body">
               @if("" != session()->get('red_status'))
               <div class="alert alert-success alert-dismissable" role="alert">
@@ -43,80 +44,90 @@
                   <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
                   <p class="mb-0">{!! session()->get('red_status') !!}</p>
               </div>
-              @enderror  
+              @elseif("" != session()->get('fail_status'))
+              <div class="alert alert-warning alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                  <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+              </div>
+              @enderror 
+              
+              @if ($errors->any())
+                    <div class=" alert-danger">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
               <div class="form-group">
                 <label for="exampleInputEmail1">Email address</label>
-                <input type="email" class="form-control" value="example@gmail.com" readonly placeholder="Enter email">
+                <input type="email" class="form-control" name="email" value="{{ $item->email }}" readonly placeholder="Enter email">
               </div>
               <div class="form-group">
                 <label for="exampleInputEmail1">Phone number <code>*(0- 10)</code></label>
-                <input type="text" class="form-control" id="phone" value="08987654321" placeholder="Enter phone">
+                <input type="text" class="form-control" name="phone" value="{{ $item->phone }}"
+                 placeholder="Enter phone" maxlength="10" pattern="\d{10}" required>
               </div>
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">คำนำหน้า </label>
-                <select class="custom-select rounded-0">
-                  <option>นาย</option>
-                  <option>นาง</option>
-                  <option>นางสาว</option>
-                  <option>คุณ</option>
+                <select class="custom-select rounded-0" name="prefix">
+                  <option value="นาย" <?php if($item->prefix == "นาย") { echo "selected"; } ?>>นาย</option>
+                  <option value="นาง" <?php if($item->prefix == "นาง") { echo "selected"; } ?>>นาง</option>
+                  <option value="นางสาว" <?php if($item->prefix == "นางสาว") { echo "selected"; } ?>>นางสาว</option>
+                  <option value="คุณ" <?php if($item->prefix == "คุณ") { echo "selected"; } ?>>คุณ</option>
                 </select>
               </div>
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">ชื่อ</label>
-                <input type="text" class="form-control" value="สมหมาย" placeholder="กรุณาใส่ชื่อ">
+                <input type="text" class="form-control" name="firstname" value="{{ $item->firstname }}" placeholder="กรุณาใส่ชื่อ">
               </div>
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">นามสกุล</label>
-                <input type="text" class="form-control" value="มากมี" placeholder="กรุณาใส่นามสกุล">
+                <input type="text" class="form-control" name="surname" value="{{ $item->surname }}" placeholder="กรุณาใส่นามสกุล">
               </div>   
               <div class="form-group col-4">
                 <label for="exampleSelectRounded0">Level <code>(*1-3)</code> </label>
-                <select class="custom-select rounded-0">
-                  <option selected>1</option>
-                  <option>2</option>
-                  <option>3</option>
+                <select class="custom-select rounded-0" name="level">
+                  <option value="1" <?php if($item->level == "1") { echo "selected"; } ?>>1</option>
+                  <option value="2" <?php if($item->level == "2") { echo "selected"; } ?>>2</option>
+                  <option value="3" <?php if($item->level == "3") { echo "selected"; } ?>>3</option>
                 </select>
               </div>  
               <hr>
-              <a href="/backend/member_address/1" ><i class="fa-solid fa-plus-minus"></i> เพิ่มที่อยู่ใหม่</a>
+              <a href="/backend/member_address/{{ $user_id }}" ><i class="fa-solid fa-plus-minus"></i> เพิ่มที่อยู่ใหม่</a>
               <br><br>
               <table>
+                @if(isset($address))
                 <tr>
                   <td>
                     <div class="pr-3">
                       <div class="callout callout-info highlight">
-                        <h5>ที่อยู่ บ้าน</h5>
-                        <p>57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</p>
+                        <h5>ที่อยู่</h5>
+                        <p>{{ $address->address1 }} {{ $address->address2 }} {{ $address->address3 }} {{ $address->postcode }}</p>
                       </div>
                     </div>  
                   </td>
                   <td>
-                    <a href="javascript:void(null)" onclick="confirm('ต้องการจะลบใช่หรือไม่?')" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a> 
+                    <a href="/backend/member_address_delete/{{ $address->id }}"  onclick="return confirm('คุณต้องการลบใช่หรือไม่?')" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a> 
                   </td>
                 </tr>
-                <tr>
-                  <td>
-                    <div class="pr-3">
-                      <div class="callout callout-info highlight">
-                        <h5>ที่อยู่ ที่ทำงาน</h5>
-                        <p>518/1 ถนนสุขุมวิท ตำบลปากน้ำ อ.เมืองสมุทรปราการ 10280</p>
-                      </div>
-                    </div>  
-                  </td>
-                  <td>
-                    <a href="javascript:void(null)" onclick="confirm('ต้องการจะลบใช่หรือไม่?')" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a> 
-                  </td>
-                </tr>
+                @endif
               </table>                                      
               <!-- radio -->
               <div class="form-group">
                 <label for="exampleInputEmail1">สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" 
+                  id="customRadio1" value="1" name="status" <?php if($item->status == "1") { echo "checked"; } ?>>
                   <label for="customRadio1" class="custom-control-label">ปกติ</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" 
+                  id="customRadio2" value="0" name="status" <?php if($item->status == "0") { echo "checked"; } ?>>
                   <label for="customRadio2" class="custom-control-label">ระงับการใช้</label>
                 </div>                
               </div>

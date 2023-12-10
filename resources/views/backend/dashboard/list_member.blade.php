@@ -42,59 +42,82 @@
                 <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
                 <p class="mb-0">{!! session()->get('red_status') !!}</p>
             </div>
+            @elseif("" != session()->get('fail_status'))
+            <div class="alert alert-warning alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+            </div>
             @enderror 
-            <div class="row">
-              <div class="form-group">
-                <label for="exampleInputEmail1">เบอร์โทร</label>
-                <input type="text" class="form-control" id="phone" value="" placeholder="ค้นหาด้วยเบอร์โทร">
-              </div> 
-              <div class="form-group col-2">
-                <label for="exampleSelectRounded0">Level</label>
-                <select class="custom-select rounded-0">
-                  <option selected>ทั้งหมด</option>
-                  <option>0</option>
-                  <option>1</option>
-                  <option>2</option>
-                  <option>3</option>
-                </select>
-              </div> 
-              <div class="form-group col-2">
-                <label for="exampleSelectRounded0">สถานะ</label>
-                <select class="custom-select rounded-0">
-                  <option>ปกติ</option>
-                  <option>ระงับการใช้</option>
-                </select>
-              </div> 
-                           
-            </div>
-            <div class="row mb-3">
-              <a href="/backend/member" class="btn btn-primary">
-                <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
-              </a>
-            </div>
+            <form action="/backend/member" method="get">
+              @csrf
+              <div class="row">
+                
+                <div class="form-group">
+                  <label for="exampleInputEmail1">เบอร์โทร</label>
+                  <input type="text" class="form-control" id="phone" name="phone" value="{{ $phone ?? '' }}" placeholder="ค้นหาด้วยเบอร์โทร">
+                </div> 
+                <div class="form-group col-2">
+                  <label for="exampleSelectRounded0">Level</label>
+                  <select class="custom-select rounded-0" name="level">
+                    <option value="" selected>ทั้งหมด</option>                    
+                    <option value="1" <?php if($level == "1") { echo "selected"; } ?>>1</option>
+                    <option value="2" <?php if($level == "2") { echo "selected"; } ?>>2</option>
+                    <option value="3" <?php if($level == "3") { echo "selected"; } ?>>3</option>
+                  </select>
+                </div> 
+                <div class="form-group col-2">
+                  <label for="exampleSelectRounded0">สถานะ</label>
+                  <select class="custom-select rounded-0" name="status">
+                    <option value="1" <?php if($status == "1") { echo "selected"; } ?>>ปกติ</option>
+                    <option value="0" <?php if($status == "0") { echo "selected"; } ?>>ระงับการใช้</option>
+                  </select>
+                </div> 
+                            
+              </div>
+              <div class="row mb-3">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
+                </button>
+                &nbsp;
+                <a href="/backend/member_add" class="btn btn-info">
+                  <i class="fa-solid fa-user-plus"></i> เพิ่ม
+                </a>
+              </div>
+            </form>
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>
-                  <th style="width: 10px">#</th>
+                  <th style="width: 50px">USER ID#</th>
                   <th>E-mail</th>
                   <th>Name</th>
                   <th>Surname</th>
                   <th>Phone</th>
                   <th style="width: 40px">Status</th>
+                  <th>วันที่สมัคร</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                @for ($i = 1; $i < 16; $i++)                                  
+                @foreach($users as $key => $item)                           
                 <tr>
-                  <td>{{ $i }}</td>
-                  <td>example@gmail.com</td>
-                  <td>นายสมหมาย</td>
-                  <td>มากมี</td>
+                  <td>{{ '#'.sprintf("%05d", $item->id) }}</td>
+                  <td>{{ $item->email }}</td>
+                  <td>{{ $item->firstname ?? "N/A" }}</td>
+                  <td>{{ $item->surname ?? "N/A" }}</td>
                   <td>
-                    089-999-9999
+                    {{ $item->phone ?? "ผิดพลาด" }}
                   </td>
-                  <td><span class="badge bg-success"> ปกติ </span></td>
+                  <td>
+                    @if($item->status == 1)
+                      <span class="badge bg-success"> ปกติ </span>
+                    @else
+                      <span class="badge bg-danger"> ระงับ </span>
+                    @endif
+                  </td>
+                  <td>{{ $item->created_at }}</td>
                   <td>
                     <div class="btn-group">
                       <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -102,9 +125,14 @@
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a>                                                
-                        <a class="dropdown-item" href="/backend/member_edit/{{ $i }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
-                        <a class="dropdown-item" href="/backend/member_reset_password/{{ $i }}"><i class="fa-solid fa-unlock-keyhole"></i> Reset Password</a>
+                        {{-- <a class="dropdown-item" href="#" data-toggle="modal" data-target="#modal-xl"><i class="fa-solid fa-magnifying-glass"></i> view</a> --}}
+                        <a class="dropdown-item" 
+                          onclick="modal_toggle('{{ $item->email }}','{{ $item->firstname.' '.$item->surname }}','{{ $item->phone }}','{{ $item->status }}','{{ $item->address1.' '.$item->address2 }}','{{ $item->address3.' '.$item->postcode }}')">
+                          <i class="fa-solid fa-magnifying-glass"></i> view
+                        </a>
+                        <a class="dropdown-item" href="/backend/member_edit/{{ $item->id }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                        <a class="dropdown-item" href="/backend/member_reset_password/{{ $item->id }}"><i class="fa-solid fa-unlock-keyhole"></i> Reset Password</a>
+                        <a class="dropdown-item text-danger" href="/backend/member_delete/{{ $item->id }}" onclick="return confirm('คุณต้องการลบใช่หรือไม่?')"><i class="fa-solid fa-trash-can"></i> Delete</a>
                       </div>
                     </div>
                     
@@ -112,7 +140,7 @@
                     
                   </td>
                 </tr>             
-                @endfor
+                @endforeach
               </tbody>
             </table>
           </div>      
@@ -147,21 +175,18 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <dl class="row">
+              <dl class="row" id="modal_content">
                 <dt class="col-sm-4">E-mail</dt>
                 <dd class="col-sm-8">example@gmail.com</dd>
                 
                 <dt class="col-sm-4">ชื่อ-นามสกุล</dt>
                 <dd class="col-sm-8">นายสมหมาย มากมี</dd>
                 
-                <dt class="col-sm-4">ที่อยู่ 1 ที่บ้าน</dt>
-                <dd class="col-sm-8">57 2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</dd>
+                <dt class="col-sm-4">ที่อยู่</dt>
+                <dd class="col-sm-8">57/2 ตำบล บางแก้ว อำเภอบางพลี สมุทรปราการ 10540</dd>
                 <dd class="col-sm-8 offset-sm-4">Machine Maker ,CNC ,Automation Machine ,
                   PLC Programing ,IOT ,Smart Factory ,other</dd>
 
-                <dt class="col-sm-4">ที่อยู่ 2 ที่ทำงาน</dt>
-                <dd class="col-sm-8">518/1 ถนนสุขุมวิท ตำบลปากน้ำ อ.เมืองสมุทรปราการ 10280</dd>                
-                
                 <dt class="col-sm-4">เบอร์โทร</dt>
                 <dd class="col-sm-8">02 103 4404</dd>
 
@@ -192,6 +217,28 @@
 @include('backend.layouts._global.js_table')
 
 <script>
+  function modal_toggle(email, name, phone, status, address1, address2) {
+    var content = "<dt class='col-sm-4'>E-mail</dt>"
+               + "<dd class='col-sm-8'>"+ email +"</dd>"
+               + "<dt class='col-sm-4'>ชื่อ-นามสกุล</dt>"
+               + "<dd class='col-sm-8'>" + name + "</dd>"
+               + "<dt class='col-sm-4'>ที่อยู่</dt>"
+               + "<dd class='col-sm-8'>" + address1 + "</dd>"
+               + "<dd class='col-sm-8 offset-sm-4'>" + address2 + "</dd>"
+               + "<dt class='col-sm-4'>เบอร์โทร</dt>"
+               + "<dd class='col-sm-8'>" + phone +"</dd>"
+               + "<dt class='col-sm-4'>สถานะ</dt>";
+    if(status == 1) {
+      content += "<dd class='col-sm-8'><span class='badge bg-success'> ปกติ </span></dd>";
+    }else{
+      content += "<dd class='col-sm-8'><span class='badge bg-danger'> ระงับการใช้งาน </span></dd>";
+    }
+               
+               
+
+    $("#modal_content").html(content);
+    $("#modal-xl").modal();
+  }
   $( document ).ready(function() {
     
     $("#tablejs_link").DataTable({

@@ -13,7 +13,7 @@
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/member">รายการสมาชิก</a></li>
-          <li class="breadcrumb-item"><a href="/backend/member">แก้ไขสมาชิก ID: {{ $user_id }}</a></li>
+          <li class="breadcrumb-item"><a href="/backend/member_edit/{{ $user_id }}">แก้ไขสมาชิก ID: {{ $user_id }}</a></li>
           <li class="breadcrumb-item active">เพิ่มที่อยู่</li>
         </ol>
       </div><!-- /.col -->
@@ -35,28 +35,38 @@
           <!-- form start -->
           <form action="/backend/member_add_address" method="post">
             @csrf
+            <input type="hidden" name="id" value="{{ $item->id }}">
+            @if ($errors->any())
+                <div class=" alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif   
             <div class="card-body">              
               <div class="form-group">
                 <label for="exampleInputEmail1">ที่อยู่ 1 <code>(บ้านเลขที่/ซอย/ถนน)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ที่อยู่">
+                <input type="text" class="form-control" name="address1" value="" placeholder="กรุณาใส่ที่อยู่">
               </div>      
               <div class="form-group">
                 <label for="exampleInputEmail1">ที่อยู่ 2 <code>(ตำบล/อำเภอ ,แขวง/เขต)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ ตำบล/อำเภอ">
+                <input type="text" class="form-control" name="address2" value="" placeholder="กรุณาใส่ ตำบล/อำเภอ">
               </div>  
               <div class="form-group">
                 <label for="exampleInputEmail1">ที่อยู่ 3 <code>(จังหวัด)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ จังหวัด">
+                <input type="text" class="form-control" name="address3" value="" placeholder="กรุณาใส่ จังหวัด">
               </div>    
               <div class="form-group">
                 <label for="exampleInputEmail1">รหัสไปรษณีย์ <code>*(0-5)</code></label>
-                <input type="text" class="form-control" value="" id="postcode" placeholder="กรุณาใส่ รหัสไปรษณีย์ 5 หลัก">
+                <input type="text" class="form-control" name="postcode" value="" id="postcode" placeholder="กรุณาใส่ รหัสไปรษณีย์ 5 หลัก">
               </div>                   
             </div>
             <!-- /.card-body -->
 
             <div class="card-footer justify-content-between text-right">                            
-              <a href="/backend/member_edit/1" class="btn btn-danger"><i class="fa-solid fa-ban"></i> Cancle</a>
+              <a href="/backend/member_edit/{{ $user_id }}" class="btn btn-danger"><i class="fa-solid fa-ban"></i> Cancle</a>
               <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> บันทึก</button>              
             </div>
           </form>

@@ -65,17 +65,22 @@ Route::get('/test_login', 'fn_page_control@test_login');
 /* Backend routes */
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
 Route::get('/backend-logout','b_dashboardController@logout');
+
 Route::middleware([CheckMaster::class])->group(function () {
-/* member */
+    /* member */
     Route::get('/backend/dashboard','b_dashboardController@index');
     Route::get('/backend/member','b_dashboardController@list_member');
-
-    Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');
+    Route::get('/backend/member_add','b_dashboardController@member_add');
+    Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');    
     Route::get('/backend/member_reset_password/{id}','b_dashboardController@member_reset_password');
     Route::get('/backend/member_address/{id}','b_dashboardController@member_address');
+    /* member query */
+    Route::match(['get','post'], '/backend/member_create','b_dashboardController@member_create');
     Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
     Route::match(['get','post'], '/backend/member_add_address','b_dashboardController@member_add_address');
     Route::match(['get','post'], '/backend/member_update_password','b_dashboardController@member_update_password');
+    Route::get('/backend/member_address_delete/{id}','b_dashboardController@member_address_delete');
+    Route::get('/backend/member_delete/{id}','b_dashboardController@member_delete');
 
     /* product */
     Route::get('/backend/listproduct','b_goodsController@listproduct');
