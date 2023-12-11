@@ -38,6 +38,23 @@
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
             <div class="card-body">
+              @if("" != session()->get('red_status'))
+              <div class="alert alert-success alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+                  <p class="mb-0">{!! session()->get('red_status') !!}</p>
+              </div>
+              @elseif("" != session()->get('fail_status'))
+              <div class="alert alert-warning alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                  <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+              </div>
+              @enderror 
               @if ($errors->any())
                   <div class=" alert-danger">
                       <ul>
@@ -122,23 +139,24 @@
                 </div>         
               </div>
 
-              <a href="/backend/add_img_product">อัพโหลดรูปสินค้า</a> , 
-              <a href="/backend/add_img_product">อัพโหลดรูป specification</a>
+              <a href="/backend/add_img_product/{{ $item->id }}">อัพโหลดรูปสินค้า</a> , 
+              <a href="/backend/add_img_spec_product/{{ $item->id }}">อัพโหลดรูป specification</a>
               <hr>
               <!-- img -->
               <div class="form-group">      
                 <label>รูปภาพสินค้าทั้งหมด</label>                        
                 <div class="">
-                  @for($i = 1; $i <= $image_amount; $i++)
+                  @foreach($images as $key => $img)
+                  
                   <div>
-                    <strong>{{ $model }}_{{ $i }}.png</strong>
-                    <img data-toggle="modal" data-target="#image_model_{{ $i }}" width="200px" height="150px" 
+                    <strong>{{ $img->name }}</strong>
+                    <img data-toggle="modal" data-target="#image_model_{{ $key + 1 }}" width="200px" height="150px" 
                     style="border: groove ;"
-                    src="/backend/img/products/{{ $model }}/{{ $model }}_{{ $i }}.png" alt="Product Image">
-                    <a href="#" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
+                    src="/backend/img/products/product_{{ $item->id }}/product_image_{{ $item->id }}/{{ $img->name }}" alt="Product Image">
+                    <a href="/backend/delete_product_img?id={{ $img->id }}&product_id={{ $item->id }}" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
                   </div>
                   
-                  @endfor   
+                  @endforeach   
                   
                 </div>                                   
               </div>
@@ -147,16 +165,17 @@
               <div class="form-group">      
                 <label>รูปภาพ specification</label>                        
                 <div class="">
-                  @for($i = 1; $i <= $spec_amount; $i++)
+                  @foreach($specs as $key => $img)
+                  
                   <div>
-                    <strong>{{ $model }}_{{ $i }}.png</strong>
-                    <img data-toggle="modal" data-target="#image_spec_model_{{ $i }}" width="200px" height="150px" 
+                    <strong>{{ $img->name }}</strong>
+                    <img data-toggle="modal" data-target="#spec_model_{{ $key + 1 }}" width="200px" height="150px" 
                     style="border: groove ;"
-                    src="/backend/img/products/{{ $model }}/{{ $model }}_spec_{{ $i }}.png" alt="Product Image">
-                    <a href="#" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
+                    src="/backend/img/products/product_{{ $item->id }}/product_spec_{{ $item->id }}/{{ $img->name }}" alt="Product Image">
+                    <a href="/backend/delete_product_img?id={{ $img->id }}&product_id={{ $item->id }}" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
                   </div>
                   
-                  @endfor   
+                  @endforeach   
                   
                 </div>                                   
               </div>
@@ -181,13 +200,12 @@
   <!-- /.container-fluid -->
 </div>
 
-
-@for($i = 1; $i <= $image_amount; $i++)
-<div class="modal fade" id="image_model_{{ $i }}">
+@foreach($images as $key => $img)
+<div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">{{ $model }} </h4>
+        <h4 class="modal-title">{{ $img->name }} </h4>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -196,7 +214,8 @@
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
-              <img src="/backend/img/products/{{ $model }}/{{ $model }}_{{ $i }}.png" class="product-image" alt="{{ $model }}">
+              <img src="/backend/img/products/product_{{ $item->id }}/product_image_{{ $item->id }}/{{ $img->name }}" 
+              class="product-image" alt="{{ $model }}">
             </div>
             <!-- /.card-body -->
           </div>
@@ -214,14 +233,14 @@
   <!-- /.modal-dialog -->
 </div>
 <!-- /.modal -->
-@endfor
+@endforeach
 
-@for($i = 1; $i <= $spec_amount; $i++)
-<div class="modal fade" id="image_spec_model_{{ $i }}">
+@foreach($specs as $key => $img)
+<div class="modal fade" id="spec_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">{{ $model }} </h4>
+        <h4 class="modal-title">{{ $img->name }} </h4>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -230,7 +249,8 @@
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
-              <img src="/backend/img/products/{{ $model }}/{{ $model }}_spec_{{ $i }}.png" class="product-image" alt="{{ $model }}">
+              <img src="/backend/img/products/product_{{ $item->id }}/product_spec_{{ $item->id }}/{{ $img->name }}" 
+              class="product-image" alt="{{ $model }}">
             </div>
             <!-- /.card-body -->
           </div>
@@ -248,7 +268,7 @@
   <!-- /.modal-dialog -->
 </div>
 <!-- /.modal -->
-@endfor
+@endforeach
 
 <style>
 .input-error{

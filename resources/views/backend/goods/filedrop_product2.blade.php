@@ -9,13 +9,13 @@
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
-        <h1 class="m-0">แก้ไขข้อมูลสินค้า</h1>
+        <h1 class="m-0">อัพโหลดรูปสินค้า ({{ $title }})</h1>
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/listproduct">รายการสินค้า</a></li>
-          <li class="breadcrumb-item"><a href="/backend/editproduct/2">{{ $model }}</a></li>
+          <li class="breadcrumb-item"><a href="/backend/editproduct/{{ $item->id }}">{{ $item->model_name }}</a></li>
           <li class="breadcrumb-item active">อัพโหลดรูปสินค้า</li>
         </ol>
       </div><!-- /.col -->
@@ -31,7 +31,7 @@
       <div class="col-md-12">
         <div class="card card-primary">
           <div class="card-header">
-            <h3 class="card-title">ID: #0001</h3>
+            <h3 class="card-title">ID: {{ '#'.sprintf("%04d", $item->id) }}</h3>
           </div>
           <!-- /.card-header -->
           <!-- form start -->
@@ -44,6 +44,7 @@
                   <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพสินค้า โดยตั้งชื่อ product_XXXX</em> โดยระบบจะจัดเรียบลำดับรูปภาพตาม ลำดับก่อนหลังอัพโหลด</small></h3>
                 </div>
                 <div class="card-body">
+                  
                   <div id="actions" class="row">
                     <div class="col-lg-6">
                       <div class="btn-group w-100">
@@ -109,7 +110,7 @@
               <!-- /.card -->
             </div>
           </div>
-          <a href="/backend/editproduct/2" class="btn btn-success">เสร็จสิ้น</a>
+          <a href="/backend/editproduct/{{ $item->id }}" class="btn btn-success">กลับ</a>
         </div>
         <!-- /.card --> 
       </div>
@@ -130,77 +131,75 @@
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 @include('backend.layouts._global.js_dropzone')
 
-   
-
 <script>
+
+  var product_id = "<?php echo $item->id; ?>";
   
-
+  var type = "<?php echo $type; ?>";
+  
   $( document ).ready(function() {
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+      url: "/backend/product_upload_img", // Set the url
+      params: {'id':product_id,'type':type},
+      thumbnailWidth: 80,
+      thumbnailHeight: 80,
+      parallelUploads: 20,
+      previewTemplate: previewTemplate,
+      autoQueue: false, // Make sure the files aren't queued until manually added
+      previewsContainer: "#previews", // Define the container to display the previews
+      clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+      
+    })
+
+    myDropzone.on("addedfile", function(file) {
+      // Hookup the start button
+      file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function(progress) {
+      document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function(file,xhr, formData) {
+
+      //$("#form_dropzone").append("filename", "test.jpg");
+      // file.myCustomName = file.name;
+      // console.log(file.myCustomName);
+      formData.append("_token", document.head.querySelector('meta[name="csrf-token"]').content);
+      
+      // // Show the total progress bar when upload starts
+      // document.querySelector("#total-progress").style.opacity = "1"
+      // // And disable the start button
+      // file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function(progress) {
+      document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function() {
     
-    
-  // DropzoneJS Demo Code Start
-  Dropzone.autoDiscover = false
-
-  // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
-  var previewNode = document.querySelector("#template")
-  previewNode.id = ""
-  var previewTemplate = previewNode.parentNode.innerHTML
-  previewNode.parentNode.removeChild(previewNode)
-
-  var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
-    url: "/backend/product_upload_img", // Set the url
-    thumbnailWidth: 80,
-    thumbnailHeight: 80,
-    parallelUploads: 20,
-    previewTemplate: previewTemplate,
-    autoQueue: false, // Make sure the files aren't queued until manually added
-    previewsContainer: "#previews", // Define the container to display the previews
-    clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
-    
-  })
-
-  myDropzone.on("addedfile", function(file) {
-    // Hookup the start button
-    file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file) }
-  })
-
-  // Update the total progress bar
-  myDropzone.on("totaluploadprogress", function(progress) {
-    document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
-  })
-
-  myDropzone.on("sending", function(file,xhr, formData) {
-
-    //$("#form_dropzone").append("filename", "test.jpg");
-    // file.myCustomName = file.name;
-    // console.log(file.myCustomName);
-    formData.append("_token", document.head.querySelector('meta[name="csrf-token"]').content);
-    
-    // // Show the total progress bar when upload starts
-    // document.querySelector("#total-progress").style.opacity = "1"
-    // // And disable the start button
-    // file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
-  })
-
-  // Hide the total progress bar when nothing's uploading anymore
-  myDropzone.on("queuecomplete", function(progress) {
-    document.querySelector("#total-progress").style.opacity = "0"
-  })
-
-  // Setup the buttons for all transfers
-  // The "add files" button doesn't need to be setup because the config
-  // `clickable` has already been specified.
-  document.querySelector("#actions .start").onclick = function() {
-   
-    myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
-  }
-  document.querySelector("#actions .cancel").onclick = function() {
-    myDropzone.removeAllFiles(true)
-  }
-  // DropzoneJS Demo Code End
-
+      myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function() {
+      myDropzone.removeAllFiles(true)
+    }
+    // DropzoneJS Demo Code End
   });
 </script>
-
 
 @endsection

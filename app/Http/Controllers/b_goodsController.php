@@ -17,6 +17,7 @@ use App\Models\product;
 use App\Models\product_type;
 use App\Models\product_brand;
 use App\Models\product_category;
+use App\Models\product_picture;
 
 use Carbon\Carbon;
 
@@ -108,9 +109,6 @@ class b_goodsController extends BaseController
         $data['model'] = "S7200A200-GHR";
         $data['name'] = "High Power Igniter";
         $data['brand'] = "Flame Safeguard system";
-        $data['image_amount'] = 5;
-        $data['spec_amount'] = 2;
-
 
         $data['product_type'] = product_type::get();
         $data['product_category'] = product_category::get();
@@ -121,18 +119,37 @@ class b_goodsController extends BaseController
         }
         $data['product_category'] = product_category::where('product_type_id',$data['item']->product_type_id)->get();
 
-        return view('backend/goods/edit_product')->with($data);
-        //return view('backend/goods/filedrop_product2')->with($data);
-        
-    }
-    public function add_img_product(Request $request)
-    {
-        
-        $data['model'] = "S7200A200-GHR";
+        /* get image */
+        $data['images'] = product_picture::where('product_id',$id)
+        ->where('type',1)
+        ->get();
+        $data['image_amount'] = product_picture::where('product_id',$id)->where('type',1)->count();
 
-        return view('backend/goods/filedrop_product2')->with($data);;
+        $data['specs'] = product_picture::where('product_id',$id)
+        ->where('type',2)
+        ->get();
+        $data['spec_amount'] = product_picture::where('product_id',$id)->where('type',2)->count();
+        
+        return view('backend/goods/edit_product')->with($data);
+    }
+    public function add_img_product($id, Request $request)
+    {
+        $data = null;
+        $data['item'] = product::where('id',$id)->first();
+        $data['type']  = "product_image";
+        $data['title'] = "Image";
+        return view('backend/goods/filedrop_product2')->with($data);
         
     }
+    public function add_img_spec_product($id, Request $request)
+    {
+        $data = null;
+        $data['item'] = product::where('id',$id)->first();
+        $data['type']  = "product_spec";
+        $data['title'] = "Spec";
+        return view('backend/goods/filedrop_product2')->with($data);
+        
+    }    
     public function manage_type_product(Request $request)
     {
         $data = null;
@@ -381,21 +398,44 @@ class b_goodsController extends BaseController
     /* End Type, Category, Brand */    
     public function product_upload_img(Request $request)
     {
+        try{
+            /* check filename */
+            $image = $request->file('file');
+            $fileClient = $image->getClientOriginalName();        
+            $splitName = explode("_",$fileClient);
+            $fileImgName = $splitName[0];
 
-        /* check filename */
-        $image = $request->file('file');
-        $fileClient = $image->getClientOriginalName();        
-        $splitName = explode("_",$fileClient);
-        $fileImgName = $splitName[0];
+            /* get date */
+            $date = new \Carbon\Carbon;
+            $dateNow = $date->now()->format('ymd_His'); 
+                            
+            /* re name to increate number of file */
+            $imageName = $dateNow."_".uniqid().'.'. $image->extension();
 
-                        
-        /* re name to increate number of file */
-        $imageName = $fileImgName."_".uniqid(). '.'. $image->extension();
+            /* put in public */
+            $path = getcwd(); /* This code can use in real server and local host*/        
+            $image->move($path."/backend/img/products/product_".$request->id."/".$request->type."_".$request->id,$imageName); 
+            
+            $data_picture = new product_picture();
+            $data_picture->product_id = $request->id;
+            $data_picture->name = $imageName;
 
-        /* put in public */
-        $path = getcwd(); /* This code can use in real server and local host*/        
-        $image->move($path."/backend/img/products",$imageName); 
-                        
+            if($request->type == "product_image") {
+                $data_picture->type = 1;
+            }else if($request->type == "product_spec"){
+                $data_picture->type = 2;
+            }else{
+                $data_picture->type = 0;
+            }
+            
+            $data_picture->save();
+
+        }catch(Exception $ex) {           
+            return response()->json([
+                'success' => $ex->getMessage()
+            ]);
+        }
+
         /* return to json */
         return response()->json([
             'success' => $imageName,
@@ -406,7 +446,24 @@ class b_goodsController extends BaseController
         ]);
         
     }
+    public function delete_product_img(Request $request)
+    {
+        if(isset($request->id)) {
 
+            try{
+                $data = product_picture::where('id',$request->id)->first();
+                if(isset($data)) {
+                    $data->delete();
+                    return redirect('/backend/editproduct/'.$request->product_id)->with("red_status","ลบ Image Product สำเร็จ");   
+                    
+                }                
+            }catch(Exception $ex) {
+                return redirect('/backend/editproduct/'.$request->product_id)->with($ex->getMessage());
+            }                 
+        }
+        
+        return redirect('/backend/editproduct/'.$request->product_id)->with("fail_status","ลบ Image Product ผิดพลาด");
+    }
     /* Not used : uploader image with count length */
     public function old_product_upload_img(Request $request)
     {
