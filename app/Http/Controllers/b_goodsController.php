@@ -87,28 +87,52 @@ class b_goodsController extends BaseController
     public function viewproduct($id, Request $request)
     {
         $data = array();
-        // if($id == 1) {
-            $data['model'] = "S7200A200-GHR";
-            $data['name'] = "High Power Igniter";
-            $data['brand'] = "Flame Safeguard system";
-            $data['image_amount'] = 5;
-            $data['spec_amount'] = 2;
-        // }else if($id == 2){
-        //     $data['model'] = "FTH50K";
-        //     $data['name'] = "Temperature Sensor Ultra-Compact digital Radiation";
-        //     $data['brand'] = "Keyence";
-        //     $data['image_amount'] = 2;
-        //     $data['spec_amount'] = 3;
-        // }
+        
+        $data['model'] = "S7200A200-GHR";
+        $data['name'] = "High Power Igniter";
+        $data['brand'] = "Flame Safeguard system";
+        $data['image_amount'] = 5;
+        $data['spec_amount'] = 2;
+        //////////////
+        
+        $data['item'] = product::select('product.id',
+        'product.name',
+        'product.amount_units',
+        'product.model_name',
+        'product.original_price',
+        'product.sale_price',
+        'product.about',
+        'product.description',
+        'product.status',
+        'product.updated_at',
+        'product_type.name as type_name',
+        'product_category.name as category_name',
+        'product_brand.name as brand_name',
+        )
+        ->where('product.id',$id)
+        ->leftJoin('product_type','product_type.id','=','product.product_type_id')
+        ->leftJoin('product_category','product_category.id','=','product.product_category_id')
+        ->leftJoin('product_brand','product_brand.id','=','product.product_brand_id')
+        ->first();
+
+        if(false == isset($data['item'])) {
+            return redirect('/backend/listproduct')->with("fail_status","ไม่พบ Product");
+        }
+        /* get image */
+        $data['images'] = product_picture::where('product_id',$id)
+        ->where('type',1)
+        ->get();
+        
+        $data['specs'] = product_picture::where('product_id',$id)
+        ->where('type',2)
+        ->get();
+        
         return view('backend/goods/view_product')->with($data);
     }
     public function editproduct($id, Request $request)
     {
 
         $data = null;
-        $data['model'] = "S7200A200-GHR";
-        $data['name'] = "High Power Igniter";
-        $data['brand'] = "Flame Safeguard system";
 
         $data['product_type'] = product_type::get();
         $data['product_category'] = product_category::get();
@@ -123,13 +147,11 @@ class b_goodsController extends BaseController
         $data['images'] = product_picture::where('product_id',$id)
         ->where('type',1)
         ->get();
-        $data['image_amount'] = product_picture::where('product_id',$id)->where('type',1)->count();
-
+        
         $data['specs'] = product_picture::where('product_id',$id)
         ->where('type',2)
         ->get();
-        $data['spec_amount'] = product_picture::where('product_id',$id)->where('type',2)->count();
-        
+      
         return view('backend/goods/edit_product')->with($data);
     }
     public function add_img_product($id, Request $request)

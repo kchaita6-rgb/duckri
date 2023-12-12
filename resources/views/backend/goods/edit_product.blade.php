@@ -215,7 +215,7 @@
           <div class="card">
             <div class="card-body">
               <img src="/backend/img/products/product_{{ $item->id }}/product_image_{{ $item->id }}/{{ $img->name }}" 
-              class="product-image" alt="{{ $model }}">
+              class="product-image" alt="{{ $item->model_name }}">
             </div>
             <!-- /.card-body -->
           </div>
@@ -250,7 +250,7 @@
           <div class="card">
             <div class="card-body">
               <img src="/backend/img/products/product_{{ $item->id }}/product_spec_{{ $item->id }}/{{ $img->name }}" 
-              class="product-image" alt="{{ $model }}">
+              class="product-image" alt="{{ $item->model_name }}">
             </div>
             <!-- /.card-body -->
           </div>
