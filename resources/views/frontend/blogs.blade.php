@@ -28,10 +28,11 @@
             <div class="col-lg-12 p-0">
                 <div class="col-lg-4 ftco-animate">
                     <div class="sidebar-box">
-                        <form action="#" class="search-form">
+                        <form action="/blogs" class="search-form" id="myform">
                             <div class="form-group">
-                                <span class="icon ion-ios-search"></span>
-                                <input type="text" class="form-control" placeholder="Type a keyword and hit enter">
+                                <a href="#" onclick="document.getElementById('myform').submit()"> <span class="icon ion-ios-search p-2" style=" cursor: pointer;"></span></a>
+                     
+                                <input type="text" class="form-control" name="search_text" value="{{ $search_text }}" placeholder="Type a keyword and hit enter">
                             </div>
                         </form>
                     </div>
@@ -41,7 +42,28 @@
 
             <div class="col-lg-12 ftco-animate">
                 <div class="row p-2">
+
+                    @foreach($myContent as $key=>$value)
                     <div class="col-md-12 d-flex ftco-animate p-1">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <img src="/frontend/blog/{{ $value->img }}" style="max-height: 249px;">
+                            </div>
+                            <div class="col-md-9">
+                                <div class="text d-block pl-md-4">
+                                    <div class="meta mb-3">
+                                        <span class="f_stylt1">Date : {{ $value->created_at }}</span>
+                                    </div>
+                                    <h2 class="heading f_stylt2">{{ $value->title }}</h2>
+                                    <p>{{ $value->description }}</p>
+                                    <p><a href="/blog/{{ $value->id }}" class="btn btn-primary py-2 px-3">อ่านต่อ...</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+
+                    <!-- <div class="col-md-12 d-flex ftco-animate p-1">
                         <div class="row">
                             <div class="col-md-3 text-center">
                                 <img src="/frontend/img/pp1.jpg" style="max-height: 249px;">
@@ -75,7 +97,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- <div class="col-md-12 d-flex ftco-animate">
                         <div class="blog-entry align-self-stretch d-md-flex">
                             <a href="/blog" class="block-20" style="background-image: url('/frontend/img/pp2.jpg');">
@@ -101,13 +123,18 @@
             <div class="col text-center">
                 <div class="block-27">
                     <ul>
-                        <li><a href="#">&lt;</a></li>
+                        <li><a href="/blogs?page={{ ($currentPage > 1) ? ($currentPage - 1) : 1  }}">&lt;</a></li>
+                        @for($i = 1; $i <= $totalPage ;$i++)
+                            <li class="{{ ($i == $currentPage) ? 'active':'' }}"><a href="/blogs?page={{ $i }}">{{ $i }}</a></li>
+                        @endfor
+                        <li><a href="/blogs?page={{ ($currentPage < $totalPage) ? ($currentPage + 1) : $totalPage  }}">&gt;</a></li>
+                        <!-- <li><a href="#">&lt;</a></li>
                         <li class="active"><span>1</span></li>
                         <li><a href="#">2</a></li>
                         <li><a href="#">3</a></li>
                         <li><a href="#">4</a></li>
                         <li><a href="#">5</a></li>
-                        <li><a href="#">&gt;</a></li>
+                        <li><a href="#">&gt;</a></li> -->
                     </ul>
                 </div>
             </div>

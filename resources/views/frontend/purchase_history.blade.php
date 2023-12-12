@@ -84,9 +84,15 @@
                         <div class="tab-content" id="tabContent">
                             <!-- Tab -->
                             <div class="tab-pane fade active show" id="all-orders" role="tabpanel" aria-labelledby="all-orders-tab">
+                                <div class="" style="    position: relative;
+    padding: 1rem;
+    margin: 1rem -15px 0;
+    border: solid #f8f9fa;
+    border-width: 0.2rem 0 0;
+">
                                 <div class="table-responsive">
                                     <!-- Table -->
-                                    <table class="table mb-0 text-nowrap table-hover table-centered table-with-checkbox">
+                                    <table class="table mb-0 text-nowrap table-hover table-centered table-with-checkbox ">
                                         <!-- Table Head -->
                                         <thead class="table-light">
                                             <tr>
@@ -97,7 +103,7 @@
                                                 <!-- <th>payment</th> -->
                                                 <th>Total</th>
                                                 <th>Order Status</th>
-                                                <th></th>
+                                                <th>Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -208,6 +214,7 @@
 
                                         </tbody>
                                     </table>
+                                </div>
                                 </div>
                             </div>
 

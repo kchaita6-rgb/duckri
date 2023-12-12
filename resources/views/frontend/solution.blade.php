@@ -24,14 +24,15 @@
 		</nav>
 		<div class="row">
 			<div class="col-md-12 text-center">
-				<img class="p-3" style="width:100%; max-width:300px;" src="/frontend/img/pj1.png" alt="Product Image">
+				<img class="p-3" style="width:100%; max-width:300px;" src="/frontend/solutions/{{ $myContent['img']  }}" alt="Product Image">
 				<!-- <div class="img" style="background-image: url(/frontend/img/pj1.png); width:65%;   background-color: #eeedeed6;"></div> -->
 			</div>
 			<div class="col-md-12">
 				<div class=" py-3 py-md-5">
-					<h2 class="mb-4">Auto Brazing</h2>
-					<p>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้</p>
-					<p><a onclick="setFrom('Auto Brazing')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					<h2 class="mb-4">{{ $myContent['name'] }}</h2>
+					<p>{{ $myContent['about'] }}</p>
+					<div>{{ $myContent['description']  }}</div>
+					<!-- <p><a onclick="setFrom('Auto Brazing')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p> -->
 				</div>
 			</div>
 		</div>
@@ -46,6 +47,7 @@
 			<div class="form-group">
 				<label for="name">Name *</label>
 				<input type="text" class="form-control" id="name">
+				<input type="hidden" class="form-control" value="{{ $myContent['id'] }}" id="id">
 			</div>
 			<div class="form-group">
 				<label for="email">Email *</label>
@@ -53,7 +55,7 @@
 			</div>
 			<div class="form-group">
 				<label for="website">สินค้า</label>
-				<input type="url" class="form-control" id="product">
+				<input type="url" class="form-control" id="product" value="{{ $myContent['name'] }}">
 			</div>
 
 			<div class="form-group">
@@ -67,10 +69,5 @@
 		</form>
 	</div>
 </div>
-<script>
-	function setFrom(name){
-		document.getElementById("product").value = name;
-	}
-	
-</script>
+
 @endsection

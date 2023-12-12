@@ -13,6 +13,13 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
+use Exception;
+
+use App\Models\solution;
+use App\Models\solution_picture;
+use App\Models\blog;
+use App\Models\users;
+
 
 class fn_page_control extends BaseController
 {
@@ -53,7 +60,7 @@ class fn_page_control extends BaseController
             "/frontend/img/banner_main2.png",
             "/frontend/img/banner_main2.png",
             "/frontend/img/banner_main2.png",
-            "/frontend/img/banner_main2.png",
+             "/frontend/img/banner_main2.png"
         ];
 
     public function home(Request $request)
@@ -68,9 +75,9 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    public function solution(Request $request)
+    public function solution(Request $request, $id)
     {
-        return self::getView($request, null);
+        return self::getView($request, $id);
     }
     public function solutions(Request $request)
     {
@@ -88,9 +95,9 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    public function blog(Request $request, $name = null)
+    public function blog(Request $request, $id)
     {
-        return self::getView($request, $name);
+        return self::getView($request, $id);
     }
     public function cart(Request $request, $name = null)
     {
@@ -126,6 +133,98 @@ class fn_page_control extends BaseController
         return self::getView($request, null);
     }
     
+    public function login(Request $request)
+    {
+        // return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+        // dd($request->all());
+        if(false == session()->has('logined')) { 
+            if(strtolower($request->method()) == 'post'){
+                if(isset($request->email) && isset($request->password)) {
+
+                    $pass = hash('sha256', $request->password);          
+                    $user = users::select('id','username','user_type')
+                    ->where('email',$request->email)
+                    ->where('password',$pass)
+                    ->where('user_type',0)
+                    ->first();
+                   
+                    if(isset($user)) {
+                        session([
+                            "user_id" => $user->id,
+                            "username" => $user->username,
+                            "user_type" => $user->user_type,
+                            "logined" => "true",
+                        ]);
+                        return redirect("/");
+                    }else{
+                        return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+                    }                
+                }
+            }
+            return redirect("/");
+        }else{
+            return redirect("/");
+        }
+        return redirect('/');
+    }
+
+    public function register(Request $request)
+    {
+        if(false == session()->has('logined')) { 
+            if(strtolower($request->method()) == 'post'){
+
+                if(isset($request->email) && isset($request->password) && isset($request->phone) && isset($request->confirm_password)) {
+                    try{
+
+                        $user = users::select('id','username','user_type')
+                        ->where('email',$request->email)
+                        ->first();
+                        if(isset($user)) {
+                            return redirect("/")->with("register_err","email นี้มีการใข้งานแล้ว");
+                        }
+
+                        $user = new users();
+                        $user->email = $request->email;
+                        $user->username = "";                                     
+                        $user->password = hash('sha256', $request->password);
+                        $user->firstname = "";
+                        $user->surname =  "";
+                        $user->prefix = "";
+                        $user->phone = $request->phone;
+                        $user->level = 0;
+                        $user->status = 1;
+                        $user->user_type = 0;
+
+                        $user->save();
+
+                        $userLogin = users::select('id','username','user_type')
+                        ->where('email',$request->email)
+                        ->where('password',hash('sha256', $request->password))
+                        ->where('user_type',0)
+                        ->first();
+
+                        if(isset($userLogin)) {
+                            session([
+                                "user_id" => $user->id,
+                                "username" => $user->username,
+                                "user_type" => $user->user_type,
+                                "logined" => "true",
+                            ]);
+                            return redirect("/");
+                        }else{
+                            return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+                        } 
+                    }catch(Exception $ex) {
+                        
+                        return redirect('/')->with("register_err",$ex->getMessage());
+                    }
+                }
+            }
+        }
+        return redirect("/")->with("register_err","password ไม่ตรงกัน");
+    }
+
+
 
     public function test_login(Request $request)
     {
@@ -135,7 +234,10 @@ class fn_page_control extends BaseController
 
     public function logout(Request $request)
     {
-        session()->forget('user_id');
+        session()->forget('username');
+        session()->forget('user_type');
+        session()->forget('logined');
+
         return redirect('/');
     }
     
@@ -225,21 +327,138 @@ class fn_page_control extends BaseController
 
     public static function getMyContent($name, $subData = null, $request = null)
     {
-        if ($name == self::$menu['home']['pageName']) { 
+        // if ($name == self::$menu['home']['pageName']) { 
            
-            // return $data;
+        //     // return $data;
+        // }
+        // else if ($name == self::$menu['blogs']['pageName']) { 
+        //     // $data['myContent'] = fn_blog::getBlogsList(env('AGENT_NAME'));
+        //     // return $data;
+        // }
+        if ($name == self::$menu['home']['pageName']) { 
+            $data['blogs'] = blog::select('id', 'title', 'description', 'img', 'created_at')
+            ->where('status',0)
+            ->limit(4)
+            ->get();
+
+            $data['solutions'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
+            ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
+            ->where('status',0)
+            ->limit(5)
+            ->get();
+
+             return $data;
         }
-        else if ($name == self::$menu['blogs']['pageName']) { 
-            // $data['myContent'] = fn_blog::getBlogsList(env('AGENT_NAME'));
-            // return $data;
-        }else if ($name == 'blog') {
+
+        else if ($name == 'solutions') {
+          
+            //Page no.
+            $offset_size = 0;
+            $page = 1;
+            if(isset($request['page'])){
+                if($request['page'] > 0){
+                    $offset_size = $request['page'] - 1;
+                    $page = $request['page'];
+                }
+            }
+            // dd( $offset_size );
+            //limit per page
+            $pase_size = 5;
+            //Content
+            $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
+            ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
+            ->where('status',0)
+            ->limit($pase_size)
+            ->offset( $offset_size * $pase_size)
+            ->get();
+
+            //Total size
+            $totalPage = solution::selectRaw('count(solution.id) as total')
+            ->where('status',0)
+            ->first();
+            $totalPage =  $totalPage['total'] / $pase_size;
+            if((($totalPage * 10) % 10) > 0){
+                $totalPage += 1;
+            }
+            $data['totalPage'] =  (int)$totalPage;
+
+            //currentPage
+            $data['currentPage'] =  $page;
+            $data['pageSize'] =  $pase_size;
+
+            //  dd($data['totalPage']);
             // $data['myContent'] = null;
-            // return $data;
+            return $data;
+        }else if ($name == 'solution') {
+            // dd($subData);
+            $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution.description','solution_picture.name as img')
+            ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
+            ->where('status',0)
+            ->where('solution.id',$subData)
+            ->first();
+            // dd($data['myContent']);
+            return $data;
+        }else if ($name == 'blogs') {
+
+            $search_text = null;
+            //Page no.
+            $offset_size = 0;
+            $page = 1;
+            if(isset($request['page'])){
+                if($request['page'] > 0){
+                    $offset_size = $request['page'] - 1;
+                    $page = $request['page'];
+                }
+            }
+            // dd( $offset_size );
+            //limit per page
+            $pase_size = 5;
+            //Content
+            $data['myContent'] = blog::select('id', 'title', 'description', 'img', 'created_at')
+            ->where('status',0);
+            if(isset($request['search_text'])){
+                if($request['search_text'] != ''){
+                    $search_text = $request['search_text'];
+                    $data['myContent'] = $data['myContent']->where('blog.title', 'like', '%'.$request['search_text'].'%');
+                }
+            }
+            $data['myContent'] = $data['myContent']->limit($pase_size)
+            ->offset( $offset_size * $pase_size)
+            ->get();
+            //Total size
+            if(isset($request['search_text'])){
+                if($request['search_text'] != ''){
+                    $totalPage = blog::selectRaw('count(blog.id) as total')->where('status',0)->where('blog.title', 'like', '%'.$request['search_text'].'%')->first();
+                }else{
+                    $totalPage =  blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
+                }
+            }else{
+                $totalPage =  blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
+            }
+            // $totalPage = blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
+            $totalPage =  $totalPage['total'] / $pase_size;
+            if((($totalPage * 10) % 10) > 0){
+                $totalPage += 1;
+            }
+            $data['totalPage'] =  (int)$totalPage;
+
+            //currentPage
+            $data['currentPage'] =  $page;
+            $data['pageSize'] =  $pase_size;
+            $data['search_text'] =  $search_text;
+            return $data;
+            // dd($data);
+        }else if ($name == 'blog') {
+            $data['myContent'] = blog::select('*')
+            ->where('status',0)
+            ->where('id',$subData)
+            ->first();
+            return $data;
         }
         return null;
     }
 
     public static function isLogin(){
-        return session()->has('user_id');
+        return session()->has('username');
     }
 }

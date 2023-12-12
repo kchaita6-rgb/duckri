@@ -13,10 +13,39 @@
 </div>
 <section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4">
 	<div class="container pt-5">
-		<div class="row">
+
+	@foreach($myContent as $key=>$value)
+		@if(($key % 2) == 0)
+			<div class="row">
+				<div class="col-md-3 ">
+					<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}" alt="Product Image">
+				</div>
+				<div class="col-md-9">
+					<div class=" py-3 py-md-5">
+						<h2 class="mb-4">{{ $value->name }}</h2>
+						<p>{{ $value->about }}</p>
+						<p><a href="/solution/{{ $value->id }}" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					</div>
+				</div>
+			</div>
+		@else
+			<div class="row">
+				<div class="col-md-9">
+					<div class=" py-3 py-md-5">
+						<h2 class="mb-4">{{ $value->name }}</h2>
+						<p>{{ $value->about }}</p>
+						<p><a href="/solution/{{ $value->id }}" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}" alt="Product Image">
+				</div>
+			</div>
+		@endif
+	@endforeach
+		<!-- <div class="row">
 			<div class="col-md-3 ">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj1.png" alt="Product Image">
-				<!-- <div class="img" style="background-image: url(/frontend/img/pj1.png); width:65%;   background-color: #eeedeed6;"></div> -->
 			</div>
 			<div class="col-md-9">
 				<div class=" py-3 py-md-5">
@@ -38,17 +67,12 @@
 			</div>
 			<div class="col-md-3">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj2.png" alt="Product Image">
-				<!-- <div class="img img" style="background-image: url(/frontend/img/pj2.png);  width:65%;  background-color: #eeedeed6;"></div> -->
 			</div>
 		</div>
-	</div>
-</section>
-<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt mt-3">
-	<div class="container">
+
 		<div class="row">
 			<div class="col-md-3 ">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj3.png" alt="Product Image">
-				<!-- <div class="img" style="background-image: url(/frontend/img/pj3.png); width:65%;   background-color: #eeedeed6;"></div> -->
 			</div>
 			<div class="col-md-9">
 				<div class=" py-3 py-md-5">
@@ -70,13 +94,9 @@
 			</div>
 			<div class="col-md-3 ">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
-				<!-- <div class="img img" style="background-image: url(/frontend/img/pj4.png);  width:65%;  background-color: #eeedeed6;"></div> -->
 			</div>
 		</div>
-	</div>
-</section>
-<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt mt-3">
-	<div class="container">
+
 		<div class="row">
 			<div class="col-md-3 ">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj3.png" alt="Product Image">
@@ -88,20 +108,35 @@
 					<p><a href="/solution" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
 				</div>
 			</div>
-		</div>
+		</div> -->
+
+	</div>
+</section>
+<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt mt-3">
+	<div class="container">
+		
+	</div>
+</section>
+<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt mt-3">
+	<div class="container">
+
 	</div>
 </section>
 <div class="row mt-5 mb-5">
 	<div class="col text-center">
 		<div class="block-27">
 			<ul>
-				<li><a href="#">&lt;</a></li>
-				<li class="active"><span>1</span></li>
-				<li><a href="#">2</a></li>
-				<li><a href="#">3</a></li>
+				<li><a href="/solutions?page={{ ($currentPage > 1) ? ($currentPage - 1) : 1  }}">&lt;</a></li>
+				@for($i = 1; $i <= $totalPage ;$i++)
+					<li class="{{ ($i == $currentPage) ? 'active':'' }}"><a href="/solutions?page={{ $i }}">{{ $i }}</a></li>
+				@endfor
+				<li><a href="/solutions?page={{ ($currentPage < $totalPage) ? ($currentPage + 1) : $totalPage  }}">&gt;</a></li>
+				<!-- <li class="active"><span>1</span></li>
+				<li><a href="#">2</a></li> -->
+				<!-- <li><a href="#">3</a></li>
 				<li><a href="#">4</a></li>
-				<li><a href="#">5</a></li>
-				<li><a href="#">&gt;</a></li>
+				<li><a href="#">5</a></li> -->
+				<!-- <li><a href="solutions?page=3">&gt;</a></li> -->
 			</ul>
 		</div>
 	</div>

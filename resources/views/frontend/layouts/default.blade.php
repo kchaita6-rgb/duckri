@@ -220,15 +220,25 @@
             <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
           </div>
           <div class="d-flex flex-column text-center">
-            <form>
+            <form action="/login" method="post">
+              @csrf
+              @if("" != session()->get('login_err'))
+              <div class="alert alert-danger alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                  <p class="mb-0">{!! session()->get('login_err') !!}</p>
+              </div>
+              @enderror  
               <div class="form-group">
-                <input type="email" class="form-control" id="email1" placeholder="Your email address...">
+                <input type="email" class="form-control" name="email" id="email" placeholder="Your email address...">
               </div>
               <div class="form-group mb-1">
-                <input type="password" class="form-control" id="password1" placeholder="Your password...">
+                <input type="password" class="form-control" name="password"  id="password" placeholder="Your password...">
               </div>
               <div class="text-right text-muted delimiter pb-3"><a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#forgetPasswordModal" class="text-black">For get password ?</a> </div>
-              <a href="/test_login" type="button" class="btn btn-main btn-block btn-round text-black">Login</a>
+              <button  type="submit" class="btn btn-main btn-block btn-round text-black">Login</button>
             </form>
 
           </div>
@@ -253,24 +263,34 @@
             <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
           </div>
           <div class="d-flex flex-column text-center">
-            <form>
+          <form action="/register" method="post">
+              @csrf
+              @if("" != session()->get('register_err'))
+              <div class="alert alert-danger alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                  <p class="mb-0">{!! session()->get('register_err') !!}</p>
+              </div>
+              @enderror  
               <div class="form-group text-left m-0">
                 Email:
-                <input type="email" class="form-control" id="email" name="email" placeholder="Your email address...">
+                <input type="email" class="form-control" id="email" name="email" placeholder="Your email address..." required>
               </div>
               <div class="form-group text-left m-0">
                 Phone:
-                <input type="email" class="form-control" id="email" name="email" placeholder="Your phone number...">
+                <input type="text" class="form-control" id="phone" name="phone" placeholder="Your phone number..." required>
               </div>
               <div class="form-group text-left m-0 ">
                 Password:
-                <input type="password" class="form-control" id="password" name="password" placeholder="Your password...">
+                <input type="password" class="form-control" id="password" name="password" placeholder="Your password..." required>
               </div>
               <div class="form-group text-left m-0 mb-4 ">
                 Confirm Password:
-                <input type="password" class="form-control" id="confirm_password"  name="confirm_password" placeholder="Your password...">
+                <input type="password" class="form-control" id="confirm_password"  name="confirm_password" placeholder="Your password..." required>
               </div>
-              <button  type="button" class="btn btn-main btn-block btn-round text-black">Register</button>
+              <button  type="submit"  class="btn btn-main btn-block btn-round text-black">สมัครสมาชิก</button>
             </form>
 
           </div>
@@ -332,6 +352,14 @@
 
 
   <script>
+     @if("" != session()->get('login_err'))
+     $('#loginModal').modal('show');
+     @endif
+
+     @if("" != session()->get('register_err'))
+     $('#registerModal').modal('show');
+     @endif
+
     // $('#forgetPasswordModal').modal('show');
   </script>
 </body>

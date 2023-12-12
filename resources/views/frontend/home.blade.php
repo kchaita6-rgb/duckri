@@ -16,7 +16,7 @@
 			<div class="col-lg-4 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-					<img class="p-3" style="width:120px" src="/frontend/p1.png" >
+						<img class="p-3" style="width:120px" src="/frontend/p1.png">
 						<!-- <span class="flaticon-002-recommended"></span> -->
 					</div>
 					<div class="media-body">
@@ -28,7 +28,7 @@
 			<div class="col-lg-4 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:120px" src="/frontend/p2.png" >
+						<img class="p-3" style="width:120px" src="/frontend/p2.png">
 						<!-- <span class="flaticon-001-box"></span> -->
 					</div>
 					<div class="media-body">
@@ -40,7 +40,7 @@
 			<div class="col-lg-4 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:120px" src="/frontend/p3.png" >
+						<img class="p-3" style="width:120px" src="/frontend/p3.png">
 						<!-- <span class="flaticon-003-medal"></span> -->
 					</div>
 					<div class="media-body">
@@ -67,7 +67,7 @@
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
 				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
 				<p class="mb-0 text-center">80.00 บาท</p>
-				
+
 			</div>
 			<div class="col-6 col-md-3">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
@@ -100,7 +100,41 @@
 			<p class="m-0">เครื่องจักร</p>
 			<div class="dot-1"><i></i></div>
 		</div>
-		<div class="mySlides animate-fading">
+		@foreach($solutions as $key=>$value)
+			@if(($key % 2) == 0)
+				<div class="mySlides animate-fading">
+					<div class="row animate-fading">
+						<div class="col-md-3 ">
+							<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}"alt="Product Image">
+						</div>
+						<div class="col-md-9">
+							<div class=" py-3 py-md-5">
+								<h2 class="mb-4">{{ $value->name }}</h2>
+								<p>{{ $value->about }}</p>
+								<p><a href="/solution/{{ $value->id }}"  class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			@else
+				<div class="mySlides animate-fading">
+					<div class="row">
+						<div class="col-md-9">
+							<div class=" py-3 py-md-5">
+								<h2 class="mb-4">{{ $value->name }}</h2>
+								<p>{{ $value->name }}</p>
+								<p><a href="/solution/{{ $value->id }}" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}" alt="Product Image">
+						</div>
+					</div>
+				</div>
+			@endif
+		@endforeach
+
+		<!-- <div class="mySlides animate-fading">
 			<div class="row animate-fading">
 				<div class="col-md-3 ">
 					<img class="p-3" style="width:100%" src="/frontend/img/pj1.png" alt="Product Image">
@@ -128,20 +162,19 @@
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="mySlides animate-fading">
-		<div class="row">
-			<div class="col-md-3 ">
-				<img class="p-3" style="width:100%" src="/frontend/img/pj3.png" alt="Product Image">
-			</div>
-			<div class="col-md-9">
-				<div class=" py-3 py-md-5">
-					<h2 class="mb-4">SMART MODULE SYSTEM TRAINING KIT</h2>
-					<p>ชุดจำลองการผลิตอัตโนมัติและการควบคุมทางไกล ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer ที่สามรถควบคุมระยะไกล และอื่นๆ</p>
-					<p><a href="/solution" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+		<div class="mySlides animate-fading">
+			<div class="row">
+				<div class="col-md-3 ">
+					<img class="p-3" style="width:100%" src="/frontend/img/pj3.png" alt="Product Image">
+				</div>
+				<div class="col-md-9">
+					<div class=" py-3 py-md-5">
+						<h2 class="mb-4">SMART MODULE SYSTEM TRAINING KIT</h2>
+						<p>ชุดจำลองการผลิตอัตโนมัติและการควบคุมทางไกล ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer ที่สามรถควบคุมระยะไกล และอื่นๆ</p>
+						<p><a href="/solution" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+					</div>
 				</div>
 			</div>
-		</div>
 		</div>
 		<div class="mySlides animate-fading">
 			<div class="row">
@@ -156,15 +189,19 @@
 					<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
 				</div>
 			</div>
-		</div>
+		</div> -->
 
-		<div class="row ">
-			<div class="col-12 text-center">
-				<button class="w3-button w3-light-grey" onclick="plusDivs(-1)">❮ Prev</button>
-				<button class="w3-button w3-light-grey" onclick="plusDivs(1)">Next ❯</button>
 
-			</div>
+	</div>
+	
+
+	<div class="row ">
+		<div class="col-12 text-center">
+			<button class="w3-button w3-light-grey" onclick="plusDivs(-1)">❮ Prev</button>
+			<button class="w3-button w3-light-grey" onclick="plusDivs(1)">Next ❯</button>
+
 		</div>
+	</div>
 
 
 	</div>
@@ -182,38 +219,27 @@
 
 			<div class="col-lg-12 ftco-animate">
 				<div class="row">
-					<div class="col-md-12 d-flex ftco-animate">
-						<div class="blog-entry align-self-stretch d-md-flex">
-							<a href="/blog" class="block-20" style="background-image: url('/frontend/img/pp1.jpg');">
-							</a>
-							<div class="text d-block pl-md-4">
-								<div class="meta mb-3">
-									<div><a href="#">April 9, 2019</a></div>
-									<!-- <div><a href="#">Admin</a></div> -->
-									<!-- <div><a href="#" class="meta-chat"><span class="icon-chat"></span> 3</a></div> -->
+
+
+					@foreach($blogs as $key=>$value)
+					<div class="col-md-12 d-flex ftco-animate p-1">
+						<div class="row">
+							<div class="col-md-3 text-center">
+								<img src="/frontend/blog/{{ $value->img }}" style="max-height: 249px;">
+							</div>
+							<div class="col-md-9">
+								<div class="text d-block pl-md-4">
+									<div class="meta mb-3">
+										<span class="f_stylt1">Date : {{ $value->created_at }}</span>
+									</div>
+									<h2 class="heading f_stylt2">{{ $value->title }}</h2>
+									<p>{{ $value->description }}</p>
+									<p><a href="/blog/{{ $value->id }}" class="btn btn-primary py-2 px-3">อ่านต่อ...</a></p>
 								</div>
-								<h3 class="heading"><a href="#">Industrial production and warehouse training kit</a></h3>
-								<p>ชุดจำลองการผลิตในอุตสาหกรรมและจัดเก็บคลังสินค้าอัตโนมัติ.</p>
-								<p><a href="/blog" class="btn btn-primary py-2 px-3">Read more</a></p>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-12 d-flex ftco-animate">
-						<div class="blog-entry align-self-stretch d-md-flex">
-							<a href="/blog" class="block-20" style="background-image: url('/frontend/img/pp2.jpg');">
-							</a>
-							<div class="text d-block pl-md-4">
-								<div class="meta mb-3">
-									<div><a href="#">April 9, 2019</a></div>
-									<!-- <div><a href="#">Admin</a></div> -->
-									<!-- <div><a href="#" class="meta-chat"><span class="icon-chat"></span> 3</a></div> -->
-								</div>
-								<h3 class="heading"><a href="#">Industrial production and warehouse training kit</a></h3>
-								<p>ชุดจำลองการผลิตในอุตสาหกรรมและจัดเก็บคลังสินค้าอัตโนมัติ.</p>
-								<p><a href="/blog" class="btn btn-primary py-2 px-3">Read more</a></p>
-							</div>
-						</div>
-					</div>
+					@endforeach
 
 				</div>
 			</div>
