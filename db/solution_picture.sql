@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.0
+-- version 5.1.0
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost:8889
--- Generation Time: Dec 12, 2023 at 04:11 PM
--- Server version: 5.7.39
--- PHP Version: 7.4.33
+-- Host: 127.0.0.1
+-- Generation Time: Dec 16, 2023 at 09:46 AM
+-- Server version: 10.4.19-MariaDB
+-- PHP Version: 7.3.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `duck2`
+-- Database: `duckri_db`
 --
 
 -- --------------------------------------------------------
@@ -38,13 +38,11 @@ CREATE TABLE `solution_picture` (
 --
 
 INSERT INTO `solution_picture` (`id`, `solution_id`, `name`) VALUES
-(1, 1, 'pj1.png'),
-(2, 2, 'pj2.png'),
-(3, 3, 'pj3.png'),
-(4, 4, 'pj4.png'),
-(5, 5, 'pj5.png'),
-(6, 5, 'pj5.png'),
-(7, 6, 'pj5.png');
+(12, 1, '231216_152644_657d5f44478a9.png'),
+(13, 2, '231216_153600_657d6170943a5.png'),
+(14, 3, '231216_153640_657d6198c6a48.png'),
+(15, 4, '231216_153926_657d623e75b1e.png'),
+(17, 5, '231216_154611_657d63d3e8a69.png');
 
 --
 -- Indexes for dumped tables
@@ -64,7 +62,7 @@ ALTER TABLE `solution_picture`
 -- AUTO_INCREMENT for table `solution_picture`
 --
 ALTER TABLE `solution_picture`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
