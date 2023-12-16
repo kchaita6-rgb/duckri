@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -13,6 +14,8 @@ use Exception;
 
 /* My include */
 use File;
+use App\Models\solution;
+use App\Models\solution_picture;
 
 use Carbon\Carbon;
 
@@ -22,7 +25,21 @@ class b_machinesController extends BaseController
 
     public function listmachine(Request $request)
     {
-        return view('backend/machines/list_machine');
+        $data['items'] = solution::select('solution.id',
+        'solution.name',
+        'solution.about',
+        'solution.price',
+        'solution.status',
+        'solution.created_at',
+        'solution.updated_at',
+        'solution_picture.name as img'
+        )
+        ->leftJoin('solution_picture','solution_picture.solution_id','=','solution.id')
+        ->groupBy('solution.id')
+        ->orderBy('solution.id','desc')
+        ->get();
+        
+        return view('backend/machines/list_machine')->with($data);
     }
     public function newmachine(Request $request)
     {
@@ -30,47 +47,150 @@ class b_machinesController extends BaseController
     }
     public function viewmachine($id, Request $request)
     {
-        $data['name'] = "Auto Brazing";
-        $data['description'] = "เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้";
+        $data['item'] = solution::select('solution.id',
+        'solution.name',
+        'solution.about',
+        'solution.status',
+        'solution.description',
+        'solution.price',
+        'solution.created_at',
+        'solution.updated_at',      
+        )     
+        ->where('solution.id',$id)
+        ->first();
+       
+        $data['images'] = solution_picture::where('solution_id',$id)->get();
+        
         return view('backend/machines/view_machine')->with($data);
     }
     public function editmachine($id, Request $request)
     {
-        $data['name'] = "Auto Brazing";
-        $data['description'] = "เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้";
+        $data['item'] = solution::select('solution.id',
+        'solution.name',
+        'solution.about',
+        'solution.description',
+        'solution.status',
+        'solution.price',
+        'solution.created_at',
+        'solution.updated_at'   
+        )     
+        ->where('solution.id',$id)
+        ->first();
+
+        $data['images'] = solution_picture::where('solution_id',$id)->get();
+        
         return view('backend/machines/edit_machine')->with($data);
     }
-    public function add_img_machine(Request $request)
+    public function add_img_machine($id, Request $request)
     {
-        $data['name'] = "Auto Brazing";
-        $data['description'] = "เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้";
-        return view('backend/machines/filedrop_machine')->with($data);;
+      
+        $data = null;
+        $data['item'] = solution::where('id',$id)->first();
+        $data['type']  = "product_image";
+        $data['title'] = "Image";
+        return view('backend/machines/filedrop_machine')->with($data);
     }
     public function machine_insert(Request $request)
     {
-        return redirect('/backend/listmachine')->with("red_status","เพิ่มข้อมูล สินค้า เรียบร้อย");        
+        if ($request->isMethod('post'))
+        {
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:256',
+                'about' => 'required|max:256',        
+                'description' => 'required',
+                'price' => 'required|numeric',
+                'status' => 'required|numeric',     
+            ]); 
+
+            try{                            
+                $item = new solution();                
+                $item->name = $request->name;               
+                $item->about = $request->about;
+                $item->price = $request->price;
+                $item->description = $request->description;
+                $item->status = $request->status;                          
+                $item->save();
+            
+                
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/listmachine')->with("fail_status",$ex->getMessage());
+            }
+
+            return redirect('/backend/listmachine')->with("red_status","บันทึกข้อมูลเรียบร้อย");      
+        }  
+        return redirect('/backend/listmachine')->with("fail_status","เเก้ไขข้อมูล solution ล้มเหลว");         
     }
     public function machine_update(Request $request)
     {
-        return redirect('/backend/listmachine')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+        if ($request->isMethod('post'))
+        {
+            $validatedData = $request->validate([                                            
+                'name' => 'required|max:256',
+                'about' => 'required|max:256',        
+                'description' => 'required',
+                'price' => 'required|numeric',
+                'status' => 'required|numeric',     
+            ]); 
+
+            try{
+            
+                
+                $item = solution::where('id',$request->id)->first();
+                if(isset($item)) {
+                    $item->name = $request->name;               
+                    $item->about = $request->about;
+                    $item->price = $request->price;
+                    $item->description = $request->description;
+                    $item->status = $request->status;          
+                    
+                    $item->update();
+                }else{
+                    return redirect('/backend/listmachine')->with("fail_status","ไม่พบข้อมูล");   
+                }
+                
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/listmachine')->with("fail_status",$ex->getMessage());
+            }
+
+            return redirect('/backend/listmachine')->with("red_status","บันทึกข้อมูลเรียบร้อย");      
+        }  
+        return redirect('/backend/listmachine')->with("fail_status","เเก้ไขข้อมูล solution ล้มเหลว");   
     }
     public function machine_upload_img(Request $request)
     {
 
-        /* check filename */
-        $image = $request->file('file');
-        $fileClient = $image->getClientOriginalName();        
-        $splitName = explode("_",$fileClient);
-        $fileImgName = $splitName[0];
+        try{
+            /* check filename */
+            $image = $request->file('file');
+            $fileClient = $image->getClientOriginalName();        
+            $splitName = explode("_",$fileClient);
+            $fileImgName = $splitName[0];
 
-                        
-        /* re name to increate number of file */
-        $imageName = $fileImgName."_".uniqid(). '.'. $image->extension();
+            /* get date */
+            $date = new \Carbon\Carbon;
+            $dateNow = $date->now()->format('ymd_His'); 
+                            
+            /* re name to increate number of file */
+            $imageName = $dateNow."_".uniqid().'.'. $image->extension();
 
-        /* put in public */
-        $path = getcwd(); /* This code can use in real server and local host*/        
-        $image->move($path."/backend/img/solutions",$imageName); 
-                        
+            /* put in public */
+            $path = getcwd(); /* This code can use in real server and local host*/        
+            $image->move($path."/backend/img/solutions/solution_".$request->id,$imageName); 
+            
+            $data_picture = new solution_picture();
+            $data_picture->solution_id = $request->id;
+            $data_picture->name = $imageName;
+            
+            $data_picture->save();
+
+        }catch(Exception $ex) {           
+            return response()->json([
+                'success' => $ex->getMessage()
+            ]);
+        }
+
         /* return to json */
         return response()->json([
             'success' => $imageName,
@@ -80,6 +200,48 @@ class b_machinesController extends BaseController
             "html_public" => $path
         ]);
         
+    }
+    public function delete_solution_img(Request $request)
+    {
+        if(isset($request->id)) {
+
+            try{
+                $data = solution_picture::where('id',$request->id)->first();
+                if(isset($data)) {
+                    $data->delete();
+                    return redirect('/backend/editmachine/'.$request->product_id)->with("red_status","ลบ Image Product สำเร็จ");   
+                    
+                }                
+            }catch(Exception $ex) {
+                return redirect('/backend/editmachine/'.$request->product_id)->with($ex->getMessage());
+            }                 
+        }
+        
+        return redirect('/backend/editmachine/'.$request->product_id)->with("fail_status","ลบ Image Product ผิดพลาด");
+    }
+    public function machine_delete($id, Request $request)
+    {
+        if ($request->isMethod('get'))
+        {
+            try{
+            
+                
+                $item = solution::where('id',$id)->first();
+                if(isset($item)) {
+
+                    $item->delete();
+                }else{
+                    return redirect('/backend/listmachine')->with("fail_status","ไม่พบข้อมูล");   
+                }
+                
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/listmachine')->with("fail_status",$ex->getMessage());
+            }
+
+            return redirect('/backend/listmachine')->with("red_status","ลบข้อมูลเรียบร้อย");      
+        }  
+        return redirect('/backend/listmachine')->with("fail_status","เเก้ไขข้อมูล solution ล้มเหลว");   
     }
 }
 

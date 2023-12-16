@@ -47,7 +47,7 @@
                 <tr>
                   <th style="width: 10px">#</th>                  
                   <th>Name</th>
-                  <th>Description</th>    
+                  <th>เกี่ยวกับ</th>    
                   <th>ราคา</th>                        
                   <th>รูป</th>  
                   <th style="width: 40px">Status</th>
@@ -55,37 +55,44 @@
                 </tr>
               </thead>
               <tbody>
-                @for ($i = 1; $i < 3; $i++)  
-                @if($i % 2 == 0)                                
+                @foreach ($items as $key=>$item)                          
                 <tr>
-                  <td>{{ $i }}</td>
-                  <td>Auto Brazing</td>
-                  <td>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้</td>
-                  <td>{{ number_format( 24000, 2)  }}</td>
-                  <td><img src="/backend/img/solutions/solution1.jpg" style="width:100px;height:150px;"></td>                 
-                  <td><span class="badge bg-success"> มีสินค้า </span></td>
+                  <td>{{ '#'.sprintf("%05d", $item->id) }}</td>
+                  <td>{{ $item->name }}</td>
+                  <td>{{ $item->about }}</td>
+                  <td>{{ number_format( $item->price, 2)  }}</td>
                   <td>
-                    <a href="/backend/viewmachine/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>
-                    &nbsp;
-                    <a href="/backend/editmachine/1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    @if(isset($item->img))
+                    <img src="/backend/img/solutions/solution_{{ $item->id }}/{{ $item->img }}" style="width:150px;height:150px;">
+                    
+                    @else
+                    <img src="/backend/img/solutions/150x100.png" style="width:100px;height:150px;">
+                    @endif
                   </td>
-                </tr>    
-                @else
-                <tr>
-                  <td>{{ $i }}</td>
-                  <td>Robot/cobot stand</td>
-                  <td> Robot Stand Cobot Stand is easy to use, can be used in a variety of ways, can be adjusted up and down, can move around, heavy and stable, smooth wheels, easy to move, complete set, ready to use, good price. โรบอทสแตน โคบอทสแตน ใช้งานง่าย ใช้งานได้หลากหลาย ปรับขึ้นลง ขยับได้รอบ หนักมั่นคง ล้อลื่น เคลื่อนย้ายง่าย ครบชุด พร้อมใช้งาน</td>
-                  <td>{{ number_format( 68000, 2)  }}</td>
-                  <td><img src="/backend/img/solutions/solution2.jpg" style="width:100px;height:150px;"></td>                 
-                  <td><span class="badge bg-success"> มีสินค้า </span></td>
                   <td>
-                    <a href="/backend/viewmachine/1"><i class="fa-solid fa-magnifying-glass"></i> view</a>
-                    &nbsp;
-                    <a href="/backend/editmachine/1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                    
+                    @if($item->status)
+                    <span class="badge bg-success"> มีสินค้า </span>
+                    @else
+                    <span class="badge bg-danger"> สินค้าหมด </span>
+                    @endif
                   </td>
-                </tr> 
-                @endif         
-                @endfor
+                  <td>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                        <span class="sr-only">Toggle Dropdown</span>
+                      </button>
+                      <div class="dropdown-menu" role="menu">                                                                        
+                        <a class="dropdown-item" href="/backend/viewmachine/{{ $item->id }}"><i class="fa-solid fa-magnifying-glass"></i> view</a>
+                        <a class="dropdown-item" href="/backend/editmachine/{{ $item->id }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>                        
+                        <a class="dropdown-item text-danger" href="/backend/machine_delete/{{ $item->id }}" onclick="return confirm('คุณต้องการลบใช่หรือไม่?')"><i class="fa-solid fa-trash-can"></i> Delete</a>
+                      </div>
+                    </div>
+                    
+                    &nbsp;
+                  </td>
+                </tr>                    
+                @endforeach
               </tbody>
             </table>
           </div>      
@@ -111,7 +118,8 @@
     
     $("#tablejs_link").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
-      "buttons": ["copy", "excel", "print", "colvis"]
+      "buttons": ["copy", "excel", "print", "colvis"],
+      "ordering": true,
     }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
   });
 </script>

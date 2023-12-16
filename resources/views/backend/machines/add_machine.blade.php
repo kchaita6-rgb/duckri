@@ -2,8 +2,9 @@
 @extends('backend.layouts.dashboard') 
 @section('content')
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/min/dropzone.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js"></script>
+<!-- summernote -->
+<link rel="stylesheet" href="{{ asset('backend/plugins/summernote/summernote-bs4.min.css')  }}">
+
 <!-- Content Header (Page header) -->
 <div class="content-header">
   <div class="container-fluid">
@@ -34,41 +35,59 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
-          <form action="/backend/machine_insert" method="post" enctype="multipart/form-data" >
-            @csrf
+          <form action="/backend/machine_insert" method="post">
+            @csrf            
             <div class="card-body">
+              @if ($errors->any())
+                  <div class=" alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif 
               <div class="form-group">
                 <label>ชื่อเครื่องจักร</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณากรอกชื่อสินค้า">
+                <input type="text" class="form-control" name="name" value="{{ old('name') }}" placeholder="กรุณากรอกชื่อสินค้า">
               </div>                                          
               <div class="form-group col-9">
                 <label>ราคา <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" name="price" value="{{ old('price') }}" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
+                <input type="text" class="form-control" name="about" value="{{ old('about') }}" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
               </div>
               <hr>              
               <div class="row">
-                <div class="col-sm-6">
-                  <!-- textarea -->
-                  <div class="form-group">
-                    <label>Description</label>
-                    <textarea class="form-control" rows="3" placeholder="Enter ..."></textarea>
+                <div class="col-md-12">
+                  <div class="card card-outline card-info">
+                    <div class="card-header">
+                      <h3 class="card-title">
+                        บทความ
+                      </h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                      <textarea id="summernote" name="description">{{ old('description') }}</textarea>
+                    </div>                    
                   </div>
-                </div>              
-              </div>
+                </div>
+                <!-- /.col-->
+              </div>      
               
               <!-- radio -->
               <div class="form-group">
                 <label>สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" id="customRadio1" 
+                  name="status" value="1" <?php  if(old('status') == 1) { echo "checked"; } ?>>
                   <label for="customRadio1" class="custom-control-label">มีสินค้า</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" 
+                  id="customRadio2" name="status" value="0" <?php  if(old('status') == 0) { echo "checked"; } ?>>
                   <label for="customRadio2" class="custom-control-label">สินค้าหมด</label>
                 </div>         
               </div>
@@ -103,12 +122,14 @@
 </style>
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
+<!-- Summernote -->
+<script src="{{ asset('backend/plugins/summernote/summernote-bs4.min.js')  }}"></script>
 
 <script>
   
 
   $( document ).ready(function() {
-    
+    $('#summernote').summernote()
     
   
   });

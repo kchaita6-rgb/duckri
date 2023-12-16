@@ -6,13 +6,13 @@
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
-        <h1 class="m-0">Solution <strong>เครื่องจักร : {{ $name }}</strong></h1>
+        <h1 class="m-0">Solution <strong>เครื่องจักร : {{ $item->name }}</strong></h1>
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/listmachine">รายการ solution</a></li>
-          <li class="breadcrumb-item active">{{ $name }}</li>
+          <li class="breadcrumb-item active">{{ $item->name }}</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -28,38 +28,49 @@
     <div class="card-body">
       <div class="row">
         <div class="col-12 col-sm-6">
-          <h3 class="d-inline-block d-sm-none">{{ $name }}</h3>
+          <h3 class="d-inline-block d-sm-none">{{ $item->name }}</h3>
           <div class="col-12">
-            <img data-toggle="modal" data-target="#image_model_1" src="/backend/img/solutions/solution1.jpg" 
-            class="product-image" alt="{{ $name }}">
+            @if(isset($images) && !empty($images[0]))   
+              <img data-toggle="modal" data-target="#image_model_1" 
+              src="/backend/img/solutions/solution_{{ $item->id }}/{{ $images[0]->name }}" 
+              class="product-image" alt="{{ $item->model_name }}">
+            @endif
           </div>
-          <div class="col-12 product-image-thumbs">
-            
-            <div class="product-image-thumb active">
-              <img data-toggle="modal" data-target="#image_model_3" 
-              src="/backend/img/solutions/solution3.jpg" alt="Product Image"></div>                
+          <div class="col-12 product-image-thumbs">    
+            @if(isset($images))        
+              @foreach($images as $key => $img)
+              <div class="product-image-thumb active">
+                <img data-toggle="modal" data-target="#image_model_{{ $key + 1 }}" 
+                src="/backend/img/solutions/solution_{{ $item->id }}/{{ $img->name }}" alt="Product Image"></div>    
+              @endforeach
+            @endif
           </div>
+          
         </div>
         <div class="col-12 col-sm-6">
-          <h3 class="my-3">{{ $name }}</h3>
+          <h3 class="my-3">{{ $item->name }}</h3>
           
 
           <hr>                    
           <div class="row">
-            <strong class="mr-2">สถานะ : </strong>                  
-            <span class="badge bg-success"> มีสินค้า </span>            
+            <strong class="mr-2">สถานะ : </strong>     
+            @if($item->status == 1)             
+            <span class="badge bg-success"> มีสินค้า </span>
+            @else
+            <span class="badge bg-danger"> สินค้าหมด </span>
+            @endif
           </div>
           <hr>
           <div class="row">
             <strong class="mr-2">เกี่ยวกับสินค้านี้ : </strong>          
-            <p> N/A  </p>
+            <p> {{ $item->about }}  </p>
           </div>
           <div class="bg-gray py-2 px-3 mt-4">
             <h2 class="mb-0">
-             {{ number_format(25000,2) }} บาท
+             {{ number_format($item->price,2) }} บาท
             </h2>
             <h4 class="mt-0">
-              <small>รวม Tax: {{ number_format(25000 * 1.07, 2) }} </small>
+              <small>รวม Tax: {{ number_format($item->price* 1.07, 2) }} </small>
             </h4>
           </div>
 
@@ -72,11 +83,9 @@
           </div>
         </nav>
         <div class="tab-content p-3" id="nav-tabContent">
-          <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab"> 
-            High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง 
-            เช่น เติมน้ำมันหล่อเย็น ระบบจ่ายเชื้อเพลิงในอุตสาหกรรม หรือแม้กระทั่งในการทดสอบหรือทดลองกับวัสดุที่ต้องการการทดสอบแรงเผาผลาญที่สูง ๆ 
-            แบบไฮเปอร์เรจเทอร์เจน ตัวอุปกรณ์นี้มักจะใช้ไฟฟ้าเพื่อสร้างปลายของพลังงานสูงที่สามารถจุดไฟในสภาวะที่ยากลำบากได้
-          </div>          
+          <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab">
+            <?php echo $item->description; ?>                   
+          </div>                    
           <a href="#" onclick="topFunction()">Go to Top</a>
         </div>
       </div>
@@ -88,12 +97,12 @@
 </section>
 <!-- /.content -->
 
-
-<div class="modal fade" id="image_model_1">
+@foreach($images as $key => $img)
+<div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">{{ $name }} </h4>
+        <h4 class="modal-title">{{ $item->model_name }} </h4>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -102,7 +111,8 @@
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
-              <img src="/backend/img/solutions/solution1.jpg" class="product-image" alt="{{ $name }}">
+              <img src="/backend/img/solutions/solution_{{ $item->id }}/{{ $img->name }}" 
+              class="product-image" alt="{{ $item->model_name }}">
             </div>
             <!-- /.card-body -->
           </div>
@@ -120,38 +130,7 @@
   <!-- /.modal-dialog -->
 </div>
 <!-- /.modal -->
-<div class="modal fade" id="image_model_3">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ $name }} </h4>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="card-body">
-              <img src="/backend/img/solutions/solution3.jpg" class="product-image" alt="{{ $name }}">
-            </div>
-            <!-- /.card-body -->
-          </div>
-          <!-- /.card -->
-        </div>
-        <!-- ./col -->
-      </div>
-      <div class="modal-footer justify-content-between text-right">        
-        <div></div>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-      </div>
-    </div>
-    <!-- /.modal-content -->
-  </div>
-  <!-- /.modal-dialog -->
-</div>
-<!-- /.modal -->
-
+@endforeach
 
 <style>
   img{

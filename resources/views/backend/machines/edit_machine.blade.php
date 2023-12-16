@@ -2,8 +2,9 @@
 @extends('backend.layouts.dashboard') 
 @section('content')
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/min/dropzone.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js"></script>
+<!-- summernote -->
+<link rel="stylesheet" href="{{ asset('backend/plugins/summernote/summernote-bs4.min.css')  }}">
+
 <!-- Content Header (Page header) -->
 <div class="content-header">
   <div class="container-fluid">
@@ -15,7 +16,7 @@
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/listmachine">รายการ solution</a></li>
-          <li class="breadcrumb-item active">{{ $name }}</li>
+          <li class="breadcrumb-item active">{{ $item->name }}</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -36,57 +37,96 @@
           <!-- form start -->
           <form action="/backend/machine_update" method="post" enctype="multipart/form-data" >
             @csrf
+            <input type="hidden" name="id" value="{{ $item->id }}">
+            @if("" != session()->get('red_status'))
+            <div class="alert alert-success alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+                <p class="mb-0">{!! session()->get('red_status') !!}</p>
+            </div>
+            @elseif("" != session()->get('fail_status'))
+            <div class="alert alert-warning alert-dismissable" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+            </div>
+            @enderror 
+            @if ($errors->any())
+                <div class=" alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif 
             <div class="card-body">
               <div class="form-group">
                 <label>ชื่อเครื่องจักร</label>
-                <input type="text" class="form-control" value="{{ $name }}" readonly placeholder="กรุณากรอกชื่อสินค้า">
+                <input type="text" class="form-control" name="name" value="{{ $item->name }}" readonly placeholder="กรุณากรอกชื่อสินค้า">
               </div>              
               <div class="form-group col-9">
                 <label>ราคา <code>(*บาท)</code></label>
-                <input type="text" class="form-control" value="25,000" placeholder="กรุณาใส่ราคาสินค้านี้">
+                <input type="text" class="form-control" name="price" value="{{ $item->price }}" placeholder="กรุณาใส่ราคาสินค้านี้">
               </div>
               <div class="form-group col-9">
                 <label>เกี่ยวกับสินค้านี้</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
+                <input type="text" class="form-control" name="about" value="{{ $item->about }}" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
               </div>
-              <hr>              
+              <hr>   
               <div class="row">
-                <div class="col-sm-6">
-                  <!-- textarea -->
-                  <div class="form-group">
-                    <label>Description</label>
-                    <textarea class="form-control" rows="3" placeholder="Enter ...">
-                      {{ $description }}
-                    </textarea>
+                <div class="col-md-12">
+                  <div class="card card-outline card-info">
+                    <div class="card-header">
+                      <h3 class="card-title">
+                        บทความ
+                      </h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                      <textarea id="summernote" name="description">                      
+                      {{ $item->description }}                      
+                      </textarea>
+                    </div>                    
                   </div>
-                </div>              
-              </div>
+                </div>
+                <!-- /.col-->
+              </div>        
               
               <!-- radio -->
               <div class="form-group">
                 <label>สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" id="customRadio1" 
+                  name="status" value="1" <?php  if($item->status == 1) { echo "checked"; } ?>>
                   <label for="customRadio1" class="custom-control-label">มีสินค้า</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" 
+                  id="customRadio2" name="status" value="0" <?php  if($item->status == 0) { echo "checked"; } ?>>
                   <label for="customRadio2" class="custom-control-label">สินค้าหมด</label>
                 </div>         
               </div>
 
-              <a href="/backend/add_img_machine">อัพโหลดรูปสินค้า</a>
+              <a href="/backend/add_img_machine/{{ $item->id }}">อัพโหลดรูปสินค้า</a>
               <hr>
               <!-- img -->
               <div class="form-group">      
                 <label>รูปภาพสินค้าทั้งหมด</label>                        
                 <div class="">                 
-                  <div>                
-                    <img data-toggle="modal" data-target="#image_model_1" width="200px" height="150px" 
+                  @foreach($images as $key => $img)
+                 <div>
+                    <img data-toggle="modal" data-target="#image_model_{{ $key + 1 }}" width="200px" height="150px" 
                     style="border: groove ;"
-                    src="/backend/img/solutions/solution1.jpg" alt="Product Image">
-                    <a href="#" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
-                  </div>                  
+                    src="/backend/img/solutions/solution_{{ $item->id }}/{{ $img->name }}" alt="Product Image">
+                    <a href="/backend/delete_solution_img?id={{ $img->id }}&product_id={{ $item->id }}" 
+                      class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>                  
+                  </div>
+                  @endforeach
                 </div>                                   
               </div>
               <!-- END img item -->             
@@ -110,13 +150,13 @@
   <!-- /.container-fluid -->
 </div>
 
-
-
-<div class="modal fade" id="image_model_1">
+<!-- /.modal -->
+@foreach($images as $key => $img)
+<div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">{{ $name }} </h4>
+        <h4 class="modal-title">{{ $item->name }} </h4>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -125,7 +165,7 @@
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
-              <img src="/backend/img/solutions/solution1.jpg" class="product-image" alt="{{ $name }}">
+              <img src="/backend/img/solutions/solution_{{ $item->id }}/{{ $img->name }}" class="product-image" alt="{{ $item->name }}">
             </div>
             <!-- /.card-body -->
           </div>
@@ -143,6 +183,7 @@
   <!-- /.modal-dialog -->
 </div>
 <!-- /.modal -->
+@endforeach         
 
 <style>
 .input-error{
@@ -151,12 +192,14 @@
 </style>
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
+<!-- Summernote -->
+<script src="{{ asset('backend/plugins/summernote/summernote-bs4.min.js')  }}"></script>
 
 <script>
   
 
   $( document ).ready(function() {
-    
+    $('#summernote').summernote()
     
   
   });

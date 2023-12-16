@@ -112,10 +112,14 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::get('/backend/newmachine','b_machinesController@newmachine');
     Route::get('/backend/viewmachine/{id}','b_machinesController@viewmachine');
     Route::get('/backend/editmachine/{id}','b_machinesController@editmachine');
-    Route::get('/backend/add_img_machine','b_machinesController@add_img_machine');
+    Route::get('/backend/add_img_machine/{id}','b_machinesController@add_img_machine');
+
+    /* solution query */
     Route::match(['get','post'], '/backend/machine_update','b_machinesController@machine_update');
     Route::match(['get','post'], '/backend/machine_insert','b_machinesController@machine_insert');
     Route::match(['get','post'], '/backend/machine_upload_img','b_machinesController@machine_upload_img');
+    Route::get('/backend/machine_delete/{id}','b_machinesController@machine_delete');
+    Route::match(['get','post'], '/backend/delete_solution_img','b_machinesController@delete_solution_img');
 
     /* purchaseorder */
     Route::get('/backend/list_purchaseorder','b_purchaseorderController@list_purchaseorder');
