@@ -41,7 +41,7 @@
             <div class="col-md-12">
               <div class="card card-default">
                 <div class="card-header">
-                  <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพสินค้า โดยตั้งชื่อ product_XXXX</em> โดยระบบจะจัดเรียบลำดับรูปภาพตาม ลำดับก่อนหลังอัพโหลด</small></h3>
+                  <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพสินค้า</em> โดยระบบจะจัดเรียบลำดับรูปภาพตาม ลำดับก่อนหลังอัพโหลด</small></h3>
                 </div>
                 <div class="card-body">
                   

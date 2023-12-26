@@ -37,14 +37,32 @@
           <!-- form start -->
           <form action="/backend/store_article" method="post">
             @csrf
-            <div class="card-body">              
+            <div class="card-body">    
+              @if("" != session()->get('fail_status'))
+              <div class="alert alert-warning alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                  <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+              </div>
+              @enderror    
+              @if ($errors->any())
+                  <div class=" alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif               
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">Title</label>
-                <input type="text" class="form-control" value="" placeholder="กรุณาใส่ชื่อ">
+                <input type="text" class="form-control" value="{{ old('title') }}" name="title" placeholder="กรุณาใส่ชื่อ">
               </div>
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">Description SEO</label>
-                <input type="text" class="form-control" value="" placeholder="">
+                <input type="text" class="form-control" value="{{ old('description') }}" name="description" placeholder="">
               </div>    
               
               <div class="row">
@@ -57,13 +75,9 @@
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body">
-                      <textarea id="summernote" name="content">
-                        Place <em>some</em> <u>text</u> <strong>here</strong>
-                      </textarea>
+                      <textarea id="summernote" name="content">{{ old('content') }}</textarea>
                     </div>
-                    <div class="card-footer">
-                      Visit <a href="https://github.com/summernote/summernote/">Summernote</a> documentation for more examples and information about the plugin.
-                    </div>
+                    
                   </div>
                 </div>
                 <!-- /.col-->
@@ -72,11 +86,12 @@
               <div class="form-group">
                 <label for="exampleInputEmail1">สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" id="customRadio1" value="1" name="status" checked>
                   <label for="customRadio1" class="custom-control-label">ปกติ</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" 
+                  value="0" name="status">
                   <label for="customRadio2" class="custom-control-label">ระงับการใช้</label>
                 </div>                
               </div>

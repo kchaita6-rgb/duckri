@@ -16,7 +16,7 @@
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/list_article">Article</a></li>
-          <li class="breadcrumb-item active">เพิ่มบทความ</li>
+          <li class="breadcrumb-item active">แก้ไขบทความ</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -35,16 +35,44 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
-          <form action="/backend/store_article" method="post">
+          <form action="/backend/update_article" method="post">
             @csrf
-            <div class="card-body">              
+            <input type="hidden" value="{{ $item->id }}" name="id">
+
+            <div class="card-body">       
+              @if("" != session()->get('red_status'))
+              <div class="alert alert-success alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
+                  <p class="mb-0">{!! session()->get('red_status') !!}</p>
+              </div>
+              @elseif("" != session()->get('fail_status'))
+              <div class="alert alert-warning alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
+                  <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+              </div>
+              @enderror 
+              @if ($errors->any())
+                  <div class=" alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif           
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">Title</label>
-                <input type="text" class="form-control" value="Automation machine" placeholder="กรุณาใส่ชื่อ">
+                <input type="text" class="form-control" value="{{ $item->title }}" name="title" placeholder="กรุณาใส่ชื่อ">
               </div>
               <div class="form-group col-9">
                 <label for="exampleInputEmail1">Description SEO</label>
-                <input type="text" class="form-control" value="สร้างเครื่องจักรอัตโนมัติ (Automation Machine) ด้วยโซลูชันที่ดีที่สุด จาก A.I.Technology" placeholder="บทความสำหรับ SEO">
+                <input type="text" class="form-control" value="{{ $item->description }}" name="description" placeholder="บทความสำหรับ SEO">
               </div>    
               
               <div class="row">
@@ -57,17 +85,8 @@
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body">
-                      <textarea id="summernote" name="content">
-                      
-                      <!-- example content -->
-                      <p style="box-sizing: inherit; margin-right: 0px; margin-bottom: 23px; margin-left: 0px; padding: 0px; border: 0px; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-variant-position: normal; font-stretch: normal; font-size: 18px; line-height: 25px; font-family: poppins; vertical-align: baseline; color: rgb(0, 0, 0);"><span style="box-sizing: inherit; margin: 0px; padding: 0px; border: 0px; font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-optical-sizing: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; vertical-align: baseline; font-weight: 600 !important;">A.I.Technology</span>&nbsp;จึงได้รับความไว้วางใจจากอุตสาหกรรมชั้นนําทั้งในและต่างประเทศ ให้เป็นผู้ออกแบบสร้างระบบการผลิตเครื่องจักรอัตโนมัติ และระบบหุ่นยนต์ (Robot) อาทิ อุตสาหกรรมรถยนต์และชิ้นส่วนยานยนต์ อุตสาหกรรมก่อสร้าง อุตสาหกรรมอาหาร รวมไปถึงสินค้าอุปโภคและบริโภคต่าง ๆ ทําให้เราก้าวขึ้นมาเป็นผู้นําในการออกแบบ และพัฒนาระบบการผลิตของ&nbsp;</p><p style="box-sizing: inherit; margin-right: 0px; margin-bottom: 23px; margin-left: 0px; padding: 0px; border: 0px; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-variant-position: normal; font-stretch: normal; font-size: 18px; line-height: 25px; font-family: poppins; vertical-align: baseline; color: rgb(0, 0, 0);"><span style="box-sizing: inherit; margin: 0px; padding: 0px; border: 0px; font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-optical-sizing: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; vertical-align: baseline; font-weight: 600 !important;">Factory Automation&nbsp;</span>ในประเทศไทย&nbsp;</p><p style="box-sizing: inherit; margin-right: 0px; margin-bottom: 23px; margin-left: 0px; padding: 0px; border: 0px; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-variant-position: normal; font-stretch: normal; font-size: 18px; line-height: 25px; font-family: poppins; vertical-align: baseline; color: rgb(0, 0, 0);"><span style="box-sizing: inherit; margin: 0px; padding: 0px; border: 0px; font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-optical-sizing: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; vertical-align: baseline; font-weight: 600 !important;">Turnkey Production Lines สำหรับรถยนต์และชิ้นส่วนยานยนต์</span><br style="box-sizing: inherit;">A.I.Technology มีความเชี่ยวชาญเป็นพิเศษ ในอุตสาหกรรมรถยนต์ และชิ้นส่วนยานยนต์ ด้วยผลงานการสร้างไลน์เครื่องจักรอัตโนมัติต่อเนื่อง (Turnkey Production Lines) เช่น</p>
-                      
-
-                      </textarea>
-                    </div>
-                    <div class="card-footer">
-                      Visit <a href="https://github.com/summernote/summernote/">Summernote</a> documentation for more examples and information about the plugin.
-                    </div>
+                      <textarea id="summernote" name="content">{{ $item->content }}</textarea>
+                    </div>                    
                   </div>
                 </div>
                 <!-- /.col-->
@@ -76,16 +95,18 @@
               <div class="form-group">
                 <label for="exampleInputEmail1">สถานะ</label>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input" type="radio" id="customRadio1" name="customRadio" checked>
+                  <input class="custom-control-input" type="radio" id="customRadio1" 
+                  value="1" name="status" checked>
                   <label for="customRadio1" class="custom-control-label">ปกติ</label>
                 </div>
                 <div class="custom-control custom-radio">
-                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" name="customRadio">
+                  <input class="custom-control-input custom-control-input-danger" type="radio" id="customRadio2" 
+                  value="0" name="status">
                   <label for="customRadio2" class="custom-control-label">ระงับการใช้</label>
                 </div>                
               </div>
               
-              <a href="/backend/add_img_article/1">อัพโหลดรูปสินค้า</a>
+              <a href="/backend/add_img_article/{{ $item->id }}">อัพโหลดรูปสินค้า</a>
               <hr>
               <!-- img -->
               <div class="form-group">      
@@ -93,10 +114,10 @@
                 <div class="">                  
                   <div>
                     <strong>automation.png</strong>
-                    <img data-toggle="modal" data-target="#image_spec_model_1" width="200px" height="150px" 
+                    <img data-toggle="modal" data-target="#image_model" width="200px" height="150px" 
                     style="border: groove ;"
-                    src="/backend/img/article/automation.png" alt="Product Image">
-                    <a href="#" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
+                    src="/backend/img/blogs/blog_{{ $item->id }}/{{ $item->img }}" alt="Product Image">
+                    <a href="/backend/delete_article_img?id={{ $item->id }}" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a>           
                   </div>                  
                 </div>                                   
               </div>
@@ -118,6 +139,42 @@
   </div>
   <!-- /.container-fluid -->
 </div>
+
+
+<!-- /.modal -->
+@if(isset($item->img))
+<div class="modal fade" id="image_model">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ $item->title }} </h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-body">
+              <img src="/backend/img/blogs/blog_{{ $item->id }}/{{ $item->img }}" class="product-image" alt="{{ $item->img }}">
+            </div>
+            <!-- /.card-body -->
+          </div>
+          <!-- /.card -->
+        </div>
+        <!-- ./col -->
+      </div>
+      <div class="modal-footer justify-content-between text-right">        
+        <div></div>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+@endif
 
 <style>
 .input-error{

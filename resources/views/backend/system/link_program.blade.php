@@ -35,13 +35,14 @@
           {!! session()->get('red_status') !!}
         </div>
         @enderror    
-        @if("" != session()->get('red_fail'))
+        @if("" != session()->get('fail_status'))
         
         <div class="alert alert-danger">
           <h5><i class="fa-solid fa-triangle-exclamation"></i> บันทึก:</h5>
-          {!! session()->get('red_fail') !!}
+          {!! session()->get('fail_status') !!}
         </div>
         @enderror  
+       
         
         <div class="card">
           <div class="card-header">
@@ -54,19 +55,19 @@
               <div class="row">                                                   
                 <div class="form-group col-4">
                   <label for="exampleSelectRounded0">สถานะ </label>
-                  <select class="custom-select rounded-0">
-                    <option>ทั้งหมด</option>
-                    <option>ปกติ</option>
-                    <option>ระงับ</option>
+                  <select class="custom-select rounded-0" name="status">
+                    <option value="" selected>ทั้งหมด</option>
+                    <option value="1" <?php if($status == 1) { echo "selected"; } ?>>ปกติ</option>
+                    <option value="2" <?php if($status == 2) { echo "selected"; } ?>>ระงับ</option>
                   </select>
                 </div>   
                 <div class="form-group col-4">
                   <label for="exampleSelectRounded0">Level </label>
-                  <select class="custom-select rounded-0">
-                    <option>ทั้งหมด</option>
-                    <option>1</option>
-                    <option>2</option>
-                    <option>3</option>
+                  <select class="custom-select rounded-0" name="level">
+                    <option value="">ทั้งหมด</option>
+                    <option value="1" <?php if($level == 1) { echo "selected"; } ?>>1</option>
+                    <option value="2" <?php if($level == 2) { echo "selected"; } ?>>2</option>
+                    <option value="3" <?php if($level == 3) { echo "selected"; } ?>>3</option>
                   </select>
                 </div>         
               </div>
@@ -90,14 +91,21 @@
                 </tr>
               </thead>
               <tbody>
+                @foreach($items as $key => $item)
                 <tr>
-                  <td>#1</td>             
-                  <td>Ladder simulator (PLC)</td>
-                  <td><a href="https://play.google.com/store/apps/details?id=com.casdata.plcladdersimulator">https://play.google.com/store/apps/details?id=com.casdata.plcladdersimulator</a></td>
-                  <td class="text-primary">1</td>
+                  <td>{{ '#'.sprintf("%05d", $item->id) }}</td>          
+                  <td>{{ $item->program_name }}</td>
+                  <td><a href="{{ $item->link }}" target="bank">{{ $item->link }}</a></td>
+                  <td class="text-primary">{{ $item->level }}</td>
                                    
-                  <td><span class="badge bg-success"> ปกติ </span></td>
-                  <td>2023-10-08 17:30</td>
+                  <td>
+                    @if($item->status == 1)
+                      <span class="badge bg-success"> ปกติ </span>
+                    @else
+                      <span class="badge bg-danger"> ระงับ </span>
+                    @endif
+                  </td>
+                  <td>{{ $item->updated_at }}</td>
                   <td>
                     <div class="btn-group">
                       <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -105,33 +113,13 @@
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="/backend/edit_link_program/1"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</a>                        
-                        <a class="dropdown-item" href="/backend/delete_link_program/1"><i class="fa-solid fa-trash-can"></i> ลบ</a>
+                        <a class="dropdown-item" href="/backend/edit_link_program/{{ $item->id }}"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</a>                        
+                        <a class="dropdown-item" href="/backend/delete_link_program/{{ $item->id }}"><i class="fa-solid fa-trash-can"></i> ลบ</a>
                       </div>
                     </div>
                   </td>
                 </tr>        
-                <tr>
-                  <td>#2</td>             
-                  <td>LabVIEW</td>
-                  <td><a href="https://en.wikipedia.org/wiki/LabVIEW">https://en.wikipedia.org/wiki/LabVIEW</a></td>
-                  <td class="text-primary">1</td>
-                                   
-                  <td><span class="badge bg-success"> ปกติ </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                        <span class="sr-only">Toggle Dropdown</span>
-                      </button>
-                      <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="/backend/edit_link_program/1"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</a>                        
-                        <a class="dropdown-item" href="/backend/delete_link_program/1"><i class="fa-solid fa-trash-can"></i> ลบ</a>
-                      </div>
-                    </div>
-                  </td>
-                </tr>                                                                  
+                @endforeach                                                              
               </tbody>
             </table>
           </div>      

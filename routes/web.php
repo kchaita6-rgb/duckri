@@ -147,7 +147,8 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::match(['get','post'], '/backend/update_article','b_systemSettingController@update_article');
     Route::match(['get','post'], '/backend/store_article','b_systemSettingController@store_article');
     Route::get('/backend/delete_article/{id}','b_systemSettingController@delete_article');
-    Route::match(['get','post'], '/backend/article_upload_img','b_systemSettingController@article_upload_img');
+    Route::match(['get','post'], '/backend/article_upload_img','b_systemSettingController@article_upload_img');    
+    Route::match(['get','post'], '/backend/delete_article_img','b_systemSettingController@delete_article_img');
 
     /* Mail */
     Route::get('/backend/mail','b_mailController@index');

@@ -15,7 +15,7 @@
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
           <li class="breadcrumb-item"><a href="/backend/list_article">Article</a></li>
-          <li class="breadcrumb-item"><a href="/backend/edit_article/1">Automation machine</a></li>
+          <li class="breadcrumb-item"><a href="/backend/edit_article/{{ $item->id }}">แก้ไขบทความ</a></li>
           <li class="breadcrumb-item active">อัพโหลดรูปสินค้า</li>
         </ol>
       </div><!-- /.col -->
@@ -31,7 +31,7 @@
       <div class="col-md-12">
         <div class="card card-primary">
           <div class="card-header">
-            <h3 class="card-title">ID: #1</h3>
+            <h3 class="card-title">ID: {{ '#'.sprintf("%04d", $item->id) }}</h3>
           </div>
           <!-- /.card-header -->
           <!-- form start -->
@@ -41,7 +41,7 @@
             <div class="col-md-12">
               <div class="card card-default">
                 <div class="card-header">
-                  <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพสินค้า โดยตั้งชื่อ product_XXXX</em> โดยระบบจะจัดเรียบลำดับรูปภาพตาม ลำดับก่อนหลังอัพโหลด</small></h3>
+                  <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพสินค้า</em> โดยระบบจะจัดเรียบลำดับรูปภาพตาม ลำดับก่อนหลังอัพโหลด</small></h3>
                 </div>
                 <div class="card-body">
                   <div id="actions" class="row">
@@ -134,7 +134,7 @@
 
 <script>
   
-
+  var product_id = "<?php echo $item->id; ?>";
   $( document ).ready(function() {
     
     
@@ -149,6 +149,7 @@
 
   var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
     url: "/backend/article_upload_img", // Set the url
+    params: {'id':product_id},
     thumbnailWidth: 80,
     thumbnailHeight: 80,
     parallelUploads: 20,

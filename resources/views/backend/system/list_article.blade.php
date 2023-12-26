@@ -35,11 +35,11 @@
           {!! session()->get('red_status') !!}
         </div>
         @enderror    
-        @if("" != session()->get('red_fail'))
+        @if("" != session()->get('fail_status'))
         
         <div class="alert alert-danger">
           <h5><i class="fa-solid fa-triangle-exclamation"></i> บันทึก:</h5>
-          {!! session()->get('red_fail') !!}
+          {!! session()->get('fail_status') !!}
         </div>
         @enderror  
         
@@ -49,17 +49,17 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">    
-            <form action="/backend/add_article" method="get">
+            <form action="/backend/list_article" method="get">
               @csrf        
               <div class="row">                                                   
                 <div class="form-group col-4">
                   <label for="exampleSelectRounded0">สถานะ </label>
-                  <select class="custom-select rounded-0">
-                    <option>ทั้งหมด</option>
-                    <option>ปกติ</option>
-                    <option>ระงับ</option>
+                  <select class="custom-select rounded-0" name="status">
+                    <option value="" selected>ทั้งหมด</option>
+                    <option value="1" <?php if($status == 1) { echo "selected"; } ?>>ปกติ</option>
+                    <option value="2" <?php if($status == 2) { echo "selected"; } ?>>ระงับ</option>
                   </select>
-                </div>                    
+                </div>                  
               </div>
               <div class="row">
                 <button type="submit" class="btn btn-primary m-2">
@@ -80,12 +80,19 @@
                 </tr>
               </thead>
               <tbody>
+                @foreach ($items as $key => $item)
                 <tr>
-                  <td>#1</td>             
-                  <td>Automation machine</td>
-                  <td><img src="/backend/img/article/automation.png" style="width:100%;height:auto;"></td>                            
-                  <td><span class="badge bg-success"> ปกติ </span></td>
-                  <td>2023-10-08 17:30</td>
+                  <td>{{ '#'.sprintf("%05d", $item->id) }}</td>          
+                  <td>{{ $item->title }}</td>
+                  <td>{{ $item->description }}</td>                            
+                  <td>
+                    @if($item->status == 1)
+                      <span class="badge bg-success"> ปกติ </span>
+                    @else
+                      <span class="badge bg-danger"> ระงับ </span>
+                    @endif
+                  </td>
+                  <td>{{ $item->updated_at }}</td>
                   <td>
                     <div class="btn-group">
                       <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -93,12 +100,13 @@
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="/backend/edit_article/1"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</a>                        
-                        <a class="dropdown-item" href="/backend/delete_article/1"><i class="fa-solid fa-trash-can"></i> ลบ</a>
+                        <a class="dropdown-item" href="/backend/edit_article/{{ $item->id }}"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</a>                        
+                        <a class="dropdown-item" href="/backend/delete_article/{{ $item->id }}"><i class="fa-solid fa-trash-can"></i> ลบ</a>
                       </div>
                     </div>
                   </td>
-                </tr>                                                                     
+                </tr>  
+                @endforeach                                                                   
               </tbody>
             </table>
           </div>      
