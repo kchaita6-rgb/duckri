@@ -92,41 +92,59 @@
 </style>
 
 <?php
-
+	$index = 0;
+	//Define
 	$typeNmae = [];
-	$typeNmae[0] = "สินค้าทั้งหมด (All product)";
-	$typeNmae[1] = "สินค้าใหม่ (New product)";
-	$typeNmae[2] = "แบรนด์ (Brands)";
-	$typeNmae[3] = "ระบบอัตโนมัติ (Automation system)";
-	$typeNmae[4] = "ระบบเครื่องจักร (Machine system)";
-	$typeNmae[5] = "เครื่องมือและอุปกรณ์ในโรงงาน (Maintenance tools)";
-	$typeNmae[6] = "Sensor & Vision";
-
+	$typeId = [];
 	$data = [];
-	$data[0] = [];
-	$data[1] = [];
-	$data[2] = ["Mitsubishi"	
-	,"Keyence"
-	,"Omron"	
-	,"Allen bradley"
-	,"Rockwell automation"
-	,"Siemens"
-	,"ABB"
-	,"Schneider"
-	,"Fuji"
-	,"Haco"
-	,"Azbil"
-	,"IDEC"
-	,"JJLAP	"
-	,"Helukabel	"
-	,"NYX Cable"		
-	,"Meanwell"		
-	,"RS"		];
-	$data[3] = ["HMI","PLC" ,"Collaborative Robots" ,"IOT" ,"Servo / Stepping /Invertor" ,"Mobile Robots" ,"Cable"];
-	$data[4] = ["นิวเมติกส์ pneumatic" ,"เครื่องมือเสริม CNC" ,"เครื่องลับ tools" ,"อุปกรณ์การวัด" ,"เครื่องมือเครื่องจักร machining tools"];
-	$data[5] = ["Circuit breaker","Switch/Lamp","Electronice","Power Supply","Relay","อื่นๆ"];
-	$data[6] = ["Photo Sensor" ,"Proximity" ,"Limit switch" ,"Sefety Sensor" ,"Noise filter" ,"Temp sensor" ,"Flow sensor"];
-	
+	$product_list = [];
+
+	//Menu
+	//Index 0
+	$typeNmae[] = "สินค้าทั้งหมด (All product)";
+	$typeId[] = 'All';  
+	$data[$index] = [];
+	$product_list[$index] = [];
+	$index++;
+
+	//Index 1
+	$typeNmae[] = "สินค้าใหม่ (New product)"; 
+	$typeId[] = 'New'; 
+	$data[$index] = [];
+	$product_list[$index] = [];
+	$index++;
+
+	//Index 2
+	$typeNmae[] = "แบรนด์ (Brands)"; 
+	$typeId[] = 'Brands'; //2
+	$data[$index] = [];
+	$product_list[$index] = [];
+	foreach($product_brand as $item){
+		$data[$index][] = $item->name;
+	}
+	$index++;
+
+
+	//Index 3 - end
+	foreach($product_type as $item){
+		$typeNmae[] = $item->name; 
+		$typeId[] = $item->id;
+		$product_list[$index] = [];
+
+		$data[$index] = [];
+		//For each type
+		foreach($product as $itemP){
+			if($item->id == $itemP->product_type_id){
+				$data[$index][] = $itemP->product_category_name;
+				$product_list[$index][] = $itemP;
+			}
+		}
+		$index++;
+
+
+	}
+
+	// dd($index,$data, $typeNmae, $typeId, $product_type, $product);
 
 ?>
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
@@ -154,7 +172,7 @@
 		<div class="row">
 			<div class="col-md-4 col-lg-3 sidebar">
 
-			@for($i=0;$i < 7;$i++)
+			@for($i=0;$i < sizeof($typeNmae);$i++)
 				<div class="sidebar-box-2">
 					<h4 id="type_{{ $i }}" class="heading mb-4">
 						<div class="row" onclick="type_active({{ $i }})">
@@ -168,9 +186,12 @@
 						</div>
 					</h4>
 					<ul id="sub_{{ $i }}"  class="hide">
-						@for($j=0;$j < sizeof($data[$i] );$j++)
-						<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $data[$i][$j] }}')" href="javascript:;">{{ $data[$i][$j] }}</a></li>
-						@endfor
+						@if(isset($data[$i]))
+							@for($j=0;$j < sizeof($data[$i]);$j++)
+							<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $data[$i][$j] }}','{{ $i }}','{{ $typeId[$i] }}')" href="javascript:;">{{ $data[$i][$j] }}</a></li>
+							@endfor
+						@endif
+
 					</ul>
 				</div>
 			@endfor
@@ -194,42 +215,44 @@
 							<h1 id="item_sub" class="page-title"></h1>
 						</div>
 					</div>
+					<div class="col-md-12">
+						<div class="row" id="main_products">
+						<?php if(false) for ($i = 0; $i < 12; $i++) {
 
-					<?php for ($i = 0; $i < 12; $i++) {
-
-					?>
-						<div class="col-sm-6 col-md-6 col-lg-4 ftco-animate">
-							<div class="product">
-								<a href="/product" class="img-prod"><img class="img-fluid" src="/frontend/img/pj4.png" alt="Colorlib Template">
-									<span class="status">{{ number_format((40/120) *100) }}%</span>
-									<div class="overlay"></div>
-								</a>
-								<div class="text py-3 px-3">
-									<h3><a href="#">ROBOT/COBOT STAND</a></h3>
-									<div class="d-flex">
-										<div class="pricing">
-											<p class="price">
-												<span class="mr-2 price-dc">120.00</span>
-												<span class="price-sale">80.00</span>
-											</p>
+						?>
+							<div class="col-sm-6 col-md-6 col-lg-4 ftco-animate">
+								<div class="product">
+									<a href="/product" class="img-prod"><img class="img-fluid" src="/frontend/img/pj4.png" alt="Colorlib Template">
+										<span class="status">{{ number_format((40/120) *100) }}%</span>
+										<div class="overlay"></div>
+									</a>
+									<div class="text py-3 px-3">
+										<h3><a href="#">ROBOT/COBOT STAND</a></h3>
+										<div class="d-flex">
+											<div class="pricing">
+												<p class="price">
+													<span class="mr-2 price-dc">120.00</span>
+													<span class="price-sale">80.00</span>
+												</p>
+											</div>
 										</div>
+										<p class="bottom-area d-flex px-3">
+											<a href="/cart" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>
+											<!-- <a href="/cart" class="buy-now text-center py-2">Buy now<span><i class="ion-ios-cart ml-1"></i></span></a> -->
+										</p>
 									</div>
-									<p class="bottom-area d-flex px-3">
-										<a href="/cart" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>
-										<!-- <a href="/cart" class="buy-now text-center py-2">Buy now<span><i class="ion-ios-cart ml-1"></i></span></a> -->
-									</p>
 								</div>
 							</div>
+
+						<?php
+						} ?>
 						</div>
-
-					<?php
-					} ?>
-
+					</div>
 				</div>
 				<div class="row mt-5">
 					<div class="col text-center">
 						<div class="block-27">
-							<ul>
+							<ul id="controlPage">
 								<li><a href="#">&lt;</a></li>
 								<li class="active"><span>1</span></li>
 								<li><a href="#">2</a></li>
@@ -248,29 +271,147 @@
 	</div>
 </section>
 <script>
+	var typeId = [<?php echo json_encode($typeId); ?>][0];
+	var typeNmae = [<?php echo json_encode($typeNmae); ?>][0];
 	var size_data = 7;
+	var products = [<?php echo json_encode($product_list); ?>][0];
+	var products_all = [<?php echo json_encode($product); ?>][0];
+	
 	function type_active(id_){
-		console.log(id_);
-		var data = $("#status_"+id_).text(); 
-		if(data == 'แสดง'){
-			$("#status_"+id_).text('ซ่อน'); 
-			$("#sub_"+id_).removeClass('hide'); 
-			$("#type_"+id_).addClass('active'); 
-		}else{
+		// console.log('type_active'+id_);
+		// if(id_ < 3){
+		// 	for (let i = 0; i < typeId.length; i++) {
+		// 		setLeftMenu(i, 0);
+		// 	}
+		// 	setLeftMenu(id_, 1);
+		// }else{
+		// 	setLeftMenu(id_, 2);
+		// }
+
+		for (let i = 0; i < typeId.length; i++) {
+				setLeftMenu(i, 0);
+			}
+		setLeftMenu(id_, 1);
+	}
+
+	function setLeftMenu(id_, mode){
+		if(mode == 0){
 			$("#status_"+id_).text('แสดง'); 
 			$("#sub_"+id_).addClass('hide'); 
 			$("#type_"+id_).removeClass('active'); 
-		}
 
-		// alert(data)
+		}else if(mode == 1){
+			$("#status_"+id_).text('ซ่อน'); 
+			$("#sub_"+id_).removeClass('hide'); 
+			$("#type_"+id_).addClass('active'); 
+			// console.log(typeNmae[id_], '', id_, '');
+			setNameSub(typeNmae[id_], '', id_, '');
+		}else{
+			var data = $("#status_"+id_).text(); 
+			if(data == 'แสดง'){
+				$("#status_"+id_).text('ซ่อน'); 
+				$("#sub_"+id_).removeClass('hide'); 
+				$("#type_"+id_).addClass('active'); 
+			}else{
+				$("#status_"+id_).text('แสดง'); 
+				$("#sub_"+id_).addClass('hide'); 
+				$("#type_"+id_).removeClass('active'); 
+			}
+		}
 	}
 
-	function setNameSub(name_type,name_sub){
+	function setNameSub(name_type,name_sub, typeId, catId){
+		// console.log( name_type,name_sub,products, typeId, typeNmae);
 		$("#item_sub").text(name_sub); 
 		$("#header_sub").text(name_sub); 
-
 		$("#header_type").text(name_type); 
+
+		setProductList(typeId, catId);
+		// $("#main_products").html("Hello <b>world</b>!");
+
+		// for (var i = 0; $ < 12; i++) {
+
+		// 	<div class="col-sm-6 col-md-6 col-lg-4 ftco-animate">
+		// 		<div class="product">
+		// 			<a href="/product" class="img-prod"><img class="img-fluid" src="/frontend/img/pj4.png" alt="Colorlib Template">
+		// 				<span class="status">{{ number_format((40/120) *100) }}%</span>
+		// 				<div class="overlay"></div>
+		// 			</a>
+		// 			<div class="text py-3 px-3">
+		// 				<h3><a href="#">ROBOT/COBOT STAND</a></h3>
+		// 				<div class="d-flex">
+		// 					<div class="pricing">
+		// 						<p class="price">
+		// 							<span class="mr-2 price-dc">120.00</span>
+		// 							<span class="price-sale">80.00</span>
+		// 						</p>
+		// 					</div>
+		// 				</div>
+		// 				<p class="bottom-area d-flex px-3">
+		// 					<a href="/cart" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>
+		// 					<!-- <a href="/cart" class="buy-now text-center py-2">Buy now<span><i class="ion-ios-cart ml-1"></i></span></a> -->
+		// 				</p>
+		// 			</div>
+		// 		</div>
+		// 	</div>	
+		// }
+	}
+
+	function setProductList(typeId, catId){
+		var str = '';
+		console.log(typeId, catId, products);
+		// $("#main_products").html("Hello <b>world</b>!");
+		if(typeId == 0){
+			for (var i = 0; i < products_all.length; i++) {
+				str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+			}
+		}else if(typeId == 1){
+
+		}else if(typeId == 2){
 			
+		}else{
+			for (var i = 0; i < products[typeId].length; i++) {
+				str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
+			}
+		}
+		
+		$("#main_products").html(str);
+
+		$("#controlPage").html('');
+		
+	}
+
+	function getHtmlProduct(id,name,img, original_price, sale_price){
+		var str = '';
+		str += '<div class="col-sm-6 col-md-6 col-lg-4 ">'
+			str += '<div class="product">'
+			str += '<a target="_blank" href="/product/'+id+'" class="img-prod"><img class="img-fluid" src="/backend/img/products/product_'+id+'/product_image_'+id+'/'+img+'" alt="Colorlib Template">'
+			if(original_price != sale_price){
+				str += '<span class="status">'+ Number((( original_price - sale_price )/original_price) * 100).toFixed(0) +'%</span>'
+			}
+			str += '<div class="overlay"></div>'
+			str += '</a>'
+			str += '<div class="text py-3 px-3">'
+			str += '<h3><a href="#">'+name+'</a></h3>'
+			str += '<div class="d-flex">'
+			str += '<div class="pricing">'
+			str += '<p class="price">'
+			if(original_price != sale_price){
+				str += '<span class="mr-2 price-dc">'+original_price.toFixed(2)+'</span>'
+				str += '<span class="price-sale">'+sale_price.toFixed(2)+'</span>'
+			}else{
+				str += '<span class="price-sale">'+sale_price.toFixed(2)+'</span>'
+			}
+			str += '</p>'
+			str += '</div>'
+			str += '</div>'
+			str += '<p class="bottom-area d-flex px-3">'
+			str += '<a href="/product/'+id+'" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>'
+			str += '</p>'
+			str += '</div>'
+			str += '</div>'
+			str += '</div>'
+		return str;
 	}
 
 

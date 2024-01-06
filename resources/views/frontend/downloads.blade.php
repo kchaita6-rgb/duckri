@@ -93,16 +93,13 @@
                             </tr>
                         </thead>
                         <tbody>
+                        @foreach($link_program as $item)
                             <tr>
                                 <th scope="row">1</th>
-                                <td>คู่มือเอกสาร xxxxxxxx</td>
-                                <td><a href="www.google.com">Link</a></td>
+                                <td>{{ $item->program_name }}</td>
+                                <td><a href="{{ $item->link }}">Link</a></td>
                             </tr>
-                            <tr>
-                                <th scope="row">2</th>
-                                <td>คู่มือเอกสาร xxxxxxxx</td>
-                                <td><a href="www.google.com">Link</a></td>
-                            </tr>
+                        @endforeach
                         </tbody>
                     </table>
                 </div>

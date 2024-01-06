@@ -18,7 +18,7 @@
 		@if(($key % 2) == 0)
 			<div class="row">
 				<div class="col-md-3 ">
-					<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}" alt="Product Image">
+					<img class="p-3" style="width:100%" src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img }}" alt="Product Image">
 				</div>
 				<div class="col-md-9">
 					<div class=" py-3 py-md-5">
@@ -38,7 +38,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<img class="p-3" style="width:100%" src="/frontend/solutions/{{ $value->img }}" alt="Product Image">
+					<img class="p-3" style="width:100%" src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img }}" alt="Product Image">
 				</div>
 			</div>
 		@endif

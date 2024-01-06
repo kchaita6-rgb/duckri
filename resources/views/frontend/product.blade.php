@@ -37,8 +37,8 @@
     <nav aria-label="breadcrumb">
 			<ol class="breadcrumb">
 				<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
-				<li class="breadcrumb-item"><a href="/products">ระบบอัตโนมัติ Automation system</a></li>
-                <li class="breadcrumb-item"><a href="/products">Circuit breaker</a></li>
+				<li class="breadcrumb-item"><a href="/products">{{ $product->product_type_name }}</a></li>
+                <li class="breadcrumb-item"><a href="/products">{{ $product->product_category_name }}</a></li>
 				<!-- <li class="breadcrumb-item active" aria-current="page">Circuit breaker</li> -->
 			</ol>
 		</nav>
@@ -47,42 +47,39 @@
         <div class="row">
             <div class="col-lg-6 mb-5 ftco-animate">
                 <div class="col-lg-12 text-center">
-                    <img data-toggle="modal" data-target="#image_model_1" src="/frontend/img/pj4.png"  style="max-height: 400px;" class="img-fluid product-image" alt="Colorlib Template">
+                    @if(sizeof($images) > 0)
+                    <img data-toggle="modal" data-target="#image_model_1" onclick="setModel(this.src)" class="img-fluid" src="/backend/img/products/product_{{ $product->id }}/product_image_{{ $product->id }}/{{ $images[0]->name }}" style="max-height: 400px;" class="img-fluid product-image" alt="Colorlib Template">
+                    @endif
                 </div>
                 <div class="col-lg-12 text-center">
                     <div class="col-12 product-image-thumbs">
-                        <div class="product-image-thumb active">
-                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
-                        </div>
-                        <div class="product-image-thumb active">
-                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
-                        </div>
-                        <div class="product-image-thumb active">
-                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
-                        </div>
-                        <div class="product-image-thumb active">
-                            <img data-toggle="modal" data-target="#image_model_1" class="img-fluid" src="/frontend/img/pj4.png" alt="Product Image">
-                        </div>
+
+                        @foreach($images as $item)
+                            <div class="product-image-thumb active">
+                                <img data-toggle="modal" data-target="#image_model_1" onclick="setModel(this.src)" class="img-fluid" src="/backend/img/products/product_{{ $product->id }}/product_image_{{ $product->id }}/{{ $item->name }}" alt="Product Image">
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
             </div>
             <div class="col-lg-6 product-details pl-md-5 ftco-animate">
-                <h3>ROBOT/COBOT STAND</h3>
-                <p class="price"><span>120.00</span></p>
+                <h3>{{ $product->product_category_name }}</h3>
+                <p class="price"><span>{{ $product->sale_price }} ฿</span></p>
 
-                <p class="m-0">Brands : Flame Safeguard system</p>
-                <p class="m-0">ประเภท : เครื่องมือและอุปกรณ์ในโรงงาน</p>
-                <p>หมวดหมู่ : Circuit breaker</p>
+                <p class="m-0">Brands : {{ $product->product_brand_name }} </p>
+                <p class="m-0">ประเภท : {{ $product->product_type_name }} </p>
+                <p>หมวดหมู่ : {{ $product->product_category_name }} </p>
                 <!-- <div class="rating d-flex">
                     <p class="text-left">
                         <a href="#" class="mr-2" style="color: #000;">500 <span style="color: #bbb;">Sold</span></a>
                     </p>
                 </div> -->
-
-                <p>High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง</p>
+                
+                <!-- <p>High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง</p> -->
 
                 <div class="row mt-4">
+                <p>{{ $product->about }} </p>
                     <!-- <div class="col-md-6">
                         <div class="form-group d-flex">
                             <div class="select-wrap">
@@ -99,13 +96,13 @@
                     <div class="w-100"></div>
                     <div class="input-group col-md-6 d-flex mb-3">
                         <span class="input-group-btn mr-2">
-                            <button type="button" class="quantity-left-minus btn" data-type="minus" data-field="">
+                            <button type="button" onclick="removeItem()" class="quantity-left-minus btn" data-type="minus" data-field="">
                                 <i class="ion-ios-remove"></i>
                             </button>
                         </span>
                         <input type="text" id="quantity" name="quantity" class="form-control input-number" value="1" min="1" max="100">
                         <span class="input-group-btn ml-2">
-                            <button type="button" class="quantity-right-plus btn" data-type="plus" data-field="">
+                            <button type="button"  onclick="addItem()" class="quantity-right-plus btn" data-type="plus" data-field="">
                                 <i class="ion-ios-add"></i>
                             </button>
                         </span>
@@ -116,7 +113,13 @@
                         <p style="color: #000;">Available</p>
                     </div>
                 </div>
-                <p><a href="/cart" class="btn btn-black py-3 px-5">Add to Cart</a></p>
+                <form action="/addToCart" method="post" id="addToCart" >
+                    @csrf
+                    <input type="hidden" name="amount" value="1" id="amount" >
+                    <input type="hidden" name="id" value="{{ $product->id }}" >
+                    <p><a href="javascript:;" type="submit"  onclick="addItemToCart()" class="btn btn-black py-3 px-5">Add to Cart</a></p>
+                    <!-- <button  type="submit"  class="btn btn-main btn-block btn-round text-black">Add to Cart</button> -->
+                </form>
             </div>
 
             <div class="col-lg-12 product-details pl-md-5 ftco-animate">
@@ -129,13 +132,15 @@
                     </nav>
                     <div class="tab-content p-3" id="nav-tabContent">
                         <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab">
-                            High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง
+                        {{ $product->description }} 
+                            <!-- High Power Igniter คืออุปกรณ์ที่ใช้ในกระบวนการจุดไฟหรือการเริ่มต้นการเผาไหม้ที่ต้องการพลังงานมาก ๆ หรืออุปกรณ์ที่ต้องการการจุดไฟที่มีพลังงานสูง
                             เช่น เติมน้ำมันหล่อเย็น ระบบจ่ายเชื้อเพลิงในอุตสาหกรรม หรือแม้กระทั่งในการทดสอบหรือทดลองกับวัสดุที่ต้องการการทดสอบแรงเผาผลาญที่สูง ๆ
-                            แบบไฮเปอร์เรจเทอร์เจน ตัวอุปกรณ์นี้มักจะใช้ไฟฟ้าเพื่อสร้างปลายของพลังงานสูงที่สามารถจุดไฟในสภาวะที่ยากลำบากได้
+                            แบบไฮเปอร์เรจเทอร์เจน ตัวอุปกรณ์นี้มักจะใช้ไฟฟ้าเพื่อสร้างปลายของพลังงานสูงที่สามารถจุดไฟในสภาวะที่ยากลำบากได้ -->
                         </div>
                         <div class="tab-pane fade" id="product-comments" role="tabpanel" aria-labelledby="product-comments-tab">
-                            @for($i = 1; $i <= 4; $i++) <img data-toggle="modal" data-target="#image_model_1" src="/backend/img/products/S7200A200-GHR/S7200A200-GHR_spec_1.png" class="img-fluid" alt="Product Image">
-                                @endfor
+                            @foreach($specs as $item)
+                                <img data-toggle="modal" data-target="#image_model_1" src="/backend/img/products/product_{{ $product->id }}/product_spec_{{ $product->id }}/{{ $item->name }}" class="img-fluid" alt="Product Image">
+                            @endforeach
                         </div>
                         <a href="#" onclick="topFunction()">Go to Top</a>
                     </div>
@@ -158,7 +163,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-body">
-                            <img src="/frontend/img/pj4.png" class="img-fluid  product-image" alt="ROBOT/COBOT STAND">
+                            <img id="modal_img" src="/frontend/img/pj4.png" class="img-fluid  product-image" alt="ROBOT/COBOT STAND">
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -175,4 +180,27 @@
     </div>
     <!-- /.modal-dialog -->
 </div>
+<script>
+    function setModel(img){
+        $("#modal_img").attr("src",img);
+    }
+
+    function addItem(){
+        $("#quantity").val( Number($("#quantity").val())+1); 
+    }
+
+    function addItemToCart(){
+        $("#amount").val( Number($("#quantity").val())); 
+        $("#addToCart").submit();
+    }
+
+    function removeItem(){
+      if( Number($("#quantity").val()) == 1 ||  Number($("#quantity").val()) < 1 ){
+        $("#quantity").val(1);
+      }else{
+        $("#quantity").val( Number($("#quantity").val())-1);
+      }
+    }
+
+ </script>
 @endsection

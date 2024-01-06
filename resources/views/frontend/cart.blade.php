@@ -20,7 +20,7 @@
 				<li class="breadcrumb-item active" aria-current="page">MY CART</li>
 			</ol>
 		</nav>
-		
+		<?php $subtotal = 0; ?>
 				<div class="row">
     			<div class="col-md-12 ftco-animate">
     				<div class="cart-list">
@@ -36,48 +36,30 @@
 						      </tr>
 						    </thead>
 						    <tbody>
-						      <tr class="text-center">
-						        <td class="product-remove"><a href="#"><span class="ion-ios-close"></span></a></td>
-						        
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
-						        
-						        <td class="product-name">
-						        	<h3>ROBOT/COBOT STAND</h3>
-						        	<p>xxxxx</p>
-						        </td>
-						        
-						        <td class="price">120.00</td>
-						        
-						        <td class="quantity">
-						        	<div class="input-group mb-3">
-					             	<input type="text" name="quantity" class="quantity form-control input-number" value="1" min="1" max="100">
-					          	</div>
-					          </td>
-						        
-						        <td class="total">120.00</td>
-						      </tr><!-- END TR-->
-
-							  <tr class="text-center">
-						        <td class="product-remove"><a href="#"><span class="ion-ios-close"></span></a></td>
-						        
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
-						        
-						        <td class="product-name">
-						        	<h3>ROBOT/COBOT STAND v2</h3>
-						        	<p>xxxxx</p>
-						        </td>
-						        
-						        <td class="price">120.00</td>
-						        
-						        <td class="quantity">
-						        	<div class="input-group mb-3">
-					             	<input type="text" name="quantity" class="quantity form-control input-number" value="1" min="1" max="100">
-					          	</div>
-					          </td>
-						        
-						        <td class="total">120.00</td>
-						      </tr><!-- END TR-->
-
+								<form action="/processCart" method="post" id="processCart">
+									@csrf
+									@foreach($product as $item)
+										<tr class="text-center">
+											<td class="product-remove">
+												<a href="/removeToCart/{{ $item->id }}"><span class="ion-ios-close"></span></a>
+											</td>
+											<td class="image-prod"><div class="img" style="background-image:url(/backend/img/products/product_{{ $item->id }}/product_image_{{ $item->id }}/{{ $item->img }});"></div></td>
+											<td class="product-name">
+												<h3>{{ $item->name }}</h3>
+												<p>{{ $item->about }}</p>
+											</td>
+											<td class="price" name="price">{{ number_format($item->sale_price,2) }}</td>
+											<td class="quantity">
+												<div class="input-group mb-3">
+												<input type="hidden" name="id[]" value="{{ $item->id }}">
+												<input type="text" name="amount[]" onkeyup="updatePrice('{{ $item->id }}','{{ $item->sale_price }}',this.value)" class="quantity form-control input-number" value="{{ $cart[$item->id]['amount'] }}" min="1" max="100">
+											</div>
+										</td>
+											<td class="total" id="total_{{ $item->id }}">{{ number_format($item->sale_price * $cart[$item->id]['amount'],2) }}</td>
+											<?php $subtotal +=  $item->sale_price * $cart[$item->id]['amount']; ?>
+										</tr>
+									@endforeach
+								</form>
 						    </tbody>
 						  </table>
 					  </div>
@@ -89,7 +71,7 @@
     					<h3>Cart Totals</h3>
     					<p class="d-flex">
     						<span>Subtotal</span>
-    						<span>240.00 บาท</span>
+    						<span id="subtotal">{{  number_format($subtotal,2)  }}</span>
     					</p>
     					<!-- <p class="d-flex">
     						<span>Delivery</span>
@@ -102,18 +84,45 @@
     					<hr>
 						<p class="d-flex">
     						<span>Vat</span>
-    						<span>16.8 บาท</span>
+    						<span id="vat">{{  number_format($subtotal * 0.07,2)  }}</span>
     					</p>
 						<hr>
     					<p class="d-flex total-price">
     						<span>Total</span>
-    						<span>256.80 บาท</span>
+    						<span id="total">{{  number_format($subtotal * 1.07,2)  }}</span>
     					</p>
     				</div>
-    				<p class="text-center"><a href="/checkout" class="btn btn-primary py-3 px-4">Proceed to Checkout</a></p>
+    				<p class="text-center"><a href="javascript:;" onclick="submit()"  class="btn btn-primary py-3 px-4">Proceed to Checkout</a></p>
     			</div>
     		</div>
 			</div>
 		</section>
+<script>
+	const options = {
+		style: 'decimal',  // Other options: 'currency', 'percent', etc.
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	};
 
+	function submit(){
+		$("#processCart").submit();
+	}
+	 function updatePrice(id, price, amount){
+		if(amount > 0){
+			let number = price*amount
+			$("#total_"+id).html(number.toLocaleString('en-US', options));
+		}
+		let subtotal = 0;
+		var value_price = $("[name='price']");
+		var value_amount = $("[name='amount[]']");
+		for (let i = 0; i < value_price.length; i++) {
+			subtotal += Number($(value_price[0]).text()) * Number($(value_amount[0]).val())
+		}
+		
+		$("#subtotal").html(subtotal.toLocaleString('en-US', options));
+		$("#vat").html((subtotal * 0.07).toLocaleString('en-US', options));
+		$("#total").html((subtotal * 1.07).toLocaleString('en-US', options));
+		
+    }
+ </script>
 @endsection

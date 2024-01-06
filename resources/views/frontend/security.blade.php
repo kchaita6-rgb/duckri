@@ -80,24 +80,45 @@
             </div>
             <div class="col-sm-12 p-3">
                 <div class=" card row p-3">
-                    <form action="#" class="biling-form">
+                @if("" != session()->get('error'))
+                <div class="alert alert-danger alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                    <p class="mb-0">{!! session()->get('error') !!}</p>
+                </div>
+                @enderror  
+
+                @if("" != session()->get('success'))
+                <div class="alert alert-success alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                    <p class="mb-0">{!! session()->get('success') !!}</p>
+                </div>
+                @enderror  
+
+                    <form action="update_password" class="biling-form" method="post">
+                        @csrf
                         <h3 class="mb-4 billing-heading">รหัสความปลอดภัย</h3>
                         <div class="row align-items-end">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="firstname">New Password / รหัสผ่านใหม่</label>
-                                    <input type="password" class="form-control" placeholder="">
+                                    <input type="password" name="password" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="lastname">New Confirm Password  / ยืนยันรหัสผ่านใหม่</label>
-                                    <input type="password" class="form-control" placeholder="">
+                                    <input type="password"  name="confirm_password" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12 text-rigth">
-                                <p class="text-center"><a href="/save" class="btn btn-primary py-3 px-4">บันทึก</a></p>
+                                <p class="text-center"><button type="submit" class="btn btn-primary py-3 px-4">บันทึก</button></p>
 
                             </div>
 

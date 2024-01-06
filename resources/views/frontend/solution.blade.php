@@ -24,14 +24,15 @@
 		</nav>
 		<div class="row">
 			<div class="col-md-12 text-center">
-				<img class="p-3" style="width:100%; max-width:300px;" src="/frontend/solutions/{{ $myContent['img']  }}" alt="Product Image">
+				<img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/solutions/solution_{{ $myContent->id }}/{{ $myContent['img']  }}" alt="Product Image">
 				<!-- <div class="img" style="background-image: url(/frontend/img/pj1.png); width:65%;   background-color: #eeedeed6;"></div> -->
 			</div>
 			<div class="col-md-12">
 				<div class=" py-3 py-md-5">
 					<h2 class="mb-4">{{ $myContent['name'] }}</h2>
 					<p>{{ $myContent['about'] }}</p>
-					<div>{{ $myContent['description']  }}</div>
+					<div><?php echo $myContent['description']; ?></div>
+					<!-- <div>{{ $myContent['description']  }}</div> -->
 					<!-- <p><a onclick="setFrom('Auto Brazing')" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p> -->
 				</div>
 			</div>

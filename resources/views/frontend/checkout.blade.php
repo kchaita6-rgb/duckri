@@ -13,74 +13,79 @@
 </div>
 
 <section class="ftco-section pt-4">
+	<form action="confirm_order" class="billing-form" method="post">
+	@csrf
 	<div class="container">
 		<div class="row justify-content-center">
 			<div class="col-xl-8 ftco-animate">
-				<form action="#" class="billing-form">
+			
 					<h3 class="mb-4 billing-heading">Billing Details</h3>
 					<div class="row align-items-end">
+				
 						<div class="col-md-6">
-							<div class="form-group">
-								<label for="firstname">Firt Name/ชื่อ</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div class="form-group">
-								<label for="lastname">Last Name / นามสกุล</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
-						<div class="w-100"></div>
-						<div class="col-md-12">
-							<div class="form-group">
-								<label for="streetaddress">Street Address / ที่อยู่</label>
-								<input type="text" class="form-control" placeholder="House number and street name">
-							</div>
-						</div>
-						<div class="w-100"></div>
-						<div class="col-md-6">
-							<div class="form-group">
-								<label for="towncity">Town / City / อำเภอ</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div class="form-group">
-								<label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
-						<div class="col-md-12">
-							<div class="form-group">
-								<label for="streetaddress">Country / ประเทศ</label>
-								<input type="text" class="form-control" placeholder="House number and street name">
-							</div>
-						</div>
-						<div class="w-100"></div>
-						<div class="col-md-6">
-							<div class="form-group">
-								<label for="phone">Phone / เบอร์</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div class="form-group">
-								<label for="emailaddress">Email Address</label>
-								<input type="text" class="form-control" placeholder="">
-							</div>
-						</div>
+                                <div class="form-group">
+                                    <label for="firstname">Firt Name/ชื่อ</label>
+                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name'] }}" class="form-control" placeholder="" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="lastname">Last Name / นามสกุล</label>
+                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name'] }}" class="form-control" placeholder="" required>
+                                </div>
+                            </div>
+                            <div class="w-100"></div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="streetaddress">Street Address / ที่อยู่</label>
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1'] }}" placeholder="House number and street name" required>
+                                </div>
+                            </div>
+                            <div class="w-100"></div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="towncity">Town / City / อำเภอ</label>
+                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2'] }}" placeholder="" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
+                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode'] }}" placeholder="" required>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="streetaddress">Country / ประเทศ</label>
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3'] }}" placeholder="House number and street name" required>
+                                </div>
+                            </div>
+                            <div class="w-100"></div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phone">Phone / เบอร์</label>
+                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone'] }}" placeholder="" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="emailaddress">Email Address</label>
+                                    <input type="text" name="email" value="{{ $email }}" class="form-control" value="customer@email.com" placeholder="" disabled >
+                                </div>
+                            </div>
 						<div class="w-100"></div>
 						<div class="col-md-12">
 							<div class="form-group mt-4">
 								<div class="radio">
-									<label class="mr-3"><input type="radio" name="optradio"> Create an Account / สร้างบัญชีใหม่ด้วยข้อมูลนี้ ? </label>
-									<label><input type="radio" name="optradio"> Ship to different address / ส่งด้วยที่อยู่ที่แตกต่างกัน</label>
+									@if(!$isLogin)
+										<label class="mr-3"><input type="radio" name="optradio"> Create an Account / สร้างบัญชีใหม่ด้วยข้อมูลนี้ ? </label>
+									@endif
+									<!-- <label><input type="radio" name="optradio"> Ship to different address / ส่งด้วยที่อยู่ที่แตกต่างกัน</label> -->
 								</div>
 							</div>
 						</div>
 					</div>
-				</form><!-- END -->
+			
 
 
 
@@ -90,7 +95,7 @@
 							<h3 class="billing-heading mb-4">Cart Total</h3>
 							<p class="d-flex">
 								<span>Subtotal</span>
-								<span>240.00 บาท</span>
+								<span>{{  number_format($subtotal,2)  }}</span>
 							</p>
 							<p class="d-flex">
 								<span>Delivery</span>
@@ -103,12 +108,12 @@
 							<hr>
 							<p class="d-flex">
 								<span>Vat</span>
-								<span>16.8 บาท</span>
+								<span>{{  number_format($subtotal * 0.07,2)  }}</span>
 							</p>
 							<hr>
 							<p class="d-flex total-price">
 								<span>Total</span>
-								<span>256.80 บาท</span>
+								<span>{{  number_format($subtotal * 1.07,2)  }}</span>
 							</p>
 						</div>
 					</div>
@@ -118,7 +123,7 @@
 							<div class="form-group">
 								<div class="col-md-12">
 									<div class="radio">
-										<label><input type="radio" name="optradio" class="mr-2"> Direct Bank Tranfer</label>
+										<label><input type="radio" name="optradio" class="mr-2" checked required> Direct Bank Tranfer</label>
 									</div>
 								</div>
 							</div>
@@ -143,13 +148,15 @@
 											</div>
 										</div>
 									</div> -->
-							<p><a href="/order_detail" class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p>
+							<!-- <p><a href="/order_detail" class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</a></p> -->
+							<p><button type="submit" class="btn btn-primary py-3 px-4">ยืนยันการสั่งซื้อ</button></p>
 						</div>
 					</div>
 				</div>
 			</div> <!-- .col-md-8 -->
 		</div>
 	</div>
+	</form><!-- END -->
 </section> <!-- .section -->
 
 

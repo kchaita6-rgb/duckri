@@ -160,7 +160,7 @@
     					<h3>Cart Totals</h3>
     					<p class="d-flex">
     						<span>Subtotal</span>
-    						<span>240.00 บาท</span>
+    						<span>{{ number_format($purchase_order->sub_total,2)  }}</span>
     					</p>
     					<!-- <p class="d-flex">
     						<span>Delivery</span>
@@ -173,12 +173,12 @@
     					<hr>
 						<p class="d-flex">
     						<span>Vat</span>
-    						<span>16.8 บาท</span>
+    						<span>{{ number_format($purchase_order->vat,2)  }}</span>
     					</p>
 						<hr>
     					<p class="d-flex total-price">
     						<span>Total</span>
-    						<span>256.80 บาท</span>
+    						<span>{{ number_format($purchase_order->total_cost,2)  }}</span>
     					</p>
     				</div>
     			</div>
@@ -204,21 +204,17 @@
                     <!-- address -->
                 
                     <p>
-                      3812 Orchard Street<br>
-
-                      Bloomington, <br>
-
-                      Minnesota - 55431, <br>
-
-                      United States
-
+						{{ $purchase_order->first_name }} {{ $purchase_order->last_name }} <br>
+						{{ $purchase_order->address1 }} <br>
+						{{ $purchase_order->address2 }} <br>
+						{{ $purchase_order->address3 }} {{ $purchase_order->postcode }} <br>
                     </p>
                     <!-- <p class="mb-0">Phone: 12309876534</p>
 					<p class="mb-0">Email: customer@email.com</p> -->
                   </div>
                   <div class="col-md-6 col-12">
-				  <p class="mb-0">Phone: 12309876534</p>
-					<p class="mb-0">Email: customer@email.com</p>
+				  <p class="mb-0">Phone: {{ $purchase_order->phone }}</p>
+					<p class="mb-0">Email: {{ $purchase_order->email }}</p>
                     <!-- <h4 class="mb-3">Payment Method</h4>
                     <img src="../../../assets/images/creditcard/visa.svg" alt="" class="mb-2">
                     <p class="mb-0 text-dark">
@@ -233,51 +229,42 @@
         <div class="row d-flex justify-content-center bg-hl">
             <div class="col-12">
             <ul id="progressbar" class="text-center">
-                <li class="active step0"></li>
-                <li class="active step0"></li>
-                <li class=" step0"></li>
-                <!-- <li class="step0"></li> -->
+				<!-- (0=ออเดอร์ใหม่,1=ชำระเงินเสร็จสิ้น,2=เตรียมสินค้า,3=จัดส่งแล้ว,4=ยกเลิก) -->
+				<li class="{{ ($purchase_order->status >= 1) ? 'active':'' }} step0"></li>
+				<li class="{{ ($purchase_order->status >= 2) ? 'active':'' }} step0"></li>
+				<li class="{{ ($purchase_order->status >= 3) ? 'active':'' }} step0"></li>
             </ul>
             </div>
 			<div class="col-12">
 			<div class="row justify-content-between top px-1">
+				
 				<div class="col-4  col-md-4 ftco-animate text-center">
 					<img class="icon m-0" src="/frontend/img/step1.png">
 					<div class="d-flex flex-column">
 						<p class="font-weight-bold">Order Confirmed<br>ชำระเงินเสร็จสิ้น</p>
 					</div>
 				</div>
+
 				<div class="col-4  col-md-4 ftco-animate text-center">
-				<img class="icon  m-0" src="/frontend/img/step2.png">
+					<img class="icon  m-0" src="/frontend/img/step2.png">
 					<div class="d-flex flex-column">
 						<p class="font-weight-bold">Order Processed<br>เตรียมสินค้าเสร็จสิ้น</p>
 					</div>
 				</div>
+
 				<div class=" col-4 col-md-4 ftco-animate text-center">
-				<img class="icon  m-0" src="/frontend/img/step3.png">
+					<img class="icon  m-0" src="/frontend/img/step3.png">
 					<div class="d-flex flex-column">
 						<p class="font-weight-bold">Order Shipped<br>จัดส่งสินค้าแล้ว </p>
 					</div>
 				</div>
-				<!-- <div class="col-3  col-md-3 ftco-animate text-center">
-				<img class="icon  m-0" src="/frontend/img/step4.png">
-					<div class="d-flex flex-column">
-						<p class="font-weight-bold">Order<br>En Route</p>
-					</div>
-				</div> -->
+
 			</div>
 			</div>
         </div>
 
-		
-
-		
 		<h4 class="pt-4">Shipping Order / รายการสั่งซื้อ</h4>
 				<div class="row">
-
-
-
-				
     			<div class="col-md-12 ftco-animate">
     				<div class="cart-list">
 	    				<table class="table">
@@ -291,44 +278,23 @@
 						      </tr>
 						    </thead>
 						    <tbody>
-						      <tr class="text-center order-list">
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
-						        
-						        <td class="product-name">
-						        	<h3>ROBOT/COBOT STAND</h3>
-						        	<p>xxxxx</p>
-						        </td>
-						        
-						        <td class="price">120.00</td>
-						        
-						        <td class="quantity">
-						        	<div class="input-group mb-3">
-					             	<input type="text" name="quantity" class="quantity form-control input-number" value="1" min="1" max="100" disabled>
-					          	</div>
-					          </td>
-						        
-						        <td class="total">120.00</td>
-						      </tr><!-- END TR-->
-
-							  <tr class="text-center">
-						        
-						        <td class="image-prod"><div class="img" style="background-image:url(/frontend/img/pj4.png);"></div></td>
-						        
-						        <td class="product-name">
-						        	<h3>ROBOT/COBOT STAND v2</h3>
-						        	<p>xxxxx</p>
-						        </td>
-						        
-						        <td class="price">120.00</td>
-						        
-						        <td class="quantity">
-						        	<div class="input-group mb-3">
-					             	<input type="text" name="quantity" class="quantity form-control input-number" value="1" min="1" max="100" disabled>
-					          	</div>
-					          </td>
-						        
-						        <td class="total">120.00</td>
-						      </tr><!-- END TR-->
+							@foreach($product as $item)
+								<tr class="text-center">
+									<td class="image-prod"><div class="img" style="background-image:url(/backend/img/products/product_{{ $item->id }}/product_image_{{ $item->id }}/{{ $item->img }});"></div></td>
+									<td class="product-name">
+										<h3>{{ $item->name }}</h3>
+										<p>{{ $item->about }}</p>
+									</td>
+									<td class="price" name="price">{{ number_format($item->sale_price,2) }}</td>
+									<td class="quantity">
+										<div class="input-group mb-3">
+										<input type="text" class="quantity form-control input-number" value="{{ $cart[$item->id]['amount'] }}" min="1" max="100" disabled>
+									</div>
+								</td>
+			
+									<td class="total" id="total_{{ $item->id }}">{{ number_format($item->sale_price * $cart[$item->id]['amount'],2) }}</td>
+								</tr>
+							@endforeach
 
 						    </tbody>
 						  </table>

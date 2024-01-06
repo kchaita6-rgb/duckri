@@ -31,7 +31,8 @@ use Illuminate\Support\Facades\Artisan;
 Route::get('/', 'fn_page_control@home');
 Route::get('/home', 'fn_page_control@home');
 Route::get('/solutions', 'fn_page_control@solutions');
-Route::get('/product', 'fn_page_control@product');
+// Route::get('/product', 'fn_page_control@product');
+Route::get('/product/{id}', 'fn_page_control@product');
 Route::get('/products', 'fn_page_control@products');
 Route::get('/service', 'fn_page_control@service');
 Route::get('/blogs', 'fn_page_control@blogs');
@@ -45,11 +46,21 @@ Route::get('/downloads', 'fn_page_control@downloads');
 Route::get('/profile', 'fn_page_control@profile');
 Route::get('/security', 'fn_page_control@security');
 Route::get('/purchase_history', 'fn_page_control@purchase_history');
-Route::get('/order_detail', 'fn_page_control@order_detail');
+Route::get('/order_detail/{id}', 'fn_page_control@order_detail');
 
+
+Route::post('/save_profile', 'fn_page_control@save_profile');
+Route::post('/update_password', 'fn_page_control@update_password');
+Route::post('/confirm_order', 'fn_page_control@confirm_order');
 
 Route::post('/login', 'fn_page_control@login');
 Route::post('/register', 'fn_page_control@register');
+Route::post('/addToCart', 'fn_page_control@addToCart');
+Route::post('/processCart', 'fn_page_control@processCart');
+
+Route::get('/removeToCart/{id}', 'fn_page_control@removeToCart');
+Route::get('/cancel_order/{id}', 'fn_page_control@cancel_order');
+
 Route::get('/logout', 'fn_page_control@logout');
 
 

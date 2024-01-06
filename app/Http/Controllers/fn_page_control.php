@@ -15,11 +15,18 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 use Exception;
 
+use App\Models\product_picture;
+use App\Models\product;
+use App\Models\product_type;
 use App\Models\solution;
 use App\Models\solution_picture;
+use App\Models\product_brand;
 use App\Models\blog;
 use App\Models\users;
-
+use App\Models\address;
+use App\Models\purchase_order;
+use App\Models\relate_order_product;
+use App\Models\link_program;
 
 class fn_page_control extends BaseController
 {
@@ -67,9 +74,9 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    public function product(Request $request)
+    public function product(Request $request, $id)
     {
-        return self::getView($request, null);
+        return self::getView($request, $id);
     }
     public function products(Request $request)
     {
@@ -124,14 +131,16 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    public function order_detail(Request $request)
+    public function order_detail(Request $request,$id)
     {
-        return self::getView($request, null);
+        return self::getView($request, $id);
     }
     public function downloads(Request $request)
     {
         return self::getView($request, null);
     }
+
+
     
     public function login(Request $request)
     {
@@ -142,7 +151,7 @@ class fn_page_control extends BaseController
                 if(isset($request->email) && isset($request->password)) {
 
                     $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','username','user_type')
+                    $user = users::select('id','username','user_type','email', 'level')
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->where('user_type',0)
@@ -153,6 +162,8 @@ class fn_page_control extends BaseController
                             "user_id" => $user->id,
                             "username" => $user->username,
                             "user_type" => $user->user_type,
+                            "email" => $user->email,
+                            "level" => $user->level,
                             "logined" => "true",
                         ]);
                         return redirect("/");
@@ -191,7 +202,7 @@ class fn_page_control extends BaseController
                         $user->surname =  "";
                         $user->prefix = "";
                         $user->phone = $request->phone;
-                        $user->level = 0;
+                        $user->level = 1;
                         $user->status = 1;
                         $user->user_type = 0;
 
@@ -223,6 +234,184 @@ class fn_page_control extends BaseController
         }
         return redirect("/")->with("register_err","password ไม่ตรงกัน");
     }
+
+    public function addToCart(Request $request)
+    {
+        if(false == session()->has('logined')) { 
+            if(strtolower($request->method()) == 'post'){
+
+                if(isset($request->amount) && isset($request->id)) {
+                    try{
+                        
+                        if(session()->has('cart')){
+                            $cart =  session()->get('cart');
+                        }else{
+                            $cart = [];
+                        }
+                        $cart[$request->id] = [
+                            'id' => $request->id,
+                            'amount' => $request->amount
+                        ];
+
+                        session()->put('cart',$cart);
+
+                        // dd($cart);
+                        // session([
+                        //     "cart" => $user->id,
+                        // ]);
+                    }catch(Exception $ex) {
+                        
+                        return redirect('/cart')->with("error",$ex->getMessage());
+                    }
+                }
+            }
+        }
+        return redirect('/cart');
+    }
+
+    public function processCart(Request $request)
+    {
+        if(false == session()->has('logined')) { 
+            if(strtolower($request->method()) == 'post'){
+                if(isset($request->amount) && isset($request->id)) {
+                    try{
+
+                        if(session()->has('cart')){
+                            $cart =  session()->get('cart');
+                        }else{
+                            $cart = [];
+                        }
+                        for($i =0;$i < sizeof($request->amount);$i++){
+                            $cart[$request->id[$i]] = [
+                                'id' => $request->id[$i],
+                                'amount' => $request->amount[$i]
+                            ];
+                        }
+                        session()->put('cart',$cart);
+                    }catch(Exception $ex) {
+                        
+                        return redirect('/cart')->with("error",$ex->getMessage());
+                    }
+                }
+            }
+        }
+        return redirect('/checkout');
+    }
+    
+
+    public function removeToCart(Request $request,$id)
+    {
+        if(session()->has('cart')){
+            $cart =  session()->get('cart');
+        }else{
+            $cart = [];
+        }
+        // dd($id);
+        unset($cart[$id]); 
+        session()->put('cart',$cart);
+        return redirect('/cart');
+    }
+    public function save_profile(Request $request)
+    {
+        $address = address::where('user_id', session()->get('user_id'))->first();
+        if(!isset($address)){
+            $address = new address();
+        }
+        $address->user_id = session()->get('user_id');
+        $address->first_name = $request->first_name;
+        $address->last_name =  $request->last_name;
+        $address->phone =  $request->phone;
+        $address->address1 =  $request->address1;                                
+        $address->address2 =  $request->address2;
+        $address->address3 =  $request->address3;
+        $address->postcode =   $request->postcode;
+        $address->save();
+        return redirect('/profile')->with("success",'อัพเดทที่อยู่การจัดส่งแล้ว');
+        // return redirect('/profile');
+    }
+
+    public function update_password(Request $request)
+    {
+        if(isset($request->password) &&isset($request->confirm_password) ){
+            if($request->password == $request->confirm_password){
+                $user = users::where('id', session()->get('user_id'))->first();
+                $user->password = hash('sha256', $request->password);
+                $user->save();
+                return redirect('/security')->with("success",'อัพเดท password แล้ว');
+            }else{
+                return redirect('/security')->with("error",'password ไม่ตรงกัน');
+            }
+        }
+        return redirect('/security');
+    }
+    
+    public function confirm_order(Request $request)
+    {
+
+        $subtotal = 0;
+        if(session()->has('cart')){
+            $cart =  session()->get('cart');
+        }else{
+            $cart = [];
+        }
+        $product_id = [];
+        foreach($cart as $item){
+            $product_id[] = $item['id'];
+        }
+
+        $product = product::select('product.id',
+        'product.sale_price'  )
+        ->whereIn('product.id', $product_id)
+        ->groupBy('product.id')
+        ->get();
+
+        foreach($product as $item){
+            $subtotal  += $item['sale_price'] * $cart[$item['id']]['amount'];
+        }
+
+        $order = new purchase_order();
+        $order->first_name = $request->first_name;
+        $order->last_name =  $request->last_name;
+        $order->phone =  $request->phone;
+        $order->address1 =  $request->address1;                                
+        $order->address2 =  $request->address2;
+        $order->address3 =  $request->address3;
+        $order->postcode =   $request->postcode;
+        $order->email =   session()->get('email');
+
+        $order->sub_total =  $subtotal;
+        $order->vat =   $subtotal * 0.07;
+        $order->total_cost =  $subtotal * 1.07;
+        $order->save();
+
+        foreach($cart as $item){
+           $product =  new relate_order_product();
+           $product->purchase_order_id = $order->id;
+           $product->product_id =  $item['id'];
+           $product->amount = $item['amount'];
+           $product->save();
+        }
+        
+        return redirect('/order_detail/'.$order->id);
+    }
+
+    public function cancel_order(Request $request, $id){
+        $purchase_order = purchase_order::where('user_id', session()->get('user_id'))
+        ->where('id', $id)
+        ->first();
+        if(isset($purchase_order)){
+            $purchase = purchase_order::find($id);
+            $purchase->status = 4;
+            $purchase->save();
+        }
+        return redirect('/purchase_history');
+    }
+
+    
+    
+    
+
+    
 
 
 
@@ -343,15 +532,185 @@ class fn_page_control extends BaseController
 
             $data['solutions'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',0)
+            ->where('status',1)
             ->limit(5)
             ->get();
 
+
              return $data;
         }
+        else if ($name == 'purchase_history') {
+            $data['purchase_history'] = purchase_order::where('user_id', session()->get('user_id'))->get();
+            // dd($data['purchase_history']);
 
+
+            return $data;
+        }
+        else if ($name == 'downloads') {
+            $user = users::select('level')->where('id', session()->get('user_id'))->first();
+            $data['link_program'] = link_program::where('level', '<=', $user->level)->get();
+            return $data;
+        }
+        else if ($name == 'order_detail') {
+
+            $data['purchase_order'] = purchase_order::find($subData);
+            $data['relate_order_product'] = relate_order_product::where('purchase_order_id', $subData)->get();
+            // dd($data['relate_order_product']);
+            $product_id = [];
+            $cart = [];
+            foreach( $data['relate_order_product'] as $item){
+                $product_id[] = $item['product_id'];
+                $cart[$item['product_id']] = $item;
+            }
+            $data['cart'] =   $cart;
+            $data['product'] = product::select('product.id',
+            'product.original_price', 
+            'product.sale_price',
+            'product.about',
+             'product.name',
+             'product.created_at',
+             'product_picture.name as img'  )
+            ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
+            ->where('product_picture.type',1)
+            ->whereIn('product.id', $product_id)
+            ->groupBy('product.id')
+            ->get();
+
+            return $data;
+        }
+        else if ($name == 'profile') {
+            $data['email'] = session()->get('email');
+            $data['address'] = address::where('user_id', session()->get('user_id') )->first();
+            return $data;
+        }
+        
+        else if ($name == 'checkout') {
+            $data['subtotal'] = 0;
+            if(session()->has('cart')){
+                $cart =  session()->get('cart');
+            }else{
+                $cart = [];
+            }
+            $product_id = [];
+            foreach($cart as $item){
+                $product_id[] = $item['id'];
+            }
+
+            $product = product::select('product.id',
+            'product.sale_price'  )
+            ->whereIn('product.id', $product_id)
+            ->groupBy('product.id')
+            ->get();
+
+           foreach($product as $item){
+                $data['subtotal']  += $item['sale_price'] * $cart[$item['id']]['amount'];
+            }
+
+            $data['address']  = address::where('user_id', session()->get('user_id'))->first();
+            $data['email'] = session()->get('email');
+            return $data;
+        }
+        else if ($name == 'cart') {
+
+            if(session()->has('cart')){
+                $cart =  session()->get('cart');
+            }else{
+                $cart = [];
+            }
+            $product_id = [];
+            foreach($cart as $item){
+                $product_id[] = $item['id'];
+            }
+            $data['product'] = product::select('product.id',
+            'product.original_price', 
+            'product.sale_price',
+            'product.about',
+             'product.name',
+             'product.created_at',
+             'product_type.id as product_type_id',
+             'product_type.name as product_type_name', 
+             'product_category.id as product_category_id', 
+             'product_category.name as product_category_name',
+             'product_brand.id as product_brand_id', 
+             'product_brand.name as product_brand_name',
+             'product_picture.name as img'  )
+           ->leftjoin('product_type', 'product_type.id', '=' , 'product.product_type_id')
+           ->leftjoin('product_category', 'product_category.id', '=' , 'product.product_category_id')
+           ->leftjoin('product_brand', 'product_brand.id', '=' , 'product.product_brand_id')
+           ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
+           ->where('product_picture.type',1)
+           ->whereIn('product.id', $product_id)
+           ->groupBy('product.id')
+           ->get();
+           $data['cart'] = $cart;
+        //    dd($data['cart'][3]['amount']);
+           return $data;
+        }
+        
+        else if ($name == 'products') {
+            $data['product_type'] = product_type::select('id', 'name')
+            ->get();
+
+            $data['product_brand'] = product_brand::select('id', 'name')
+            ->get();
+
+            $data['product'] = product::select('product.id',
+             'product.original_price', 
+             'product.sale_price',
+              'product.name',
+              'product.created_at',
+              'product_type.id as product_type_id',
+              'product_type.name as product_type_name', 
+              'product_category.id as product_category_id', 
+              'product_category.name as product_category_name',
+              'product_brand.id as product_brand_id', 
+              'product_brand.name as product_brand_name',
+              'product_picture.name as img'  )
+            ->leftjoin('product_type', 'product_type.id', '=' , 'product.product_type_id')
+            ->leftjoin('product_category', 'product_category.id', '=' , 'product.product_category_id')
+            ->leftjoin('product_brand', 'product_brand.id', '=' , 'product.product_brand_id')
+            ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
+            ->where('product_picture.type',1)
+            ->groupBy('product.id')
+            ->get();
+
+            // dd($data['product']);
+
+            
+
+            return $data;
+        }
+        else if ($name == 'product') {
+            $data['product'] = product::select('product.*',
+              'product_type.id as product_type_id',
+              'product_type.name as product_type_name', 
+              'product_category.id as product_category_id', 
+              'product_category.name as product_category_name',
+              'product_brand.id as product_brand_id', 
+              'product_brand.name as product_brand_name' 
+              )
+            ->leftjoin('product_type', 'product_type.id', '=' , 'product.product_type_id')
+            ->leftjoin('product_category', 'product_category.id', '=' , 'product.product_category_id')
+            ->leftjoin('product_brand', 'product_brand.id', '=' , 'product.product_brand_id')
+            ->where('product.id', $subData)
+            ->first();
+
+               /* get image */
+        $data['images'] = product_picture::where('product_id',$subData)
+        ->where('type',1)
+        ->get();
+        
+        $data['specs'] = product_picture::where('product_id',$subData)
+        ->where('type',2)
+        ->get();
+
+            //  dd(  $data['product'],  $data['images']  , $data['specs']  );
+
+        
+            return $data;
+        }
         else if ($name == 'solutions') {
-          
+            
             //Page no.
             $offset_size = 0;
             $page = 1;
@@ -367,14 +726,14 @@ class fn_page_control extends BaseController
             //Content
             $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',0)
+            ->where('status',1)
             ->limit($pase_size)
             ->offset( $offset_size * $pase_size)
             ->get();
 
             //Total size
             $totalPage = solution::selectRaw('count(solution.id) as total')
-            ->where('status',0)
+            ->where('status',1)
             ->first();
             $totalPage =  $totalPage['total'] / $pase_size;
             if((($totalPage * 10) % 10) > 0){
@@ -393,7 +752,7 @@ class fn_page_control extends BaseController
             // dd($subData);
             $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution.description','solution_picture.name as img')
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',0)
+            ->where('status',1)
             ->where('solution.id',$subData)
             ->first();
             // dd($data['myContent']);

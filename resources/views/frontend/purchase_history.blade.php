@@ -90,142 +90,64 @@
     border: solid #f8f9fa;
     border-width: 0.2rem 0 0;
 ">
-                                <div class="table-responsive">
-                                    <!-- Table -->
-                                    <table class="table mb-0 text-nowrap table-hover table-centered table-with-checkbox ">
-                                        <!-- Table Head -->
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>ORDER</th>
-                                                <th>Customer</th>
-                                                <th>Date</th>
-                                                <th>Items</th>
-                                                <!-- <th>payment</th> -->
-                                                <th>Total</th>
-                                                <th>Order Status</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <!-- Table body -->
-                                            <tr>
-                                                <td>
-                                                    <a href="#" class="fw-semibold">
-                                                        #GK00017
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    Harold Gonzalez
-                                                </td>
-                                                <td>
-                                                    3 Oct, 2022 10:02 PM
-
-                                                </td>
-                                                <td>
-                                                    1 Items
-
-                                                </td>
-                                                <!-- <td>
-                                                    <span class="badge text-success bg-light-success">Paid</span>
-                                                </td> -->
-                                                <td>
-                                                    120.00
-                                                </td>
-
-                                                <td>
-                                                    <span class="badge text-info bg-light-info">Shipped</span>
-                                                </td>
-                                                <td>
-                                                    <a data-placement="top" class="btn btn-info btn-xs glyphicon glyphicon-ok" href="/order_detail" title="View">ดู</a>
-                                                    <!-- <a data-placement="top" class="btn btn-success btn-xs glyphicon glyphicon-ok" href="#" title="View">ยืนยัน</a>
-                                                    <a data-placement="top" class="btn btn-danger btn-xs glyphicon glyphicon-trash" href="#" title="Danger">ยกเลิก</a> -->
-                                              
-                                                </td>
-                                            </tr>
-
-
-                                            <tr>
-                                                <td>
-                                                    <a href="#" class="fw-semibold">
-                                                        #GK00015
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    Gary Faulkner
-
-                                                </td>
-                                                <td>
-                                                    8 August, 2022 8:13 AM
-
-                                                </td>
-                                                <td>
-                                                    4 Items
-
-                                                </td>
-                                                <!-- <td>
-                                                    <span class="badge text-danger bg-light-danger">Failed</span>
-                                                </td> -->
-                                                <td>
-                                                    $113.42
-                                                </td>
-
-                                                <td>
-                                                    <span class="badge text-danger bg-light-danger">Cancelled</span>
-                                                </td>
-                                                <td>
-                                                <a data-placement="top" class="btn btn-info btn-xs glyphicon glyphicon-ok" href="/order_detail" title="View">ดู</a>
-                                                    <!-- <a data-placement="top" class="btn btn-success btn-xs glyphicon glyphicon-ok" href="#" title="View">ยืนยัน</a>
-                                                    <a data-placement="top" class="btn btn-danger btn-xs glyphicon glyphicon-trash" href="#" title="Danger">ยกเลิก</a> -->
-                                              
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <a href="#" class="fw-semibold">
-                                                        #GK00014
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    Steve Nelson</td>
-                                                <td>
-                                                    26 July, 2022 10:19 AM
-                                                </td>
-                                                <td>
-                                                    1 Items
-
-                                                </td>
-                                                <!-- <td>
-                                                    <span class="badge text-warning bg-light-warning">Pending</span>
-                                                </td> -->
-                                                <td>
-                                                    $425.31
-                                                </td>
-
-                                                <td>
-                                                    <span class="badge text-warning bg-light-warning">Processing</span>
-                                                </td>
-                                                <td>
-                                                    <a data-placement="top" class="btn btn-info btn-xs glyphicon glyphicon-ok" href="/order_detail" title="View">ดู</a>
-                                                    <!-- <a data-placement="top" class="btn btn-success btn-xs glyphicon glyphicon-ok" href="#" title="View">ยืนยัน</a> -->
-                                                    <!-- <a data-placement="top" class="btn btn-danger btn-xs glyphicon glyphicon-trash" href="#" title="Danger">ยกเลิก</a> -->
-                                              
-                                                </td>
-                                            </tr>
-
-                                        </tbody>
-                                    </table>
-                                </div>
+                                    <div class="table-responsive-sm">
+                                        <table class="table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Order</th>
+                                                    <th>Date</th>
+                                                    <th>Total</th>
+                                                    <th>Order Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($purchase_history as $item)
+                                                <tr>
+                                                    <td>
+                                                        <a href="#" class="fw-semibold">
+                                                            #{{ $item->id }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        {{ $item->created_at }}
+                                                    </td>
+                                                    <td>
+                                                        {{ $item->total_cost }}
+                                                    </td>
+                                                    <td>
+                                                        @if($item->status == 0)
+                                                        <span class="badge text-warning bg-light-warning">รอการชำระเงิน</span>
+                                                        @elseif($item->status == 1)
+                                                        <span class="badge text-info bg-light-info">ชำระเงินเสร็จ</span>
+                                                        @elseif($item->status == 2)
+                                                        <span class="badge text-info bg-light-info">เตรียมสินค้า</span>
+                                                        @elseif($item->status == 3)
+                                                        <span class="badge text-info bg-light-info">จัดส่งแล้ว</span>
+                                                        @elseif($item->status == 4)
+                                                        <span class="badge text-danger bg-light-danger">ยกเลิก</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        <a data-placement="top" class="btn btn-info btn-xs glyphicon glyphicon-ok" href="/order_detail/{{ $item->id }}" title="View">ดู</a>
+                                                        @if($item->status == 0)
+                                                        <a data-placement="top" class="btn btn-danger btn-xs glyphicon glyphicon-trash" href="/cancel_order/{{ $item->id }}" title="Danger">ยกเลิก</a>
+                                                        @endif
+                                                        <!-- <a data-placement="top" class="btn btn-info btn-xs glyphicon glyphicon-ok" href="/order_detail/{{ $item->id }}" title="View">ดู</a> -->
+                                                        <!-- <a data-placement="top" class="btn btn-success btn-xs glyphicon glyphicon-ok" href="#" title="View">ยืนยัน</a>
+                                                             <a data-placement="top" class="btn btn-danger btn-xs glyphicon glyphicon-trash" href="#" title="Danger">ยกเลิก</a> -->
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
-
-
-
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
     </div>
 </section>

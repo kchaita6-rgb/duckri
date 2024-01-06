@@ -81,63 +81,86 @@
             </div>
             <div class="col-sm-12 p-3">
                 <div class=" card row p-3">
-                    <form action="#" class="biling-form">
+                @if("" != session()->get('error'))
+                <div class="alert alert-danger alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                    <p class="mb-0">{!! session()->get('error') !!}</p>
+                </div>
+                @enderror  
+
+                @if("" != session()->get('success'))
+                <div class="alert alert-success alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                    <p class="mb-0">{!! session()->get('success') !!}</p>
+                </div>
+                @enderror  
+
+                    <form action="save_profile" class="billing-form" method="post">
+                        @csrf
                         <h3 class="mb-4 billing-heading">ที่อยู่การจัดส่ง </h3>
                         <div class="row align-items-end">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="firstname">Firt Name/ชื่อ</label>
-                                    <input type="text" class="form-control" placeholder="">
+                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name'] }}" class="form-control" placeholder="">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="lastname">Last Name / นามสกุล</label>
-                                    <input type="text" class="form-control" placeholder="">
+                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name'] }}" class="form-control" placeholder="">
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Street Address / ที่อยู่</label>
-                                    <input type="text" class="form-control" placeholder="House number and street name">
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1'] }}" placeholder="House number and street name">
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="towncity">Town / City / อำเภอ</label>
-                                    <input type="text" class="form-control" placeholder="">
+                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2'] }}" placeholder="">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
-                                    <input type="text" class="form-control" placeholder="">
+                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode'] }}" placeholder="">
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Country / ประเทศ</label>
-                                    <input type="text" class="form-control" placeholder="House number and street name">
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3'] }}" placeholder="House number and street name">
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="phone">Phone / เบอร์</label>
-                                    <input type="text" class="form-control" placeholder="">
+                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone'] }}" placeholder="">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="emailaddress">Email Address</label>
-                                    <input type="text" class="form-control" value="customer@email.com" placeholder="" disabled>
+                                    <input type="text" name="email" value="{{ $email }}" class="form-control" value="customer@email.com" placeholder="" disabled>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12 text-rigth">
-                                <p class="text-center"><a href="/save" class="btn btn-primary py-3 px-4">บันทึก</a></p>
+                                <p class="text-center">
+                                    <button type="submit" class="btn btn-primary py-3 px-4">บันทึก</button>
+                                </p>
 
                             </div>
 

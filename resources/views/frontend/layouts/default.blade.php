@@ -60,7 +60,7 @@
     h5,
     span,
     div {
-      font-family: 'Prompt', sans-serif;
+      font-family: 'Prompt', sans-serif !important;
     }
   </style>
 
