@@ -151,7 +151,7 @@ class fn_page_control extends BaseController
                 if(isset($request->email) && isset($request->password)) {
 
                     $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','username','user_type','email', 'level')
+                    $user = users::select('id','user_type','email', 'level')
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->where('user_type',0)
@@ -160,7 +160,6 @@ class fn_page_control extends BaseController
                     if(isset($user)) {
                         session([
                             "user_id" => $user->id,
-                            "username" => $user->username,
                             "user_type" => $user->user_type,
                             "email" => $user->email,
                             "level" => $user->level,
@@ -187,7 +186,7 @@ class fn_page_control extends BaseController
                 if(isset($request->email) && isset($request->password) && isset($request->phone) && isset($request->confirm_password)) {
                     try{
 
-                        $user = users::select('id','username','user_type')
+                        $user = users::select('id','user_type')
                         ->where('email',$request->email)
                         ->first();
                         if(isset($user)) {
@@ -205,10 +204,9 @@ class fn_page_control extends BaseController
                         $user->level = 1;
                         $user->status = 1;
                         $user->user_type = 0;
-
                         $user->save();
 
-                        $userLogin = users::select('id','username','user_type')
+                        $userLogin = users::select('id','user_type')
                         ->where('email',$request->email)
                         ->where('password',hash('sha256', $request->password))
                         ->where('user_type',0)
@@ -217,9 +215,10 @@ class fn_page_control extends BaseController
                         if(isset($userLogin)) {
                             session([
                                 "user_id" => $user->id,
-                                "username" => $user->username,
                                 "user_type" => $user->user_type,
-                                "logined" => "true",
+                                "email" => $user->email,
+                                "level" => $user->level,
+                                "logined" => "true"
                             ]);
                             return redirect("/");
                         }else{
@@ -237,12 +236,10 @@ class fn_page_control extends BaseController
 
     public function addToCart(Request $request)
     {
-        if(false == session()->has('logined')) { 
             if(strtolower($request->method()) == 'post'){
 
                 if(isset($request->amount) && isset($request->id)) {
                     try{
-                        
                         if(session()->has('cart')){
                             $cart =  session()->get('cart');
                         }else{
@@ -255,23 +252,17 @@ class fn_page_control extends BaseController
 
                         session()->put('cart',$cart);
 
-                        // dd($cart);
-                        // session([
-                        //     "cart" => $user->id,
-                        // ]);
                     }catch(Exception $ex) {
                         
                         return redirect('/cart')->with("error",$ex->getMessage());
                     }
                 }
             }
-        }
         return redirect('/cart');
     }
 
     public function processCart(Request $request)
     {
-        if(false == session()->has('logined')) { 
             if(strtolower($request->method()) == 'post'){
                 if(isset($request->amount) && isset($request->id)) {
                     try{
@@ -294,7 +285,6 @@ class fn_page_control extends BaseController
                     }
                 }
             }
-        }
         return redirect('/checkout');
     }
     
@@ -369,6 +359,54 @@ class fn_page_control extends BaseController
             $subtotal  += $item['sale_price'] * $cart[$item['id']]['amount'];
         }
 
+        $email = session()->get('email');
+        if(isset($request->create_new_account)){
+            $email = $request->email;
+            $user = users::select('id','username','user_type')
+                    ->where('email',$request->email)
+                    ->first();
+
+            if(isset($user)) {
+                return back()->with("error","email นี้มีการใข้งานแล้ว");
+            }
+            //Add new user
+            $user = new users();
+            $user->email = $request->email;
+            $user->username = "";                                     
+            $user->password = hash('sha256', $request->password);
+            $user->firstname = "";
+            $user->surname =  "";
+            $user->prefix = "";
+            $user->phone = $request->phone;
+            $user->level = 1;
+            $user->status = 1;
+            $user->user_type = 0;
+            $user->save();
+
+            if(isset($user->id)) {
+                session([
+                    "user_id" => $user->id,
+                    "user_type" => $user->user_type,
+                    "email" => $user->email,
+                    "level" => $user->level,
+                    "logined" => "true",
+                ]);
+              
+                $address = new address();
+                $address->user_id = $user->id;
+                $address->first_name = $request->first_name;
+                $address->last_name =  $request->last_name;
+                $address->phone =  $request->phone;
+                $address->address1 =  $request->address1;                                
+                $address->address2 =  $request->address2;
+                $address->address3 =  $request->address3;
+                $address->postcode =   $request->postcode;
+                $address->save();
+            }else{
+                return redirect("/checkout")->with("error","Email หรือ Password ไม่ถูกต้อง");
+            } 
+        }
+
         $order = new purchase_order();
         $order->first_name = $request->first_name;
         $order->last_name =  $request->last_name;
@@ -377,7 +415,7 @@ class fn_page_control extends BaseController
         $order->address2 =  $request->address2;
         $order->address3 =  $request->address3;
         $order->postcode =   $request->postcode;
-        $order->email =   session()->get('email');
+        $order->email =  $email;
 
         $order->sub_total =  $subtotal;
         $order->vat =   $subtotal * 0.07;
@@ -391,6 +429,7 @@ class fn_page_control extends BaseController
            $product->amount = $item['amount'];
            $product->save();
         }
+        session()->forget('cart');
         
         return redirect('/order_detail/'.$order->id);
     }
@@ -406,6 +445,17 @@ class fn_page_control extends BaseController
         }
         return redirect('/purchase_history');
     }
+    public function request_solution(Request $request){
+
+        // "name" => "213"
+        // "email" => "sornphet.p55555@gmail.com"
+        // "solution_name" => "AUTO BRAZING"
+        // "detail" => "213asdmlsad"
+        dd($request->all());
+        //TODO: send email
+    }
+
+    
 
     
     
@@ -423,10 +473,12 @@ class fn_page_control extends BaseController
 
     public function logout(Request $request)
     {
+        session()->forget('user_id');
         session()->forget('username');
         session()->forget('user_type');
+        session()->forget('email');
+        session()->forget('level');
         session()->forget('logined');
-
         return redirect('/');
     }
     
@@ -472,6 +524,7 @@ class fn_page_control extends BaseController
             // 'content' => $blogObj['content'],
             'banner' => self::$banner,
             'isLogin' => self::isLogin(),
+            'sizeOfCart' => self::getCountCart(),
             'login_error' => self::getError('login_error'),
             'menuList' => self::getMenu(),
             'mainPath' => env('MAIN_PATH_API'),
@@ -536,6 +589,29 @@ class fn_page_control extends BaseController
             ->limit(5)
             ->get();
 
+            $top5purchase = relate_order_product::select('product_id',DB::raw('sum(amount)'))
+                        ->groupBy('product_id')
+                        ->orderBy(DB::raw('sum(amount)'), 'desc')
+                        ->limit(5)
+                        ->get();
+            $top5purchase_id = [];
+            foreach( $top5purchase as $item){
+                $top5purchase_id[] = $item['product_id'];
+            }      
+            $data['product'] = product::select('product.id',
+            'product.original_price', 
+            'product.sale_price',
+            'product.about',
+             'product.name',
+             'product.created_at',
+             'product_picture.name as img'  )
+            ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
+            ->where('product_picture.type',1)
+            ->whereIn('product.id', $top5purchase_id)
+            ->groupBy('product.id')
+            ->get();
+
+            // dd($data['product']);
 
              return $data;
         }
@@ -585,6 +661,7 @@ class fn_page_control extends BaseController
         }
         
         else if ($name == 'checkout') {
+            // dd(session()->all());
             $data['subtotal'] = 0;
             if(session()->has('cart')){
                 $cart =  session()->get('cart');
@@ -817,7 +894,19 @@ class fn_page_control extends BaseController
         return null;
     }
 
+    
+
+    public static function getCountCart(){
+        $total = 0;
+        if(session()->has('cart')){
+            $cart =  session()->get('cart');
+            $total = sizeof( $cart );
+        }
+        return $total;
+    }
+
+
     public static function isLogin(){
-        return session()->has('username');
+        return session()->has('user_id');
     }
 }

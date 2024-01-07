@@ -42,31 +42,50 @@
 
 <div class="container" id="section_from">
 	<div class="comment-form-wrap pt-5">
+		@if("" != session()->get('error'))
+		<div class="alert alert-danger alert-dismissable" role="alert">
+			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+			<p class="mb-0">{!! session()->get('error') !!}</p>
+		</div>
+		@enderror  
 
-		<form action="#" class="p-5 bg-light">
-		<h3 class="mb-5">ขอใบเสนอราคา</h3>
+		@if("" != session()->get('success'))
+		<div class="alert alert-success alert-dismissable" role="alert">
+			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+			<p class="mb-0">{!! session()->get('success') !!}</p>
+		</div>
+		@enderror  
+
+		<form action="/request_solution" method="post" class="p-5 bg-light"  >
+			@csrf
+			<h3 class="mb-5">ขอใบเสนอราคา</h3>
 			<div class="form-group">
 				<label for="name">Name *</label>
-				<input type="text" class="form-control" id="name">
+				<input type="text" class="form-control" name="name" id="name" required>
 				<input type="hidden" class="form-control" value="{{ $myContent['id'] }}" id="id">
 			</div>
 			<div class="form-group">
 				<label for="email">Email *</label>
-				<input type="email" class="form-control" id="email">
+				<input type="email" class="form-control"  name="email"  id="email" required>
 			</div>
 			<div class="form-group">
 				<label for="website">สินค้า</label>
-				<input type="url" class="form-control" id="product" value="{{ $myContent['name'] }}">
+				<input type="text" class="form-control" name="solution_name"  id="solution" value="{{ $myContent['name'] }}" required>
 			</div>
 
 			<div class="form-group">
 				<label for="message">รายละเอียด</label>
-				<textarea name="" id="message" cols="30" rows="10" class="form-control"></textarea>
+				<textarea name="detail" id="message" cols="30" rows="10" class="form-control" required></textarea>
 			</div>
 			<div class="form-group">
 				<input type="submit" value="Post Comment" class="btn py-3 px-4 btn-primary">
 			</div>
-
 		</form>
 	</div>
 </div>

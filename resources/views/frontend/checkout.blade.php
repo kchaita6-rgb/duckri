@@ -13,72 +13,95 @@
 </div>
 
 <section class="ftco-section pt-4">
+
+
+
 	<form action="confirm_order" class="billing-form" method="post">
 	@csrf
 	<div class="container">
 		<div class="row justify-content-center">
 			<div class="col-xl-8 ftco-animate">
-			
+			@if("" != session()->get('error'))
+                <div class="alert alert-danger alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                    <p class="mb-0">{!! session()->get('error') !!}</p>
+                </div>
+                @enderror  
 					<h3 class="mb-4 billing-heading">Billing Details</h3>
 					<div class="row align-items-end">
 				
 						<div class="col-md-6">
                                 <div class="form-group">
                                     <label for="firstname">Firt Name/ชื่อ</label>
-                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name'] }}" class="form-control" placeholder="" required>
+                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="lastname">Last Name / นามสกุล</label>
-                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name'] }}" class="form-control" placeholder="" required>
+                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Street Address / ที่อยู่</label>
-                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1'] }}" placeholder="House number and street name" required>
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="House number and street name" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="towncity">Town / City / อำเภอ</label>
-                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2'] }}" placeholder="" required>
+                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
-                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode'] }}" placeholder="" required>
+                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="" required>
                                 </div>
                             </div>
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="streetaddress">Country / ประเทศ</label>
-                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3'] }}" placeholder="House number and street name" required>
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="House number and street name" required>
                                 </div>
                             </div>
-                            <div class="w-100"></div>
+                            <!-- <div class="w-100"></div> -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="phone">Phone / เบอร์</label>
-                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone'] }}" placeholder="" required>
+                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="emailaddress">Email Address</label>
-                                    <input type="text" name="email" value="{{ $email }}" class="form-control" value="customer@email.com" placeholder="" disabled >
+									@if(!$isLogin)
+										<input type="text" name="email" value="{{ $email??'' }}" class="form-control"  placeholder="" required>
+									@else
+										<input type="text" name="email" value="{{ $email??'' }}" class="form-control"  placeholder="" disabled >
+									@endif
                                 </div>
                             </div>
+							@if(!$isLogin)
+							<div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="firstname">Password / รหัสผ่าน</label>
+                                    <input type="password" name="password" class="form-control" placeholder="" required>
+                                </div>
+                            </div>
+							@endif
 						<div class="w-100"></div>
 						<div class="col-md-12">
 							<div class="form-group mt-4">
 								<div class="radio">
 									@if(!$isLogin)
-										<label class="mr-3"><input type="radio" name="optradio"> Create an Account / สร้างบัญชีใหม่ด้วยข้อมูลนี้ ? </label>
+										<label class="mr-3"><input type="radio" name="create_new_account" checked> Create an Account / สร้างบัญชีใหม่ด้วยข้อมูลนี้ ? </label>
 									@endif
 									<!-- <label><input type="radio" name="optradio"> Ship to different address / ส่งด้วยที่อยู่ที่แตกต่างกัน</label> -->
 								</div>

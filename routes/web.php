@@ -52,6 +52,8 @@ Route::get('/order_detail/{id}', 'fn_page_control@order_detail');
 Route::post('/save_profile', 'fn_page_control@save_profile');
 Route::post('/update_password', 'fn_page_control@update_password');
 Route::post('/confirm_order', 'fn_page_control@confirm_order');
+Route::post('/request_solution', 'fn_page_control@request_solution');
+
 
 Route::post('/login', 'fn_page_control@login');
 Route::post('/register', 'fn_page_control@register');

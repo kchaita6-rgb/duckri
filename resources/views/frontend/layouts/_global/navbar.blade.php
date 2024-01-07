@@ -44,7 +44,7 @@
 			  <li class="nav-item {{ ($detailPage['pageName'] == 'about') ? 'active' : '' }}"><a href="/about" class="nav-link">เกี่ยวกับเรา</br>About</a></li>
 	          <li class="nav-item {{ ($detailPage['pageName'] == 'blogs' || $detailPage['pageName'] == 'blog') ? 'active' : '' }}"><a href="/blogs" class="nav-link">บทความ</br>Blog</a></li>
 	          <li class="nav-item {{ ($detailPage['pageName'] == 'contact') ? 'active' : '' }}"><a href="/contact" class="nav-link">ติดต่อเรา</br>Contact</a></li>
-	          <li class="nav-item cta cta-colored"><a href="/cart" class="nav-link py-3"><span class="icon-shopping_cart"></span>[0]</a></li>
+	          <li class="nav-item cta cta-colored"><a href="/cart" class="nav-link py-3"><span class="icon-shopping_cart"></span>[{{ $sizeOfCart }}]</a></li>
 		
 			  @if(false == $isLogin)
 			  <!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">

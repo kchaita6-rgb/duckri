@@ -130,7 +130,7 @@
       <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
           <div class="col-md-9 ftco-animate text-center">
-          	<p class="breadcrumbs"><span class="mr-2">รายการสั่งซื้อ</span> <span>ORDER #00001</span></p>
+          	<p class="breadcrumbs"><span class="mr-2">รายการสั่งซื้อ</span> <span>ORDER #{{ $purchase_order->id }}</span></p>
             <h1 class="mb-0 bread">My Cart</h1>
           </div>
         </div>
@@ -150,7 +150,7 @@
 		
 		<div class="row d-flex justify-content-between px-3 top">
             <div class="d-flex">
-                <h5>เลขใบสั่งซื้อ <span class="text-primary font-weight-bold">#00001</span></h5>
+                <h5>เลขใบสั่งซื้อ <span class="text-primary font-weight-bold">#{{ $purchase_order->id }}</span></h5>
             </div>
         </div>
 

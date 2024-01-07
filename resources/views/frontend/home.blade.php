@@ -63,6 +63,21 @@
 				<p class="m-0">สิ้นค้าขายดี</p>
 				<div class="dot-1"><i></i></div>
 			</div>
+			@foreach($product as $item)
+				<div class="col-6 col-md-3">
+					<a target="_blank" href="/product/{{ $item['id'] }}" >
+					<img class="p-3" style="width:100%" target="_blank" href="/product/{{ $item['id'] }}" class="img-prod"><img class="img-fluid" src="/backend/img/products/product_{{ $item['id'] }}/product_image_{{ $item['id'] }}/{{ $item['img'] }}" alt="Product Image">
+					<p class="mb-0 text-center">{{ $item['name'] }}</p>
+					<p class="mb-0 text-center">{{ $item['sale_price'] }}</p>
+					</a>
+				</div>
+			@endforeach
+		
+			<!-- <div class="col-6 col-md-3">
+				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
+				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
+				<p class="mb-0 text-center">80.00 บาท</p>
+			</div>
 			<div class="col-6 col-md-3">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
 				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
@@ -73,19 +88,12 @@
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
 				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
 				<p class="mb-0 text-center">80.00 บาท</p>
-
 			</div>
 			<div class="col-6 col-md-3">
 				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
 				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
 				<p class="mb-0 text-center">80.00 บาท</p>
-			</div>
-			<div class="col-6 col-md-3">
-				<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
-				<p class="mb-0 text-center">ROBOT/COBOT STAND</p>
-				<p class="mb-0 text-center">80.00 บาท</p>
-			</div>
-
+			</div> -->
 
 		</div>
 	</div>

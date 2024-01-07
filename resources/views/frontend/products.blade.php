@@ -119,12 +119,12 @@
 	$typeId[] = 'Brands'; //2
 	$data[$index] = [];
 	$product_list[$index] = [];
-	foreach($product_brand as $item){
-		$data[$index][] = $item->name;
-	}
+	// foreach($product_brand as $item){
+	// 	$data[$index][] = $item->name;
+	// }
 	$index++;
 
-
+	$brands = [];
 	//Index 3 - end
 	foreach($product_type as $item){
 		$typeNmae[] = $item->name; 
@@ -135,15 +135,19 @@
 		//For each type
 		foreach($product as $itemP){
 			if($item->id == $itemP->product_type_id){
-				$data[$index][] = $itemP->product_category_name;
+				$data[$index][] = array('id'=> $itemP->product_category_id,  'name' => $itemP->product_category_name);
 				$product_list[$index][] = $itemP;
 			}
+			$data[2][$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
+			//$brands[$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
 		}
 		$index++;
-
-
 	}
 
+	// foreach($brands as $item){
+	// 	$data[2][] = $item;
+	// }
+// dd($data);
 	// dd($index,$data, $typeNmae, $typeId, $product_type, $product);
 
 ?>
@@ -187,9 +191,9 @@
 					</h4>
 					<ul id="sub_{{ $i }}"  class="hide">
 						@if(isset($data[$i]))
-							@for($j=0;$j < sizeof($data[$i]);$j++)
-							<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $data[$i][$j] }}','{{ $i }}','{{ $typeId[$i] }}')" href="javascript:;">{{ $data[$i][$j] }}</a></li>
-							@endfor
+							@foreach($data[$i] as $cat)
+								<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == 2) ? $cat['id'] : ''  }}')" href="javascript:;">{{ $cat['name'] }}</a></li>
+							@endforeach
 						@endif
 
 					</ul>
@@ -203,10 +207,10 @@
 
 				<div class="row">
 					<div class="col-md-12">
-						<div action="#" class="search-form">
+						<div class="search-form">
 							<div class="form-group">
-								<span class="icon ion-ios-search"></span>
-								<input type="text" class="form-control" placeholder="Type a keyword and hit enter">
+								<span class="icon ion-ios-search p-3" style="cursor: pointer;"  onclick="searchP()" ></span>
+								<input style="    text-transform: none;" type="text" id="searchP"class="form-control" placeholder="Type a keyword and hit enter">
 							</div>
 						</div>
 					</div>
@@ -276,7 +280,19 @@
 	var size_data = 7;
 	var products = [<?php echo json_encode($product_list); ?>][0];
 	var products_all = [<?php echo json_encode($product); ?>][0];
+	var buffer_search = [];
+	var currect_p = {
+		typeId : '', 
+		catId : '', 
+		brandId : ''
+	}
 	
+	function searchP(){
+		setTimeout(function() {
+			setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase())
+		}, 100);
+	}
+
 	function type_active(id_){
 		// console.log('type_active'+id_);
 		// if(id_ < 3){
@@ -304,8 +320,8 @@
 			$("#status_"+id_).text('ซ่อน'); 
 			$("#sub_"+id_).removeClass('hide'); 
 			$("#type_"+id_).addClass('active'); 
-			// console.log(typeNmae[id_], '', id_, '');
-			setNameSub(typeNmae[id_], '', id_, '');
+			// console.log('setLeftMenu',typeNmae[id_], '', id_, '');
+			setNameSub(typeNmae[id_], '', id_, '', '');
 		}else{
 			var data = $("#status_"+id_).text(); 
 			if(data == 'แสดง'){
@@ -320,13 +336,17 @@
 		}
 	}
 
-	function setNameSub(name_type,name_sub, typeId, catId){
-		// console.log( name_type,name_sub,products, typeId, typeNmae);
+	function setNameSub(name_type,name_sub, typeId, catId, brandId){
+		// console.log( 'setNameSub',name_type,name_sub, typeId, catId, brandId);
 		$("#item_sub").text(name_sub); 
 		$("#header_sub").text(name_sub); 
 		$("#header_type").text(name_type); 
 
-		setProductList(typeId, catId);
+		// console.log(typeId, catId);
+		setProductList(typeId, catId, brandId, '');
+		currect_p.typeId = typeId;
+		currect_p.catId = catId;
+		currect_p.brandId = brandId;
 		// $("#main_products").html("Hello <b>world</b>!");
 
 		// for (var i = 0; $ < 12; i++) {
@@ -357,26 +377,38 @@
 		// }
 	}
 
-	function setProductList(typeId, catId){
+	function setProductList(typeId, catId, brandId, search){
 		var str = '';
-		console.log(typeId, catId, products);
+		console.log(typeId, catId, brandId, search);
 		// $("#main_products").html("Hello <b>world</b>!");
 		if(typeId == 0){
 			for (var i = 0; i < products_all.length; i++) {
-				str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+				if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
+					str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+				}
 			}
 		}else if(typeId == 1){
 
 		}else if(typeId == 2){
-			
+			for (var i = 0; i < products_all.length; i++) {
+				if(brandId == '' || brandId == products_all[i].product_brand_id){
+					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
+						str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+					}
+				}
+			}
 		}else{
 			for (var i = 0; i < products[typeId].length; i++) {
-				str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
+				if(catId == '' || catId == products[typeId][i].product_category_id){
+					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1 ){
+						str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
+					}
+					
+				}
 			}
 		}
 		
 		$("#main_products").html(str);
-
 		$("#controlPage").html('');
 		
 	}
