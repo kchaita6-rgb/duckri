@@ -257,13 +257,13 @@
 					<div class="col text-center">
 						<div class="block-27">
 							<ul id="controlPage">
-								<li><a href="#">&lt;</a></li>
+								<!-- <li><a href="#">&lt;</a></li>
 								<li class="active"><span>1</span></li>
 								<li><a href="#">2</a></li>
 								<li><a href="#">3</a></li>
 								<li><a href="#">4</a></li>
 								<li><a href="#">5</a></li>
-								<li><a href="#">&gt;</a></li>
+								<li><a href="javascript:;">&gt;</a></li> -->
 							</ul>
 						</div>
 					</div>
@@ -284,12 +284,21 @@
 	var currect_p = {
 		typeId : '', 
 		catId : '', 
-		brandId : ''
+		brandId : '',
+		searchP: '',
+		offset: 0,
+		totalPage:0,
+		totalProduct:0,
+		perPage:15,
 	}
 	
 	function searchP(){
 		setTimeout(function() {
 			setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase())
+			currect_p.typeId = typeId;
+			currect_p.catId = catId;
+			currect_p.brandId = brandId;
+			currect_p.searchP = $("#searchP").val().toLowerCase();
 		}, 100);
 	}
 
@@ -308,6 +317,7 @@
 				setLeftMenu(i, 0);
 			}
 		setLeftMenu(id_, 1);
+		currect_p.offset = 0;
 	}
 
 	function setLeftMenu(id_, mode){
@@ -341,12 +351,15 @@
 		$("#item_sub").text(name_sub); 
 		$("#header_sub").text(name_sub); 
 		$("#header_type").text(name_type); 
-
+		currect_p.offset = 0;
 		// console.log(typeId, catId);
 		setProductList(typeId, catId, brandId, '');
 		currect_p.typeId = typeId;
 		currect_p.catId = catId;
 		currect_p.brandId = brandId;
+		currect_p.searchP = '';
+		currect_p.offset = 0;
+		
 		// $("#main_products").html("Hello <b>world</b>!");
 
 		// for (var i = 0; $ < 12; i++) {
@@ -380,37 +393,92 @@
 	function setProductList(typeId, catId, brandId, search){
 		var str = '';
 		console.log(typeId, catId, brandId, search);
+		currect_p.totalProduct = 0;
 		// $("#main_products").html("Hello <b>world</b>!");
 		if(typeId == 0){
 			for (var i = 0; i < products_all.length; i++) {
 				if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
-					str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+					if( ((currect_p.offset * currect_p.perPage) <= i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
+						//0*15  1*15 => 0 15
+						str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+					}
+					currect_p.totalProduct++;
 				}
 			}
+			
 		}else if(typeId == 1){
 
 		}else if(typeId == 2){
 			for (var i = 0; i < products_all.length; i++) {
 				if(brandId == '' || brandId == products_all[i].product_brand_id){
 					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
-						str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+						if( ((currect_p.offset * currect_p.perPage) < i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
+							//0*15  1*15 => 0 15
+							str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
+						}
+						currect_p.totalProduct++;
 					}
 				}
 			}
+			
 		}else{
+			
 			for (var i = 0; i < products[typeId].length; i++) {
 				if(catId == '' || catId == products[typeId][i].product_category_id){
 					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1 ){
-						str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
+						if( ((currect_p.offset * currect_p.perPage) < i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
+							//0*15  1*15 => 0 15
+							str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
+						}
+						currect_p.totalProduct++;
+
 					}
 					
 				}
 			}
 		}
+		currect_p.totalPage = parseInt(currect_p.totalProduct / currect_p.perPage);
+		if((currect_p.totalProduct % currect_p.perPage) > 0){
+			currect_p.totalPage++;
+		}
 		
 		$("#main_products").html(str);
-		$("#controlPage").html('');
+		setcontrolPage();
+		// $("#controlPage").html('');
 		
+	}
+
+	function setcontrolPage(){
+		var str = ''
+		if(currect_p.totalPage > 0 && currect_p.offset > 0){
+			str += '<li><a  onclick="setOffset('+(currect_p.offset - 1)+')" href="javascript:;">&lt;</a></li>'
+		}
+		for (let i = 0; i < currect_p.totalPage; i++) {
+			if(i == currect_p.offset){
+				str += '<li class="active"><a  onclick="setOffset('+(i)+')" href="javascript:;">'+(i+1)+'</a></li>'
+			}else{
+				str += '<li class=""><a  onclick="setOffset('+(i)+')" href="javascript:;">'+(i+1)+'</a></li>'
+			}
+		}
+		if((currect_p.offset + 1)  < currect_p.totalPage){
+			str += '<li><a onclick="setOffset('+(currect_p.offset + 1)+')" href="javascript:;">&gt;</a></li>'
+		}
+
+		console.log(currect_p, str);
+		$("#controlPage").html(str);
+		// <li><a href="#">&lt;</a></li>
+		// <li class="active"><span>1</span></li>
+		// <li><a href="#">2</a></li>
+		// <li><a href="#">3</a></li>
+		// <li><a href="#">4</a></li>
+		// <li><a href="#">5</a></li>
+		// <li><a href="javascript:;">&gt;</a></li>
+
+	}
+
+	function setOffset(offset){
+		currect_p.offset = offset
+		setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase())
 	}
 
 	function getHtmlProduct(id,name,img, original_price, sale_price){
