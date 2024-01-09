@@ -135,7 +135,7 @@
 		//For each type
 		foreach($product as $itemP){
 			if($item->id == $itemP->product_type_id){
-				$data[$index][] = array('id'=> $itemP->product_category_id,  'name' => $itemP->product_category_name);
+				$data[$index][$itemP->product_category_id] = array('id'=> $itemP->product_category_id,  'name' => $itemP->product_category_name);
 				$product_list[$index][] = $itemP;
 			}
 			$data[2][$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
@@ -144,6 +144,7 @@
 		$index++;
 	}
 
+	// dd($data);
 	// foreach($brands as $item){
 	// 	$data[2][] = $item;
 	// }
