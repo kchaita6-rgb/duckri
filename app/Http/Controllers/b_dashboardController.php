@@ -14,10 +14,12 @@ use Illuminate\Support\Facades\DB;
 use Exception;
 
 /* My include */
+use Carbon\Carbon;
 use App\Models\users;
 use App\Models\address;
-
-use Carbon\Carbon;
+use App\Models\purchase_order;
+use App\Models\relate_order_product;
+use App\Models\product;
 
 class b_dashboardController extends BaseController
 {
@@ -25,7 +27,93 @@ class b_dashboardController extends BaseController
 
     public function index(Request $request)
     {       
-        return view('backend/dashboard/index');
+        $data = null;
+        $data['order_status_text'] = Config::get('globalconfig.order_status_text');
+
+        /* ====== get 4 Amount  =========*/
+        $data['totalIncome'] = purchase_order::where('status',3)->sum('total_cost');
+        $data['totalOrder'] = relate_order_product::leftJoin('purchase_order','purchase_order.id','=','relate_order_product.purchase_order_id')
+        ->where('purchase_order.status','!=',4)
+        ->sum('amount');
+
+        $data['amountUserPurcharge'] = purchase_order::where('status',3)
+        ->groupBy('user_id')
+        ->get()->count();
+
+        $data['amount_user'] = users::where('user_type',1)->get()->count();
+
+        /* ====== get 2 table  =========*/
+        $data['hot_product'] = product::select('product.id',
+        'product.name',
+        'product.model_name',
+        'product.sale_price',
+        'product.name',
+        'product_type.name as type_name',
+        DB::raw('SUM(relate_order_product.amount) as amount')
+        )
+        ->leftJoin('product_type','product_type.id','=','product.product_type_id')
+        ->leftJoin('relate_order_product','relate_order_product.product_id','=','product.id')
+        ->groupBy('product.id')
+        ->take(10)->get();
+
+        $data['lastOrder'] = purchase_order::select('id',
+        'first_name',
+        'last_name',
+        'status'        
+        )
+        ->orderBy('id','desc')
+        ->take(10)->get();
+        
+        /* ====== get 2 Chart  =========*/
+        $today = now();
+        $sevenDaysAgo = $today->subDays(7);
+        $currentMonth = now()->format('m');
+        $currentLastMonth = now()->subMonth()->format('m');
+        $currentYear = now()->format('Y');
+       
+        $test = purchase_order::select(
+            DB::raw('DATE(purchase_order.created_at) as order_day'),
+            DB::raw('SUM(relate_order_product.amount) as total_amount')
+        )
+        ->leftJoin('relate_order_product','relate_order_product.product_id','=','purchase_order.id')
+        ->where('purchase_order.created_at', '>=', now()->subDays(7))
+        ->groupBy('order_day')
+        ->orderBy('order_day')
+        ->get();
+
+        $test2 = purchase_order::select()
+        ->whereMonth('created_at', $currentLastMonth)
+        ->whereYear('created_at', $currentYear)    
+        ->get();
+
+        //dd($test, $test2);
+        $order_this_month  = [100, 120, 170, 167, 180, 177, 160];
+        $data['order_this_month'] = json_encode($order_this_month );
+
+        $order_last_month  = [90, 110, 160, 157, 170, 167, 100];
+        $data['order_last_month'] = json_encode($order_last_month );
+
+        $lastSevenDays = [];
+        // Get the current date
+        $currentDate = strtotime('today');
+        // Loop to get the last 7 days
+        for ($i = 6; $i >= 0; $i--) {
+            $date = strtotime("-$i days", $currentDate);
+            $formattedDate = date('d', $date);
+            $lastSevenDays[] = $formattedDate;
+        }
+        $data['lastSevenDays'] = json_encode($lastSevenDays);
+
+        $data['monthName'] = date('F');
+
+        // Calculate the average for each array
+        $average_this_month = array_sum($order_this_month ) / count($order_this_month );
+        $average_last_month = array_sum($order_last_month) / count($order_last_month);
+
+        // Calculate the percentage growth
+        $data['percentage_growth'] = (($average_this_month - $average_last_month) / $average_last_month) * 100;
+       
+        return view('backend/dashboard/index')->with($data);
     }
     public function login(Request $request)
     {

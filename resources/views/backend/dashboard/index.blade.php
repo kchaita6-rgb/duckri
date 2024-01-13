@@ -32,7 +32,7 @@
           <div class="info-box-content">
             <span class="info-box-text">รายได้รวมทั้งหมด</span>
             <span class="info-box-number">
-              {{ number_format(360000,0) }} บาท              
+              {{ number_format($totalIncome,2) }} บาท              
             </span>
           </div>
           <!-- /.info-box-content -->
@@ -49,7 +49,7 @@
 
           <div class="info-box-content">
             <span class="info-box-text">ยอดขายทั้งหมด</span>
-            <span class="info-box-number">{{ number_format(760,0) }} ออเดอร์</span>
+            <span class="info-box-number">{{ $totalOrder }} ออเดอร์</span>
           </div>
           <!-- /.info-box-content -->
         </div>
@@ -63,7 +63,7 @@
           </span>
           <div class="info-box-content">
             <span class="info-box-text">สมาชิกที่สั่งซื้อ</span>
-            <span class="info-box-number">{{ number_format(1310,0) }} <small>คน</small></span>
+            <span class="info-box-number">{{ $amountUserPurcharge }} <small>คน</small></span>
           </div>
           <!-- /.info-box-content -->
         </div>
@@ -78,7 +78,7 @@
 
           <div class="info-box-content">
             <span class="info-box-text">ยอดสมัครทั้งหมด</span>
-            <span class="info-box-number">{{ number_format(2000,0) }} <small>คน</small></span>
+            <span class="info-box-number">{{ $amount_user }} <small>คน</small></span>
           </div>
           <!-- /.info-box-content -->
         </div>
@@ -106,9 +106,9 @@
               </p>
               <p class="ml-auto d-flex flex-column text-right">
                 <span class="text-success">
-                  <i class="fas fa-arrow-up"></i> 12.5%
+                  <i class="fas fa-arrow-up"></i> {{ number_format($percentage_growth, 1) }}%
                 </span>
-                <span class="text-muted">เดือนตุลาคม</span>
+                <span class="text-muted">{{ $monthName }}</span>
               </p>
             </div>
             <!-- /.d-flex -->
@@ -155,60 +155,32 @@
               </tr>
               </thead>
               <tbody>
-              <tr>
-                <td>                  
-                  High Power Igniter
-                </td>
-                <td>S7200A200-GHR</td>
-                <td>180</td>
-                <td>                  
-                  560 ชิ้น
-                </td>
-                <td>                  
-                  เครื่องมือและอุปกรณ์ในโรงงาน
-                </td>
-                <td>
-                  <a href="/backend/viewproduct/1" class="text-muted">
-                    <i class="fas fa-search"></i>
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td>                  
-                  Terminal Relay
-                </td>
-                <td>G6D-F4B/G3DZ-F4B</td>
-                <td>550</td>
-                <td>                  
-                  230 ชิ้น
-                </td>
-                <td>                  
-                  เครื่องมือและอุปกรณ์ในโรงงาน 
-                </td>
-                <td>
-                  <a href="/backend/viewproduct/2" class="text-muted">
-                    <i class="fas fa-search"></i>
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td>                  
-                  Temperature Sensor Ultra-Compact digital Radiation
-                </td>
-                <td>FTH50K</td>
-                <td>540</td>
-                <td>                 
-                  120 ชิ้น
-                </td>
-                <td>                  
-                  ระบบเครื่องจักร 
-                </td>
-                <td>
-                  <a href="/backend/viewproduct/2" class="text-muted">
-                    <i class="fas fa-search"></i>
-                  </a>
-                </td>
-              </tr>
+                @if(isset($hot_product))
+                  @foreach($hot_product as $item)
+                  <tr>
+                    <td>                  
+                      {{ $item->name }}
+                    </td>
+                    <td>{{ $item->model_name }}</td>
+                    <td>{{ $item->sale_price }}</td>
+                    <td>                  
+                      {{ $item->amount }} ชิ้น
+                    </td>
+                    <td>                  
+                      {{ $item->type_name }}
+                    </td>
+                    <td>
+                      <a href="/backend/viewproduct/{{ $item->id }}" class="text-muted">
+                        <i class="fas fa-search"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  @endforeach 
+                @else
+                  <tr>
+                    <td colspan="10" class="text-center">ไม่พบข้อมูล</td>
+                  </tr>
+                @endif               
               </tbody>
             </table>
           </div>
@@ -283,46 +255,26 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr>
-                  <td><a href="pages/examples/invoice.html">#OR-00126</a></td>
-                  <td>นางสาวญาณิดา ณัชชนม์</td>
-                  <td><span class="badge badge-info">ออเดอร์ใหม่</span></td>
-                  <td>
-                    <div class="sparkbar" data-color="#00a65a" data-height="20">
-                      <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-cart-plus"></i></a>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td><a href="pages/examples/invoice.html">#OR-00125</a></td>
-                  <td>นายชนกันต์ ชนิตพล</td>
-                  <td><span class="badge badge-warning">ตรวจสอบการเงิน</span></td>
-                  <td>
-                    <div class="sparkbar" data-color="#00a65a" data-height="20">
-                      <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-cart-plus"></i></a>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td><a href="pages/examples/invoice.html">#OR-00124</a></td>
-                  <td>	นายเขมินทร์ จอมขวัญ</td>
-                  <td><span class="badge badge-success">เสร็จสิ้น</span></td>
-                  <td>
-                    <div class="sparkbar" data-color="#00a65a" data-height="20">
-                      <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-cart-plus"></i></a>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td><a href="pages/examples/invoice.html">#OR-00123</a></td>
-                  <td>นายเมธพนธ์ รจิตพิชญ์</td>
-                  <td><span class="badge badge-success">เสร็จสิ้น</span></td>
-                  <td>
-                    <div class="sparkbar" data-color="#00a65a" data-height="20">
-                      <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-cart-plus"></i></a>
-                    </div>
-                  </td>
-                </tr>
+                  @if(isset($lastOrder))
+                    @foreach($lastOrder as $item)
+                    <tr>
+                      <td><a href="pages/examples/invoice.html">#OR-{{ sprintf("%05d", $item->id) }}</a></td>
+                      <td>{{ $item->first_name." ".$item->last_name }}</td>
+                      <td>
+                        <span class="badge bg-{{ $order_status_text[$item->status]["color"] }}"> {{ $order_status_text[$item->status]["text"] }} </span>
+                      </td>
+                      <td>
+                        <div class="sparkbar" data-color="#00a65a" data-height="20">
+                          <a href="/backend/purchaseorder_view/{{ $item->id }}"><i class="fa-solid fa-cart-plus"></i></a>
+                        </div>
+                      </td>
+                    </tr>
+                    @endforeach   
+                  @else
+                    <tr>
+                      <td colspan="10" class="text-center">ไม่พบข้อมูล</td>
+                    </tr>
+                  @endif             
                 </tbody>
               </table>
             </div>
@@ -349,8 +301,12 @@
 @include('backend.layouts._global.js_table')
 
 <script>
+
 $(function () {
-  'use strict'
+
+  var js_order_month = <?php echo $order_this_month; ?>;
+  var js_order_last_month = <?php echo $order_last_month; ?>;
+  var js_last_seven_days = <?php echo $lastSevenDays; ?>;
 
   var ticksStyle = {
     fontColor: '#495057',
@@ -430,10 +386,10 @@ $(function () {
   // eslint-disable-next-line no-unused-vars
   var visitorsChart = new Chart($visitorsChart, {
     data: {
-      labels: ['18th', '20th', '22nd', '24th', '26th', '28th', '30th'],
+      labels: js_last_seven_days,
       datasets: [{
         type: 'line',
-        data: [100, 120, 170, 167, 180, 177, 160],
+        data: js_order_month,
         backgroundColor: 'transparent',
         borderColor: '#007bff',
         pointBorderColor: '#007bff',
@@ -444,7 +400,7 @@ $(function () {
       },
       {
         type: 'line',
-        data: [60, 80, 70, 67, 80, 77, 100],
+        data: js_order_last_month,
         backgroundColor: 'tansparent',
         borderColor: '#ced4da',
         pointBorderColor: '#ced4da',

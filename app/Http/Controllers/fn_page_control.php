@@ -152,13 +152,14 @@ class fn_page_control extends BaseController
             if(strtolower($request->method()) == 'post'){
                 if(isset($request->email) && isset($request->password)) {
 
-                    $pass = hash('sha256', $request->password);          
+                    $pass = hash('sha256', $request->password);   
+                    
                     $user = users::select('id','user_type','email', 'level')
                     ->where('email',$request->email)
                     ->where('password',$pass)
-                    ->where('user_type',0)
+                    ->where('user_type',1)
                     ->first();
-                   
+                    
                     if(isset($user)) {
                         session([
                             "user_id" => $user->id,

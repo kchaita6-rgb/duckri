@@ -37,8 +37,7 @@ class b_purchaseorderController extends BaseController
         $data['check2'] = true;
         $data['check3'] = true;
         $data['check4'] = true;
-        $data['order_number'] = null;
-        $today = date('Y-m-d');
+        $data['order_number'] = null;        
         $data['daterange'] = null;
 
         $data['items'] = purchase_order::select();

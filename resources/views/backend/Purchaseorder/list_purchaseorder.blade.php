@@ -236,7 +236,8 @@
 
     $("#tablejs_link").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
-      "buttons": ["copy", "excel", "print", "colvis"]
+      "buttons": ["copy", "excel", "print", "colvis"],
+      order: [[0, 'desc']]
     }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
 
    
