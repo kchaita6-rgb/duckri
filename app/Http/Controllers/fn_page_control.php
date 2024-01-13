@@ -752,6 +752,7 @@ class fn_page_control extends BaseController
             ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
             ->where('product_picture.type',1)
             ->groupBy('product.id')
+            ->orderBy('product.id', 'desc')
             ->get();
 
             // dd($data['product']);
