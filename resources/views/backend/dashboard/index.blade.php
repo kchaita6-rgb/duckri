@@ -95,13 +95,13 @@
           <div class="card-header border-0">
             <div class="d-flex justify-content-between">
               <h3 class="card-title">กราฟจำนวนยอดออเดอร์</h3>
-              <a href="javascript:void(0);">View Report</a>
+              {{-- <a href="javascript:void(0);">View Report</a> --}}
             </div>
           </div>
           <div class="card-body">
             <div class="d-flex">
               <p class="d-flex flex-column">
-                <span class="text-bold text-lg">820</span>
+                {{-- <span class="text-bold text-lg">820</span> --}}
                 <span>จำนวนออเดอร์ (ชิ้น)</span>
               </p>
               <p class="ml-auto d-flex flex-column text-right">
@@ -194,19 +194,19 @@
           <div class="card-header border-0">
             <div class="d-flex justify-content-between">
               <h3 class="card-title">รายได้รวม</h3>
-              <a href="javascript:void(0);">View Report</a>
+              {{-- <a href="javascript:void(0);">View Report</a> --}}
             </div>
           </div>
           <div class="card-body">
             <div class="d-flex">
               <p class="d-flex flex-column">
-                <span class="text-bold text-lg">{{ number_format(230000, 2) }} บาท</span>
+                {{-- <span class="text-bold text-lg">{{ number_format(230000, 2) }} บาท</span> --}}
                 <span>ยอดขาย (บาท)</span>
               </p>
               <p class="ml-auto d-flex flex-column text-right">
-                <span class="text-success">
+                {{-- <span class="text-success">
                   <i class="fas fa-arrow-up"></i> 33.1%
-                </span>
+                </span> --}}
                 <span class="text-muted">จากยอดเดือนก่อน</span>
               </p>
             </div>
@@ -303,10 +303,16 @@
 <script>
 
 $(function () {
-
+  // chart 1
   var js_order_month = <?php echo $order_this_month; ?>;
   var js_order_last_month = <?php echo $order_last_month; ?>;
   var js_last_seven_days = <?php echo $lastSevenDays; ?>;
+  var js_max_order = <?php echo $max_order ?>;
+  // chart 2
+  var js_arrayQuarterThisYear = <?php echo $arrayQuarterThisYear ?>;
+  var js_arrayQuarterLastYear = <?php echo $arrayQuarterLastYear ?>;
+  var js_last4Months = <?php echo $last4Months ?>;
+  
 
   var ticksStyle = {
     fontColor: '#495057',
@@ -321,17 +327,17 @@ $(function () {
   var salesChart = new Chart($salesChart, {
     type: 'bar',
     data: {
-      labels: ['JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+      labels: js_last4Months,
       datasets: [
         {
           backgroundColor: '#007bff',
           borderColor: '#007bff',
-          data: [1000, 2000, 3000, 2500, 2700, 2500, 3000]
+          data: js_arrayQuarterThisYear
         },
         {
           backgroundColor: '#ced4da',
           borderColor: '#ced4da',
-          data: [700, 1700, 2700, 2000, 1800, 1500, 2000]
+          data: js_arrayQuarterLastYear
         }
       ]
     },
@@ -434,7 +440,7 @@ $(function () {
           },
           ticks: $.extend({
             beginAtZero: true,
-            suggestedMax: 200
+            suggestedMax: js_max_order
           }, ticksStyle)
         }],
         xAxes: [{

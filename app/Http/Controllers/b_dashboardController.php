@@ -30,89 +30,220 @@ class b_dashboardController extends BaseController
         $data = null;
         $data['order_status_text'] = Config::get('globalconfig.order_status_text');
 
-        /* ====== get 4 Amount  =========*/
-        $data['totalIncome'] = purchase_order::where('status',3)->sum('total_cost');
-        $data['totalOrder'] = relate_order_product::leftJoin('purchase_order','purchase_order.id','=','relate_order_product.purchase_order_id')
-        ->where('purchase_order.status','!=',4)
-        ->sum('amount');
+        /* ====== get 4 Amount (รายได้รวมทั้งหมด, ยอดขายทั้งหมด, สมาชิกที่สั่งซื้อ, ยอดสมัครทั้งหมด)  =========*/
+        {
+            $data['totalIncome'] = purchase_order::where('status',3)->sum('total_cost');
+            $data['totalOrder'] = relate_order_product::leftJoin('purchase_order','purchase_order.id','=','relate_order_product.purchase_order_id')
+            ->where('purchase_order.status','!=',4)
+            ->sum('amount');
 
-        $data['amountUserPurcharge'] = purchase_order::where('status',3)
-        ->groupBy('user_id')
-        ->get()->count();
+            $data['amountUserPurcharge'] = purchase_order::where('status',3)
+            ->groupBy('user_id')
+            ->get()->count();
 
-        $data['amount_user'] = users::where('user_type',1)->get()->count();
-
-        /* ====== get 2 table  =========*/
-        $data['hot_product'] = product::select('product.id',
-        'product.name',
-        'product.model_name',
-        'product.sale_price',
-        'product.name',
-        'product_type.name as type_name',
-        DB::raw('SUM(relate_order_product.amount) as amount')
-        )
-        ->leftJoin('product_type','product_type.id','=','product.product_type_id')
-        ->leftJoin('relate_order_product','relate_order_product.product_id','=','product.id')
-        ->groupBy('product.id')
-        ->take(10)->get();
-
-        $data['lastOrder'] = purchase_order::select('id',
-        'first_name',
-        'last_name',
-        'status'        
-        )
-        ->orderBy('id','desc')
-        ->take(10)->get();
-        
-        /* ====== get 2 Chart  =========*/
-        $today = now();
-        $sevenDaysAgo = $today->subDays(7);
-        $currentMonth = now()->format('m');
-        $currentLastMonth = now()->subMonth()->format('m');
-        $currentYear = now()->format('Y');
-       
-        $test = purchase_order::select(
-            DB::raw('DATE(purchase_order.created_at) as order_day'),
-            DB::raw('SUM(relate_order_product.amount) as total_amount')
-        )
-        ->leftJoin('relate_order_product','relate_order_product.product_id','=','purchase_order.id')
-        ->where('purchase_order.created_at', '>=', now()->subDays(7))
-        ->groupBy('order_day')
-        ->orderBy('order_day')
-        ->get();
-
-        $test2 = purchase_order::select()
-        ->whereMonth('created_at', $currentLastMonth)
-        ->whereYear('created_at', $currentYear)    
-        ->get();
-
-        //dd($test, $test2);
-        $order_this_month  = [100, 120, 170, 167, 180, 177, 160];
-        $data['order_this_month'] = json_encode($order_this_month );
-
-        $order_last_month  = [90, 110, 160, 157, 170, 167, 100];
-        $data['order_last_month'] = json_encode($order_last_month );
-
-        $lastSevenDays = [];
-        // Get the current date
-        $currentDate = strtotime('today');
-        // Loop to get the last 7 days
-        for ($i = 6; $i >= 0; $i--) {
-            $date = strtotime("-$i days", $currentDate);
-            $formattedDate = date('d', $date);
-            $lastSevenDays[] = $formattedDate;
+            $data['amount_user'] = users::where('user_type',1)->get()->count();
         }
-        $data['lastSevenDays'] = json_encode($lastSevenDays);
+        /* ====== get 2 table สินค้าขายดี  ออเดอร์ล่าสุด =========*/
+        {
+            $data['hot_product'] = product::select('product.id',
+            'product.name',
+            'product.model_name',
+            'product.sale_price',
+            'product.name',
+            'product_type.name as type_name',
+            DB::raw('SUM(relate_order_product.amount) as amount')
+            )
+            ->leftJoin('product_type','product_type.id','=','product.product_type_id')
+            ->leftJoin('relate_order_product','relate_order_product.product_id','=','product.id')
+            ->groupBy('product.id')
+            ->take(10)->get();
 
-        $data['monthName'] = date('F');
+            $data['lastOrder'] = purchase_order::select('id',
+            'first_name',
+            'last_name',
+            'status'        
+            )
+            ->orderBy('id','desc')
+            ->take(10)->get();
+        }
+        /* ====== get Chart กราฟจำนวนยอดออเดอร์ =========*/
+        {
+            /* get last 7 day and month */
+            $lastSevenDays = [];
+            // Get the current date
+            $currentDate = strtotime('today');
+            // Loop to get the last 7 days
+            for ($i = 6; $i >= 0; $i--) {
+                $date = strtotime("-$i days", $currentDate);
+                $formattedDate = date('d', $date);
+                $lastSevenDays[] = $formattedDate;
+            }
+            $data['lastSevenDays'] = json_encode($lastSevenDays);
 
-        // Calculate the average for each array
-        $average_this_month = array_sum($order_this_month ) / count($order_this_month );
-        $average_last_month = array_sum($order_last_month) / count($order_last_month);
+            $data['monthName'] = date('F');
 
-        // Calculate the percentage growth
-        $data['percentage_growth'] = (($average_this_month - $average_last_month) / $average_last_month) * 100;
-       
+            /* get data */
+            $today = now();
+            $startDateTime = now()->subMonth()->subDays(6)->startOfDay();
+            $endDateTime = now()->subMonth()->endOfDay();
+
+            /* get order by map for each day of this month */
+            $orderSumLast7Days  = purchase_order::select(
+                DB::raw('DATE(purchase_order.created_at) as order_day'),            
+                DB::raw('SUM(relate_order_product.amount) as total_amount')
+            )
+            ->leftJoin('relate_order_product','relate_order_product.purchase_order_id','=','purchase_order.id')
+            ->where('purchase_order.created_at', '>=', now()->subDays(7))
+            ->groupBy('order_day')
+            ->orderBy('order_day','desc')
+            ->get();
+            /* get order by map for each day of last month */
+            $lastMonthSevenDays = purchase_order::select(
+                DB::raw('DATE(purchase_order.created_at) as order_day'),            
+                DB::raw('SUM(relate_order_product.amount) as total_amount')
+            )
+            ->leftJoin('relate_order_product','relate_order_product.purchase_order_id','=','purchase_order.id')
+            ->whereBetween('created_at', [$startDateTime, $endDateTime])
+            ->groupBy('order_day')
+            ->orderBy('order_day','desc')
+            ->get();
+
+            $max_order = 0;
+            $order_this_month = [];
+            $order_last_month = [];
+            foreach ($lastSevenDays as $key => $day) { /* array of 7 last days */
+                /* Add Day of this month */
+                $IsMatch = false;
+                foreach($orderSumLast7Days as $orderMonth) {
+                    $dateParts = explode('-', $orderMonth->order_day);
+                    
+                    if(end($dateParts) == $day) {
+                        $IsMatch = true;
+                        array_push($order_this_month, $orderMonth->total_amount);
+                        /* get max order */
+                        if($max_order < $orderMonth->total_amount) {
+                            $max_order = $orderMonth->total_amount;
+                        }
+                    }
+                }
+                if($IsMatch == false) {
+                    array_push($order_this_month, 0);
+                }
+                /* Add Day of this last month */
+                $IsMatch = false;
+                foreach($lastMonthSevenDays as $orderMonth) {
+                    $dateParts = explode('-', $orderMonth->order_day);
+                    
+                    if(end($dateParts) == $day) {
+                        $IsMatch = true;
+                        array_push($order_last_month, $orderMonth->total_amount);
+                        /* get max order */
+                        if($max_order < $orderMonth->total_amount) {
+                            $max_order = $orderMonth->total_amount;
+                        }
+                    }
+                }
+                if($IsMatch == false) {
+                    array_push($order_last_month, 0);
+                }
+            }
+
+            //dd($lastSevenDays, $orderSumLast7Days, $lastMonthSevenDays, $order_this_month, $order_last_month);
+            $data['order_this_month'] = json_encode($order_this_month );
+            $data['order_last_month'] = json_encode($order_last_month );
+            $data['max_order'] = json_encode($max_order);
+
+            // Calculate the average for each array
+            $average_this_month = array_sum($order_this_month ) / count($order_this_month );
+            $average_last_month = array_sum($order_last_month) / count($order_last_month);
+
+            // Calculate the percentage growth
+            $data['percentage_growth'] = (($average_this_month - $average_last_month) / $average_last_month) * 100;
+        }
+        /* ====== get Chart รายได้รวม =========*/
+        {
+            $FirstThisMonth = now()->lastOfMonth()->firstOfMonth();
+            $endDateTime = now()->lastOfMonth()->endOfDay();                                
+            $FirstLast1Month = now()->subMonths(1)->firstOfMonth()->startOfDay();
+            $endLast1Month = now()->subMonths(1)->endOfMonth();                    
+            $FirstLast2Month = now()->subMonths(2)->firstOfMonth()->startOfDay();
+            $endLast2Month = now()->subMonths(2)->endOfMonth();                    
+            $FirstLast3Month = now()->subMonths(3)->firstOfMonth()->startOfDay();
+            $endLast3Month = now()->subMonths(3)->endOfMonth();
+        
+            // dd($FirstThisMonth->format('Y-m-d'), $endDateTime->format('Y-m-d'));
+            // dd($FirstLast1Month->format('Y-m-d'), $endLast1Month->format('Y-m-d'));
+            // dd($FirstLast2Month->format('Y-m-d'), $endLast2Month->format('Y-m-d'));
+            // dd($FirstLast3Month->format('Y-m-d'), $endLast3Month->format('Y-m-d'));
+
+            $arrayQuarterThisYear = [];
+            $profitLast3Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$FirstLast3Month, $endLast3Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterThisYear, $profitLast3Month);
+            
+            $profitLast2Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$FirstLast2Month, $endLast2Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterThisYear, $profitLast2Month);
+
+            $profitLast1Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$FirstLast1Month, $endLast1Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterThisYear, $profitLast1Month);
+
+            $profitThisMonth = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$FirstThisMonth, $endDateTime])
+            ->sum('total_cost');
+            array_push($arrayQuarterThisYear, $profitThisMonth);    
+            //dd($arrayQuarterThisYear);
+            $data['arrayQuarterThisYear'] = json_encode($arrayQuarterThisYear);  
+
+            $LastYear_FirstThisMonth = now()->subYear()->lastOfMonth()->firstOfMonth();
+            $LastYear_endDateTime = now()->subYear()->lastOfMonth()->endOfDay(); 
+            $LastYear_FirstLast1Month = now()->subYear()->subMonths(1)->firstOfMonth()->startOfDay();
+            $LastYear_endLast1Month = now()->subYear()->subMonths(1)->endOfMonth();                    
+            $LastYear_FirstLast2Month = now()->subYear()->subMonths(2)->firstOfMonth()->startOfDay();
+            $LastYear_endLast2Month = now()->subYear()->subMonths(2)->endOfMonth();                    
+            $LastYear_FirstLast3Month = now()->subYear()->subMonths(3)->firstOfMonth()->startOfDay();
+            $LastYear_endLast3Month = now()->subYear()->subMonths(3)->endOfMonth();      
+
+            $arrayQuarterLastYear = [];
+            $profitLast3Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$LastYear_FirstLast3Month, $LastYear_endLast3Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterLastYear, $profitLast3Month);
+            
+            $profitLast2Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$LastYear_FirstLast2Month, $LastYear_endLast2Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterLastYear, $profitLast2Month);
+
+            $profitLast1Month = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$LastYear_FirstLast1Month, $LastYear_endLast1Month])
+            ->sum('total_cost');
+            array_push($arrayQuarterLastYear, $profitLast1Month);
+
+            $profitThisMonth = purchase_order::select()
+            ->where('status',3)
+            ->whereBetween('created_at', [$LastYear_FirstThisMonth, $LastYear_endDateTime])
+            ->sum('total_cost');
+            array_push($arrayQuarterLastYear, $profitThisMonth);     
+            $data['arrayQuarterLastYear'] = json_encode($arrayQuarterLastYear);  
+                   
+            $last4Months = [];
+            for ($i = 0; $i < 4; $i++) {
+                array_unshift($last4Months, now()->subMonths($i)->format('M'));
+            }
+            $data['last4Months'] = json_encode($last4Months);
+        }
         return view('backend/dashboard/index')->with($data);
     }
     public function login(Request $request)
@@ -449,7 +580,13 @@ class b_dashboardController extends BaseController
         }      
         
     }
-    
+    public function getLast7DaysOfLastMonth($db)
+    {
+        $startDateTime = now()->subMonth()->subDays(6)->startOfDay();
+        $endDateTime = now()->subMonth()->endOfDay();
+
+        return $db->whereBetween('created_at', [$startDateTime, $endDateTime])->get();
+    }
 }
 
 
