@@ -247,7 +247,8 @@ class fn_page_control extends BaseController
                         }
                         $cart[$request->id] = [
                             'id' => $request->id,
-                            'amount' => $request->amount
+                            'amount' => $request->amount,
+                            'price' => 0
                         ];
 
                         session()->put('cart',$cart);
@@ -357,6 +358,7 @@ class fn_page_control extends BaseController
 
         foreach($product as $item){
             $subtotal  += $item['sale_price'] * $cart[$item['id']]['amount'];
+            $cart[$item['id']]['price'] = $item['sale_price'];
         }
 
         $email = session()->get('email');
@@ -427,6 +429,7 @@ class fn_page_control extends BaseController
            $product->purchase_order_id = $order->id;
            $product->product_id =  $item['id'];
            $product->amount = $item['amount'];
+           $product->price = $item['price'];
            $product->save();
         }
         session()->forget('cart');
