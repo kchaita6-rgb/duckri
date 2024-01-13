@@ -1,3 +1,11 @@
+<?php 
+use App\Models\purchase_order;
+use App\Models\quatation;
+
+$neworder_amount = purchase_order::where('status',0)->count();
+$quatation_amount = quatation::where('status',0)->count();
+?>
+
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->
@@ -124,7 +132,9 @@
             <p>
               ยอดสั่งซื้อ
               <i class="fas fa-angle-left right"></i>
-              <span class="badge badge-danger right">3</span>
+              @if(($neworder_amount + $quatation_amount) != 0)
+              <span class="badge badge-danger right">{{ $neworder_amount + $quatation_amount }}</span>
+              @endif
             </p>
           </a>
           <ul class="nav nav-treeview">
@@ -134,7 +144,9 @@
               ">
                 <i class="far fa-circle nav-icon"></i>
                 <p>รายการสั่งซื้อสินค้า</p>
-                <span class="badge badge-danger right">2</span>
+                @if($neworder_amount != 0)
+                <span class="badge badge-danger right">{{ $neworder_amount }}</span>
+                @endif
               </a>
             </li>     
             <li class="nav-item">
@@ -143,7 +155,9 @@
               ">
                 <i class="far fa-circle nav-icon"></i>
                 <p>ขอใบเสนอราคา</p>
-                <span class="badge badge-danger right">1</span>
+                @if($quatation_amount != 0)
+                <span class="badge badge-danger right">{{ $quatation_amount }}</span>
+                @endif
               </a>
             </li>        
           </ul>          

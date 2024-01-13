@@ -27,6 +27,8 @@ use App\Models\address;
 use App\Models\purchase_order;
 use App\Models\relate_order_product;
 use App\Models\link_program;
+use App\Models\quatation;
+
 
 class fn_page_control extends BaseController
 {
@@ -203,7 +205,7 @@ class fn_page_control extends BaseController
                         $user->phone = $request->phone;
                         $user->level = 1;
                         $user->status = 1;
-                        $user->user_type = 0;
+                        $user->user_type = 1;
                         $user->save();
 
                         $userLogin = users::select('id','user_type')
@@ -382,7 +384,7 @@ class fn_page_control extends BaseController
             $user->phone = $request->phone;
             $user->level = 1;
             $user->status = 1;
-            $user->user_type = 0;
+            $user->user_type = 1;
             $user->save();
 
             if(isset($user->id)) {
@@ -454,8 +456,32 @@ class fn_page_control extends BaseController
         // "email" => "sornphet.p55555@gmail.com"
         // "solution_name" => "AUTO BRAZING"
         // "detail" => "213asdmlsad"
-        dd($request->all());
+        //dd($request->all());
         //TODO: send email
+
+        $validatedData = $request->validate([    
+            'id' => 'required',                                        
+            'email' => 'required|email',
+            'name' => 'required|max:256',
+            'solution_name' => 'required|max:256',
+            'detail' => 'required|max:256',
+        ]); 
+
+        if(!empty(session()->get('user_id'))) {
+            $userId = session()->get('user_id');
+        }else{
+            $userId = 0;
+        }
+        
+        $item = new quatation;
+        $item->user_id = $userId;
+        $item->name = $request->name;
+        $item->email = $request->email;
+        $item->solution_id = $request->id;
+        $item->status = 0;        
+        $item->save();
+
+        return redirect('/solutions');
     }
 
     
@@ -620,7 +646,7 @@ class fn_page_control extends BaseController
         }
         else if ($name == 'purchase_history') {
             $data['purchase_history'] = purchase_order::where('user_id', session()->get('user_id'))->get();
-            // dd($data['purchase_history']);
+            //dd($data['purchase_history']);
 
 
             return $data;

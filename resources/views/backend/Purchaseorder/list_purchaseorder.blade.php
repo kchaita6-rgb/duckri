@@ -49,7 +49,7 @@
             <!-- small box -->
             <div class="small-box bg-info">
               <div class="inner">
-                <h3>2</h3>
+                <h3>{{ $status_neworder }}</h3>
 
                 <p>ออเดอร์ใหม่</p>
               </div>
@@ -66,7 +66,7 @@
             <!-- small box -->
             <div class="small-box bg-warning">
               <div class="inner">
-                <h3>1</h3>
+                <h3>{{ $status_paymentsuccess }}</h3>
 
                 <p>ชำระเงินเสร็จสิ้น</p>
               </div>
@@ -82,7 +82,7 @@
             <!-- small box -->
             <div class="small-box bg-primary">
               <div class="inner">
-                <h3>1</h3>
+                <h3>{{ $status_preparesuccess }}</h3>
 
                 <p>เตรียมสินค้าเสร็จสิ้น</p>
               </div>
@@ -98,7 +98,7 @@
             <!-- small box -->
             <div class="small-box bg-success">
               <div class="inner">
-                <h3>1</h3>
+                <h3>{{ $status_ordersuccess }}</h3>
 
                 <p>เสร็จสิ้น/จัดส่งแล้ว</p>
               </div>
@@ -119,59 +119,66 @@
             <h3 class="card-title">รายการออเดอร์ที่คงค้าง</h3>
           </div>
           <!-- /.card-header -->
-          <div class="card-body">          
-            <div class="row">                        
-                            
-              <!-- Date range -->
-              <div class="form-group mr-5">
-                <label>Date range:</label>
+          <div class="card-body">   
+            <form action="/backend/list_purchaseorder" method="post">  
+              @csrf                    
+              <div class="row">                        
+                      
+                <!-- Date range -->
+                <div class="form-group mr-5">
+                  <label>Date range:</label>
 
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <span class="input-group-text">
-                      <i class="far fa-calendar-alt"></i>
-                    </span>
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">
+                        <i class="far fa-calendar-alt"></i>
+                      </span>
+                    </div>
+                    @if(isset($daterange)) 
+                    <input type="text" value="{{ $daterange }}" name="daterange" class="form-control float-right" id="reservation">
+                    @else
+                    <input type="text" name="daterange" class="form-control float-right" id="reservation">
+                    @endif
                   </div>
-                  <input type="text" class="form-control float-right" id="reservation">
+                  <!-- /.input group -->
                 </div>
-                <!-- /.input group -->
-              </div>
-              <div class="form-group mr-5">
-                <label for="exampleInputEmail1">สถานะออเดอร์</label>
-                <!-- checkbox -->
+                <div class="form-group mr-5">
+                  <label for="exampleInputEmail1">สถานะออเดอร์</label>
+                  <!-- checkbox -->
+                  <div class="form-group">
+                    <div class="form-check">
+                      <input class="form-check-input" name="check0" type="checkbox" <?php if($check0) { echo "checked"; } ?>>
+                      <label class="form-check-label">ออเดอร์ใหม่</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" name="check1" type="checkbox" <?php if($check1) { echo "checked"; } ?>> 
+                      <label class="form-check-label">ชำระเงินเสร็จสิ้น</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" name="check2" type="checkbox" <?php if($check2) { echo "checked"; } ?>> 
+                      <label class="form-check-label">เตรียมสินค้าเสร็จสิ้น</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" name="check3" type="checkbox" <?php if($check3) { echo "checked"; } ?>>
+                      <label class="form-check-label">เสร็จสิ้น/จัดส่งแล้ว</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" name="check4" type="checkbox" <?php if($check4) { echo "checked"; } ?>>
+                      <label class="form-check-label">ยกเลิก</label>
+                    </div>
+                  </div>
+                </div> 
                 <div class="form-group">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">ออเดอร์ใหม่</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" checked> 
-                    <label class="form-check-label">ชำระเงินเสร็จสิ้น</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" checked> 
-                    <label class="form-check-label">เตรียมสินค้าเสร็จสิ้น</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">เสร็จสิ้น/จัดส่งแล้ว</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">ยกเลิก</label>
-                  </div>
-                </div>
-              </div> 
-              <div class="form-group">
-                <label for="">หมายเลขออเดอร์ </label>
-                <input type="text" class="form-control" value="" id="order_number" placeholder="ค้นหาด้วยหมายเลขออเดอร์">
-              </div>    
-            </div>
-            <div class="row mb-3">
-              <a href="/backend/list_purchaseorder" class="btn btn-primary">
-                <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
-              </a>
-            </div>  
+                  <label for="">หมายเลขออเดอร์ </label>
+                  <input type="text" class="form-control" value="{{ $order_number }}" name="order_number" id="order_number" placeholder="ค้นหาด้วยหมายเลขออเดอร์">
+                </div>    
+              </div>
+              <div class="row mb-3">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-magnifying-glass"></i> ค้นหา
+                </button>
+              </div>  
+            </form>
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>                     
@@ -184,73 +191,21 @@
                 </tr>
               </thead>
               <tbody>
+                @foreach($items as $item)
                 <tr>
-                  <td>#OR-00123</td>             
-                  <td>นายเขมินทร์ จอมขวัญ</td>
-                  <td class="text-primary">{{ number_format(1500, 2) }}</td>
-                                   
-                  <td><span class="badge bg-warning"> ชำระเงินเสร็จสิ้น </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
-                  </td>
-                </tr> 
-                <tr>
-               
-                  <td>#OR-00124</td>        
-                  <td>นายชนกันต์ ชนิตพล</td>
-                  <td class="text-primary">{{ number_format(4700, 2) }}</td>
-                           
-                  <td><span class="badge bg-success"> เสร็จสิ้น </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
-                  </td>
-                </tr>   
-                <tr>
-                  <td>#OR-00125</td>          
-                  <td>นางสาวญาณิดา ณัชชนม์</td>
-                  <td class="text-primary">{{ number_format(750, 2) }}</td>
+                  <td>#OR-{{ sprintf("%05d", $item->id) }}</td>          
+                  <td>{{ $item->first_name." ".$item->last_name }}</td>
+                  <td class="text-primary">{{ number_format($item->total_cost, 2) }}</td>
                                   
-                  <td><span class="badge bg-info"> ออเดอร์ใหม่ </span></td>
-                  <td>2023-10-08 17:30</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    <span class="badge bg-{{ $order_status_text[$item->status]["color"] }}"> {{ $order_status_text[$item->status]["text"] }} </span>
                   </td>
-                </tr> 
-                <tr>
-                  <td>#OR-00125</td>          
-                  <td>นายอนันยช ไววิทย์</td>
-                  <td class="text-primary">{{ number_format(25000, 2) }}</td>
-                                  
-                  <td><span class="badge bg-info"> ออเดอร์ใหม่ </span></td>
-                  <td>2023-10-08 17:30</td>
+                  <td>{{ $item->updated_at }}</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    <a href="/backend/purchaseorder_view/{{ $item->id }}"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
                   </td>
-                </tr>    
-                <tr>
-                  <td>#OR-00126</td>          
-                  <td>นางสาวฝนทิพย์ พนิตอนงค์</td>
-                  <td class="text-primary">{{ number_format(200, 2) }}</td>
-                                  
-                  <td><span class="badge bg-primary"> เตรียมสินค้าเสร็จสิ้น </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <a href="/backend/purchaseorder_view/1"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
-                  </td>
-                </tr>    
-                <tr>
-                  <td>#OR-00127</td>          
-                  <td>นายเมธพนธ์ รจิตพิชญ์</td>
-                  <td class="text-primary">{{ number_format(4100, 2) }}</td>
-                                  
-                  <td><span class="badge bg-danger"> ยกเลิก </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <a href="/backend/purchaseorder_view/2"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
-                  </td>
-                </tr>                                           
+                </tr>
+                @endforeach                                                       
               </tbody>
             </table>
           </div>      

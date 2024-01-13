@@ -49,26 +49,26 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Street Address / ที่อยู่</label>
-                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="House number and street name" required>
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="บ้านเลขที่ หมู่ ถนน ซอย ตำบล" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="towncity">Town / City / อำเภอ</label>
-                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="" required>
+                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="อำเภอ" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
-                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="" required>
+                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="รหัสไปรษณีย์" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="streetaddress">Country / ประเทศ</label>
-                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="House number and street name" required>
+                                    <label for="streetaddress">Province / จังหวัด</label>
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="จังหวัด" required>
                                 </div>
                             </div>
                             <!-- <div class="w-100"></div> -->

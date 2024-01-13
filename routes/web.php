@@ -135,11 +135,10 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::match(['get','post'], '/backend/delete_solution_img','b_machinesController@delete_solution_img');
 
     /* purchaseorder */
-    Route::get('/backend/list_purchaseorder','b_purchaseorderController@list_purchaseorder');
+    Route::match(['get','post'], '/backend/list_purchaseorder','b_purchaseorderController@list_purchaseorder');
     Route::get('/backend/purchaseorder_view/{id}','b_purchaseorderController@purchaseorder_view');
     Route::match(['get','post'], '/backend/purchaseorder_update','b_purchaseorderController@purchaseorder_update');
-    Route::match(['get','post'], '/backend/purchaseorder_cancle','b_purchaseorderController@purchaseorder_cancle');
-
+    
     /* quotation */
     Route::get('/backend/list_quotation','b_purchaseorderController@list_quotation');
     Route::match(['get','post'], '/backend/update_quotation','b_purchaseorderController@update_quotation');

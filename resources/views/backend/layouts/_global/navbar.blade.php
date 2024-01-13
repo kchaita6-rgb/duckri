@@ -1,3 +1,12 @@
+<?php 
+use App\Models\purchase_order;
+use App\Models\quatation;
+
+$neworder_amount = purchase_order::where('status',0)->count();
+$quatation_amount = quatation::where('status',0)->count();
+?>
+
+
 <!-- Navbar -->
 <nav class="main-header navbar navbar-expand navbar-white navbar-light">
   <!-- Left navbar links -->
@@ -37,21 +46,26 @@
     <li class="nav-item dropdown">
       <a class="nav-link" data-toggle="dropdown" href="#">
         <i class="far fa-bell"></i>
-        <span class="badge badge-danger navbar-badge">3</span>
+        @if(($neworder_amount + $quatation_amount) != 0)
+        <span class="badge badge-danger navbar-badge">{{ $neworder_amount + $quatation_amount }}</span>
+        @endif
       </a>
       <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-        <span class="dropdown-item dropdown-header">3 Notifications</span>
+        <span class="dropdown-item dropdown-header">{{ $neworder_amount + $quatation_amount }} Notifications</span>
         <div class="dropdown-divider"></div>
+        @if(($neworder_amount) != 0)
         <a href="/backend/list_purchaseorder" class="dropdown-item">
-          <i class="fa-solid fa-bag-shopping"></i> คุณมี 2 ออเดอร์ใหม่
+          <i class="fa-solid fa-bag-shopping"></i> คุณมี {{ $neworder_amount }} ออเดอร์ใหม่
           <span class="float-right text-muted text-sm"></span>
         </a>
+        @endif
+        @if(($quatation_amount) != 0)
         <a href="/backend/list_quotation" class="dropdown-item">
-          <i class="fa-solid fa-scroll"></i> คุณมี 1 คำขอใบเสนอราคา
+          <i class="fa-solid fa-scroll"></i> คุณมี {{ $quatation_amount }} คำขอใบเสนอราคา
           <span class="float-right text-muted text-sm"></span>
         </a>
         <div class="dropdown-divider"></div>
-        
+        @endif
       </div>
     </li>
     <li class="nav-item">

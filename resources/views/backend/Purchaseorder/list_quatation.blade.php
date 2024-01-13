@@ -54,11 +54,11 @@
               <div class="row">                                                   
                 <div class="form-group col-4">
                   <label for="exampleSelectRounded0">สถานะ </label>
-                  <select class="custom-select rounded-0">
-                    <option>ทั้งหมด</option>
-                    <option>รอดำเนินการ</option>
-                    <option>เสร็จสิ้น</option>
-                    <option>ยกเลิก</option>
+                  <select class="custom-select rounded-0" name="status">
+                    <option value="-1" <?php if($status == -1) { echo "selected";} ?>>ทั้งหมด</option>
+                    <option value="0" <?php if($status == 0) { echo "selected";} ?>>รอดำเนินการ</option>
+                    <option value="1" <?php if($status == 1) { echo "selected";} ?>>เสร็จสิ้น</option>
+                    <option value="2" <?php if($status == 2) { echo "selected";} ?>>ยกเลิก</option>
                   </select>
                 </div>            
               </div>
@@ -81,14 +81,23 @@
                 </tr>
               </thead>
               <tbody>
+                @foreach($items as $key=>$item)
                 <tr>
-                  <td>#1</td>             
-                  <td>นายเขมินทร์ จอมขวัญ</td>
-                  <td>Jomkwan@example.com</td>
-                  <td class="text-primary">Auto Brazing</td>
+                  <td>#{{ $key + 1 }}</td>             
+                  <td>{{ $item->name }}</td>
+                  <td>{{ $item->email }}</td>
+                  <td class="text-primary">{{ $item->solution_name }}</td>
                                    
-                  <td><span class="badge bg-warning"> รอดำเนินการ </span></td>
-                  <td>2023-10-08 17:30</td>
+                  <td>
+                    @if($item->status == 0)
+                    <span class="badge bg-warning"> รอดำเนินการ </span>
+                    @elseif($item->status == 1)
+                    <span class="badge bg-success"> จัดส่งเรียบร้อย </span>
+                    @elseif($item->status == 2)
+                    <span class="badge bg-danger"> ยกเลิก </span>
+                    @endif
+                  </td>
+                  <td>{{ $item->created_at }}</td>
                   <td>
                     <div class="btn-group">
                       <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -96,34 +105,13 @@
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="/backend/update_quotation?id=1&status=1"><i class="fa-solid fa-circle-check text-success"></i> จัดส่งเรียบร้อย</a>                        
-                        <a class="dropdown-item" href="/backend/update_quotation?id=1&status=0"><i class="fa-solid fa-circle-xmark text-danger"></i> ยกเลิก</a>
+                        <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=1"><i class="fa-solid fa-circle-check text-success"></i> จัดส่งเรียบร้อย</a>                        
+                        <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=2"><i class="fa-solid fa-circle-xmark text-danger"></i> ยกเลิก</a>
                       </div>
                     </div>
                   </td>
                 </tr> 
-                <tr>
-               
-                  <td>#2</td>        
-                  <td>นายชนกันต์ ชนิตพล</td>
-                  <td>Chankan@example.com</td>
-                  <td class="text-primary">Robot/cobot stand</td>        
-                  <td><span class="badge bg-success"> เสร็จสิ้น </span></td>
-                  <td>2023-10-08 17:30</td>
-                  <td>
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                        <span class="sr-only">Toggle Dropdown</span>
-                      </button>
-                      <div class="dropdown-menu" role="menu">
-                        <a class="dropdown-item" href="/backend/update_quotation?id=1&status=0"><i class="fa-solid fa-clock text-warning"></i> รอดำเนินการ</a>                        
-                        <a class="dropdown-item" href="/backend/update_quotation?id=1&status=0"><i class="fa-solid fa-circle-xmark text-danger"></i> ยกเลิก</a>
-                      </div>
-                    </div>
-                  </td>
-                </tr>   
-                                                    
+                @endforeach
               </tbody>
             </table>
           </div>      

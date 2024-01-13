@@ -64,6 +64,7 @@
 
 		<form action="/request_solution" method="post" class="p-5 bg-light"  >
 			@csrf
+			<input type="hidden" name="id" value="{{ $myContent->id }}" >
 			<h3 class="mb-5">ขอใบเสนอราคา</h3>
 			<div class="form-group">
 				<label for="name">Name *</label>
