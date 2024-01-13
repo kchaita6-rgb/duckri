@@ -92,6 +92,8 @@
 </style>
 
 <?php
+	$index_brand = 1;
+
 	$index = 0;
 	//Define
 	$typeNmae = [];
@@ -108,11 +110,11 @@
 	$index++;
 
 	//Index 1
-	$typeNmae[] = "สินค้าใหม่ (New product)"; 
-	$typeId[] = 'New'; 
-	$data[$index] = [];
-	$product_list[$index] = [];
-	$index++;
+	// $typeNmae[] = "สินค้าใหม่ (New product)"; 
+	// $typeId[] = 'New'; 
+	// $data[$index] = [];
+	// $product_list[$index] = [];
+	// $index++;
 
 	//Index 2
 	$typeNmae[] = "แบรนด์ (Brands)"; 
@@ -138,7 +140,7 @@
 				$data[$index][$itemP->product_category_id] = array('id'=> $itemP->product_category_id,  'name' => $itemP->product_category_name);
 				$product_list[$index][] = $itemP;
 			}
-			$data[2][$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
+			$data[$index_brand][$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
 			//$brands[$itemP->product_brand_id] = array('id'=> $itemP->product_brand_id,  'name' => $itemP->product_brand_name);
 		}
 		$index++;
@@ -408,8 +410,6 @@
 			}
 			
 		}else if(typeId == 1){
-
-		}else if(typeId == 2){
 			for (var i = 0; i < products_all.length; i++) {
 				if(brandId == '' || brandId == products_all[i].product_brand_id){
 					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
