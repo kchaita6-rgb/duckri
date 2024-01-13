@@ -15,7 +15,25 @@
 
 <section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4">
 	<div class="container pt-5">
+	@if("" != session()->get('error'))
+		<div class="alert alert-danger alert-dismissable" role="alert">
+			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+			<p class="mb-0">{!! session()->get('error') !!}</p>
+		</div>
+		@enderror  
 
+		@if("" != session()->get('success'))
+		<div class="alert alert-success alert-dismissable" role="alert">
+			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+			<p class="mb-0">{!! session()->get('success') !!}</p>
+		</div>
+		@enderror  
 	<nav aria-label="breadcrumb">
 			<ol class="breadcrumb">
 				<li class="breadcrumb-item"><a href="#">หน้าแรก</a></li>
@@ -42,38 +60,19 @@
 
 <div class="container" id="section_from">
 	<div class="comment-form-wrap pt-5">
-		@if("" != session()->get('error'))
-		<div class="alert alert-danger alert-dismissable" role="alert">
-			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
-				<span aria-hidden="true">&times;</span>
-			</button>
-			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
-			<p class="mb-0">{!! session()->get('error') !!}</p>
-		</div>
-		@enderror  
-
-		@if("" != session()->get('success'))
-		<div class="alert alert-success alert-dismissable" role="alert">
-			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
-				<span aria-hidden="true">&times;</span>
-			</button>
-			<h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
-			<p class="mb-0">{!! session()->get('success') !!}</p>
-		</div>
-		@enderror  
+	
 
 		<form action="/request_solution" method="post" class="p-5 bg-light"  >
 			@csrf
-			<input type="hidden" name="id" value="{{ $myContent->id }}" >
 			<h3 class="mb-5">ขอใบเสนอราคา</h3>
 			<div class="form-group">
-				<label for="name">Name *</label>
-				<input type="text" class="form-control" name="name" id="name" required>
-				<input type="hidden" class="form-control" value="{{ $myContent['id'] }}" id="id">
+				<label for="name">Name *</label> 
+				<input type="text" class="form-control" name="name" id="name" value="{!! session()->get('first_name') !!} {!! session()->get('last_name') !!}" required>
+				<input type="hidden" class="form-control" value="{{ $myContent['id'] }}" name="id">
 			</div>
 			<div class="form-group">
 				<label for="email">Email *</label>
-				<input type="email" class="form-control"  name="email"  id="email" required>
+				<input type="email" class="form-control"  name="email" value="{!! session()->get('email') !!}" id="email" required>
 			</div>
 			<div class="form-group">
 				<label for="website">สินค้า</label>

@@ -152,14 +152,13 @@ class fn_page_control extends BaseController
             if(strtolower($request->method()) == 'post'){
                 if(isset($request->email) && isset($request->password)) {
 
-                    $pass = hash('sha256', $request->password);   
-                    
-                    $user = users::select('id','user_type','email', 'level')
+                    $pass = hash('sha256', $request->password);          
+                    $user = users::select('id','user_type','email', 'level', 'firstname', 'surname')
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->where('user_type',1)
                     ->first();
-                    
+                   
                     if(isset($user)) {
                         session([
                             "user_id" => $user->id,
@@ -167,6 +166,8 @@ class fn_page_control extends BaseController
                             "email" => $user->email,
                             "level" => $user->level,
                             "logined" => "true",
+                            "first_name" => $user->firstname,
+                            "last_name" => $user->surname,
                         ]);
                         return redirect("/");
                     }else{
@@ -212,7 +213,7 @@ class fn_page_control extends BaseController
                         $userLogin = users::select('id','user_type')
                         ->where('email',$request->email)
                         ->where('password',hash('sha256', $request->password))
-                        ->where('user_type',0)
+                        ->where('user_type',1)
                         ->first();
 
                         if(isset($userLogin)) {
@@ -221,7 +222,9 @@ class fn_page_control extends BaseController
                                 "user_type" => $user->user_type,
                                 "email" => $user->email,
                                 "level" => $user->level,
-                                "logined" => "true"
+                                "logined" => "true",
+                                "first_name" => "",
+                                "last_name" => "",
                             ]);
                             return redirect("/");
                         }else{
@@ -320,6 +323,13 @@ class fn_page_control extends BaseController
         $address->address3 =  $request->address3;
         $address->postcode =   $request->postcode;
         $address->save();
+
+        $user = users::find(session()->get('user_id'));
+        $user->firstname = $request->first_name;
+        $user->surname =  $request->last_name;
+        $user->phone =  $request->phone;
+        $user->save();
+
         return redirect('/profile')->with("success",'อัพเดทที่อยู่การจัดส่งแล้ว');
         // return redirect('/profile');
     }
@@ -395,6 +405,8 @@ class fn_page_control extends BaseController
                     "email" => $user->email,
                     "level" => $user->level,
                     "logined" => "true",
+                    "first_name" => $request->first_name,
+                    "last_name" => $request->last_name,
                 ]);
               
                 $address = new address();
@@ -413,6 +425,7 @@ class fn_page_control extends BaseController
         }
 
         $order = new purchase_order();
+        $order->user_id =  session()->get('user_id');
         $order->first_name = $request->first_name;
         $order->last_name =  $request->last_name;
         $order->phone =  $request->phone;
@@ -437,7 +450,8 @@ class fn_page_control extends BaseController
         }
         session()->forget('cart');
         
-        return redirect('/order_detail/'.$order->id);
+       // return redirect('/security')->with("success",'อัพเดท password แล้ว');
+        return redirect('/order_detail/'.$order->id)->with("success",'คำสั่งซื้อสำเร็จ');
     }
 
     public function cancel_order(Request $request, $id){
@@ -457,38 +471,68 @@ class fn_page_control extends BaseController
         // "email" => "sornphet.p55555@gmail.com"
         // "solution_name" => "AUTO BRAZING"
         // "detail" => "213asdmlsad"
-        //dd($request->all());
+        // dd($request->all());
         //TODO: send email
-
-        $validatedData = $request->validate([    
-            'id' => 'required',                                        
-            'email' => 'required|email',
-            'name' => 'required|max:256',
-            'solution_name' => 'required|max:256',
-            'detail' => 'required|max:256',
-        ]); 
-
-        if(!empty(session()->get('user_id'))) {
-            $userId = session()->get('user_id');
-        }else{
-            $userId = 0;
+        $quatation = new quatation();
+        if(false == session()->has('logined')) { 
+            $quatation->user_id = session()->get('user_id');
         }
-        
-        $item = new quatation;
-        $item->user_id = $userId;
-        $item->name = $request->name;
-        $item->email = $request->email;
-        $item->solution_id = $request->id;
-        $item->status = 0;        
-        $item->save();
-
-        return redirect('/solutions');
+        $quatation->name =   $request->name;
+        $quatation->email =   $request->email;
+        $quatation->detail =   $request->detail;
+        $quatation->solution_id =   $request->id;
+        $quatation->status = 0; 
+        $quatation->save();
+        return back()->with("success",'ดำเนินการส่งใบเสนอราคาแล้ว กรุณารอการติดต่อกลับค่ะ');
     }
 
     
 
-    
-    
+    public function upload_pay_slip(Request $request){
+        try{
+            /* check filename */
+            $image = $request->file('file');
+            // dd( $request->file('file'));
+            $fileClient = $image->getClientOriginalName();        
+            $splitName = explode("_",$fileClient);
+            $fileImgName = $splitName[0];
+
+            /* get date */
+            $date = new \Carbon\Carbon;
+            $dateNow = $date->now()->format('ymd_His'); 
+                            
+            /* re name to increate number of file */
+            $imageName = $dateNow."_".uniqid().'.'. $image->extension();
+
+            /* put in public */
+            $path = getcwd(); /* This code can use in real server and local host*/        
+            $image->move($path."/imgs/pay_slip/", $request->id."_".$imageName); 
+            
+
+            $purchase_order = purchase_order::find($request->id);
+            $purchase_order->img_pay_slip = $request->id."_".$imageName;
+            $purchase_order->save();
+            // $data_picture = new product_picture();
+            // $data_picture->product_id = $request->id;
+            // $data_picture->name = $imageName;
+
+            // if($request->type == "product_image") {
+            //     $data_picture->type = 1;
+            // }else if($request->type == "product_spec"){
+            //     $data_picture->type = 2;
+            // }else{
+            //     $data_picture->type = 0;
+            // }
+            
+            // $data_picture->save();
+
+        }catch(Exception $ex) {           
+            return back()->with("error","error ".$ex->getMessage());
+        }
+
+        /* return to json */
+        return back()->with("success",'อัพโหลดรูปสำเร็จ');
+    }
     
 
     
@@ -647,7 +691,7 @@ class fn_page_control extends BaseController
         }
         else if ($name == 'purchase_history') {
             $data['purchase_history'] = purchase_order::where('user_id', session()->get('user_id'))->get();
-            //dd($data['purchase_history']);
+            // dd($data['purchase_history']);
 
 
             return $data;

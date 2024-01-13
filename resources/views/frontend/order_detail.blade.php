@@ -155,7 +155,30 @@
         </div>
 
 		<div class="row justify-content-center">
+		<div class="col-12">
+		@if("" != session()->get('error'))
+                <div class="alert alert-danger alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                    <p class="mb-0">{!! session()->get('error') !!}</p>
+                </div>
+                @enderror  
+
+                @if("" != session()->get('success'))
+                <div class="alert alert-success alert-dismissable" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                    <p class="mb-0">{!! session()->get('success') !!}</p>
+                </div>
+                @enderror  
+				</div>
     			<div class="col col-lg-5 col-md-6 mt-5 cart-wrap ftco-animate">
+				
+
     				<div class="cart-total mb-3">
     					<h3>Cart Totals</h3>
     					<p class="d-flex">
@@ -186,15 +209,59 @@
 
 		<h4 class="pt-4">Upload หลักฐานการจ่ายเงิน</h4>
 		<div class="row p-3 bg-hl">
-			<div class="col-md-6 col-12 p-1">
+			<div class=" col-sm-12 col-md-6 text-center p-1">
 				<img class="p-3" style="width:100%; max-width:300px;" src="/frontend/img/qrcode.png" alt="Product Image">
 				<p class="m-0 f1_color">ชื่อ บัญชี xxxxxxxxxxxxxx </p>
 				<p  class="m-0 f1_color">เลขที่บัญชี  xxxxxxxxxxxxxx </p>
 				<p  class="f1_color">ธนาคาร  xxxxxxxxxxxxxx </p>
+				
+
 			</div>
-			<input class="form-control" type="file" id="formFile">
-			<a href="/save" class="btn btn-primary btn-save mt-2">บันทึก</a>
+
+			<div class="col-sm-12 col-md-6 text-center p-1">
+				<img class="p-3" style="width:100%; max-width:300px;" data-toggle="modal" data-target="#image_model_1" src="/imgs/pay_slip/{{ $purchase_order->img_pay_slip }}" alt="Product Image">
+				@if($purchase_order->status != 4)
+				<!-- upload_pay_slip -->
+					<form action="/upload_pay_slip" class="biling-form" method="post" enctype="multipart/form-data">
+					@csrf
+					<input class="form-control" type="file" name="file">
+					<input class="form-control" type="hidden" value="{{ $purchase_order->id }}" name="id">
+					<button type="submit" class="btn btn-primary btn-save mt-2">บันทึก</button>
+					</form>
+				@endif
+			</div>
 		</div>
+
+		<div class="modal fade" id="image_model_1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <!-- <h4 class="modal-title">ROBOT/COBOT STAND </h4> -->
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <img id="modal_img" src="/imgs/pay_slip/{{ $purchase_order->img_pay_slip }}"class="img-fluid  product-image" >
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+                <!-- ./col -->
+            </div>
+            <div class="modal-footer justify-content-between text-right">
+                <div></div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
 
 		
 		<h4 class="pt-4">Shipping Address / ที่อยู่การจัดส่ง</h4>
@@ -228,11 +295,15 @@
 		<h4 class="pt-4">Shipping Status / สถานะสินค้า <span></span></h4>
         <div class="row d-flex justify-content-center bg-hl">
             <div class="col-12">
+			@if($purchase_order->status == 4)
+			<h2 class="text-center p-3 text-danger">ยกเลิกคำสั่งซื้อ</h2>
+			@endif
             <ul id="progressbar" class="text-center">
 				<!-- (0=ออเดอร์ใหม่,1=ชำระเงินเสร็จสิ้น,2=เตรียมสินค้า,3=จัดส่งแล้ว,4=ยกเลิก) -->
-				<li class="{{ ($purchase_order->status >= 1) ? 'active':'' }} step0"></li>
-				<li class="{{ ($purchase_order->status >= 2) ? 'active':'' }} step0"></li>
-				<li class="{{ ($purchase_order->status >= 3) ? 'active':'' }} step0"></li>
+	
+				<li class="{{ ($purchase_order->status >= 1 && $purchase_order->status < 4 ) ? 'active':'' }} step0"></li>
+				<li class="{{ ($purchase_order->status >= 2 && $purchase_order->status < 4) ? 'active':'' }} step0"></li>
+				<li class="{{ ($purchase_order->status >= 3 && $purchase_order->status < 4) ? 'active':'' }} step0"></li>
             </ul>
             </div>
 			<div class="col-12">

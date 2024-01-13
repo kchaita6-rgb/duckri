@@ -100,7 +100,7 @@
                 </div>
                 @enderror  
 
-                    <form action="update_password" class="biling-form" method="post">
+                    <form action="/update_password" class="biling-form" method="post">
                         @csrf
                         <h3 class="mb-4 billing-heading">รหัสความปลอดภัย</h3>
                         <div class="row align-items-end">

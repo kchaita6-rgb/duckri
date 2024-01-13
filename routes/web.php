@@ -48,6 +48,7 @@ Route::get('/security', 'fn_page_control@security');
 Route::get('/purchase_history', 'fn_page_control@purchase_history');
 Route::get('/order_detail/{id}', 'fn_page_control@order_detail');
 
+Route::post('/upload_pay_slip', 'fn_page_control@upload_pay_slip');
 
 Route::post('/save_profile', 'fn_page_control@save_profile');
 Route::post('/update_password', 'fn_page_control@update_password');

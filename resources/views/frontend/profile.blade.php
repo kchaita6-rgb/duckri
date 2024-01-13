@@ -108,46 +108,46 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="firstname">Firt Name/ชื่อ</label>
-                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name']??'' }}" class="form-control" placeholder="">
+                                    <input type="text"  name="first_name" max="64" value="{{ $address['first_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="lastname">Last Name / นามสกุล</label>
-                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name']??'' }}" class="form-control" placeholder="">
+                                    <input type="text"  name="last_name"  max="64" value="{{ $address['last_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Street Address / ที่อยู่</label>
-                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="House number and street name">
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="House number and street name" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="towncity">Town / City / อำเภอ</label>
-                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="">
+                                    <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
-                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="">
+                                    <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="streetaddress">Country / ประเทศ</label>
-                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="House number and street name">
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="House number and street name" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="phone">Phone / เบอร์</label>
-                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone']??'' }}" placeholder="">
+                                    <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">

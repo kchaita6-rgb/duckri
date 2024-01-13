@@ -507,7 +507,7 @@
 			str += '</div>'
 			str += '</div>'
 			str += '<p class="bottom-area d-flex px-3">'
-			str += '<a href="/product/'+id+'" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>'
+			str += '<a target="_blank"  href="/product/'+id+'" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>'
 			str += '</p>'
 			str += '</div>'
 			str += '</div>'
