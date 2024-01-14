@@ -207,28 +207,30 @@ class fn_page_control extends BaseController
                         $user->phone = $request->phone;
                         $user->level = 1;
                         $user->status = 1;
-                        $user->user_type = 1;
+                        $user->user_type = 0;
                         $user->save();
 
-                        $userLogin = users::select('id','user_type')
-                        ->where('email',$request->email)
-                        ->where('password',hash('sha256', $request->password))
-                        ->where('user_type',1)
-                        ->first();
+                        // $userLogin = users::select('id','user_type')
+                        // ->where('email',$request->email)
+                        // ->where('password',hash('sha256', $request->password))
+                        // ->where('user_type',1)
+                        // ->first();
 
-                        if(isset($userLogin)) {
-                            session([
-                                "user_id" => $user->id,
-                                "user_type" => $user->user_type,
-                                "email" => $user->email,
-                                "level" => $user->level,
-                                "logined" => "true",
-                                "first_name" => "",
-                                "last_name" => "",
-                            ]);
-                            return redirect("/");
+                        if(isset($user->id)) {
+                            // session([
+                            //     "user_id" => $user->id,
+                            //     "user_type" => $user->user_type,
+                            //     "email" => $user->email,
+                            //     "level" => $user->level,
+                            //     "logined" => "true",
+                            //     "first_name" => "",
+                            //     "last_name" => "",
+                            // ]);
+                            
+                            return redirect("/")->with("register_success","ส่ง Email ยืนยันตัวตนแล้ว, กรุณาเช็ค Email");
+                            // return redirect("/");
                         }else{
-                            return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+                            return redirect("/")->with("register_err","Email หรือ Password ไม่ถูกต้อง");
                         } 
                     }catch(Exception $ex) {
                         

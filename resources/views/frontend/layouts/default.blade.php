@@ -231,6 +231,7 @@
                   <p class="mb-0">{!! session()->get('login_err') !!}</p>
               </div>
               @enderror  
+              
               <div class="form-group">
                 <input type="email" class="form-control" name="email" id="email" placeholder="Your email address...">
               </div>
@@ -274,6 +275,16 @@
                   <p class="mb-0">{!! session()->get('register_err') !!}</p>
               </div>
               @enderror  
+              @if("" != session()->get('register_success'))
+              <div class="alert alert-success alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                  <p class="mb-0">{!! session()->get('register_success') !!}</p>
+              </div>
+              @enderror  
+
               <div class="form-group text-left m-0">
                 Email:
                 <input type="email" class="form-control" id="email" name="email" placeholder="Your email address..." required>
@@ -296,7 +307,7 @@
           </div>
         </div>
         <div class="modal-footer d-flex justify-content-center">
-          <div class="signup-section text-black">มี Account ? <a href="#" onclick="$('#registerModal').modal('hide');" data-toggle="modal" data-target="#loginModal" class="text-info"> Sign Up</a>.</div>
+          <div class="signup-section text-black">มี Account ? <a href="#" onclick="$('#registerModal').modal('hide');" data-toggle="modal" data-target="#loginModal" class="text-info"> Sign In</a>.</div>
         </div>
       </div>
     </div>
@@ -359,6 +370,11 @@
      @if("" != session()->get('register_err'))
      $('#registerModal').modal('show');
      @endif
+
+     @if("" != session()->get('register_success'))
+     $('#registerModal').modal('show');
+     @endif
+     
 
     // $('#forgetPasswordModal').modal('show');
   </script>

@@ -195,7 +195,7 @@
 					<ul id="sub_{{ $i }}"  class="hide">
 						@if(isset($data[$i]))
 							@foreach($data[$i] as $cat)
-								<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == 2) ? $cat['id'] : ''  }}')" href="javascript:;">{{ $cat['name'] }}</a></li>
+								<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == $index_brand) ? $cat['id'] : ''  }}')" href="javascript:;">{{ $cat['name'] }}</a></li>
 							@endforeach
 						@endif
 
@@ -298,12 +298,28 @@
 	function searchP(){
 		setTimeout(function() {
 			setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase())
-			currect_p.typeId = typeId;
-			currect_p.catId = catId;
-			currect_p.brandId = brandId;
+			// currect_p.typeId = typeId;
+			// currect_p.catId = catId;
+			// currect_p.brandId = brandId;
 			currect_p.searchP = $("#searchP").val().toLowerCase();
-		}, 100);
+		}, 10);
 	}
+
+	document.getElementById("searchP")
+		.addEventListener("keyup", function(event) {
+		event.preventDefault();
+		if (event.keyCode === 13) {
+			setTimeout(function() {
+				setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase())
+				// currect_p.typeId = typeId;
+				// currect_p.catId = catId;
+				// currect_p.brandId = brandId;
+				currect_p.searchP = $("#searchP").val().toLowerCase();
+			}, 10);
+		}
+	});
+
+
 
 	function type_active(id_){
 		// console.log('type_active'+id_);
@@ -350,7 +366,8 @@
 	}
 
 	function setNameSub(name_type,name_sub, typeId, catId, brandId){
-		// console.log( 'setNameSub',name_type,name_sub, typeId, catId, brandId);
+
+		console.log( 'setNameSub','A'+name_type, 'B'+name_sub, 'C'+typeId, 'D'+catId, 'E'+brandId);
 		$("#item_sub").text(name_sub); 
 		$("#header_sub").text(name_sub); 
 		$("#header_type").text(name_type); 
@@ -395,7 +412,8 @@
 
 	function setProductList(typeId, catId, brandId, search){
 		var str = '';
-		console.log(typeId, catId, brandId, search);
+		// console.log('setProductList',"A"+typeId, "B"+catId, "C"+brandId);
+		
 		currect_p.totalProduct = 0;
 		// $("#main_products").html("Hello <b>world</b>!");
 		if(typeId == 0){
@@ -465,7 +483,7 @@
 			str += '<li><a onclick="setOffset('+(currect_p.offset + 1)+')" href="javascript:;">&gt;</a></li>'
 		}
 
-		console.log(currect_p, str);
+		// console.log(currect_p, str);
 		$("#controlPage").html(str);
 		// <li><a href="#">&lt;</a></li>
 		// <li class="active"><span>1</span></li>
