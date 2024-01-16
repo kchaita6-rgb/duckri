@@ -728,7 +728,7 @@ class fn_page_control extends BaseController
         // }
         if ($name == self::$menu['home']['pageName']) { 
             $data['blogs'] = blog::select('id', 'title', 'description', 'img', 'created_at')
-            ->where('status',0)
+            ->where('status',1)
             ->limit(4)
             ->get();
 
@@ -1001,7 +1001,7 @@ class fn_page_control extends BaseController
             $pase_size = 5;
             //Content
             $data['myContent'] = blog::select('id', 'title', 'description', 'img', 'created_at')
-            ->where('status',0);
+            ->where('status',1);
             if(isset($request['search_text'])){
                 if($request['search_text'] != ''){
                     $search_text = $request['search_text'];
@@ -1036,7 +1036,7 @@ class fn_page_control extends BaseController
             // dd($data);
         }else if ($name == 'blog') {
             $data['myContent'] = blog::select('*')
-            ->where('status',0)
+            ->where('status',1)
             ->where('id',$subData)
             ->first();
             return $data;

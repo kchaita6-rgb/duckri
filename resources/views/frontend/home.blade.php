@@ -233,7 +233,7 @@
 					<div class="col-md-12 d-flex ftco-animate p-1">
 						<div class="row">
 							<div class="col-md-3 text-center">
-								<img src="/frontend/blog/{{ $value->img }}" style="max-height: 249px;">
+								<img src="/backend/img/blogs/blog_{{ $value->id }}/{{ $value->img }}" style="max-height: 249px;">
 							</div>
 							<div class="col-md-9">
 								<div class="text d-block pl-md-4">
