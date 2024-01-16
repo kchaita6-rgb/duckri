@@ -149,7 +149,7 @@
                 <th>สินค้า</th>
                 <th>รหัส</th>
                 <th>ราคา/บาท</th>
-                <th>ยอดขาย</th>
+                <th>ยอดขาย (ชิ้น)</th>
                 <th>ประเภท</th>
                 <th>เพิ่มเติม</th>
               </tr>
@@ -164,7 +164,7 @@
                     <td>{{ $item->model_name }}</td>
                     <td>{{ $item->sale_price }}</td>
                     <td>                  
-                      {{ $item->amount }} ชิ้น
+                      {{ $item->amount }}
                     </td>
                     <td>                  
                       {{ $item->type_name }}
@@ -456,7 +456,8 @@ $(function () {
 
   $("#tablejs_link").DataTable({
     "responsive": true, "lengthChange": false, "autoWidth": false,
-    "buttons": ["copy", "excel", "colvis"]
+    "buttons": ["copy", "excel", "colvis"],
+    order: [[3, 'desc']]
   }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
   
 })

@@ -55,8 +55,9 @@ class b_dashboardController extends BaseController
             )
             ->leftJoin('product_type','product_type.id','=','product.product_type_id')
             ->leftJoin('relate_order_product','relate_order_product.product_id','=','product.id')
+            ->where('amount','>',0)
             ->groupBy('product.id')
-            ->take(10)->get();
+            ->take(5)->get();
 
             $data['lastOrder'] = purchase_order::select('id',
             'first_name',
