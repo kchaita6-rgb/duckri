@@ -156,7 +156,7 @@
 
 		<div class="row justify-content-center">
 		<div class="col-12">
-		@if("" != session()->get('error'))
+			@if("" != session()->get('error'))
                 <div class="alert alert-danger alert-dismissable" role="alert">
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -224,7 +224,7 @@
 				<!-- upload_pay_slip -->
 					<form action="/upload_pay_slip" class="biling-form" method="post" enctype="multipart/form-data">
 					@csrf
-					<input class="form-control" type="file" name="file">
+					<input class="form-control" type="file" name="file" required>
 					<input class="form-control" type="hidden" value="{{ $purchase_order->id }}" name="id">
 					<button type="submit" class="btn btn-primary btn-save mt-2">บันทึก</button>
 					</form>
@@ -245,7 +245,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-body">
-                            <img id="modal_img" src="/imgs/pay_slip/{{ $purchase_order->img_pay_slip }}"class="img-fluid  product-image" >
+                            <img id="modal_img" src="/imgs/pay_slip/{{ $purchase_order->img_pay_slip }}" class="img-fluid  product-image" >
                         </div>
                         <!-- /.card-body -->
                     </div>

@@ -224,35 +224,7 @@
 					</div>
 					<div class="col-md-12">
 						<div class="row" id="main_products">
-						<?php if(false) for ($i = 0; $i < 12; $i++) {
-
-						?>
-							<div class="col-sm-6 col-md-6 col-lg-4 ftco-animate">
-								<div class="product">
-									<a href="/product" class="img-prod"><img class="img-fluid" src="/frontend/img/pj4.png" alt="Colorlib Template">
-										<span class="status">{{ number_format((40/120) *100) }}%</span>
-										<div class="overlay"></div>
-									</a>
-									<div class="text py-3 px-3">
-										<h3><a href="#">ROBOT/COBOT STAND</a></h3>
-										<div class="d-flex">
-											<div class="pricing">
-												<p class="price">
-													<span class="mr-2 price-dc">120.00</span>
-													<span class="price-sale">80.00</span>
-												</p>
-											</div>
-										</div>
-										<p class="bottom-area d-flex px-3">
-											<a href="/cart" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>
-											<!-- <a href="/cart" class="buy-now text-center py-2">Buy now<span><i class="ion-ios-cart ml-1"></i></span></a> -->
-										</p>
-									</div>
-								</div>
-							</div>
-
-						<?php
-						} ?>
+						
 						</div>
 					</div>
 				</div>
@@ -294,6 +266,7 @@
 		totalProduct:0,
 		perPage:15,
 	}
+	console.log(products, products_all);
 	
 	function searchP(){
 		setTimeout(function() {
@@ -367,7 +340,7 @@
 
 	function setNameSub(name_type,name_sub, typeId, catId, brandId){
 
-		console.log( 'setNameSub','A'+name_type, 'B'+name_sub, 'C'+typeId, 'D'+catId, 'E'+brandId);
+		// console.log( 'setNameSub','A'+name_type, 'B'+name_sub, 'C'+typeId, 'D'+catId, 'E'+brandId);
 		$("#item_sub").text(name_sub); 
 		$("#header_sub").text(name_sub); 
 		$("#header_type").text(name_type); 
@@ -379,40 +352,11 @@
 		currect_p.brandId = brandId;
 		currect_p.searchP = '';
 		currect_p.offset = 0;
-		
-		// $("#main_products").html("Hello <b>world</b>!");
-
-		// for (var i = 0; $ < 12; i++) {
-
-		// 	<div class="col-sm-6 col-md-6 col-lg-4 ftco-animate">
-		// 		<div class="product">
-		// 			<a href="/product" class="img-prod"><img class="img-fluid" src="/frontend/img/pj4.png" alt="Colorlib Template">
-		// 				<span class="status">{{ number_format((40/120) *100) }}%</span>
-		// 				<div class="overlay"></div>
-		// 			</a>
-		// 			<div class="text py-3 px-3">
-		// 				<h3><a href="#">ROBOT/COBOT STAND</a></h3>
-		// 				<div class="d-flex">
-		// 					<div class="pricing">
-		// 						<p class="price">
-		// 							<span class="mr-2 price-dc">120.00</span>
-		// 							<span class="price-sale">80.00</span>
-		// 						</p>
-		// 					</div>
-		// 				</div>
-		// 				<p class="bottom-area d-flex px-3">
-		// 					<a href="/cart" class="add-to-cart text-center py-2 mr-1"><span>Add to cart <i class="ion-ios-add ml-1"></i></span></a>
-		// 					<!-- <a href="/cart" class="buy-now text-center py-2">Buy now<span><i class="ion-ios-cart ml-1"></i></span></a> -->
-		// 				</p>
-		// 			</div>
-		// 		</div>
-		// 	</div>	
-		// }
 	}
 
 	function setProductList(typeId, catId, brandId, search){
 		var str = '';
-		// console.log('setProductList',"A"+typeId, "B"+catId, "C"+brandId);
+		console.log('setProductList',"A"+typeId, "B"+catId, "C"+brandId);
 		
 		currect_p.totalProduct = 0;
 		// $("#main_products").html("Hello <b>world</b>!");
@@ -431,7 +375,7 @@
 			for (var i = 0; i < products_all.length; i++) {
 				if(brandId == '' || brandId == products_all[i].product_brand_id){
 					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1){
-						if( ((currect_p.offset * currect_p.perPage) < i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
+						if( ((currect_p.offset * currect_p.perPage) <= i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
 							//0*15  1*15 => 0 15
 							str += getHtmlProduct(products_all[i].id,products_all[i].name,products_all[i].img, products_all[i].original_price, products_all[i].sale_price);
 						}
@@ -445,7 +389,7 @@
 			for (var i = 0; i < products[typeId].length; i++) {
 				if(catId == '' || catId == products[typeId][i].product_category_id){
 					if(search == '' || products_all[i].name.toLowerCase().indexOf(search) > -1 ){
-						if( ((currect_p.offset * currect_p.perPage) < i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
+						if( ((currect_p.offset * currect_p.perPage) <= i) && (((currect_p.offset + 1) * currect_p.perPage) > i) ){
 							//0*15  1*15 => 0 15
 							str += getHtmlProduct(products[typeId][i].id,products[typeId][i].name,products[typeId][i].img, products[typeId][i].original_price, products[typeId][i].sale_price);
 						}
@@ -504,7 +448,7 @@
 		var str = '';
 		str += '<div class="col-sm-6 col-md-6 col-lg-4 ">'
 			str += '<div class="product">'
-			str += '<a target="_blank" href="/product/'+id+'" class="img-prod"><img class="img-fluid" src="/backend/img/products/product_'+id+'/product_image_'+id+'/'+img+'" alt="Colorlib Template">'
+			str += '<a target="_blank" href="/product/'+id+'" class="img-prod text-center bg-white"><img class="img-fluid img-product" src="/backend/img/products/product_'+id+'/product_image_'+id+'/'+img+'" alt="Colorlib Template">'
 			if(original_price != sale_price){
 				str += '<span class="status">'+ Number((( original_price - sale_price )/original_price) * 100).toFixed(0) +'%</span>'
 			}
@@ -542,4 +486,11 @@
 		
 
 </script>
+<style>
+	.img-product{
+		max-height: 150px;
+		min-height: 150px;
+		text-align: center;
+	}
+</style>
 @endsection
