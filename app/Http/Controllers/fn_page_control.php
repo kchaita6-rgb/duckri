@@ -196,6 +196,7 @@ class fn_page_control extends BaseController
                         if(isset($user)) {
                             return redirect("/")->with("register_err","email นี้มีการใข้งานแล้ว");
                         }
+                        
 
                         $user = new users();
                         $user->email = $request->email;
@@ -206,28 +207,31 @@ class fn_page_control extends BaseController
                         $user->prefix = "";
                         $user->phone = $request->phone;
                         $user->level = 1;
-                        $user->status = 1;
+                        $user->status = 0;
                         $user->user_type = 0;
                         $user->save();
-
-                        // $userLogin = users::select('id','user_type')
-                        // ->where('email',$request->email)
-                        // ->where('password',hash('sha256', $request->password))
-                        // ->where('user_type',1)
-                        // ->first();
+                       
 
                         if(isset($user->id)) {
-                            // session([
-                            //     "user_id" => $user->id,
-                            //     "user_type" => $user->user_type,
-                            //     "email" => $user->email,
-                            //     "level" => $user->level,
-                            //     "logined" => "true",
-                            //     "first_name" => "",
-                            //     "last_name" => "",
-                            // ]);
-                            
-                            return redirect("/")->with("register_success","ส่ง Email ยืนยันตัวตนแล้ว, กรุณาเช็ค Email");
+    
+                            /* update remember_token */
+                            $token = md5("register_".$user->id);
+                            $user->remember_token = $token;
+                            $user->update();
+
+                            /* send email */
+                            $controlMail = new b_mailController;
+                            $statusMail = $controlMail->sendMailRegister(
+                                $_SERVER['SERVER_NAME']."/verify_email?token=".$token, // body                                
+                                $user->email, // tomail
+                                $user->id
+                            );
+                      
+                            if($statusMail) {
+                                return redirect("/")->with("register_success","ส่ง Email ยืนยันตัวตนแล้ว, กรุณาเช็ค Email");
+                            }else{
+                                return redirect("/")->with("register_err","ไม่สามารถส่ง Email ได้ กรุณาลองใหม่ หรือ ติดต่อแอดมิน");
+                            }
                             // return redirect("/");
                         }else{
                             return redirect("/")->with("register_err","Email หรือ Password ไม่ถูกต้อง");
@@ -241,7 +245,76 @@ class fn_page_control extends BaseController
         }
         return redirect("/")->with("register_err","password ไม่ตรงกัน");
     }
+    public function forget_password(Request $request)
+    {
+        if(false == session()->has('logined')) { 
+            if(strtolower($request->method()) == 'post'){
 
+                if(isset($request->email)) {
+                    try{
+
+                        $user = users::select('id','password','email_verified_at')
+                        ->where('email',$request->email)
+                        ->first();
+
+                        /* check valid user */
+                        if(false == isset($user)) {
+                            return redirect("/")->with("forget_err","ไม่พบ email นี้ในระบบ");
+                        }                     
+                        
+                        
+                        /* check time send email reset password */
+                        if(isset($user->email_verified_at) && !empty($user->email_verified_at)) {
+                            $givenDateTimeString = $user->email_verified_at;//"2024-01-15 00:07:39";
+                            $givenDateTime = new \DateTime($givenDateTimeString);
+                            // Get the current time
+                            $currentDateTime = new \DateTime();
+
+                            // Calculate the difference in minutes
+                            $interval = $currentDateTime->diff($givenDateTime);
+                            $minutesDifference = $interval->i + $interval->h * 60 + $interval->d * 24 * 60;
+
+                            if($minutesDifference < 5) {
+                                return redirect("/")->with("forget_err","ไม่สามารถส่ง Email ซ้ำได้ กรุณารอและส่งใหม่อีกครั้ง ใน 5 นาที");
+                            }
+                        }
+                        
+                        $timenow = now()->format('Y-m-d H:i:s');
+
+                        $new_pass = $this->generateRandomString(8);                                
+                        $user->password = hash('sha256', $new_pass);  
+                        $user->email_verified_at = $timenow;                      
+                        $user->update();
+                       
+                        /* send email */
+                        $controlMail = new b_mailController;
+                        $statusMail = $controlMail->sendMailForgetPassword($new_pass, $request->email, $user->id);
+                    
+                        if($statusMail) {
+                            return redirect("/")->with("forget_success","ส่ง Email สำหรับ reset รหัสผ่านแล้ว, กรุณาเช็ค Email");
+                        }else{
+                            return redirect("/")->with("forget_err","ไม่สามารถส่ง Email ได้ กรุณาลองใหม่ หรือ ติดต่อแอดมิน");
+                        }                       
+                    
+                    }catch(Exception $ex) {
+                        
+                        return redirect('/')->with("forget_err",$ex->getMessage());
+                    }
+                }
+            }
+        }
+        return redirect("/")->with("forget_err","password ไม่ตรงกัน");
+    }
+    function generateRandomString($length = 10) {
+        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $randomString = '';
+    
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[rand(0, strlen($characters) - 1)];
+        }
+    
+        return $randomString;
+    }
     public function addToCart(Request $request)
     {
             if(strtolower($request->method()) == 'post'){

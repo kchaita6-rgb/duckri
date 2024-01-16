@@ -13,6 +13,8 @@ use Exception;
 
 /* My include */
 use App\Mail\DuckMail;
+use App\Mail\DuckMail_register;
+use App\Mail\DuckMail_forget_password;
 
 use Carbon\Carbon;
 
@@ -40,7 +42,38 @@ class b_mailController extends BaseController
 
         return redirect('/backend/mail')->with("red_status","ส่งอีเมลถึง ". $emailTo ." เรียบร้อย");
     }
+    public static function sendMailRegister($link, $tomail, $user_id) {
 
+        $details = [            
+            'link' => $link           
+        ];
+        $subject = "Duckrider : Verification Email for Register (สมัครสมาชิก ".$user_id.")";
+        $emailTo = $tomail;
+        \Mail::to($emailTo)            
+            ->send(new DuckMail_register($details, $subject));
+        
+        if (\Mail::failures()) {
+            return false;
+        }
+
+        return true;
+    }
+    public static function sendMailForgetPassword($new_pass, $tomail, $user_id) {
+
+        $details = [            
+            'new_pass' => $new_pass           
+        ];
+        $subject = "Duckrider : Reset Password for Login (ลืมรหัสผ่าน ".$user_id.")";
+        $emailTo = $tomail;
+        \Mail::to($emailTo)            
+            ->send(new DuckMail_forget_password($details, $subject));
+        
+        if (\Mail::failures()) {
+            return false;
+        }
+
+        return true;
+    }
 }
 
 

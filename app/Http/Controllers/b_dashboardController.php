@@ -289,6 +289,26 @@ class b_dashboardController extends BaseController
         session()->forget('logined');
         return redirect('/backend-login');       
     }
+    public function verify_email(Request $request)
+    {
+        if(isset($request->token)) {
+            $item = users::where('remember_token',$request->token)
+            ->where('status',0)
+            ->where('user_type',0)
+            ->first();
+            if(isset($item)) {
+                $item->user_type = 1;
+                $item->status = 1;
+                $item->update();
+                return redirect("/")->with("register_success","Verify Email Sucess , Please Login");
+            }else{              
+                return redirect("/")->with("register_err","ไม่สามารถ Verify Email ได้ ไม่พบ User ที่เกี่ยวข้อง!!");  
+            }
+        }else{
+            return redirect("/")->with("register_err","ไม่สามารถ Verify Email ได้ Token ไม่สมบูรณ์!!");  
+        }
+        
+    }    
     public function list_member(Request $request)
     {
         $data = null;

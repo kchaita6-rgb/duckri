@@ -136,7 +136,12 @@
             <!-- accepted payments column -->
             <div class="col-6">
               <p class="lead">หลักฐานการโอน:</p>
-              <img src="/backend/img/tools/slipbank.jpg" alt="slipbank" style="max-height:350px; width:auto">          
+              @if(!empty($item->img_pay_slip))
+              <img src="/imgs/pay_slip/{{ $item->img_pay_slip }}" data-toggle="modal" data-target="#image_model_1" 
+              alt="slipbank" style="max-height:350px; width:auto">
+              @else
+              <img src="/imgs/pay_slip/payment_notfound.png" alt="slipbank" style="max-height:350px; width:auto">
+              @endif
 
               <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
                 สลิปแนบเป็นหลังฐานการโอนเงิน
@@ -209,7 +214,41 @@
   </div><!-- /.container-fluid -->
 </section>
 <!-- /.content -->
-
+<div class="modal fade" id="image_model_1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ $item->first_name." ".$item->last_name }} </h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-body">
+              @if(!empty($item->img_pay_slip))              
+              <img src="/imgs/pay_slip/{{ $item->img_pay_slip }}" class="product-image" alt="{{ $item->model_name }}">
+              @else              
+              <img src="/imgs/pay_slip/payment_notfound.png" class="product-image" alt="{{ $item->model_name }}">
+              @endif              
+            </div>
+            <!-- /.card-body -->
+          </div>
+          <!-- /.card -->
+        </div>
+        <!-- ./col -->
+      </div>
+      <div class="modal-footer justify-content-between text-right">        
+        <div></div>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 

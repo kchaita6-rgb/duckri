@@ -156,6 +156,31 @@ class b_purchaseorderController extends BaseController
 
         return view('backend/purchaseorder/list_quatation')->with($data);
     }
+    public function view_quotation($id, Request $request)
+    {
+        $data = null;
+
+        $data['item'] = quatation::select('quatation.id',
+        'quatation.name',
+        'quatation.user_id',
+        'quatation.email',
+        'quatation.status',
+        'quatation.detail',
+        'quatation.created_at',
+        'quatation.updated_at',
+        'solution.name as solution_name',
+        'solution.id as solution_id',       
+        )
+        ->where('quatation.id',$id)
+        ->leftJoin('solution','solution.id','=','quatation.solution_id')
+        ->first();
+        if(isset($data['item'])) {
+            return view('backend/purchaseorder/view_quatation')->with($data);   
+        }else{
+            return redirect('/backend/list_quotation')->with("red_fail", "ไม่พบ ใบร้องขอ");
+        }
+            
+    }
     public function update_quotation(Request $request)
     {
         $validatedData = $request->validate([                                            
@@ -181,3 +206,4 @@ class b_purchaseorderController extends BaseController
 
 
 
+ 

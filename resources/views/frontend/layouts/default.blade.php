@@ -327,12 +327,32 @@
             <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
           </div>
           <div class="d-flex flex-column text-center">
-            <form>
+            <form action="forget_password" class="billing-form" method="post">
+              @csrf
+              @if("" != session()->get('forget_err'))
+              <div class="alert alert-danger alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                  <p class="mb-0">{!! session()->get('forget_err') !!}</p>
+              </div>
+              @enderror  
+              @if("" != session()->get('forget_success'))
+              <div class="alert alert-success alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                  <p class="mb-0">{!! session()->get('forget_success') !!}</p>
+              </div>
+              @enderror  
+
               <div class="form-group text-left m-0 mb-4">
                 Email:
                 <input type="email" class="form-control" id="email" name="email" placeholder="Your email address...">
               </div>
-              <button type="button" class="btn btn-main btn-block btn-round text-black">ยืนยันตัวต้น</button>
+              <button type="submit" class="btn btn-main btn-block btn-round text-black">ยืนยันตัวต้น</button>
             </form>
 
           </div>
@@ -375,7 +395,13 @@
      $('#registerModal').modal('show');
      @endif
      
+     @if("" != session()->get('forget_err'))
+     $('#forgetPasswordModal').modal('show');
+     @endif
 
+     @if("" != session()->get('forget_success'))
+     $('#forgetPasswordModal').modal('show');
+     @endif
     // $('#forgetPasswordModal').modal('show');
   </script>
 </body>

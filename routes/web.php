@@ -58,6 +58,7 @@ Route::post('/request_solution', 'fn_page_control@request_solution');
 
 Route::post('/login', 'fn_page_control@login');
 Route::post('/register', 'fn_page_control@register');
+Route::post('/forget_password', 'fn_page_control@forget_password');
 Route::post('/addToCart', 'fn_page_control@addToCart');
 Route::post('/processCart', 'fn_page_control@processCart');
 
@@ -79,6 +80,7 @@ Route::get('/logout', 'fn_page_control@logout');
 */
 /* Backend routes */
 Route::match(['get','post'], '/backend-login','b_dashboardController@login');
+Route::match(['get','post'], '/verify_email','b_dashboardController@verify_email');
 Route::get('/backend-logout','b_dashboardController@logout');
 
 Route::middleware([CheckMaster::class])->group(function () {
@@ -142,6 +144,7 @@ Route::middleware([CheckMaster::class])->group(function () {
     
     /* quotation */
     Route::get('/backend/list_quotation','b_purchaseorderController@list_quotation');
+    Route::match(['get','post'], '/backend/view_quatation/{id}','b_purchaseorderController@view_quotation');
     Route::match(['get','post'], '/backend/update_quotation','b_purchaseorderController@update_quotation');
 
     /* link program */
