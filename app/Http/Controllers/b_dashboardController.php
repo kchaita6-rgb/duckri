@@ -157,9 +157,19 @@ class b_dashboardController extends BaseController
             // Calculate the average for each array
             $average_this_month = array_sum($order_this_month ) / count($order_this_month );
             $average_last_month = array_sum($order_last_month) / count($order_last_month);
-
-            // Calculate the percentage growth
-            $data['percentage_growth'] = (($average_this_month - $average_last_month) / $average_last_month) * 100;
+            
+            if($average_last_month != 0) {
+                // Calculate the percentage growth
+                $data['percentage_growth'] = (($average_this_month - $average_last_month) / $average_last_month) * 100;
+            }else{
+                if($average_this_month != 0) {
+                    $data['percentage_growth'] = 100;
+                }else{
+                    $data['percentage_growth'] = 0;
+                }
+                
+            }
+            
         }
         /* ====== get Chart รายได้รวม =========*/
         {
