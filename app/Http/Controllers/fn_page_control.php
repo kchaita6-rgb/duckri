@@ -189,61 +189,69 @@ class fn_page_control extends BaseController
 
                 if(isset($request->email) && isset($request->password) && isset($request->phone) && isset($request->confirm_password)) {
                     try{
+                        if($request->passwor == $request->confirm_password) {
+                            $user = users::select('id','user_type')
+                            ->where('email',$request->email)
+                            ->first();
+                            if(isset($user)) {
+                                return redirect("/")->with("register_err","email นี้มีการใข้งานแล้ว");
+                            }
+                            
 
-                        $user = users::select('id','user_type')
-                        ->where('email',$request->email)
-                        ->first();
-                        if(isset($user)) {
-                            return redirect("/")->with("register_err","email นี้มีการใข้งานแล้ว");
-                        }
+                            $user = new users();
+                            $user->email = $request->email;
+                            $user->username = "";                                     
+                            $user->password = hash('sha256', $request->password);
+                            $user->firstname = "";
+                            $user->surname =  "";
+                            $user->prefix = "";
+                            $user->phone = $request->phone;
+                            $user->level = 1;
+                            $user->status = 0;
+                            $user->user_type = 0;
+                            $user->save();
                         
 
-                        $user = new users();
-                        $user->email = $request->email;
-                        $user->username = "";                                     
-                        $user->password = hash('sha256', $request->password);
-                        $user->firstname = "";
-                        $user->surname =  "";
-                        $user->prefix = "";
-                        $user->phone = $request->phone;
-                        $user->level = 1;
-                        $user->status = 0;
-                        $user->user_type = 0;
-                        $user->save();
-                       
+                            if(isset($user->id)) {
+        
+                                /* update remember_token */
+                                $token = md5("register_".$user->id);
+                                $user->remember_token = $token;
+                                $user->update();
 
-                        if(isset($user->id)) {
-    
-                            /* update remember_token */
-                            $token = md5("register_".$user->id);
-                            $user->remember_token = $token;
-                            $user->update();
-
-                            /* send email */
-                            $controlMail = new b_mailController;
-                            $statusMail = $controlMail->sendMailRegister(
-                                $_SERVER['SERVER_NAME']."/verify_email?token=".$token, // body                                
-                                $user->email, // tomail
-                                $user->id
-                            );
-                      
-                            if($statusMail) {
-                                return redirect("/")->with("register_success","ส่ง Email ยืนยันตัวตนแล้ว, กรุณาเช็ค Email");
+                                /* send email */
+                                $controlMail = new b_mailController;
+                                $statusMail = $controlMail->sendMailRegister(
+                                    $_SERVER['SERVER_NAME']."/verify_email?token=".$token, // body                                
+                                    $user->email, // tomail
+                                    $user->id
+                                );
+                        
+                                if($statusMail) {
+                                    return redirect("/")->with("register_success","ส่ง Email ยืนยันตัวตนแล้ว, กรุณาเช็ค Email");
+                                }else{
+                                    return redirect("/")->with("register_err","ไม่สามารถส่ง Email ได้ กรุณาลองใหม่ หรือ ติดต่อแอดมิน");
+                                }
+                                // return redirect("/");
                             }else{
-                                return redirect("/")->with("register_err","ไม่สามารถส่ง Email ได้ กรุณาลองใหม่ หรือ ติดต่อแอดมิน");
-                            }
-                            // return redirect("/");
+                                return redirect("/")->with("register_err","Email หรือ Password ไม่ถูกต้อง");
+                            } 
                         }else{
-                            return redirect("/")->with("register_err","Email หรือ Password ไม่ถูกต้อง");
-                        } 
+                            return redirect("/")->with("register_err","password ไม่ตรงกัน");
+                        }
                     }catch(Exception $ex) {
                         
-                        return redirect('/')->with("register_err",$ex->getMessage());
+                        return redirect('/')->with("register_err","ผิดพลาด อาจเกิดการส่งอีเมลไม่ถูกต้อง หรือ ไม่มีที่อยู่อีเมลจริง");
+                        //return redirect('/')->with("register_err",$ex->getMessage());
                     }
+                }else{
+                    return redirect("/")->with("register_err","กรอกข้อมูลไม่ครบถ้วน");
                 }
             }
+        }else{
+            return redirect("/")->with("register_err","มีการ Login อยู่แล้ว");
         }
-        return redirect("/")->with("register_err","password ไม่ตรงกัน");
+        return redirect("/")->with("register_err","ผิดพลาด");
     }
     public function forget_password(Request $request)
     {
@@ -644,7 +652,8 @@ class fn_page_control extends BaseController
         // }
 
         if($name == 'blog'){
-            $return = view('frontend/blog');
+           
+            $return = view('frontend/blog');            
         }else{
            $return = view('frontend/'.$name);
         }
@@ -1035,10 +1044,13 @@ class fn_page_control extends BaseController
             return $data;
             // dd($data);
         }else if ($name == 'blog') {
+            
             $data['myContent'] = blog::select('*')
             ->where('status',1)
             ->where('id',$subData)
             ->first();
+
+            
             return $data;
         }
         return null;

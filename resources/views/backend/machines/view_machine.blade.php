@@ -84,7 +84,8 @@
         </nav>
         <div class="tab-content p-3" id="nav-tabContent">
           <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab">
-            <?php echo $item->description; ?>                   
+            
+            <?php echo $item->description; ?>              
           </div>                    
           <a href="#" onclick="topFunction()">Go to Top</a>
         </div>

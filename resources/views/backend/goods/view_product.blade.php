@@ -100,7 +100,7 @@
         </nav>
         <div class="tab-content p-3" id="nav-tabContent">
           <div class="tab-pane fade show active" id="product-desc" role="tabpanel" aria-labelledby="product-desc-tab">
-            {{ $item->description }}
+            <?php echo $item->description; ?>
           </div>
           <div class="tab-pane fade" id="product-comments" role="tabpanel" aria-labelledby="product-comments-tab"> 
             @foreach($specs as $key => $img)

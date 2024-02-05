@@ -136,7 +136,7 @@ class b_goodsController extends BaseController
 
         $data['product_type'] = product_type::get();
         $data['product_category'] = product_category::get();
-        $data['product_brand'] = product_brand::get();
+        $data['product_brand'] = product_brand::orderBy('name','asc')->get();
         $data['item'] = product::where('id',$id)->first();
         if(false == isset($data['item'])) {
             return redirect('/backend/listproduct')->with("fail_status","ไม่พบ Product");

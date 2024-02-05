@@ -4,6 +4,9 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/min/dropzone.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js"></script>
+<!-- summernote -->
+<link rel="stylesheet" href="{{ asset('backend/plugins/summernote/summernote-bs4.min.css')  }}">
+
 <!-- Content Header (Page header) -->
 <div class="content-header">
   <div class="container-fluid">
@@ -30,7 +33,7 @@
       <div class="col-md-12">
         <div class="card card-primary">
           <div class="card-header">
-            <h3 class="card-title">ID: #0001</h3>
+            <h3 class="card-title">ID: #{{ $item->id }}</h3>
           </div>
           <!-- /.card-header -->
           <!-- form start -->
@@ -114,7 +117,7 @@
                 <input type="text" class="form-control" value="{{ $item->about }}" name="about" placeholder="กรุณาใส่ช้อมูลเกี่ยวกับสินค้านี้">
               </div>
               <hr>              
-              <div class="row">
+              {{-- <div class="row">
                 <div class="col-sm-6">
                   <!-- textarea -->
                   <div class="form-group">
@@ -122,8 +125,25 @@
                     <textarea class="form-control" rows="3" name="description" placeholder="Enter ...">{{ $item->description }}</textarea>
                   </div>
                 </div>              
-              </div>
-              
+              </div> --}}
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card card-outline card-info">
+                    <div class="card-header">
+                      <h3 class="card-title">
+                        บทความ
+                      </h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                      <textarea id="summernote" name="description">                      
+                      {{ $item->description }}                      
+                      </textarea>
+                    </div>                    
+                  </div>
+                </div>
+                <!-- /.col-->
+              </div>      
               <!-- radio -->
               <div class="form-group">
                 <label>สถานะ</label>
@@ -277,7 +297,8 @@
 </style>
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
-
+<!-- Summernote -->
+<script src="{{ asset('backend/plugins/summernote/summernote-bs4.min.js')  }}"></script>
 <script>
   
   function type_change(id) {
@@ -304,7 +325,7 @@
     });
   }
   $( document ).ready(function() {
-    
+    $('#summernote').summernote()
     
   
   });
