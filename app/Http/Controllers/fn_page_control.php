@@ -189,7 +189,7 @@ class fn_page_control extends BaseController
 
                 if(isset($request->email) && isset($request->password) && isset($request->phone) && isset($request->confirm_password)) {
                     try{
-                        if($request->passwor == $request->confirm_password) {
+                        if($request->password == $request->confirm_password) {
                             $user = users::select('id','user_type')
                             ->where('email',$request->email)
                             ->first();
@@ -208,7 +208,7 @@ class fn_page_control extends BaseController
                             $user->phone = $request->phone;
                             $user->level = 1;
                             $user->status = 0;
-                            $user->user_type = 0;
+                            $user->user_type = 1;
                             $user->save();
                         
 
