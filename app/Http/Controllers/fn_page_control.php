@@ -986,7 +986,7 @@ class fn_page_control extends BaseController
             return $data;
         }else if ($name == 'solution') {
             // dd($subData);
-            $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution.description','solution_picture.name as img')
+            $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution.description','solution.price','solution_picture.name as img')
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
             ->where('status',1)
             ->where('solution.id',$subData)

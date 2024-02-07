@@ -80,6 +80,9 @@
                     <td>{{ $item->name }}</td> 
                     <td>{{ $item->product_type_name }}</td>                    
                     <td>
+                      <a href="/backend/edit_category_product/{{ $item->id }}" class="text-warning">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                      </a>  &nbsp;
                       <a href="/backend/delete_category_product/{{ $item->id }}" class="text-danger">
                         <i class="fa-solid fa-trash-can"></i> Delete
                       </a>                      

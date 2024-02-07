@@ -79,6 +79,9 @@
                     <td>{{ $key + 1 }}</td>
                     <td>{{ $item->name }}</td>                    
                     <td>
+                      <a href="/backend/edit_brand_product/{{ $item->id }}" class="text-warning">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                      </a>  &nbsp;
                       <a href="/backend/delete_brand_product/{{ $item->id }}" class="text-danger">
                         <i class="fa-solid fa-trash-can"></i> Delete
                       </a>                      

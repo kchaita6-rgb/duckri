@@ -54,8 +54,8 @@
             	<div class="block-23 mb-3">
 	              <ul>
 	                <li><span class="icon icon-map-marker"></span><span class="text">57/2 Moo 2, Bangkeaw, Bangplee, Samutprakarn, Thailand 10540</span></li>
-	                <li><a href="#"><span class="icon icon-phone"></span><span class="text">+66 98-725-6264</span></a></li>
-	                <li><a href="#"><span class="icon icon-envelope"></span><span class="text">ananchai@duckriders.co.th</span></a></li>
+	                <li><a href="#"><span class="icon icon-phone"></span><span class="text">02-103-4404</span></a></li>
+	                <li><a href="#"><span class="icon icon-envelope"></span><span class="text">center@duckriders.co.th</span></a></li>
                   <!-- <li><a href="#"><span class="icon icon-envelope"></span><span class="text">sales@duckriders.co.th</span></a></li> -->
 	              </ul>
 	            </div>

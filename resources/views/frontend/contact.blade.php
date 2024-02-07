@@ -28,7 +28,7 @@
           <p class="p-2 bg-light"><span class="icon icon-map-marker"></span> 
           <span>57/2 Moo 2, Bangkeaw, Bangplee, Samutprakarn, Thailand 10540</span>
 </br>
-<span>Phone:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832">+66 98-725-6264</a>
+<span>Phone:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832"> 02-103-4404</a>
 <!-- <span>Fax:</span> <a href="#" class="f2_color">+66 275 378 33</a> -->
         </p>
 
@@ -38,7 +38,7 @@
         <p  class="p-2 bg-light"><span class="icon icon-map-marker"></span> 
           <span>57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทปราการ 10540</span>
           </br>
-          <span>โทร:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832">+66 98-725-6264</a>
+          <span>โทร:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832"> 02-103-4404</a>
 <!-- <span>แฟกซ์:</span> <a href="#" class="f2_color">+66 98-725-6264</a> -->
 
 
@@ -48,13 +48,17 @@
         <div class="col-md-4 text-center p-2">
         <p  class="p-2 bg-light"> 
           
-        <span class="icon icon-envelope"></span>  ananchai@duckriders.co.th
+        <span class="icon icon-envelope"></span>  center@duckriders.co.th
         </br>
          <!-- <span class="icon icon-envelope"></span> sales@duckriders.co.th
           </br> -->
-          <span>Facebook:</span>DuckRiders
+          <span>
+            <img src="/frontend/img/facebook-icon.png" data-src="/frontend/img/facebook-icon.png" class="lazy loaded" data-was-processed="true"> 
+            Facebook:</span><a target="bank" href="https://www.facebook.com/DuckRiders"> Link</a>
           </br>
-          <span>Line:</span>DuckRiders
+          <span>
+          <img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"> 
+          Line:</span> @duckriders
         </p>
         </div>
 

@@ -313,6 +313,34 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    public function type_update_name(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'id' => 'required',
+                'name' => 'required|max:64'          
+            ]); 
+            
+            try{                           
+                $user = product_type::where('id',$request->id)->first();
+                if(isset($user)) {
+                    $user->name = $request->name;
+                    $user->update();
+                }else{
+                    return redirect('/backend/manage_type_product')->with("fail_status","ไม่พบ type");
+                }
+                
+
+                return redirect('/backend/manage_type_product')->with("red_status","บันทึกเรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_type_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }
+    
     public function category_update(Request $request)
     {
         if ($request->isMethod('post'))
@@ -329,6 +357,35 @@ class b_goodsController extends BaseController
                 $user->save();
 
                 return redirect('/backend/manage_category_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_category_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }
+    public function category_update_name(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'id' => 'required',
+                'product_type_id' => 'required',
+                'name' => 'required|max:64'          
+            ]); 
+            
+            try{                           
+                $user = product_category::where('id',$request->id)->first();
+                if(isset($user)) {
+                    $user->name = $request->name;
+                    $user->product_type_id = $request->product_type_id;
+                    $user->update();
+                }else{
+                    return redirect('/backend/manage_category_product')->with("fail_status","ไม่พบ category");
+                }
+                
+
+                return redirect('/backend/manage_category_product')->with("red_status","บันทึกเรียบร้อย");  
             }catch(Exception $ex) {                
                 return redirect('/backend/manage_category_product')->with("fail_status",$ex->getMessage());
             }            
@@ -357,11 +414,51 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }    
+    public function brand_update_name(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {                        
+            $validatedData = $request->validate([                                            
+                'id' => 'required',
+                'name' => 'required|max:64'          
+            ]); 
+            
+            try{                           
+                $user = product_brand::where('id',$request->id)->first();
+                if(isset($user)) {
+                    $user->name = $request->name;
+                    $user->update();
+                }else{
+                    return redirect('/backend/manage_brand_product')->with("fail_status","ไม่พบ brand");
+                }
+                
+
+                return redirect('/backend/manage_brand_product')->with("red_status","บันทึกเรียบร้อย");  
+            }catch(Exception $ex) {                
+                return redirect('/backend/manage_brand_product')->with("fail_status",$ex->getMessage());
+            }            
+        }else{
+            return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
+        }              
+    }
+    public function edit_type_product(Request $request)
+    {
+        $data = null;
+        $data['item'] = product_type::where('id',$request->id)->first();  
+        return view('backend/goods/edit_type_product')->with($data);        
+    }
     public function delete_type_product(Request $request)
     {
         if ($request->isMethod('get'))
         {                                              
-            try{                           
+            try{          
+                
+                $product = product::select('name')->where('product_type_id',$request->id)->first();
+                if(isset($product)) {
+                    $msg = "ไม่สามารถลบได้ เนื่องจากยังมี product ที่ใช้งานประเภทนี้อยู่!!";
+                    return redirect('/backend/manage_type_product')->with("fail_status",$msg);
+                }
+               
                 $data = product_type::where('id',$request->id)->first();
                 $data->delete();
                 
@@ -373,11 +470,25 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    public function edit_category_product(Request $request)
+    {
+        $data = null;
+        $data['item'] = product_category::where('id',$request->id)->first();  
+        $data['product_type'] = product_type::get();
+        return view('backend/goods/edit_category_product')->with($data);        
+    }
     public function delete_category_product(Request $request)
     {
         if ($request->isMethod('get'))
         {                                              
-            try{                           
+            try{        
+                
+                $temp = product::select('name')->where('product_category_id',$request->id)->first();
+                if(isset($temp)) {
+                    $msg = "ไม่สามารถลบได้ เนื่องจากยังมี product ที่ใช้งานหมวดหมู่นี้อยู่!!";
+                    return redirect('/backend/manage_category_product')->with("fail_status",$msg);
+                }
+
                 $data = product_category::where('id',$request->id)->first();
                 $data->delete();
                 
@@ -389,11 +500,24 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    public function edit_brand_product(Request $request)
+    {
+        $data = null;
+        $data['item'] = product_brand::where('id',$request->id)->first();  
+        return view('backend/goods/edit_brand_product')->with($data);        
+    }
     public function delete_brand_product(Request $request)
     {
         if ($request->isMethod('get'))
         {                                              
-            try{                           
+            try{        
+                
+                $temp = product::select('name')->where('product_brand_id',$request->id)->first();
+                if(isset($temp)) {
+                    $msg = "ไม่สามารถลบได้ เนื่องจากยังมี product ที่ใช้งานแบรนด์นี้อยู่!!";
+                    return redirect('/backend/manage_brand_product')->with("fail_status",$msg);
+                }
+
                 $data = product_brand::where('id',$request->id)->first();
                 $data->delete();
                 

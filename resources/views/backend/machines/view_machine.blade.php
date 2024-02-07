@@ -67,10 +67,10 @@
           </div>
           <div class="bg-gray py-2 px-3 mt-4">
             <h2 class="mb-0">
-             {{ number_format($item->price,2) }} บาท
+             {{ $item->price }} บาท
             </h2>
             <h4 class="mt-0">
-              <small>รวม Tax: {{ number_format($item->price* 1.07, 2) }} </small>
+              {{-- <small>รวม Tax: {{ number_format($item->price* 1.07, 2) }} </small> --}}
             </h4>
           </div>
 

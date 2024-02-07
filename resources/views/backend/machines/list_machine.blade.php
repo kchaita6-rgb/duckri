@@ -60,7 +60,7 @@
                   <td>{{ '#'.sprintf("%05d", $item->id) }}</td>
                   <td>{{ $item->name }}</td>
                   <td>{{ $item->about }}</td>
-                  <td>{{ number_format( $item->price, 2)  }}</td>
+                  <td>{{ $item->price  }}</td>
                   <td>
                     @if(isset($item->img))
                     <img src="/backend/img/solutions/solution_{{ $item->id }}/{{ $item->img }}" style="width:150px;height:150px;">
@@ -78,7 +78,7 @@
                   </td>
                   <td>
                     <div class="btn-group">
-                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button type="button" class="btn btn-default" data-toggle="dropdown"><i class="fa-solid fa-pen-to-square"></i></button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>

@@ -98,7 +98,7 @@ class b_machinesController extends BaseController
                 'name' => 'required|max:256',
                 'about' => 'required|max:256',        
                 'description' => 'required',
-                'price' => 'required|numeric',
+                'price' => 'required',
                 'status' => 'required|numeric',     
             ]); 
 
@@ -129,7 +129,7 @@ class b_machinesController extends BaseController
                 'name' => 'required|max:256',
                 'about' => 'required|max:256',        
                 'description' => 'required',
-                'price' => 'required|numeric',
+                'price' => 'required',
                 'status' => 'required|numeric',     
             ]); 
 

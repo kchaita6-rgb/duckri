@@ -48,6 +48,8 @@
 			<div class="col-md-12">
 				<div class=" py-3 py-md-5">
 					<h2 class="mb-4">{{ $myContent['name'] }}</h2>
+					
+					<h2 class="mb-4 text-dark">ราคา {{ $myContent['price']  }} ฿</h2>
 					<p>{{ $myContent['about'] }}</p>
 					<div><?php echo $myContent['description']; ?></div>
 					<!-- <div>{{ $myContent['description']  }}</div> -->
