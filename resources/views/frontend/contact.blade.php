@@ -58,7 +58,7 @@
           </br>
           <span>
           <img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"> 
-          Line:</span> @duckriders
+          Line:</span> <a target="bank" href="https://line.me/R/ti/p/@198bqhhb?oat_content=url">@duckriders</a>
         </p>
         </div>
 
