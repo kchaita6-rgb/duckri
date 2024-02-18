@@ -153,10 +153,11 @@ class fn_page_control extends BaseController
                 if(isset($request->email) && isset($request->password)) {
 
                     $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','user_type','email', 'level', 'firstname', 'surname')
+                    $user = users::select('id','user_type','email', 'phone', 'level', 'firstname', 'surname')
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->where('user_type',1)
+                    ->where('status',1)
                     ->first();
                    
                     if(isset($user)) {
@@ -165,6 +166,7 @@ class fn_page_control extends BaseController
                             "user_type" => $user->user_type,
                             "email" => $user->email,
                             "level" => $user->level,
+                            "phone" => $user->phone,
                             "logined" => "true",
                             "first_name" => $user->firstname,
                             "last_name" => $user->surname,
@@ -556,14 +558,16 @@ class fn_page_control extends BaseController
         // "detail" => "213asdmlsad"
         // dd($request->all());
         //TODO: send email
+        
         $quatation = new quatation();
-        if(false == session()->has('logined')) { 
-            $quatation->user_id = session()->get('user_id');
+        if(session()->has('logined')) { 
+            $quatation->user_id = session()->get('user_id');            
         }
         $quatation->name =   $request->name;
         $quatation->email =   $request->email;
         $quatation->detail =   $request->detail;
         $quatation->solution_id =   $request->id;
+        $quatation->phone = $request->phone;
         $quatation->status = 0; 
         $quatation->save();
         return back()->with("success",'ดำเนินการส่งใบเสนอราคาแล้ว กรุณารอการติดต่อกลับค่ะ');

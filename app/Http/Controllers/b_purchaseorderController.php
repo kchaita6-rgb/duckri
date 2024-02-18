@@ -141,6 +141,7 @@ class b_purchaseorderController extends BaseController
         $data['status'] = -1;
         $data['items'] = quatation::select('quatation.id',
         'quatation.name', 
+        'quatation.phone',
         'quatation.email',
         'quatation.status',
         'quatation.created_at',
@@ -164,6 +165,7 @@ class b_purchaseorderController extends BaseController
         'quatation.name',
         'quatation.user_id',
         'quatation.email',
+        'quatation.phone',
         'quatation.status',
         'quatation.detail',
         'quatation.created_at',

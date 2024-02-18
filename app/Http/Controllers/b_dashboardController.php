@@ -345,17 +345,20 @@ class b_dashboardController extends BaseController
             
             if(isset($request->level)) {  
                 $data['level'] = $request->level;              
-                $data['users']->where('level',$request->level);
+                $data['users']->where('users.level',$request->level);
             }
+            
             if(isset($request->status)) {
                 $data['status'] = $request->status;
-                $data['users']->where('status',$request->status);
+                $data['users']->where('users.status',$request->status);
             }
             if(isset($request->phone)) {
                 $data['phone'] = $request->phone;
-                $data['users']->where('phone',$request->phone);
+                $data['users']->where('users.phone',$request->phone);
             }
+            
             $data['users'] = $data['users']->get();
+           
         }
         return view('backend/dashboard/list_member')->with($data);
     }    

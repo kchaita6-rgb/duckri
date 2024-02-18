@@ -77,6 +77,10 @@
 				<input type="email" class="form-control"  name="email" value="{!! session()->get('email') !!}" id="email" required>
 			</div>
 			<div class="form-group">
+				<label for="website">เบอร์โทร</label>
+				<input type="text" class="form-control" name="phone"  id="phone" value="{!! session()->get('phone') !!}" required>
+			</div>
+			<div class="form-group">
 				<label for="website">สินค้า</label>
 				<input type="text" class="form-control" name="solution_name"  id="solution" value="{{ $myContent['name'] }}" required>
 			</div>

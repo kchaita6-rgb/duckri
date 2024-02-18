@@ -74,6 +74,7 @@
                   <th style="width: 150px">#</th>  
                   <th>ชื่อลูกค้า</th>
                   <th>E-mail</th>     
+                  <th>เบอร์โทร</th>
                   <th>solution</th>                                
                   <th style="width: 40px">สถานะ</th>
                   <th>วันที่ขอ</th>
@@ -86,6 +87,7 @@
                   <td>#{{ $key + 1 }}</td>             
                   <td>{{ $item->name }}</td>
                   <td>{{ $item->email }}</td>
+                  <td>{{ $item->phone }}</td>
                   <td class="text-primary">{{ $item->solution_name }}</td>
                                    
                   <td>

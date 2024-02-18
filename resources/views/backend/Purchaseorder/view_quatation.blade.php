@@ -61,6 +61,10 @@
                 <p> {{ $item->email }}</p>
               </div>
               <div class="row">
+                <strong class="mr-2">เบอร์โทร : </strong>          
+                <p> {{ $item->phone }}</p>
+              </div>
+              <div class="row">
                 <strong class="mr-2">สถานะ : </strong>          
                 @if($item->status == 0)                
                 <span class="badge bg-warning"> รอดำเนินการ </span>
