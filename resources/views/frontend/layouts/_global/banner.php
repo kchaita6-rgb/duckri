@@ -1,4 +1,4 @@
-<div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
+<div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel" data-interval="3000">
 		<ol class="carousel-indicators">
 			<li data-target="#carouselExampleIndicators" data-slide-to="1" class="active"></li>
 			<?php for ($i = 2; $i < sizeof($banner); $i++) { ?>
@@ -31,3 +31,15 @@
 		  <span class="sr-only">Next</span>
 		</a>
 	  </div>
+
+
+	  <script>
+
+$( document ).ready(function() {
+	$('.carousel').carousel({
+		interval: 3000 * 1
+	});
+});
+
+
+	  </script>

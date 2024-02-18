@@ -55,6 +55,65 @@
 	</div>
 </section>
 
+
+<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4 p-3">
+	<div class="container pt-5 p-2">
+		<div class="col-md-12 heading-section text-center ftco-animate mb-4">
+			<h2 class="m-0">Solutions</h2>
+			<p class="m-0">เครื่องจักร</p>
+			<div class="dot-1"><i></i></div>
+		</div>
+		@foreach($solutions as $key=>$value)
+			@if(($key % 2) == 0)
+				<div class="mySlides animate-fading">
+					<div class="row animate-fading">
+						<div class="col-md-3 ">
+							<img class="p-3" style="width:100%" src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img  }}" alt="Product Image">
+						</div>
+						<div class="col-md-9">
+							<div class=" py-3 py-md-5">
+								<h2 class="mb-4">{{ $value->name }}</h2>
+								<p>{{ $value->about }}</p>
+								<p><a href="/solution/{{ $value->id }}"  class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			@else
+				<div class="mySlides animate-fading">
+					<div class="row">
+						<div class="col-md-9">
+							<div class=" py-3 py-md-5">
+								<h2 class="mb-4">{{ $value->name }}</h2>
+								<p>{{ $value->name }}</p>
+								<p><a href="/solution/{{ $value->id }}" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<img class="p-3" style="width:100%"  src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img  }}" alt="Product Image">
+						</div>
+					</div>
+				</div>
+			@endif
+		@endforeach
+
+	</div>
+	
+
+	<div class="row ">
+		<div class="col-12 text-center">
+			<button class="w3-button w3-light-grey" onclick="plusDivs(-1)">❮ Prev</button>
+			<button class="w3-button w3-light-grey" onclick="plusDivs(1)">Next ❯</button>
+
+		</div>
+	</div>
+
+
+	</div>
+</section>
+
+
+
 <section class="ftco-section bg-light py-3">
 	<div class="container">
 		<div class="row justify-content-center mb-3 pb-3">
@@ -99,121 +158,6 @@
 	</div>
 </section>
 
-
-
-<section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4 p-3">
-	<div class="container pt-5 p-2">
-		<div class="col-md-12 heading-section text-center ftco-animate mb-4">
-			<h2 class="m-0">Solutions</h2>
-			<p class="m-0">เครื่องจักร</p>
-			<div class="dot-1"><i></i></div>
-		</div>
-		@foreach($solutions as $key=>$value)
-			@if(($key % 2) == 0)
-				<div class="mySlides animate-fading">
-					<div class="row animate-fading">
-						<div class="col-md-3 ">
-							<img class="p-3" style="width:100%" src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img  }}" alt="Product Image">
-						</div>
-						<div class="col-md-9">
-							<div class=" py-3 py-md-5">
-								<h2 class="mb-4">{{ $value->name }}</h2>
-								<p>{{ $value->about }}</p>
-								<p><a href="/solution/{{ $value->id }}"  class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-							</div>
-						</div>
-					</div>
-				</div>
-			@else
-				<div class="mySlides animate-fading">
-					<div class="row">
-						<div class="col-md-9">
-							<div class=" py-3 py-md-5">
-								<h2 class="mb-4">{{ $value->name }}</h2>
-								<p>{{ $value->name }}</p>
-								<p><a href="/solution/{{ $value->id }}" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-							</div>
-						</div>
-						<div class="col-md-3">
-							<img class="p-3" style="width:100%"  src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img  }}" alt="Product Image">
-						</div>
-					</div>
-				</div>
-			@endif
-		@endforeach
-
-		<!-- <div class="mySlides animate-fading">
-			<div class="row animate-fading">
-				<div class="col-md-3 ">
-					<img class="p-3" style="width:100%" src="/frontend/img/pj1.png" alt="Product Image">
-				</div>
-				<div class="col-md-9">
-					<div class=" py-3 py-md-5">
-						<h2 class="mb-4">Auto Brazing</h2>
-						<p>เครื่องเชื่อมอัตโนมัติ ที่มีความแม่นยำในการปรับค่า แก๊ส ออกซิเจน ไนโตรเจร ผ่านหน้าจอ HMI และควบคุมตำแหน่งด้วย SERVO MOTOR ละยังสามารถตรวจวัดอุณหภูมิเพื่อป้อนลวดได้ในเวลาที่เหมาะสมได้</p>
-						<p><a href="/solution" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="mySlides animate-fading">
-			<div class="row">
-				<div class="col-md-9">
-					<div class=" py-3 py-md-5">
-						<h2 class="mb-4">MINI MODULE SYSTEM TRAINING KIT</h2>
-						<p>ชุดฝึกจำลองการผลิตอัตโนมัติในอุตสาหกรรม ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer และอื่นๆ</p>
-						<p><a href="/solution" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-					</div>
-				</div>
-				<div class="col-md-3">
-					<img class="p-3" style="width:100%" src="/frontend/img/pj2.png" alt="Product Image">
-				</div>
-			</div>
-		</div>
-		<div class="mySlides animate-fading">
-			<div class="row">
-				<div class="col-md-3 ">
-					<img class="p-3" style="width:100%" src="/frontend/img/pj3.png" alt="Product Image">
-				</div>
-				<div class="col-md-9">
-					<div class=" py-3 py-md-5">
-						<h2 class="mb-4">SMART MODULE SYSTEM TRAINING KIT</h2>
-						<p>ชุดจำลองการผลิตอัตโนมัติและการควบคุมทางไกล ที่สามารถฝึกการเขียน PLC เพื่อสั่งงานกระบอกสูบ มอเตอร์ไฟฟ้ากระแสตรง lamp buzzer ที่สามรถควบคุมระยะไกล และอื่นๆ</p>
-						<p><a href="/solution" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="mySlides animate-fading">
-			<div class="row">
-				<div class="col-md-9">
-					<div class=" py-3 py-md-5">
-						<h2 class="mb-4">Robot/cobot stand</h2>
-						<p>Robot Stand Cobot Stand is easy to use, can be used in a variety of ways, can be adjusted up and down, can move around, heavy and stable, smooth wheels, easy to move, complete set, ready to use, good price. โรบอทสแตน โคบอทสแตน ใช้งานง่าย ใช้งานได้หลากหลาย ปรับขึ้นลง ขยับได้รอบ หนักมั่นคง ล้อลื่น เคลื่อนย้ายง่าย ครบชุด พร้อมใช้งาน</p>
-						<p><a href="/solution" href="#section_from" class="btn btn-white px-4 py-3">ขอใบเสนอราคา</a></p>
-					</div>
-				</div>
-				<div class="col-md-3 ">
-					<img class="p-3" style="width:100%" src="/frontend/img/pj4.png" alt="Product Image">
-				</div>
-			</div>
-		</div> -->
-
-
-	</div>
-	
-
-	<div class="row ">
-		<div class="col-12 text-center">
-			<button class="w3-button w3-light-grey" onclick="plusDivs(-1)">❮ Prev</button>
-			<button class="w3-button w3-light-grey" onclick="plusDivs(1)">Next ❯</button>
-
-		</div>
-	</div>
-
-
-	</div>
-</section>
 
 
 <section class="ftco-section  bg-light py-0">

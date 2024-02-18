@@ -233,10 +233,10 @@
               @enderror  
               
               <div class="form-group">
-                <input type="email" class="form-control" name="email" id="email" placeholder="Your email address...">
+                <input type="email" class="form-control" name="email" id="email" placeholder="Your email address..." required>
               </div>
               <div class="form-group mb-1">
-                <input type="password" class="form-control" name="password"  id="password" placeholder="Your password...">
+                <input type="password" class="form-control" name="password"  id="password" placeholder="Your password..." required>
               </div>
               <div class="text-right text-muted delimiter pb-3"><a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#forgetPasswordModal" class="text-black">For get password ?</a> </div>
               <button  type="submit" class="btn btn-main btn-block btn-round text-black">Login</button>
@@ -291,15 +291,15 @@
               </div>
               <div class="form-group text-left m-0">
                 Phone:
-                <input type="text" class="form-control" id="phone" name="phone" placeholder="Your phone number..." required>
+                <input type="text" class="form-control justNum" maxlength="10" id="phone" name="phone" placeholder="Your phone number..." required>
               </div>
               <div class="form-group text-left m-0 ">
                 Password:
-                <input type="password" class="form-control" id="password" name="password" placeholder="Your password..." required>
+                <input type="password" class="form-control" minlength="8" id="password" name="password" placeholder="Your password..." required>
               </div>
               <div class="form-group text-left m-0 mb-4 ">
                 Confirm Password:
-                <input type="password" class="form-control" id="confirm_password"  name="confirm_password" placeholder="Your password..." required>
+                <input type="password" class="form-control" minlength="8" id="confirm_password"  name="confirm_password" placeholder="Your password..." required>
               </div>
               <button  type="submit"  class="btn btn-main btn-block btn-round text-black">สมัครสมาชิก</button>
             </form>
@@ -402,6 +402,15 @@
      @if("" != session()->get('forget_success'))
      $('#forgetPasswordModal').modal('show');
      @endif
+
+     $('.justNum').keydown(function(event){
+        var kc, num, rt = false;
+        kc = event.keyCode;
+        console.log(kc)
+        if(kc == 8 || ((kc > 47 && kc < 58) || (kc > 95 && kc < 106))) rt = true;
+        return rt;
+    });
+    
     // $('#forgetPasswordModal').modal('show');
   </script>
 </body>

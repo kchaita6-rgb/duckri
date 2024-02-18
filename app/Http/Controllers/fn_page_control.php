@@ -169,9 +169,9 @@ class fn_page_control extends BaseController
                             "first_name" => $user->firstname,
                             "last_name" => $user->surname,
                         ]);
-                        return redirect("/");
+                        return redirect()->back();
                     }else{
-                        return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
+                        return redirect()->back()->with("login_err","Email หรือ Password ไม่ถูกต้อง");
                     }                
                 }
             }
