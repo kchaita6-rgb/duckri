@@ -305,7 +305,7 @@ class b_dashboardController extends BaseController
         if(isset($request->token)) {
             $item = users::where('remember_token',$request->token)
             ->where('status',0)
-            ->where('user_type',0)
+            ->where('user_type',1)
             ->first();
             if(isset($item)) {
                 $item->user_type = 1;

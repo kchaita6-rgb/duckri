@@ -193,8 +193,10 @@ class fn_page_control extends BaseController
                     try{
                         if($request->password == $request->confirm_password) {
                             $user = users::select('id','user_type')
-                            ->where('email',$request->email)
+                            ->where('email',$request->email)                                                        
+                            ->where('status',1)
                             ->first();
+
                             if(isset($user)) {
                                 return redirect("/")->with("register_err","email นี้มีการใข้งานแล้ว");
                             }
