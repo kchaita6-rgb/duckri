@@ -42,15 +42,24 @@
 <div class="top-bar top-bar-v10">
 	<div class="col-full">
 		<div class="row" style="width: 100%;">
-			<div class="col-7 col-md-6 col-sm-6 col-xs-6">
+			<div class="col-7 col-md-6 col-sm-6 col-xs-6 p-0">
 				<div style="display: inline-flex;">
 					<span style="font-size:15px;">ติดตามเราได้ที่ : </span>
-					<a title="facebook" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 10px;">
-						<!-- <i class="icon-facebook facebook"></i> -->
-						<img src="/frontend/img/facebook-icon.png" data-src="/frontend/img/facebook-icon.png" class="lazy loaded" data-was-processed="true">
+
+					<a title="facebook" target="bank" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 5px;">
+						<img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
 					</a>
-					<a title="Line" href="#" style="padding: 0px 6px 1px 10px;">
-						<img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"></a>
+					<!-- @duckriders -->
+					<a title="Line" target="bank" href="https://lin.ee/K5zaQxBb" style="padding: 0px 6px 1px 5px;">
+						<img src="/frontend/img/line.png" width="16px" height="16px" data-src="/frontend/img/line.png" class="lazy loaded" data-was-processed="true">
+					</a>
+					<a title="youtube" target="bank" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" style="padding: 0px 6px 1px 5px;">
+						<img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true">
+					</a>
+					<!-- @duckridersofficial -->
+					<a title="tik-tok" target="bank" href="https://www.tiktok.com/@duckridersofficial" style="padding: 0px 6px 1px 5px;"> 
+						<img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true">
+					</a>
 				</div>
 			</div>
 			<div class="col-5 col-md-6 col-sm-6 col-xs-6">
