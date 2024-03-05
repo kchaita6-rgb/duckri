@@ -79,7 +79,7 @@
                 <p> <a href="/backend/viewmachine/{{ $item->solution_id }}" target="bank">{{ $item->solution_name }}</a> </p>                
               </div>
               <div class="row">
-                <strong class="mr-2">อีพเดตล่าสุด : </strong>          
+                <strong class="mr-2">อัพเดตล่าสุด : </strong>          
                 <p> {{ $item->updated_at }}  </p>
               </div>
               <hr>  

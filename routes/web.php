@@ -84,6 +84,9 @@ Route::match(['get','post'], '/verify_email','b_dashboardController@verify_email
 Route::get('/backend-logout','b_dashboardController@logout');
 
 Route::middleware([CheckMaster::class])->group(function () {
+
+    /* staff */
+    Route::get('/backend/staff_profile','b_dashboardController@staff_profile');
     /* member */
     Route::get('/backend/dashboard','b_dashboardController@index');
     Route::get('/backend/member','b_dashboardController@list_member');
@@ -96,6 +99,8 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
     Route::match(['get','post'], '/backend/member_add_address','b_dashboardController@member_add_address');
     Route::match(['get','post'], '/backend/member_update_password','b_dashboardController@member_update_password');
+    Route::match(['get','post'], '/backend/staff_update_password','b_dashboardController@staff_update_password');
+    
     Route::get('/backend/member_address_delete/{id}','b_dashboardController@member_address_delete');
     Route::get('/backend/member_delete/{id}','b_dashboardController@member_delete');
 

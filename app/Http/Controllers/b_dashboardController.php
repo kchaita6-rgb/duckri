@@ -257,6 +257,15 @@ class b_dashboardController extends BaseController
         }
         return view('backend/dashboard/index')->with($data);
     }
+    public function staff_profile(Request $request)
+    {
+        $data = null;
+        $data['username'] = session()->get('username');
+        $data['user_type'] = session()->get('user_type');
+        $data['user_id'] = session()->get('user_id');
+        
+        return view('backend/dashboard/staff_profile')->with($data);
+    }
     public function login(Request $request)
     {
         //dd(session()->has('logined'));
@@ -270,11 +279,13 @@ class b_dashboardController extends BaseController
                     $user = users::select('id','username','user_type')
                     ->where('email',$request->email)
                     ->where('password',$pass)
+                    ->where('user_type',4)
                     ->first();
-                   
+                    
                     if(isset($user)) {
 
                         session([
+                            "user_id" => $user->id,
                             "username" => $user->username,
                             "user_type" => $user->user_type,
                             "logined" => "true",
@@ -295,6 +306,7 @@ class b_dashboardController extends BaseController
     }
     public function logout(Request $request)
     {        
+        session()->forget('user_id');
         session()->forget('username');
         session()->forget('user_type');
         session()->forget('logined');
@@ -611,6 +623,38 @@ class b_dashboardController extends BaseController
             
         }else{
             return redirect('/backend/member')->with("fail_status","บันทึกไม่สำเร็จ");
+        }      
+        
+    }
+    public function staff_update_password(Request $request)
+    {
+        if ($request->isMethod('post'))
+        {
+            $validatedData = $request->validate([                                            
+                'password' => 'required|max:256|min:8',              
+            ]); 
+
+            try{                
+                $user = users::where('id',$request->id)->first();
+                
+                if(isset($user)) {
+                    /* prepare */
+                    $pass = hash('sha256', $request->password);  
+                    $user->password = $pass;                                       
+                    $user->update();
+
+                    return redirect('/backend/staff_profile')->with("red_status","Reset Password เรียบร้อย");
+                }else{
+                    return redirect('/backend/staff_profile')->with("fail_status","ไม่พบยูเซอร์");
+                }
+
+            }catch(Exception $ex) {
+                
+                return redirect('/backend/staff_profile')->with("fail_status",$ex->getMessage());
+            }
+            
+        }else{
+            return redirect('/backend/staff_profile')->with("fail_status","บันทึกไม่สำเร็จ");
         }      
         
     }

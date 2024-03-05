@@ -64,6 +64,7 @@ class b_purchaseorderController extends BaseController
             if(isset($request->order_number)) {
                 $data['order_number'] = $request->order_number;
                 $numericString = (int)preg_replace('/[^0-9]/', '', $request->order_number);           
+                //dd($numericString);
                 $data['items']->where('id',$numericString);
             }
             if(!isset($request->check0)) {
@@ -150,7 +151,10 @@ class b_purchaseorderController extends BaseController
         
         if(isset($request->status)) {
             $data['status'] = $request->status;
-            $data['items']->where('status',$request->status);
+            if($request->status != "-1") {
+                $data['items']->where('quatation.status',$request->status);
+            }
+            
         }
         $data['items'] = $data['items']->leftJoin('solution','solution.id','=','quatation.solution_id')
         ->get();

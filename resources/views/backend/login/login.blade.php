@@ -24,7 +24,7 @@
         </div>
         @enderror     
         <div class="input-group mb-3">
-          <input type="email" class="form-control" name="email" placeholder="Email" value="devtest@duckrider.co.th">
+          <input type="email" class="form-control" name="email" placeholder="Email" value="">
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-envelope"></span>
@@ -32,7 +32,7 @@
           </div>
         </div>
         <div class="input-group mb-3">
-          <input type="password" class="form-control" name="password" placeholder="Password" value="1234">
+          <input type="password" class="form-control" name="password" placeholder="Password" value="">
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-lock"></span>

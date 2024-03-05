@@ -66,7 +66,7 @@ font-size: 1.2em;
       <h1 class="f1_color">บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</h1>
       <div class="dot-1"><i></i></div>
 
-      <div class="row">
+      <div class="row" style="background-color: #dedede8a;">
         <div class="col-10 offset-1 col-md-8 offset-md-2">
           <div class="row">
             <div class="col-md-4">
@@ -116,7 +116,9 @@ font-size: 1.2em;
         </div>
 
 
-        <div class="col-12">
+
+      </div>
+      <div class="col-12">
         <p class="f_big3 py-3">
       บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด ตั้งขึ้นเมื่อ 14 มิถุนายน 2554   ซึ่งบริษัทของเรา รับออกแบบและสร้างเครื่องจักรอัตโนมัติให้โรงงานอุตสาหกรรมต่างๆ 
           ออกแบบระบบคอนโทรล ตู้คอนโทรล Wiring รับประกอบเครื่องจักรตามแบบ รับผลิตชิ้นส่วนเครื่องจักร 
@@ -130,11 +132,6 @@ font-size: 1.2em;
             </a>
           </div>
 			  </div>
-
-        
-
-      </div>
-
  
 
 

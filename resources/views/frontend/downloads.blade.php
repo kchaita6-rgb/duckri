@@ -93,9 +93,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @foreach($link_program as $item)
+                        @foreach($link_program as $key => $item)
                             <tr>
-                                <th scope="row">1</th>
+                                <th scope="row">{{ $key + 1 }}</th>
                                 <td>{{ $item->program_name }}</td>
                                 <td><a href="{{ $item->link }}">Link</a></td>
                             </tr>

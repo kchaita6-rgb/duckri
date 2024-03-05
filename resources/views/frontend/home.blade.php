@@ -13,7 +13,7 @@
 				<p class="font_8"> รับออกแบบและสร้างเครื่องจักรอัตโนมัติให้โรงงานอุตสาหกรรมต่างๆ ออกแบบระบบคอนโทรล ตู้คอนโทรล Wiring รับประกอบเครื่องจักรตามแบบ รับผลิตชิ้นส่วนเครื่องจักร ตามแบบ โดยเครื่องจักรที่เราออกแบบก็จะมีลักษณะรูปร่างการทำงานที่แตกต่าง การทำงานที่ต่างกันไป ตามแต่ลูกค้าจะต้องการ</p>
 			</div>
 
-			<div class="col-lg-4 ftco-services text-center">
+			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
 						<img class="p-3" style="width:120px" src="/frontend/p1.png">
@@ -25,7 +25,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-lg-4 ftco-services text-center">
+			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
 						<img class="p-3" style="width:120px" src="/frontend/p2.png">
@@ -37,7 +37,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-lg-4 ftco-services text-center">
+			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
 						<img class="p-3" style="width:120px" src="/frontend/p3.png">
@@ -46,6 +46,18 @@
 					<div class="media-body">
 						<h3 class="heading">Superior Quality</h3>
 						<p>ที่ตรงตามมาตรฐานคุณภาพที่ผู้ใช้ของเรากำหนด.</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-3 ftco-services text-center">
+				<div class="media block-6 services">
+					<div class="icon d-flex justify-content-center align-items-center mb-4">
+						<img class="p-3" style="width:156px" src="/frontend/p4.jpg">
+						<!-- <span class="flaticon-003-medal"></span> -->
+					</div>
+					<div class="media-body">
+						<h3 class="heading">Best Service</h3>
+						<p>บริการด้วยใจ เริ่มต้นบนรอยยิ้มและจบลงด้วยความสุขทั้งลูกค้าและทีมงาน</p>
 					</div>
 				</div>
 			</div>
@@ -125,9 +137,24 @@
 			@foreach($product as $item)
 				<div class="col-6 col-md-3">
 					<a target="_blank" href="/product/{{ $item['id'] }}" >
-					<img class="p-3" style="width:100%" target="_blank" href="/product/{{ $item['id'] }}" class="img-prod"><img class="img-fluid" src="/backend/img/products/product_{{ $item['id'] }}/product_image_{{ $item['id'] }}/{{ $item['img'] }}" alt="Product Image">
+						<!-- <img class="p-3" style="width:100%" target="_blank" href="/product/{{ $item['id'] }}" class="img-prod"> -->
+						<img class="img-fluid" src="/backend/img/products/product_{{ $item['id'] }}/product_image_{{ $item['id'] }}/{{ $item['img'] }}" alt="Product Image">
+					
 					<p class="mb-0 text-center">{{ $item['name'] }}</p>
-					<p class="mb-0 text-center">{{ $item['sale_price'] }}</p>
+					@if($item['original_price'] != $item['sale_price'])
+					<p class="mb-0 text-center">	<span class="mr-2 price-dc">{{ $item['original_price'] }} THB</span></p>
+					@endif
+
+					<p class="mb-0 text-center h5">{{ $item['sale_price'] }} THB</p>
+					<p class="mb-0 text-center h5">
+					<button type="button" class="btn btn-dark btn-sm text-center color-main px-3">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+</svg>
+						</span>
+						<b> Add to Cart </b>
+					</button>
+					</p>
 					</a>
 				</div>
 			@endforeach
@@ -298,6 +325,30 @@
 	</div>
 </section>
 <style>
+	.color-main{
+		color: #ffa45c;
+	}
+.btn-dark {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #212529;
+    --bs-btn-border-color: #212529;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #424649;
+    --bs-btn-hover-border-color: #373b3e;
+    --bs-btn-focus-shadow-rgb: 66, 70, 73;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #4d5154;
+    --bs-btn-active-border-color: #373b3e;
+    --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #212529;
+    --bs-btn-disabled-border-color: #212529;
+}
+span.price-dc {
+    text-decoration: line-through;
+    color: #b3b3b3;
+}
+
 	.w3-button:hover {
 		color: #222 !important;
 		background-color: #ffa45c !important;
@@ -332,6 +383,10 @@
 	.animate-fading {
 		animation: fading 3s;
 	}
+	.br10{
+		border-radius: 10px;
+	}
+
 </style>
 <script>
 	var slideIndex = 1;

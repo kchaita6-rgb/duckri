@@ -17,6 +17,9 @@ $quatation_amount = quatation::where('status',0)->count();
     <li class="nav-item d-none d-sm-inline-block">
       <a href="javascript:void(0)" class="nav-link">สวัสดีคุณ {{ Session::get('username') }}</a>
     </li>
+    <li class="nav-item d-none d-sm-inline-block">
+      <a href="/backend/staff_profile" class="nav-link">profile</a>
+    </li>
   </ul>
 
   <!-- Right navbar links -->
