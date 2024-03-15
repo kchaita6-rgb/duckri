@@ -28,7 +28,7 @@ use App\Models\purchase_order;
 use App\Models\relate_order_product;
 use App\Models\link_program;
 use App\Models\quatation;
-
+use Illuminate\Support\Facades\Validator;
 
 class fn_page_control extends BaseController
 {
@@ -191,6 +191,28 @@ class fn_page_control extends BaseController
 
                 if(isset($request->email) && isset($request->password) && isset($request->phone) && isset($request->confirm_password)) {
                     try{
+
+                        // Define validation rules
+                        $rules = [
+                            'email' => 'required|email',
+                            'phone' => 'required|regex:/^[0-9]{9,10}$/',
+                        ];
+
+                        // Define custom error messages
+                        $messages = [
+                            'phone.regex' => 'Phone number must be between 9 and 10 digits.',
+                        ];
+
+                        // Validate the request data
+                        $validator = Validator::make($request->all(), $rules, $messages);
+
+                        // Check if validation fails
+                        if ($validator->fails()) {
+                            
+                            return redirect("/")->with("register_err",$validator->errors());
+                            // You can return any response you want, such as a redirect back with errors
+                        }
+                        
                         if($request->password == $request->confirm_password) {
                             $user = users::select('id','user_type')
                             ->where('email',$request->email)                                                        
