@@ -68,7 +68,7 @@
             <div class="col-sm-4 invoice-col">
               From
               <address>
-                <strong>Duck Rider development Co.LTD</strong><br>
+                <strong>Duck Riders development Co.LTD</strong><br>
                 57/2 ม.2 ต.บางแก้ว<br>
                 อ.บางพลี จ.สมุทรปราการ 10540<br>
                 Phone: (662) 103-4404<br>
@@ -77,13 +77,14 @@
             </div>
             <!-- /.col -->
             <div class="col-sm-4 invoice-col">
-              To
+              To 
               <address>
                 <strong>{{ $item->first_name." ".$item->last_name }}</strong><br>
                 {{ $item->address1 }}<br>
                 {{ $item->address2." ".$item->address3}}<br>
                 Phone: {{ $item->phone }}<br>
-                Email: {{ $item->email }}
+                Email: {{ $item->email }}<br>
+                <strong>User ID : {{ sprintf("%05d", $item->user_id) }}</strong>
               </address>
             </div>
             <!-- /.col -->

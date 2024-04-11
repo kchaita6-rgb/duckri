@@ -33,13 +33,18 @@ class b_dashboardController extends BaseController
         /* ====== get 4 Amount (รายได้รวมทั้งหมด, ยอดขายทั้งหมด, สมาชิกที่สั่งซื้อ, ยอดสมัครทั้งหมด)  =========*/
         {
             $data['totalIncome'] = purchase_order::where('status',3)->sum('total_cost');
-            $data['totalOrder'] = relate_order_product::leftJoin('purchase_order','purchase_order.id','=','relate_order_product.purchase_order_id')
-            ->where('purchase_order.status','!=',4)
-            ->sum('amount');
+            // $data['totalOrder'] = relate_order_product::leftJoin('purchase_order','purchase_order.id','=','relate_order_product.purchase_order_id')
+            // ->where('purchase_order.status','!=',4)
+            // ->sum('amount');
+
+            $data['totalOrder'] = purchase_order::where('status',3)        
+            ->get()->count();
 
             $data['amountUserPurcharge'] = purchase_order::where('status',3)
             ->groupBy('user_id')
             ->get()->count();
+
+            //dd($data['amountUserPurcharge']);
 
             $data['amount_user'] = users::where('user_type',1)->get()->count();
         }

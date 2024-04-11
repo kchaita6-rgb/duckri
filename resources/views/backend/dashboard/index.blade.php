@@ -48,7 +48,7 @@
           <span class="info-box-icon bg-success elevation-1"><i class="fas fa-shopping-cart"></i></span>
 
           <div class="info-box-content">
-            <span class="info-box-text">ยอดขายทั้งหมด</span>
+            <span class="info-box-text">รายการสั่งซื้อสำเร็จ</span>
             <span class="info-box-number">{{ $totalOrder }} ออเดอร์</span>
           </div>
           <!-- /.info-box-content -->
