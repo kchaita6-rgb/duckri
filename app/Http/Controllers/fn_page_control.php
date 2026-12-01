@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Exception;
 
 use App\Models\product_picture;
@@ -56,6 +57,9 @@ class fn_page_control extends BaseController
 
             'cart' => [ 'activeBanner' => false,'pageName'=> 'cart',  'name_eng' => 'cart',   'name_th' => 'ตะกร้าสินค้า' , 'link' => '/cart'],   
             'checkout' => [ 'activeBanner' => false,'pageName'=> 'checkout',  'name_eng' => 'checkout',   'name_th' => 'ชำระเงิน' , 'link' => '/checkout'],   
+            'terms' => [ 'activeBanner' => false,'pageName'=> 'terms',  'name_eng' => 'terms',   'name_th' => 'ข้อกำหนดและเงื่อนไข' , 'link' => '/terms'],
+            'privacy' => [ 'activeBanner' => false,'pageName'=> 'privacy',  'name_eng' => 'privacy',   'name_th' => 'นโยบายความเป็นส่วนตัว' , 'link' => '/privacy'],
+            '404' => [ 'activeBanner' => false,'pageName'=> '404',  'name_eng' => '404',   'name_th' => 'ไม่พบหน้าที่ต้องการ' , 'link' => '/'],
         ];
 
     private static $banner = [
@@ -136,6 +140,14 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
+    public function terms(Request $request)
+    {
+        return self::getView($request, null);
+    }
+    public function privacy(Request $request)
+    {
+        return self::getView($request, null);
+    }
 
 
     
@@ -147,15 +159,29 @@ class fn_page_control extends BaseController
             if(strtolower($request->method()) == 'post'){
                 if(isset($request->email) && isset($request->password)) {
 
-                    $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','user_type','email', 'phone', 'level', 'firstname', 'surname')
+                    $user = users::select('id','user_type','email', 'phone', 'level', 'firstname', 'surname', 'password')
                     ->where('email',$request->email)
-                    ->where('password',$pass)
                     ->where('user_type',1)
                     ->where('status',1)
                     ->first();
-                   
+
+                    $passwordValid = false;
                     if(isset($user)) {
+                        if (Hash::check($request->password, $user->password)) {
+                            $passwordValid = true;
+                            if (Hash::needsRehash($user->password)) {
+                                $user->password = Hash::make($request->password);
+                                $user->save();
+                            }
+                        } elseif (hash_equals((string) $user->password, hash('sha256', $request->password))) {
+                            $passwordValid = true;
+                            $user->password = Hash::make($request->password);
+                            $user->save();
+                        }
+                    }
+                   
+                    if($passwordValid) {
+                        $request->session()->regenerate();
                         session([
                             "user_id" => $user->id,
                             "user_type" => $user->user_type,
@@ -222,7 +248,7 @@ class fn_page_control extends BaseController
                             $user = new users();
                             $user->email = $request->email;
                             $user->username = "";                                     
-                            $user->password = hash('sha256', $request->password);
+                            $user->password = Hash::make($request->password);
                             $user->firstname = "";
                             $user->surname =  "";
                             $user->prefix = "";
@@ -311,7 +337,7 @@ class fn_page_control extends BaseController
                         $timenow = now()->format('Y-m-d H:i:s');
 
                         $new_pass = $this->generateRandomString(8);                                
-                        $user->password = hash('sha256', $new_pass);  
+                        $user->password = Hash::make($new_pass);  
                         $user->email_verified_at = $timenow;                      
                         $user->update();
                        
@@ -471,7 +497,10 @@ class fn_page_control extends BaseController
         if(isset($request->password) &&isset($request->confirm_password) ){
             if($request->password == $request->confirm_password){
                 $user = users::where('id', session()->get('user_id'))->first();
-                $user->password = hash('sha256', $request->password);
+                if (!$user) {
+                    return redirect('/security')->with("error", 'ไม่พบผู้ใช้งาน');
+                }
+                $user->password = Hash::make($request->password);
                 $user->save();
                 return redirect('/security')->with("success",'อัพเดท password แล้ว');
             }else{
@@ -518,7 +547,7 @@ class fn_page_control extends BaseController
             $user = new users();
             $user->email = $request->email;
             $user->username = "";                                     
-            $user->password = hash('sha256', $request->password);
+            $user->password = Hash::make($request->password);
             $user->firstname = "";
             $user->surname =  "";
             $user->prefix = "";
@@ -729,8 +758,11 @@ class fn_page_control extends BaseController
            $return = view('frontend/'.$name);
         }
 
-        $return->with(self::getMyContent($name, $subData, $request))
-        ->with(self::getWebInformation($name,$subData));
+        $myContent = self::getMyContent($name, $subData, $request);
+        if (is_array($myContent)) {
+            $return->with($myContent);
+        }
+        $return->with(self::getWebInformation($name,$subData));
 
         return  $return;
 
@@ -813,9 +845,10 @@ class fn_page_control extends BaseController
             ->limit(4)
             ->get();
 
-            $data['solutions'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
+            $data['solutions'] = solution::select('solution.id','solution.name','solution.about', DB::raw('MIN(solution_picture.name) as img'))
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',1)
+            ->where('solution.status',1)
+            ->groupBy('solution.id', 'solution.name', 'solution.about')
             ->limit(5)
             ->get();
 
@@ -1110,22 +1143,17 @@ class fn_page_control extends BaseController
             //limit per page
             $pase_size = 5;
             //Content
-            $data['myContent'] = solution::select('solution.id','solution.name','solution.about','solution_picture.name as img')
+            $data['myContent'] = solution::select('solution.id','solution.name','solution.about', DB::raw('MIN(solution_picture.name) as img'))
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',1)
+            ->where('solution.status',1)
+            ->groupBy('solution.id', 'solution.name', 'solution.about')
             ->limit($pase_size)
             ->offset( $offset_size * $pase_size)
             ->get();
 
             //Total size
-            $totalPage = solution::selectRaw('count(solution.id) as total')
-            ->where('status',1)
-            ->first();
-            $totalPage =  $totalPage['total'] / $pase_size;
-            if((($totalPage * 10) % 10) > 0){
-                $totalPage += 1;
-            }
-            $data['totalPage'] =  (int)$totalPage;
+            $totalCount = solution::where('status',1)->count();
+            $data['totalPage'] = max(1, (int) ceil($totalCount / $pase_size));
 
             //currentPage
             $data['currentPage'] =  $page;
@@ -1159,33 +1187,23 @@ class fn_page_control extends BaseController
             //limit per page
             $pase_size = 5;
             //Content
-            $data['myContent'] = blog::select('id', 'title', 'description', 'img', 'created_at')
-            ->where('status',1);
-            if(isset($request['search_text'])){
-                if($request['search_text'] != ''){
-                    $search_text = $request['search_text'];
-                    $data['myContent'] = $data['myContent']->where('blog.title', 'like', '%'.$request['search_text'].'%');
-                }
+            $blogQuery = blog::where('status', 1);
+            if(isset($request['search_text']) && trim($request['search_text']) !== ''){
+                $search_text = trim($request['search_text']);
+                $blogQuery->where(function($query) use ($search_text) {
+                    $query->where('blog.title', 'like', '%'.$search_text.'%')
+                          ->orWhere('blog.description', 'like', '%'.$search_text.'%')
+                          ->orWhere('blog.content', 'like', '%'.$search_text.'%');
+                });
             }
-            $data['myContent'] = $data['myContent']->limit($pase_size)
-            ->offset( $offset_size * $pase_size)
-            ->get();
+            $totalCount = (clone $blogQuery)->count();
+            $data['myContent'] = (clone $blogQuery)
+                ->select('id', 'title', 'description', 'img', 'created_at')
+                ->limit($pase_size)
+                ->offset($offset_size * $pase_size)
+                ->get();
             //Total size
-            if(isset($request['search_text'])){
-                if($request['search_text'] != ''){
-                    $totalPage = blog::selectRaw('count(blog.id) as total')->where('status',0)->where('blog.title', 'like', '%'.$request['search_text'].'%')->first();
-                }else{
-                    $totalPage =  blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
-                }
-            }else{
-                $totalPage =  blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
-            }
-            // $totalPage = blog::selectRaw('count(blog.id) as total')->where('status',0)->first();
-            $totalPage =  $totalPage['total'] / $pase_size;
-            if((($totalPage * 10) % 10) > 0){
-                $totalPage += 1;
-            }
-            $data['totalPage'] =  (int)$totalPage;
+            $data['totalPage'] = $totalCount > 0 ? (int) ceil($totalCount / $pase_size) : 0;
 
             //currentPage
             $data['currentPage'] =  $page;

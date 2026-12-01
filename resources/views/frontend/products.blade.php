@@ -33,15 +33,27 @@
 			font-size: 1em;
 		}
 
+		.sidebar-box-2 .heading {
+			padding: 8px 12px !important;
+			overflow: hidden;
+		}
+
 		.head_menu {
-			padding: 11px 0px 0px 0px;
+			padding: 0;
+			flex-shrink: 0;
+			margin-left: 8px;
 		}
 
 		.head_menu span {
-			border-radius: 10px;
+			display: inline-block;
+			border-radius: 6px;
 			background: #f5f5f5;
-			padding: 11px;
-			box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+			color: #222;
+			padding: 4px 10px;
+			font-size: 0.8rem;
+			line-height: 1.4;
+			white-space: nowrap;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 		}
 
 		.sidebar-box-2 .span_deactive {
@@ -378,9 +390,8 @@
 								@elseif($isToyo)
 									style="background: linear-gradient(90deg, #ffe0cc 0%, #ffd0b0 50%, #ffc499 100%) !important; color: #1a1a1a; cursor: pointer;"
 								@endif>
-								<div class="row align-items-center" onclick="type_active({{ $i }})" style="cursor: pointer;">
-									<div class="col-9 col-md-9 pl-2 pr-0" @if($isFujimac || $isToyo) style="color: #1a1a1a;"
-									@endif>
+								<div class="d-flex align-items-center justify-content-between w-100" onclick="type_active({{ $i }})" style="cursor: pointer;">
+									<div class="pr-2" style="min-width: 0; flex: 1; @if($isFujimac || $isToyo) color: #1a1a1a; @endif">
 										@if($isFujimac)
 											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">FUJIMAC
 											</div>
@@ -397,7 +408,7 @@
 											{{ $typeNmae[$i] }}
 										@endif
 									</div>
-									<div class="col-3 col-md-3 text-center head_menu">
+									<div class="text-right head_menu">
 										<span id="status_{{ $i }}" class="f_2em span_deactive">แสดง</span>
 									</div>
 								</div>
@@ -784,9 +795,9 @@
 			return {{ $initialIndex }};
 		}
 
-		setTimeout(function () {
+		$(document).ready(function () {
 			type_active(getTargetTypeIndex(), false);
-		}, 300);
+		});
 
 		window.addEventListener('popstate', function () {
 			type_active(getTargetTypeIndex(), false);

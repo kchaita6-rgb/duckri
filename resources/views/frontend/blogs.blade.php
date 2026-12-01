@@ -43,11 +43,11 @@
             <div class="col-lg-12 ftco-animate">
                 <div class="row p-2">
 
-                    @foreach($myContent as $key=>$value)
-                    <div class="col-md-12 d-flex ftco-animate p-1">
-                        <div class="row">
-                            <div class="col-md-3 text-center">
-                                <img src="/backend/img/blogs/blog_{{ $value->id }}/{{ $value->img }}" style="max-height: 249px;">
+                    @forelse($myContent as $key=>$value)
+                    <div class="col-md-12 d-flex ftco-animate p-1 mb-3">
+                        <div class="row w-100 mx-0">
+                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                <img class="img-fluid" src="/backend/img/blogs/blog_{{ $value->id }}/{{ $value->img }}" alt="{{ $value->title }}" style="max-height: 249px;">
                             </div>
                             <div class="col-md-9">
                                 <div class="text d-block pl-md-4">
@@ -61,7 +61,11 @@
                             </div>
                         </div>
                     </div>
-                    @endforeach
+                    @empty
+                    <div class="col-md-12 text-center py-5">
+                        <p class="text-muted">ไม่พบบทความที่ตรงกับคำค้นหา "{{ $search_text }}"</p>
+                    </div>
+                    @endforelse
 
                     <!-- <div class="col-md-12 d-flex ftco-animate p-1">
                         <div class="row">
@@ -119,26 +123,24 @@
 
 
         </div>
+        @if($totalPage > 0)
+        @php
+            $searchQuery = !empty($search_text) ? '&search_text=' . urlencode($search_text) : '';
+        @endphp
         <div class="row mt-5">
             <div class="col text-center">
                 <div class="block-27">
                     <ul>
-                        <li><a href="/blogs?page={{ ($currentPage > 1) ? ($currentPage - 1) : 1  }}">&lt;</a></li>
+                        <li><a href="/blogs?page={{ ($currentPage > 1) ? ($currentPage - 1) : 1 }}{{ $searchQuery }}">&lt;</a></li>
                         @for($i = 1; $i <= $totalPage ;$i++)
-                            <li class="{{ ($i == $currentPage) ? 'active':'' }}"><a href="/blogs?page={{ $i }}">{{ $i }}</a></li>
+                            <li class="{{ ($i == $currentPage) ? 'active':'' }}"><a href="/blogs?page={{ $i }}{{ $searchQuery }}">{{ $i }}</a></li>
                         @endfor
-                        <li><a href="/blogs?page={{ ($currentPage < $totalPage) ? ($currentPage + 1) : $totalPage  }}">&gt;</a></li>
-                        <!-- <li><a href="#">&lt;</a></li>
-                        <li class="active"><span>1</span></li>
-                        <li><a href="#">2</a></li>
-                        <li><a href="#">3</a></li>
-                        <li><a href="#">4</a></li>
-                        <li><a href="#">5</a></li>
-                        <li><a href="#">&gt;</a></li> -->
+                        <li><a href="/blogs?page={{ ($currentPage < $totalPage) ? ($currentPage + 1) : $totalPage }}{{ $searchQuery }}">&gt;</a></li>
                     </ul>
                 </div>
             </div>
         </div>
+        @endif
     </div>
 </section> <!-- .section -->
 

@@ -22,7 +22,7 @@ $quatation_amount = quatation::where('status',0)->count();
         <img src="/backend/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
       </div>
       <div class="info">
-        <a href="#" class="d-block">สวัสดีคุณ {{ Session::get('username') }} </a>
+        <a href="#" class="d-block">สวัสดีคุณ {{ Session::get('backend_username') }} </a>
       </div>
     </div> --}}
 

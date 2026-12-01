@@ -144,12 +144,15 @@
 
 			if (st > 150) {
 				if ( !navbar.hasClass('scrolled') ) {
+					var navHeight = navbar.outerHeight();
+					$('body').css('padding-top', navHeight + 'px');
 					navbar.addClass('scrolled');	
 				}
 			} 
 			if (st < 150) {
 				if ( navbar.hasClass('scrolled') ) {
-					navbar.removeClass('scrolled sleep');
+					navbar.removeClass('scrolled sleep awake');
+					$('body').css('padding-top', '');
 				}
 			} 
 			if ( st > 350 ) {

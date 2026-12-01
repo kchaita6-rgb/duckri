@@ -54,6 +54,17 @@
     @import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
   </style>
   <style>
+    html {
+      scroll-padding-top: 90px;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
     body,
     td,
     th,
@@ -66,11 +77,36 @@
     h3,
     h4,
     h5,
-    span,
-    div {
+    div,
+    span:not(.oi):not(.fa):not(.icon):not([class*="icon-"]):not([class*="ion-"]):not([class*="flaticon-"]) {
       font-family: 'Prompt', sans-serif !important;
     }
+
+    .oi {
+      font-family: 'Icons' !important;
+    }
+
+    .icon,
+    [class^="icon-"],
+    [class*=" icon-"] {
+      font-family: 'icomoon' !important;
+    }
+
+    [class^="ion-"],
+    [class*=" ion-"] {
+      font-family: 'Ionicons' !important;
+    }
+
+    .fa,
+    [class^="fa-"],
+    [class*=" fa-"] {
+      font-family: 'FontAwesome' !important;
+    }
   </style>
+
+  <!-- Load jQuery in head so inline scripts in content never throw "$ is not defined" -->
+  <script src="/frontend/js/jquery.min.js"></script>
+  <script src="/frontend/js/jquery-migrate-3.0.1.min.js"></script>
 
   <style>
     .f1_color {
@@ -240,10 +276,10 @@
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
-                  <p class="mb-0">{!! session()->get('login_err') !!}</p>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-exclamation-triangle"></i> คำเตือน</h5>
+                  <p class="mb-0">{{ session()->get('login_err') }}</p>
               </div>
-              @enderror  
+              @endif  
               
               <div class="form-group">
                 <input type="email" class="form-control" name="email" id="email" placeholder="Your email address..." required>
@@ -284,19 +320,19 @@
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
-                  <p class="mb-0">{!! session()->get('register_err') !!}</p>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-exclamation-triangle"></i> คำเตือน</h5>
+                  <p class="mb-0">{{ session()->get('register_err') }}</p>
               </div>
-              @enderror  
+              @endif  
               @if("" != session()->get('register_success'))
               <div class="alert alert-success alert-dismissable" role="alert">
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
-                  <p class="mb-0">{!! session()->get('register_success') !!}</p>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-check-circle"></i> สำเร็จ</h5>
+                  <p class="mb-0">{{ session()->get('register_success') }}</p>
               </div>
-              @enderror  
+              @endif  
 
               <div class="form-group text-left m-0">
                 Email:
@@ -347,19 +383,19 @@
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
-                  <p class="mb-0">{!! session()->get('forget_err') !!}</p>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-exclamation-triangle"></i> คำเตือน</h5>
+                  <p class="mb-0">{{ session()->get('forget_err') }}</p>
               </div>
-              @enderror  
+              @endif  
               @if("" != session()->get('forget_success'))
               <div class="alert alert-success alert-dismissable" role="alert">
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
-                  <p class="mb-0">{!! session()->get('forget_success') !!}</p>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-check-circle"></i> สำเร็จ</h5>
+                  <p class="mb-0">{{ session()->get('forget_success') }}</p>
               </div>
-              @enderror  
+              @endif  
 
               <div class="form-group text-left m-0 mb-4">
                 Email:
@@ -374,8 +410,6 @@
     </div>
   </div>
  
-  <script src="/frontend/js/jquery.min.js"></script>
-  <script src="/frontend/js/jquery-migrate-3.0.1.min.js"></script>
   <script src="/frontend/js/popper.min.js"></script>
   <script src="/frontend/js/bootstrap.min.js"></script>
   <script src="/frontend/js/jquery.easing.1.3.js"></script>

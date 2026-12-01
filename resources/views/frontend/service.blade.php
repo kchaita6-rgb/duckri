@@ -28,7 +28,7 @@
     </div>
   </div>
 </div>
-<div class="container p-0">
+<div class="container">
 
   <div class="col-md-12 text-center py-5">
     <img class="img-fluid" src="/frontend/img/s1.png" style="width:80%">

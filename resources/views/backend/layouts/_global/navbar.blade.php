@@ -15,7 +15,7 @@ $quatation_amount = quatation::where('status',0)->count();
       <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
-      <a href="javascript:void(0)" class="nav-link">สวัสดีคุณ {{ Session::get('username') }}</a>
+      <a href="javascript:void(0)" class="nav-link">สวัสดีคุณ {{ Session::get('backend_username') }}</a>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
       <a href="/backend/staff_profile" class="nav-link">profile</a>
@@ -82,9 +82,12 @@ $quatation_amount = quatation::where('status',0)->count();
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link" href="/backend-logout" >
-        Logout
-      </a>
+      <form action="{{ route('backend.logout') }}" method="POST" class="d-inline">
+        @csrf
+        <button type="submit" class="nav-link btn btn-link" style="color: inherit;">
+          Logout
+        </button>
+      </form>
     </li>
   </ul>
 </nav>

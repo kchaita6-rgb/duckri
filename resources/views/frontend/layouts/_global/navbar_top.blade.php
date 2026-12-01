@@ -24,10 +24,51 @@
 
 	padding-left: 4.6875% !important;
     padding-right: 4.6875% !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.top-bar .top-bar-social {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.top-bar .top-bar-social-label {
+    font-size: 15px;
+    white-space: nowrap;
+    margin-right: 4px;
+}
+
+.top-bar .top-bar-social a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    flex-shrink: 0;
 }
 
 .top-bar .menu-top-bar-right {
     justify-content: flex-end;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .top-bar .col-full {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+    .top-bar .top-bar-social-label {
+        font-size: 12px;
+        margin-right: 2px;
+    }
+    .top-bar .top-bar-social a {
+        padding: 0 3px;
+    }
+    .top-bar .menu-top-bar-right .top-bar-auth-text {
+        font-size: 12px !important;
+    }
 }
 .f_logout{
 	color: #bb0f0f;
@@ -41,28 +82,28 @@
 </style>
 <div class="top-bar top-bar-v10">
 	<div class="col-full">
-		<div class="row" style="width: 100%;">
-			<div class="col-7 col-md-6 col-sm-6 col-xs-6 p-0">
-				<div style="display: inline-flex;">
-					<span style="font-size:15px;">ติดตามเราได้ที่ : </span>
+		<div class="row no-gutters align-items-center w-100 mx-0">
+			<div class="col-8 col-sm-7 col-md-6 p-0">
+				<div class="top-bar-social">
+					<span class="top-bar-social-label">ติดตามเราได้ที่ :</span>
 
-					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 5px;">
-						<img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
+					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders">
+						<img src="/frontend/img/facebook.png" width="16" height="16" alt="Facebook" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<!-- @duckriders -->
-					<a title="Line" target="_blank" rel="noopener noreferrer" href="https://lin.ee/K5zaQxBb" style="padding: 0px 6px 1px 5px;">
-						<img src="/frontend/img/line.png" width="16px" height="16px" data-src="/frontend/img/line.png" class="lazy loaded" data-was-processed="true">
+					<a title="Line" target="_blank" rel="noopener noreferrer" href="https://lin.ee/K5zaQxBb">
+						<img src="/frontend/img/line.png" width="16" height="16" alt="Line" data-src="/frontend/img/line.png" class="lazy loaded" data-was-processed="true">
 					</a>
-					<a title="youtube" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" style="padding: 0px 6px 1px 5px;">
-						<img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true">
+					<a title="youtube" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL">
+						<img src="/frontend/img/youtube.png" width="16" height="16" alt="YouTube" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<!-- @duckridersofficial -->
-					<a title="tik-tok" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial" style="padding: 0px 6px 1px 5px;"> 
-						<img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true">
+					<a title="tik-tok" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial"> 
+						<img src="/frontend/img/tik-tok.png" width="16" height="16" alt="TikTok" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true">
 					</a>
 				</div>
 			</div>
-			<div class="col-5 col-md-6 col-sm-6 col-xs-6">
+			<div class="col-4 col-sm-5 col-md-6 p-0">
 				<ul id="menu-top-bar-right" class="nav menu-top-bar-right">
 					<!-- <li class="hidden-sm-down menu-item animate-dropdown">
 						<a title="Track Your Order" href="https://santatechnology.com/track-your-order">
@@ -82,7 +123,7 @@
 						</ul>
 					</li> -->
 					@if(false == $isLogin)
-					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">เข้าสู่ระบบ</span></a></li>
+					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">เข้าสู่ระบบ</span></a></li>
 
 					<!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">
 						<a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
@@ -90,7 +131,7 @@
 					@else
 					<li class="menu-item"><a href="/logout"  class=" f_logout">
 						<!-- <span class="icon icon-user"></span> -->
-					 <span style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">ออกจากระบบ</span></a></li>
+					 <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">ออกจากระบบ</span></a></li>
 
 					<!-- <li class="nav-item"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
 					<li class="nav-item my-auto ms-3 ms-lg-0 ml-2">

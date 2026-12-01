@@ -1,6 +1,5 @@
 @extends('backend.layouts.login') 
 @section('content')
-<body class="hold-transition login-page">
 <div class="login-box">
   <!-- /.login-logo -->
   <div class="card card-outline card-primary">
@@ -14,17 +13,30 @@
 
       <form action="/backend-login" method="post">
         @csrf
-        @if("" != session()->get('login_err'))
+        @if(session('login_err'))
         <div class="alert alert-danger alert-dismissable" role="alert">
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
             </button>
             <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
-            <p class="mb-0">{!! session()->get('login_err') !!}</p>
+            <p class="mb-0">{{ session('login_err') }}</p>
         </div>
-        @enderror     
+        @endif
+        @if($errors->any())
+        <div class="alert alert-danger alert-dismissable" role="alert">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> กรุณาตรวจสอบข้อมูล</h5>
+            <ul class="mb-0 pl-3">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif
         <div class="input-group mb-3">
-          <input type="email" class="form-control" name="email" placeholder="Email" value="">
+          <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="Email" value="{{ old('email') }}" required autofocus>
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-envelope"></span>
@@ -32,7 +44,7 @@
           </div>
         </div>
         <div class="input-group mb-3">
-          <input type="password" class="form-control" name="password" placeholder="Password" value="">
+          <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" placeholder="Password" required>
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-lock"></span>

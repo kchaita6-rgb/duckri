@@ -85,107 +85,107 @@ Route::get('/logout', 'fn_page_control@logout');
 /* Backend routes */
 Route::get('/backend-login', 'b_dashboardController@login')->name('backend.login');
 Route::post('/backend-login', 'b_dashboardController@login')->middleware('throttle:5,1');
-Route::match(['get','post'], '/verify_email','b_dashboardController@verify_email');
-Route::post('/backend-logout','b_dashboardController@logout')->name('backend.logout');
+Route::match(['get', 'post'], '/verify_email', 'b_dashboardController@verify_email');
+Route::post('/backend-logout', 'b_dashboardController@logout')->name('backend.logout');
 
 Route::middleware([CheckMaster::class])->group(function () {
 
     /* staff */
-    Route::get('/backend/staff_profile','b_dashboardController@staff_profile');
+    Route::get('/backend/staff_profile', 'b_dashboardController@staff_profile');
     /* member */
-    Route::get('/backend/dashboard','b_dashboardController@index');
-    Route::get('/backend/member','b_dashboardController@list_member');
-    Route::get('/backend/member_add','b_dashboardController@member_add');
-    Route::get('/backend/member_edit/{id}','b_dashboardController@member_edit');    
-    Route::get('/backend/member_reset_password/{id}','b_dashboardController@member_reset_password');
-    Route::get('/backend/member_address/{id}','b_dashboardController@member_address');
+    Route::get('/backend/dashboard', 'b_dashboardController@index');
+    Route::get('/backend/member', 'b_dashboardController@list_member');
+    Route::get('/backend/member_add', 'b_dashboardController@member_add');
+    Route::get('/backend/member_edit/{id}', 'b_dashboardController@member_edit');
+    Route::get('/backend/member_reset_password/{id}', 'b_dashboardController@member_reset_password');
+    Route::get('/backend/member_address/{id}', 'b_dashboardController@member_address');
     /* member query */
-    Route::match(['get','post'], '/backend/member_create','b_dashboardController@member_create');
-    Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
-    Route::match(['get','post'], '/backend/member_add_address','b_dashboardController@member_add_address');
-    Route::match(['get','post'], '/backend/member_update_password','b_dashboardController@member_update_password');
-    Route::post('/backend/staff_update_password','b_dashboardController@staff_update_password');
-    
-    Route::get('/backend/member_address_delete/{id}','b_dashboardController@member_address_delete');
-    Route::get('/backend/member_delete/{id}','b_dashboardController@member_delete');
+    Route::match(['get', 'post'], '/backend/member_create', 'b_dashboardController@member_create');
+    Route::match(['get', 'post'], '/backend/member_update', 'b_dashboardController@member_update');
+    Route::match(['get', 'post'], '/backend/member_add_address', 'b_dashboardController@member_add_address');
+    Route::match(['get', 'post'], '/backend/member_update_password', 'b_dashboardController@member_update_password');
+    Route::post('/backend/staff_update_password', 'b_dashboardController@staff_update_password');
+
+    Route::get('/backend/member_address_delete/{id}', 'b_dashboardController@member_address_delete');
+    Route::get('/backend/member_delete/{id}', 'b_dashboardController@member_delete');
 
     /* product */
-    Route::get('/backend/listproduct','b_goodsController@listproduct');
-    Route::get('/backend/newproduct','b_goodsController@newproduct');
-    Route::get('/backend/viewproduct/{id}','b_goodsController@viewproduct');
-    Route::get('/backend/editproduct/{id}','b_goodsController@editproduct');
-    Route::get('/backend/add_img_product/{id}','b_goodsController@add_img_product');
-    Route::get('/backend/add_img_spec_product/{id}','b_goodsController@add_img_spec_product');
-    Route::get('/backend/manage_type_product','b_goodsController@manage_type_product');
-    Route::get('/backend/manage_category_product','b_goodsController@manage_category_product');
-    Route::get('/backend/manage_brand_product','b_goodsController@manage_brand_product');
-    Route::post('/backend/get_category','b_goodsController@get_category');
-    
+    Route::get('/backend/listproduct', 'b_goodsController@listproduct');
+    Route::get('/backend/newproduct', 'b_goodsController@newproduct');
+    Route::get('/backend/viewproduct/{id}', 'b_goodsController@viewproduct');
+    Route::get('/backend/editproduct/{id}', 'b_goodsController@editproduct');
+    Route::get('/backend/add_img_product/{id}', 'b_goodsController@add_img_product');
+    Route::get('/backend/add_img_spec_product/{id}', 'b_goodsController@add_img_spec_product');
+    Route::get('/backend/manage_type_product', 'b_goodsController@manage_type_product');
+    Route::get('/backend/manage_category_product', 'b_goodsController@manage_category_product');
+    Route::get('/backend/manage_brand_product', 'b_goodsController@manage_brand_product');
+    Route::post('/backend/get_category', 'b_goodsController@get_category');
+
     /* product query */
-    Route::match(['get','post'], '/backend/product_update','b_goodsController@product_update');
-    Route::match(['get','post'], '/backend/product_insert','b_goodsController@product_insert');
-    Route::match(['get','post'], '/backend/type_update','b_goodsController@type_update');
-    Route::match(['get','post'], '/backend/type_update_name','b_goodsController@type_update_name');
-    Route::match(['get','post'], '/backend/category_update','b_goodsController@category_update');
-    Route::match(['get','post'], '/backend/category_update_name','b_goodsController@category_update_name');
-    Route::match(['get','post'], '/backend/brand_update','b_goodsController@brand_update');
-    Route::match(['get','post'], '/backend/brand_update_name','b_goodsController@brand_update_name');
-    Route::get('/backend/edit_type_product/{id}','b_goodsController@edit_type_product');
-    Route::get('/backend/edit_category_product/{id}','b_goodsController@edit_category_product');
-    Route::get('/backend/edit_brand_product/{id}','b_goodsController@edit_brand_product');
-    Route::get('/backend/delete_type_product/{id}','b_goodsController@delete_type_product');
-    Route::get('/backend/delete_category_product/{id}','b_goodsController@delete_category_product');
-    Route::get('/backend/delete_brand_product/{id}','b_goodsController@delete_brand_product');
-    Route::match(['get','post'], '/backend/product_upload_img','b_goodsController@product_upload_img');
-    Route::match(['get','post'], '/backend/delete_product_img','b_goodsController@delete_product_img');
+    Route::match(['get', 'post'], '/backend/product_update', 'b_goodsController@product_update');
+    Route::match(['get', 'post'], '/backend/product_insert', 'b_goodsController@product_insert');
+    Route::match(['get', 'post'], '/backend/type_update', 'b_goodsController@type_update');
+    Route::match(['get', 'post'], '/backend/type_update_name', 'b_goodsController@type_update_name');
+    Route::match(['get', 'post'], '/backend/category_update', 'b_goodsController@category_update');
+    Route::match(['get', 'post'], '/backend/category_update_name', 'b_goodsController@category_update_name');
+    Route::match(['get', 'post'], '/backend/brand_update', 'b_goodsController@brand_update');
+    Route::match(['get', 'post'], '/backend/brand_update_name', 'b_goodsController@brand_update_name');
+    Route::get('/backend/edit_type_product/{id}', 'b_goodsController@edit_type_product');
+    Route::get('/backend/edit_category_product/{id}', 'b_goodsController@edit_category_product');
+    Route::get('/backend/edit_brand_product/{id}', 'b_goodsController@edit_brand_product');
+    Route::get('/backend/delete_type_product/{id}', 'b_goodsController@delete_type_product');
+    Route::get('/backend/delete_category_product/{id}', 'b_goodsController@delete_category_product');
+    Route::get('/backend/delete_brand_product/{id}', 'b_goodsController@delete_brand_product');
+    Route::match(['get', 'post'], '/backend/product_upload_img', 'b_goodsController@product_upload_img');
+    Route::match(['get', 'post'], '/backend/delete_product_img', 'b_goodsController@delete_product_img');
 
     /* solution */
-    Route::get('/backend/listmachine','b_machinesController@listmachine');
-    Route::get('/backend/newmachine','b_machinesController@newmachine');
-    Route::get('/backend/viewmachine/{id}','b_machinesController@viewmachine');
-    Route::get('/backend/editmachine/{id}','b_machinesController@editmachine');
-    Route::get('/backend/add_img_machine/{id}','b_machinesController@add_img_machine');
+    Route::get('/backend/listmachine', 'b_machinesController@listmachine');
+    Route::get('/backend/newmachine', 'b_machinesController@newmachine');
+    Route::get('/backend/viewmachine/{id}', 'b_machinesController@viewmachine');
+    Route::get('/backend/editmachine/{id}', 'b_machinesController@editmachine');
+    Route::get('/backend/add_img_machine/{id}', 'b_machinesController@add_img_machine');
 
     /* solution query */
-    Route::match(['get','post'], '/backend/machine_update','b_machinesController@machine_update');
-    Route::match(['get','post'], '/backend/machine_insert','b_machinesController@machine_insert');
-    Route::match(['get','post'], '/backend/machine_upload_img','b_machinesController@machine_upload_img');
-    Route::get('/backend/machine_delete/{id}','b_machinesController@machine_delete');
-    Route::match(['get','post'], '/backend/delete_solution_img','b_machinesController@delete_solution_img');
+    Route::match(['get', 'post'], '/backend/machine_update', 'b_machinesController@machine_update');
+    Route::match(['get', 'post'], '/backend/machine_insert', 'b_machinesController@machine_insert');
+    Route::match(['get', 'post'], '/backend/machine_upload_img', 'b_machinesController@machine_upload_img');
+    Route::get('/backend/machine_delete/{id}', 'b_machinesController@machine_delete');
+    Route::match(['get', 'post'], '/backend/delete_solution_img', 'b_machinesController@delete_solution_img');
 
     /* purchaseorder */
-    Route::match(['get','post'], '/backend/list_purchaseorder','b_purchaseorderController@list_purchaseorder');
-    Route::get('/backend/purchaseorder_view/{id}','b_purchaseorderController@purchaseorder_view');
-    Route::match(['get','post'], '/backend/purchaseorder_update','b_purchaseorderController@purchaseorder_update');
-    
+    Route::match(['get', 'post'], '/backend/list_purchaseorder', 'b_purchaseorderController@list_purchaseorder');
+    Route::get('/backend/purchaseorder_view/{id}', 'b_purchaseorderController@purchaseorder_view');
+    Route::match(['get', 'post'], '/backend/purchaseorder_update', 'b_purchaseorderController@purchaseorder_update');
+
     /* quotation */
-    Route::get('/backend/list_quotation','b_purchaseorderController@list_quotation');
-    Route::match(['get','post'], '/backend/view_quatation/{id}','b_purchaseorderController@view_quotation');
-    Route::match(['get','post'], '/backend/update_quotation','b_purchaseorderController@update_quotation');
+    Route::get('/backend/list_quotation', 'b_purchaseorderController@list_quotation');
+    Route::match(['get', 'post'], '/backend/view_quatation/{id}', 'b_purchaseorderController@view_quotation');
+    Route::match(['get', 'post'], '/backend/update_quotation', 'b_purchaseorderController@update_quotation');
 
     /* link program */
-    Route::get('/backend/link_program','b_systemSettingController@link_program');
-    Route::get('/backend/add_link_program','b_systemSettingController@add_link_program');
-    Route::get('/backend/edit_link_program/{id}','b_systemSettingController@edit_link_program');
-    Route::match(['get','post'], '/backend/store_link_program','b_systemSettingController@store_link_program');
-    Route::match(['get','post'], '/backend/update_link_program','b_systemSettingController@update_link_program');
-    Route::get('/backend/delete_link_program/{id}','b_systemSettingController@delete_link_program');
+    Route::get('/backend/link_program', 'b_systemSettingController@link_program');
+    Route::get('/backend/add_link_program', 'b_systemSettingController@add_link_program');
+    Route::get('/backend/edit_link_program/{id}', 'b_systemSettingController@edit_link_program');
+    Route::match(['get', 'post'], '/backend/store_link_program', 'b_systemSettingController@store_link_program');
+    Route::match(['get', 'post'], '/backend/update_link_program', 'b_systemSettingController@update_link_program');
+    Route::get('/backend/delete_link_program/{id}', 'b_systemSettingController@delete_link_program');
 
     /* article */
-    Route::get('/backend/list_article','b_systemSettingController@list_article');
-    Route::get('/backend/add_article','b_systemSettingController@add_article');
-    Route::get('/backend/edit_article/{id}','b_systemSettingController@edit_article');
-    Route::get('/backend/add_img_article/{id}','b_systemSettingController@add_img_article');
-    Route::match(['get','post'], '/backend/update_article','b_systemSettingController@update_article');
-    Route::match(['get','post'], '/backend/store_article','b_systemSettingController@store_article');
-    Route::get('/backend/delete_article/{id}','b_systemSettingController@delete_article');
-    Route::match(['get','post'], '/backend/article_upload_img','b_systemSettingController@article_upload_img');    
-    Route::match(['get','post'], '/backend/delete_article_img','b_systemSettingController@delete_article_img');
+    Route::get('/backend/list_article', 'b_systemSettingController@list_article');
+    Route::get('/backend/add_article', 'b_systemSettingController@add_article');
+    Route::get('/backend/edit_article/{id}', 'b_systemSettingController@edit_article');
+    Route::get('/backend/add_img_article/{id}', 'b_systemSettingController@add_img_article');
+    Route::match(['get', 'post'], '/backend/update_article', 'b_systemSettingController@update_article');
+    Route::match(['get', 'post'], '/backend/store_article', 'b_systemSettingController@store_article');
+    Route::get('/backend/delete_article/{id}', 'b_systemSettingController@delete_article');
+    Route::match(['get', 'post'], '/backend/article_upload_img', 'b_systemSettingController@article_upload_img');
+    Route::match(['get', 'post'], '/backend/delete_article_img', 'b_systemSettingController@delete_article_img');
 
     /* Mail */
-    Route::get('/backend/mail','b_mailController@index');
-    Route::get('/backend/sendmail','b_mailController@sendMail');
-    Route::resource('/backend/contacts','ContactController');
+    Route::get('/backend/mail', 'b_mailController@index');
+    Route::get('/backend/sendmail', 'b_mailController@sendMail');
+    Route::resource('/backend/contacts', 'ContactController');
 });
 
 /**

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Exception;
 
 /* My include */
@@ -265,59 +266,85 @@ class b_dashboardController extends BaseController
     public function staff_profile(Request $request)
     {
         $data = null;
-        $data['username'] = session()->get('username');
-        $data['user_type'] = session()->get('user_type');
-        $data['user_id'] = session()->get('user_id');
+        $data['username'] = session()->get('backend_username');
+        $data['user_type'] = session()->get('backend_user_type');
+        $data['user_id'] = session()->get('backend_user_id');
         
         return view('backend/dashboard/staff_profile')->with($data);
     }
     public function login(Request $request)
     {
-        //dd(session()->has('logined'));
-        if(false == session()->has('logined')) { 
+        $isBackendLoggedIn = session()->get('backend_logined') === true
+            && session()->has('backend_user_id')
+            && in_array((int) session()->get('backend_user_type'), [4, 8], true);
 
-            if(strtolower($request->method()) == 'post'){
-                //dd($request->input());
-                if(isset($request->email) && isset($request->password)) {
+        if (!$isBackendLoggedIn) {
+            if ($request->isMethod('post')) {
+                $credentials = $request->validate([
+                    'email' => 'required|email',
+                    'password' => 'required|string',
+                ], [
+                    'email.required' => 'กรุณากรอก Email',
+                    'email.email' => 'รูปแบบ Email ไม่ถูกต้อง',
+                    'password.required' => 'กรุณากรอก Password',
+                ]);
 
-                    $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','username','user_type','email')
-                    ->where('email',$request->email)
-                    ->where('password',$pass)
-                    ->where('user_type',4)
+                $user = users::select('id', 'username', 'user_type', 'email', 'password')
+                    ->where('email', $credentials['email'])
+                    ->whereIn('user_type', [4, 8])
+                    ->where('status', 1)
                     ->first();
-                    
-                    if(isset($user)) {
 
-                        session([
-                            "user_id" => $user->id,
-                            "username" => $user->username,
-                            "user_type" => $user->user_type,
-                            "email" => $user->email,
-                            "logined" => "true",
-                        ]);
-                        return redirect("/backend/dashboard");
-                    }else{
-                        return redirect("/backend-login")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
-                    }                
+                $passwordValid = false;
+                if ($user) {
+                    if (Hash::check($credentials['password'], $user->password)) {
+                        $passwordValid = true;
+                        if (Hash::needsRehash($user->password)) {
+                            $user->password = Hash::make($credentials['password']);
+                            $user->save();
+                        }
+                    } elseif (hash_equals((string) $user->password, hash('sha256', $credentials['password']))) {
+                        $passwordValid = true;
+                        $user->password = Hash::make($credentials['password']);
+                        $user->save();
+                    }
                 }
+
+                if ($passwordValid) {
+                    $request->session()->regenerate();
+                    session([
+                        'backend_user_id' => $user->id,
+                        'backend_username' => $user->username,
+                        'backend_user_type' => (int) $user->user_type,
+                        'backend_email' => $user->email,
+                        'backend_logined' => true,
+                    ]);
+                    return redirect('/backend/dashboard');
+                }
+
+                return redirect('/backend-login')
+                    ->withInput($request->only('email'))
+                    ->with('login_err', 'Email หรือ Password ไม่ถูกต้อง');
             }
+
             return view('backend/login/login');
-            
-        }else{
-            
-            return redirect("/backend/dashboard");
         }
-        
+
+        return redirect('/backend/dashboard');
     }
     public function logout(Request $request)
-    {        
-        session()->forget('user_id');
-        session()->forget('username');
-        session()->forget('user_type');
-        session()->forget('email');
-        session()->forget('logined');
-        return redirect('/backend-login');       
+    {
+        $request->session()->forget([
+            'backend_user_id',
+            'backend_username',
+            'backend_user_type',
+            'backend_email',
+            'backend_logined',
+        ]);
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/backend-login');
     }
     public function verify_email(Request $request)
     {
@@ -441,7 +468,7 @@ class b_dashboardController extends BaseController
 
             try{
                 /* prepare */
-                $pass = hash('sha256', $request->password);  
+                $pass = Hash::make($request->password);  
 
                 $user = new users();
                 $user->email = $request->email;
@@ -614,7 +641,7 @@ class b_dashboardController extends BaseController
                 
                 if(isset($user)) {
                     /* prepare */
-                    $pass = hash('sha256', $request->password);  
+                    $pass = Hash::make($request->password);  
                     $user->password = $pass;                                       
                     $user->update();
 
@@ -637,17 +664,31 @@ class b_dashboardController extends BaseController
     {
         if ($request->isMethod('post'))
         {
+            $staffId = session()->get('backend_user_id');
+            if (empty($staffId)) {
+                return redirect('/backend-login');
+            }
+
+            if ($request->filled('id') && (int) $request->input('id') !== (int) $staffId) {
+                abort(403, 'Unauthorized action.');
+            }
+
             $validatedData = $request->validate([                                            
-                'password' => 'required|max:256|min:8',              
+                'password' => 'required|string|max:256|min:8',              
+            ], [
+                'password.required' => 'กรุณากรอกรหัสผ่านใหม่',
+                'password.min' => 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',
             ]); 
 
             try{                
-                $user = users::where('id',$request->id)->first();
+                $user = users::where('id', $staffId)
+                    ->whereIn('user_type', [4, 8])
+                    ->where('status', 1)
+                    ->first();
                 
                 if(isset($user)) {
                     /* prepare */
-                    $pass = hash('sha256', $request->password);  
-                    $user->password = $pass;                                       
+                    $user->password = Hash::make($validatedData['password']);                                       
                     $user->update();
 
                     return redirect('/backend/staff_profile')->with("red_status","Reset Password เรียบร้อย");

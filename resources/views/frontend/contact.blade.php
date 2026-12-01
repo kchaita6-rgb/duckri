@@ -26,65 +26,72 @@
         <div class="col-md-4 text-center ">
           <p class=" bg-light p-2 br-radius">
             <img class="img-fluid max-width1 pb-2" src="/frontend/phone-call.png" alt="phone-call">
-            </br>
-            <span class="icon icon-phone"></span><a href="tel:+6621034404"> 02-103-4404</a>
+            <br>
+            <span class="icon icon-phone"></span> <a href="tel:+6621034404">02-103-4404</a>
           </p>
         </div>
 
         <div class="col-md-4 text-center">
-        <p class=" bg-light p-2 br-radius">
-          <img class="img-fluid max-width1 pb-2" src="/frontend/facebook.png" alt="facebook">
-          </br>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders">DuckRiders</a>
+          <p class=" bg-light p-2 br-radius">
+            <img class="img-fluid max-width1 pb-2" src="/frontend/facebook.png" alt="facebook">
+            <br>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders">DuckRiders</a>
           </p>
         </div>
 
         <div class="col-md-4 text-center ">
-        <p class=" bg-light p-2 br-radius">
-          <img class="img-fluid max-width1 pb-2" src="/frontend/line.png" alt="line">
-          </br>
-          <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">@duckriders</a>
-        </p>
+          <p class=" bg-light p-2 br-radius">
+            <img class="img-fluid max-width1 pb-2" src="/frontend/line.png" alt="line">
+            <br>
+            <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">@duckriders</a>
+          </p>
         </div>
       </div>
     </div>
 
 
     <div class="col-md-12">
-      <div class="row bg-light p-2 br-radius">
+      <div class="row bg-light p-2 br-radius mx-0">
 
         <div class="col-md-3 text-center p-4">
-          <img src="/frontend/img/p12.png" width="100%" data-src="/frontend/img/p12.png" class="lazy loaded" data-was-processed="true">
+          <img src="/frontend/img/p12.png" width="100%" alt="Duck Riders Logo" data-src="/frontend/img/p12.png" class="img-fluid lazy loaded" data-was-processed="true">
         </div>
 
         <div class="col-md-3 p-2">
-          <p>บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</p>
-          <span> <span class="icon icon-map-marker"> 57/2 Moo 2, Bangkeaw, Bangplee,    </br>
-            Samutprakarn, Thailand 10540</span>
-          </br>
-          <span class="icon icon-envelope"> center@duckriders.co.th</span> 
+          <p class="font-weight-bold mb-2">บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</p>
+          <p class="mb-2">
+            <span class="icon icon-map-marker"></span>
+            57/2 Moo 2, Bangkeaw, Bangplee,<br>
+            Samutprakarn, Thailand 10540
+          </p>
+          <p class="mb-0">
+            <span class="icon icon-envelope"></span>
+            <a href="mailto:center@duckriders.co.th">center@duckriders.co.th</a>
+          </p>
         </div>
 
         <div class="col-md-3 p-2">
-          <p>ติดต่อเรา</p>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders"><img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true"> DuckRiders</a>
-          </br>
-          <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><img src="/frontend/line.png" width="16px" height="16px" data-src="/frontend/line.png" class="lazy loaded" > @duckriders</a>
-          </br>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL"><img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true"> @DUCKRIDERSOFFICIAL</a>
-          </br>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial"><img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true"> @duckridersofficial</a>
+          <p class="font-weight-bold mb-2">ติดต่อเรา</p>
+          <p class="mb-1"><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders"><img src="/frontend/img/facebook.png" width="16" height="16" alt="Facebook" class="lazy loaded"> DuckRiders</a></p>
+          <p class="mb-1"><a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><img src="/frontend/img/line.png" width="16" height="16" alt="Line" class="lazy loaded"> @duckriders</a></p>
+          <p class="mb-1"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL"><img src="/frontend/img/youtube.png" width="16" height="16" alt="YouTube" class="lazy loaded"> @DUCKRIDERSOFFICIAL</a></p>
+          <p class="mb-0"><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial"><img src="/frontend/img/tik-tok.png" width="16" height="16" alt="TikTok" class="lazy loaded"> @duckridersofficial</a></p>
         </div>
 
         <div class="col-md-3 p-2">
-        <p class="m-0"><span class="icon icon-map-marker"> แผนที่</p>
-        <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15510.15762912053!2d100.646068!3d13.6249192!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d5f1246f2fcfd%3A0x455f5912a4bbbd6c!2sDuck%20Riders%20Development.co.%2Cltd!5e0!3m2!1sth!2sth!4v1699243100439!5m2!1sth!2sth" 
-        style="width:100%;
-            min-height: 200px;
-         border:0;" 
-        allowfullscreen="" 
-        loading="lazy" 
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <p class="font-weight-bold mb-2"><span class="icon icon-map-marker"></span> แผนที่</p>
+          <iframe
+            title="Duck Riders Development Co., Ltd. Google Map"
+            src="https://maps.google.com/maps?q=13.6249192,100.646068+(Duck+Riders+Development+Co.,+Ltd.)&hl=th&z=16&output=embed"
+            width="100%"
+            height="200"
+            style="width: 100%; height: 200px; border: 0; border-radius: 6px; background: #e9ecef;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="mt-2 text-right">
+            <a href="https://www.google.com/maps/search/?api=1&query=13.6249192,100.646068" target="_blank" rel="noopener noreferrer" class="small">เปิดใน Google Maps &rarr;</a>
+          </div>
         </div>
      
       </div>

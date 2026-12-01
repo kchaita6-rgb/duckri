@@ -34,34 +34,45 @@
           <!-- form start -->
           <form action="/backend/staff_update_password" method="post">
             @csrf
-            <input type="hidden" name="id" value="{{ $user_id }}">
             <div class="card-body">                
 
-              @if("" != session()->get('red_status'))
-          
+              @if(session('red_status'))
               <div class="alert alert-success alert-dismissable" role="alert">
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
                   <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> บันทึก</h5>
-                  <p class="mb-0">{!! session()->get('red_status') !!}</p>
+                  <p class="mb-0">{{ session('red_status') }}</p>
               </div>
-              @elseif("" != session()->get('fail_status'))
+              @elseif(session('fail_status'))
               <div class="alert alert-warning alert-dismissable" role="alert">
                   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                   </button>
                   <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-download"></i> ผิดพลาด</h5>
-                  <p class="mb-0">{!! session()->get('fail_status') !!}</p>
+                  <p class="mb-0">{{ session('fail_status') }}</p>
               </div>
-              @enderror 
+              @endif
+              @if($errors->any())
+              <div class="alert alert-danger alert-dismissable" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+                  <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> กรุณาตรวจสอบข้อมูล</h5>
+                  <ul class="mb-0 pl-3">
+                      @foreach($errors->all() as $error)
+                          <li>{{ $error }}</li>
+                      @endforeach
+                  </ul>
+              </div>
+              @endif
               
               <h4>แก้ไข password</h4>            
               <div class="input-group mb-3 col-5">
                 <div class="input-group-append">
                   <span class="input-group-text"><i class="fa-solid fa-unlock-keyhole"></i></span>                  
                 </div>
-                <input type="text" name="password" id="password" class="form-control">
+                <input type="text" name="password" id="password" class="form-control" minlength="8" required>
                 &nbsp;
                 <button type="button" class="btn btn-primary" onclick="random_text()">Random</button>
               </div>            
@@ -69,7 +80,7 @@
             <!-- /.card-body -->
 
             <div class="card-footer justify-content-between text-right">                            
-              <a href="/backend/dashboard" class="btn btn-danger"><i class="fa-solid fa-ban"></i> Cancle</a>
+              <a href="/backend/dashboard" class="btn btn-danger"><i class="fa-solid fa-ban"></i> Cancel</a>
               <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> บันทึก</button>              
             </div>
           </form>
