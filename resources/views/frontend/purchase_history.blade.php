@@ -35,7 +35,7 @@
 </style>
 
 <!-- CSS Just for demo purpose, don't include it in your project -->
-<link href="assets/css/demo.css" rel="stylesheet" />
+<link href="/assets/css/demo.css" rel="stylesheet" />
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -60,7 +60,7 @@
         <div class="row p-3">
             <div class="col-sm-3 text-center profile-btn p-2">
                 <a href="/profile">
-                    <p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p>
+                    <p class="m-0 text-white profile-btn-font">ข้อมูลส่วนตัว</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
@@ -75,7 +75,7 @@
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/downloads">
-                    <p class="m-0 text-white profile-btn-font">ดาว์โหลด / เอกสาร</p>
+                    <p class="m-0 text-white profile-btn-font">ดาวน์โหลด / เอกสาร</p>
                 </a>
             </div>
             <div class="col-sm-12 p-3">

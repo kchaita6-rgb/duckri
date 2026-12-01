@@ -281,7 +281,7 @@ class b_dashboardController extends BaseController
                 if(isset($request->email) && isset($request->password)) {
 
                     $pass = hash('sha256', $request->password);          
-                    $user = users::select('id','username','user_type')
+                    $user = users::select('id','username','user_type','email')
                     ->where('email',$request->email)
                     ->where('password',$pass)
                     ->where('user_type',4)
@@ -293,6 +293,7 @@ class b_dashboardController extends BaseController
                             "user_id" => $user->id,
                             "username" => $user->username,
                             "user_type" => $user->user_type,
+                            "email" => $user->email,
                             "logined" => "true",
                         ]);
                         return redirect("/backend/dashboard");
@@ -314,6 +315,7 @@ class b_dashboardController extends BaseController
         session()->forget('user_id');
         session()->forget('username');
         session()->forget('user_type');
+        session()->forget('email');
         session()->forget('logined');
         return redirect('/backend-login');       
     }

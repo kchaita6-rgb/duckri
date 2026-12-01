@@ -51,7 +51,7 @@
 
   <div class="col-md-12 text-center py-5 bg_section2">
     <img class="img-fluid" src="/frontend/img/s2.png" style="width:80%">
-    <h1 class="f1_color py-3">ELECTRICAL CONTROL & PROGRAMING</h1>
+    <h1 class="f1_color py-3">ELECTRICAL CONTROL & PROGRAMMING</h1>
     <div class="dot-1"><i></i></div>
     <p class="font_7 ">We are professional experts in designing and controlling various machinery systems, making it easy for you. Whether it's PLCs, SERVO MOTORS, MICROCONTROLLERS, COMPUTER CONTROL, HMI, or even hardwired circuits like relays, we excel in every detail.
     </p>
@@ -76,13 +76,13 @@ We are pleased to be one of your system consultants for any kinds of control sys
     <div class="dot-1"><i></i></div>
     <p class="font_7 ">If you already have a design, we can work according to your specifications. Whether it's installing control panel cabinets, control panels, touch screen displays, or even connecting control cabinets to your machinery, we have a professional team and complete equipment ready to serve you with the utmost capability..</p>
 
-    <p class="font_7"> ท่านมีแบบอยู่แล้ว? ไม่ต้องกังวล! เราเป็นมืออาชีพที่พร้อมที่จะทำงานตามแบบของท่านอย่างแม่นยำ ไม่ว่าจะเป็นการติดตั้งหรือเดินสายตู้คอนโทรล, คอรโทลพาเนล, จอทัชสกรีน, หรือแม้กระทั้งตู้คอนโทรลและเชื่อมต่อเข้าเครื่องจักรของท่าน ทีมงานของเรามีความเชี่ยวชาญและอุปกรณ์ที่ครบครันเพื่อให้บริการท่านอย่างมีความสามารถที่สุด</p>
+    <p class="font_7"> ท่านมีแบบอยู่แล้ว? ไม่ต้องกังวล! เราเป็นมืออาชีพที่พร้อมที่จะทำงานตามแบบของท่านอย่างแม่นยำ ไม่ว่าจะเป็นการติดตั้งหรือเดินสายตู้คอนโทรล, คอนโทรลพาเนล, จอทัชสกรีน, หรือแม้กระทั้งตู้คอนโทรลและเชื่อมต่อเข้าเครื่องจักรของท่าน ทีมงานของเรามีความเชี่ยวชาญและอุปกรณ์ที่ครบครันเพื่อให้บริการท่านอย่างมีความสามารถที่สุด</p>
 
 
     <!-- <p class="font_7 ">At this point, if you have the drawings in your hands,
 it is easy to let us make them real e.g. Wiring Control, Control Panel, Touch Screen. But not just that, we can professionally install the control boxes and integrate them with your machines.</p>
 
-    <p class="font_7"> หากท่านมีแบบอยู่แล้ว เราสามารถทำงานตามแบบของท่านได้ต่มที่กำหนด ไม่ว่าจะเป็นการ เดินสายตู้คอนโทรล คอรโทลพาเนล จอทัชสกรีน หรือแม้กระทั้งตู้คอนโทรลและเชื่อมต่อเข้าเครื่องจักรของท่าน เรามีทีมงานทืออาชีพและอุปกรณ์ครบครันไว้บริการอย่างสุดความสามารถ</p>
+    <p class="font_7"> หากท่านมีแบบอยู่แล้ว เราสามารถทำงานตามแบบของท่านได้ต่มที่กำหนด ไม่ว่าจะเป็นการ เดินสายตู้คอนโทรล คอนโทรลพาเนล จอทัชสกรีน หรือแม้กระทั้งตู้คอนโทรลและเชื่อมต่อเข้าเครื่องจักรของท่าน เรามีทีมงานทืออาชีพและอุปกรณ์ครบครันไว้บริการอย่างสุดความสามารถ</p>
   -->
   </div>
 

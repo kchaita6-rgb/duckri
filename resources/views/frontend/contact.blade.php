@@ -16,7 +16,7 @@
     <div class="col-md-12 text-center py-5">
       <!-- <h1 class="f1_color">DUCK RIDERS DEVELOPMENT CO.,LTD.</h1> -->
       <h4 class="f1_color p-0">บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</h4>
-      <h4 class="f1_color p-0">57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทปราการ 10540</h4>
+      <h4 class="f1_color p-0">57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทรปราการ 10540</h4>
       <div class="dot-1"><i></i></div>
     </div>
 
@@ -27,7 +27,7 @@
           <p class=" bg-light p-2 br-radius">
             <img class="img-fluid max-width1 pb-2" src="/frontend/phone-call.png" alt="phone-call">
             </br>
-            <span class="icon icon-phone"></span><a href="tel://+6627537832"> 02-103-4404</a>
+            <span class="icon icon-phone"></span><a href="tel:+6621034404"> 02-103-4404</a>
           </p>
         </div>
 
@@ -35,7 +35,7 @@
         <p class=" bg-light p-2 br-radius">
           <img class="img-fluid max-width1 pb-2" src="/frontend/facebook.png" alt="facebook">
           </br>
-          </span><a target="bank" href="https://www.facebook.com/DuckRiders">DuckRiders</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders">DuckRiders</a>
           </p>
         </div>
 
@@ -43,9 +43,9 @@
         <p class=" bg-light p-2 br-radius">
           <img class="img-fluid max-width1 pb-2" src="/frontend/line.png" alt="line">
           </br>
-          <span>@duckriders</span> 
-        </div>
+          <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">@duckriders</a>
         </p>
+        </div>
       </div>
     </div>
 
@@ -67,13 +67,13 @@
 
         <div class="col-md-3 p-2">
           <p>ติดต่อเรา</p>
-          <a target="bank" href="https://www.facebook.com/DuckRiders"><img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true"> DuckRiders</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders"><img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true"> DuckRiders</a>
           </br>
-          <a href="#"><img src="/frontend/line.png" width="16px" height="16px" data-src="/frontend/line.png" class="lazy loaded" > @duckriders</a>
+          <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><img src="/frontend/line.png" width="16px" height="16px" data-src="/frontend/line.png" class="lazy loaded" > @duckriders</a>
           </br>
-          <a target="bank" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL"><img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true"> @DUCKRIDERSOFFICIAL</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL"><img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true"> @DUCKRIDERSOFFICIAL</a>
           </br>
-          <a target="bank" href="https://www.tiktok.com/@duckridersofficial"><img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true"> @duckridersofficial</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial"><img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true"> @duckridersofficial</a>
         </div>
 
         <div class="col-md-3 p-2">
@@ -108,7 +108,7 @@
 
         <div class="col-md-4 text-center p-2">
         <p  class="p-2 bg-light"><span class="icon icon-map-marker"></span> 
-          <span>57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทปราการ 10540</span>
+          <span>57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทรปราการ 10540</span>
           </br>
           <span>โทร:</span> <span class="icon icon-phone"></span><a href="tel://+6627537832"> 02-103-4404</a>
 
@@ -123,7 +123,7 @@
         </br>
           <span>
             <img src="/frontend/img/facebook-icon.png" data-src="/frontend/img/facebook-icon.png" class="lazy loaded" data-was-processed="true"> 
-            Facebook:</span><a target="bank" href="https://www.facebook.com/DuckRiders"> Link</a>
+            Facebook:</span><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders"> Link</a>
           </br>
           <span>
           <img src="/frontend/img/line-icon.png" data-src="/frontend/img/line-icon.png" class="lazy loaded" data-was-processed="true"> 

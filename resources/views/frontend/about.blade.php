@@ -73,7 +73,7 @@ font-size: 1.2em;
               <p class="f2_color f_big">D</p>
             </div>
             <div class="col-md-8 p-3">
-              <p class="f1_color f_big2 m-0 text-left">Drame Machine</p>
+              <p class="f1_color f_big2 m-0 text-left">Dream Machine</p>
               <p class="text-left f_big3 m-0">สร้างเครื่องจักรในฝัน (ทุ่นแรง สะดวกสบาย มีคุณภาพ ปลอดภัย ถูกต้องแม่นยำ) </p>
             </div>
           </div>
@@ -189,44 +189,42 @@ font-size: 1.2em;
   </div>
   </section> -->
 
-<!-- <section class="section">
+<section class="section py-5">
   <div class="container">
-    <div class="row">
+    <div class="row align-items-center">
       <div class="col-md-6">
-        <h2 class="section-title">Our Vision</h2>
-        <p>Far far away, behind the word mountains,
-          far from the countries Vokalia and Consonantia,
-          there live the blind texts. Separated they
-          live in Bookmarksgrove right at the coast of the
-          Semantics, a large language ocean.</p>
+        <h2 class="section-title f1_color">Our Vision / วิสัยทัศน์ของเรา</h2>
+        <div class="dot-1 text-left"><i></i></div>
+        <p class="f_big3 mt-3">มุ่งมั่นสู่การเป็นผู้นำด้านการออกแบบและสร้างสรรค์นวัตกรรมเครื่องจักรอัตโนมัติในระดับมาตรฐานสากล เพื่อยกระดับภาคอุตสาหกรรมด้วยเทคโนโลยีที่ทันสมัย มีความแม่นยำ ปลอดภัย และคุ้มค่าสูงสุด พร้อมเคียงข้างการเติบโตอย่างยั่งยืนของพันธมิตรทุกองค์กร</p>
       </div>
-      <div class="col-md-6">
-        <img src="images/about/vision.png" alt="vision" class="img-fluid w-100">
+      <div class="col-md-6 text-center">
+        <img src="/frontend/img/s1.png" alt="vision" class="img-fluid rounded shadow-sm" style="max-height: 320px;">
       </div>
     </div>
   </div>
-</section> -->
+</section>
 
-<!-- <section class="section">
+<section class="section py-5 bg-light">
   <div class="container">
     <div class="row">
-      <div class="col-lg-12 text-center">
-        <h2 class="section-title">Our Clients</h2>
-        <ul class="list-inline text-center">
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-1.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-2.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-3.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-4.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-5.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-6.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-7.png" alt="clients-logo" class="img-fluid"></a></li>
-          <li class="list-inline-item mx-5 mb-5"><a href="#"><img src="images/clients-logo/client-8.png" alt="clients-logo" class="img-fluid"></a></li>
-        </ul>
+      <div class="col-lg-12 text-center mb-4">
+        <h2 class="section-title f1_color">Our Clients / ลูกค้าที่ไว้วางใจ</h2>
+        <div class="dot-1"><i></i></div>
+        <p class="text-muted mt-2">ส่วนหนึ่งของลูกค้าองค์กรและโรงงานอุตสาหกรรมชั้นนำที่ให้ความไว้วางใจในบริการของเรา</p>
       </div>
     </div>
+    <div class="row justify-content-center align-items-center text-center">
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-3 img-fluid h100" src="/frontend/img/logo/v1.png" alt="Client 1"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-1 img-fluid h100" src="/frontend/img/logo/v2.png" alt="Client 2"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-3 img-fluid h100" src="/frontend/img/logo/v3.jpg" alt="Client 3"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-4 img-fluid h100" src="/frontend/img/logo/v4.png" alt="Client 4"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-3 img-fluid h100" src="/frontend/img/logo/v5.png" alt="Client 5"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-1 img-fluid h100" src="/frontend/img/logo/v6.png" alt="Client 6"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-1 img-fluid h100" src="/frontend/img/logo/v7.png" alt="Client 7"></div>
+      <div class="col-6 col-sm-4 col-md-3 mb-4"><img class="p-2 img-fluid h100" src="/frontend/img/logo/v8.png" alt="Client 8"></div>
+    </div>
   </div>
-</section> -->
-<!-- /clients -->
+</section>
 
 
 @endsection

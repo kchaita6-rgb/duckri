@@ -24,12 +24,12 @@
     
         <div class="row">
           <div class="col-md-12 text-center">
-          <img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/blogs/blog_{{ $myContent['id'] }}/{{ $myContent['img']  }}" alt="Product Image">
+          <img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/blogs/blog_{{ $myContent['id'] }}/{{ $myContent['img']  }}" alt="{{ $myContent['title'] }}">
             <div class="meta mb-3">
                 <span class="f_stylt1">Date : {{  $myContent['created_at'] }}</span>
             </div>
           </div>
-          <div class="col-lg-12 ftco-animate">
+          <div class="col-lg-12">
             <?php echo $myContent['content']; ?>
   
 						<!-- <h2 class="mb-3">8 Tips For Shopping</h2>

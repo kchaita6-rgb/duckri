@@ -291,7 +291,7 @@ INSERT INTO `product_category` (`id`, `product_type_id`, `name`) VALUES
 (30, 11, 'Photo Sensor'),
 (31, 11, 'Proximity'),
 (32, 11, 'Limit switch'),
-(33, 11, 'Sefety Sensor'),
+(33, 11, 'Safety Sensor'),
 (34, 11, 'Noise filter'),
 (35, 11, 'Temp sensor'),
 (36, 11, 'Flow sensor'),

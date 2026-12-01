@@ -39,13 +39,13 @@
 </style>
 
 <!-- CSS Just for demo purpose, don't include it in your project -->
-<link href="assets/css/demo.css" rel="stylesheet" />
+<link href="/assets/css/demo.css" rel="stylesheet" />
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
             <div class="col-md-9 ftco-animate text-center">
-                <p class="breadcrumbs"><span class="mr-2">ความปลอดภัย</span> </p>
-                <h1 class="mb-0 bread">Security</h1>
+                <p class="breadcrumbs"><span class="mr-2"><a href="/">หน้าแรก</a></span> <span>ดาวน์โหลด / เอกสาร</span></p>
+                <h1 class="mb-0 bread">Downloads / เอกสารและโปรแกรม</h1>
             </div>
         </div>
     </div>
@@ -56,7 +56,7 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
-                <li class="breadcrumb-item active" aria-current="page">ความปลอดภัย</li>
+                <li class="breadcrumb-item active" aria-current="page">ดาวน์โหลด / เอกสาร</li>
             </ol>
         </nav>
 
@@ -64,7 +64,7 @@
         <div class="row p-3">
             <div class="col-sm-3 text-center profile-btn p-2">
                 <a href="/profile">
-                    <p class="m-0 text-white profile-btn-font">ข้อมูส่วนตัว</p>
+                    <p class="m-0 text-white profile-btn-font">ข้อมูลส่วนตัว</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
@@ -79,7 +79,7 @@
             </div>
             <div class="col-sm-3 text-center profile-btn-active  p-2">
                 <a href="/downloads">
-                    <p class="m-0 text-white profile-btn-font">ดาว์โหลด / เอกสาร</p>
+                    <p class="m-0 text-white profile-btn-font">ดาวน์โหลด / เอกสาร</p>
                 </a>
             </div>
             <div class="col-sm-12 p-3">

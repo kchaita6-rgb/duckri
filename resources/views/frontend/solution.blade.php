@@ -36,7 +36,7 @@
 		@enderror  
 	<nav aria-label="breadcrumb">
 			<ol class="breadcrumb">
-				<li class="breadcrumb-item"><a href="#">หน้าแรก</a></li>
+				<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
 				<li class="breadcrumb-item"><a href="/solutions" id='header_type'>solutions</a></li>
 			</ol>
 		</nav>
@@ -90,7 +90,7 @@
 				<textarea name="detail" id="message" cols="30" rows="10" class="form-control" required></textarea>
 			</div>
 			<div class="form-group">
-				<input type="submit" value="Post Comment" class="btn py-3 px-4 btn-primary">
+				<input type="submit" value="ส่งคำขอใบเสนอราคา / Request Quote" class="btn py-3 px-4 btn-primary">
 			</div>
 		</form>
 	</div>

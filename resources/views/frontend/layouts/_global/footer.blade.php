@@ -24,6 +24,7 @@
               <h2 class="ftco-heading-2">Menu</h2>
               <ul class="list-unstyled">
                 <li><a href="/products" class="py-2 d-block">Products</a></li>
+                <li><a href="/products?type=fujimac" class="py-2 d-block">FujiMAC</a></li>
                 <li><a href="/solutions" class="py-2 d-block">Solution</a></li>
                 <li><a href="/service" class="py-2 d-block">Service</a></li>
                 <li><a href="/about" class="py-2 d-block">About</a></li>
@@ -31,31 +32,23 @@
               </ul>
             </div>
           </div>
-          <!-- <div class="col-md-4">
+          <div class="col-md">
              <div class="ftco-footer-widget mb-4">
-              <h2 class="ftco-heading-2">Help</h2>
-              <div class="d-flex">
-	              <ul class="list-unstyled mr-l-5 pr-l-3 mr-4">
-	                <li><a href="#" class="py-2 d-block">Shipping Information</a></li>
-	                <li><a href="#" class="py-2 d-block">Returns &amp; Exchange</a></li>
-	                <li><a href="#" class="py-2 d-block">Terms &amp; Conditions</a></li>
-	                <li><a href="#" class="py-2 d-block">Privacy Policy</a></li>
-	              </ul>
-	              <ul class="list-unstyled">
-	                <li><a href="#" class="py-2 d-block">FAQs</a></li>
-	                <li><a href="#" class="py-2 d-block">Contact</a></li>
-	              </ul>
-	            </div>
+              <h2 class="ftco-heading-2">Policy &amp; Terms</h2>
+              <ul class="list-unstyled">
+                <li><a href="/terms" class="py-2 d-block">Terms &amp; Conditions</a></li>
+                <li><a href="/privacy" class="py-2 d-block">Privacy Policy (PDPA)</a></li>
+              </ul>
             </div>
-          </div> -->
+          </div>
           <div class="col-md">
             <div class="ftco-footer-widget mb-4">
-            	<h2 class="ftco-heading-2">Have a Questions?</h2>
+            	<h2 class="ftco-heading-2">Have Questions?</h2>
             	<div class="block-23 mb-3">
 	              <ul>
 	                <li><span class="icon icon-map-marker"></span><span class="text">57/2 Moo 2, Bangkeaw, Bangplee, Samutprakarn, Thailand 10540</span></li>
-	                <li><a href="#"><span class="icon icon-phone"></span><span class="text">02-103-4404</span></a></li>
-	                <li><a href="#"><span class="icon icon-envelope"></span><span class="text">center@duckriders.co.th</span></a></li>
+	                <li><a href="tel:+6621034404"><span class="icon icon-phone"></span><span class="text">02-103-4404</span></a></li>
+	                <li><a href="mailto:center@duckriders.co.th"><span class="icon icon-envelope"></span><span class="text">center@duckriders.co.th</span></a></li>
                   <!-- <li><a href="#"><span class="icon icon-envelope"></span><span class="text">sales@duckriders.co.th</span></a></li> -->
 	              </ul>
 	            </div>

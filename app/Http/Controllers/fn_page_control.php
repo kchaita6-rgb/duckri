@@ -47,29 +47,24 @@ class fn_page_control extends BaseController
             'about' => [ 'activeBanner' => false,'pageName'=> 'about',  'name_eng' => 'about',   'name_th' => 'เกี่ยวกับเรา' , 'link' => '/about'],   
             'profile' => [ 'activeBanner' => false,'pageName'=> 'profile',  'name_eng' => 'profile',   'name_th' => 'โปรไฟล์' , 'link' => '/profile'],   
             'order_detail' => [ 'activeBanner' => false,'pageName'=> 'order_detail',  'name_eng' => 'order_detail',   'name_th' => 'โปรไฟล์' , 'link' => '/order_detail'],   
-            'purchase_history' => [ 'activeBanner' => false,'pageName'=> 'purchase_history',  'name_eng' => 'purchase_history',   'name_th' => 'ประวิคการสั่งซื้อ' , 'link' => '/purchase_history'],   
+            'purchase_history' => [ 'activeBanner' => false,'pageName'=> 'purchase_history',  'name_eng' => 'purchase_history',   'name_th' => 'ประวัติการสั่งซื้อ' , 'link' => '/purchase_history'],   
             'security' => [ 'activeBanner' => false,'pageName'=> 'security',  'name_eng' => 'security',   'name_th' => 'ความปลอดภัย' , 'link' => '/security'],   
-            'downloads' => [ 'activeBanner' => false,'pageName'=> 'downloads',  'name_eng' => 'downloads',   'name_th' => 'ดาว์โหลด / เอกสาร' , 'link' => '/downloads'],   
+            'downloads' => [ 'activeBanner' => false,'pageName'=> 'downloads',  'name_eng' => 'downloads',   'name_th' => 'ดาวน์โหลด / เอกสาร' , 'link' => '/downloads'],   
 
 
             
 
             'cart' => [ 'activeBanner' => false,'pageName'=> 'cart',  'name_eng' => 'cart',   'name_th' => 'ตะกร้าสินค้า' , 'link' => '/cart'],   
-            'checkout' => [ 'activeBanner' => false,'pageName'=> 'checkout',  'name_eng' => 'checkout',   'name_th' => 'ชำระเงืน' , 'link' => '/checkout'],   
+            'checkout' => [ 'activeBanner' => false,'pageName'=> 'checkout',  'name_eng' => 'checkout',   'name_th' => 'ชำระเงิน' , 'link' => '/checkout'],   
         ];
 
     private static $banner = [
-            // "/frontend/img/banner_main.jpg",
-            // "/frontend/img/banner_main02.jpg",
-            // "/frontend/img/banner_main.jpg",
-            // "/frontend/img/banner_main.jpg",
-            // "/frontend/img/banner_main.jpg",
             "/frontend/img/banner_main2.png",
-            "/frontend/img/banner_main2.png",
-            "/frontend/img/banner_main2.png",
-            "/frontend/img/banner_main2.png",
-            "/frontend/img/banner_main2.png",
-             "/frontend/img/banner_main2.png"
+            "/frontend/img/banner_main.jpg",
+            "/frontend/img/Banner-02.jpg",
+            "/frontend/img/Banner-03.jpg",
+            "/frontend/img/Banner-04.jpg",
+            "/frontend/img/Banner-05.jpg",
         ];
 
     public function home(Request $request)
@@ -351,30 +346,58 @@ class fn_page_control extends BaseController
     }
     public function addToCart(Request $request)
     {
-            if(strtolower($request->method()) == 'post'){
+        if(strtolower($request->method()) == 'post'){
+            if(isset($request->id)) {
+                try{
+                    if(session()->has('cart')){
+                        $cart = session()->get('cart');
+                    }else{
+                        $cart = [];
+                    }
+                    $addAmount = (int)$request->input('amount', 1);
+                    if($addAmount <= 0) $addAmount = 1;
 
-                if(isset($request->amount) && isset($request->id)) {
-                    try{
-                        if(session()->has('cart')){
-                            $cart =  session()->get('cart');
-                        }else{
-                            $cart = [];
-                        }
+                    if(isset($cart[$request->id])) {
+                        $cart[$request->id]['amount'] += $addAmount;
+                    } else {
                         $cart[$request->id] = [
                             'id' => $request->id,
-                            'amount' => $request->amount,
+                            'amount' => $addAmount,
                             'price' => 0
                         ];
-
-                        session()->put('cart',$cart);
-
-                    }catch(Exception $ex) {
-                        
-                        return redirect('/cart')->with("error",$ex->getMessage());
                     }
+
+                    session()->put('cart', $cart);
+
+                    if($request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') == 'XMLHttpRequest') {
+                        return response()->json([
+                            'status' => 'success',
+                            'message' => 'เพิ่มสินค้าลงในตะกร้าเรียบร้อยแล้ว',
+                            'cartCount' => self::getCountCart(),
+                            'itemAmount' => $cart[$request->id]['amount']
+                        ]);
+                    }
+
+                    return redirect()->back()->with('cart_success', 'เพิ่มสินค้าลงในตะกร้าเรียบร้อยแล้ว');
+
+                }catch(Exception $ex) {
+                    if($request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') == 'XMLHttpRequest') {
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => $ex->getMessage()
+                        ], 500);
+                    }
+                    return redirect()->back()->with("error", $ex->getMessage());
                 }
             }
-        return redirect('/cart');
+        }
+        if($request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') == 'XMLHttpRequest') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid request'
+            ], 400);
+        }
+        return redirect()->back();
     }
 
     public function processCart(Request $request)
@@ -483,9 +506,7 @@ class fn_page_control extends BaseController
             $cart[$item['id']]['price'] = $item['sale_price'];
         }
 
-        $email = session()->get('email');
         if(isset($request->create_new_account)){
-            $email = $request->email;
             $user = users::select('id','username','user_type')
                     ->where('email',$request->email)
                     ->first();
@@ -531,6 +552,28 @@ class fn_page_control extends BaseController
             }else{
                 return redirect("/checkout")->with("error","Email หรือ Password ไม่ถูกต้อง");
             } 
+        }
+
+        $email = null;
+        if($request->filled('email')){
+            $email = trim($request->email);
+        }
+        if(empty($email) && session()->has('email')){
+            $email = session()->get('email');
+        }
+        if(empty($email) && session()->has('user_id')){
+            $user = users::find(session()->get('user_id'));
+            if($user && !empty($user->email)){
+                $email = $user->email;
+                session(['email' => $email]);
+            }
+        }
+        if(!empty($email) && !session()->has('email')){
+            session(['email' => $email]);
+        }
+
+        if(empty($email)){
+            return redirect('/checkout')->with("error", "กรุณาระบุอีเมล");
         }
 
         $order = new purchase_order();
@@ -766,6 +809,7 @@ class fn_page_control extends BaseController
         if ($name == self::$menu['home']['pageName']) { 
             $data['blogs'] = blog::select('id', 'title', 'description', 'img', 'created_at')
             ->where('status',1)
+            ->orderBy('id', 'asc')
             ->limit(4)
             ->get();
 
@@ -775,27 +819,89 @@ class fn_page_control extends BaseController
             ->limit(5)
             ->get();
 
-            $top5purchase = relate_order_product::select('product_id',DB::raw('sum(amount)'))
-                        ->groupBy('product_id')
-                        ->orderBy(DB::raw('sum(amount)'), 'desc')
-                        ->limit(5)
-                        ->get();
-            $top5purchase_id = [];
-            foreach( $top5purchase as $item){
-                $top5purchase_id[] = $item['product_id'];
-            }      
-            $data['product'] = product::select('product.id',
-            'product.original_price', 
-            'product.sale_price',
-            'product.about',
-             'product.name',
-             'product.created_at',
-             'product_picture.name as img'  )
-            ->leftjoin('product_picture', 'product_picture.product_id', '=' , 'product.id')
-            ->where('product_picture.type',1)
-            ->whereIn('product.id', $top5purchase_id)
-            ->groupBy('product.id')
-            ->get();
+            $bestSellerIds = [40, 47, 49, 51, 53, 54];
+            $bestSellerFallbacks = [
+                40 => [
+                    'id' => 40,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'เครื่องเติมอากาศไดอะแฟรมประสิทธิภาพสูง Made in Japan ออกแบบสำหรับการใช้งานต่อเนื่อง ทนทาน เสียงรบกวนต่ำเพียง 32 dB ประหยัดพลังงาน 27W อัตราการไหลลม 40 L/min',
+                    'name' => 'FujiMAC 40RⅡ',
+                    'img' => 'fujimac_40r2_thumb.png',
+                ],
+                47 => [
+                    'id' => 47,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'เครื่องเติมอากาศ MAC250RII ผลิตและนำเข้าจากประเทศญี่ปุ่น ด้วยวัสดุคุณภาพสูง อัตราลม 250L/min แรงดัน 20 kPa กำลังไฟฟ้า 186 W ระดับเสียง 48 db',
+                    'name' => 'FujiMAC 250RⅡ',
+                    'img' => 'MAC250RII.png',
+                ],
+                49 => [
+                    'id' => 49,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูอุตสาหกรรม TOYO GTH Series ความแม่นยำสูง ±0.005 มม. โครงสร้างแข็งแกร่ง รองรับงานหนัก',
+                    'name' => 'GTH Series Ball Screw Actuator',
+                    'img' => 'GTH8@2x.webp',
+                ],
+                51 => [
+                    'id' => 51,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'กระบอกสูบไฟฟ้าลิเนียร์แอคชูเอเตอร์แบบแท่งลูกสูบ Rod Type Actuator ระยะชัก 50-600 มม. รับน้ำหนักสูงสุด 40 กก.',
+                    'name' => 'Rod Type Actuator (Electric Piston Actuator)',
+                    'img' => 'Y-SERIES.png',
+                ],
+                53 => [
+                    'id' => 53,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'แอคชูเอเตอร์แบบมีมอเตอร์และไดร์ฟเวอร์ในตัว TOYO CGTH Series กะทัดรัด ประหยัดพื้นที่ ปิดลูปแม่นยำระดับไมครอน',
+                    'name' => 'CGTH Series Motor Integrated Actuators',
+                    'img' => 'CGTH5@2x.webp',
+                ],
+                54 => [
+                    'id' => 54,
+                    'original_price' => 0,
+                    'sale_price' => 0,
+                    'about' => 'มือจับไฟฟ้าความเร็วสูง TOYO CHG2 Series ควบคุมแรงจับได้แม่นยำ ขนาดกะทัดรัด น้ำหนักเบา ความแม่นยำ ±0.05 มม.',
+                    'name' => 'CHG2 Series Electric Gripper',
+                    'img' => 'CHG2@2x.webp',
+                ],
+            ];
+
+            $dbBestSellers = product::select(
+                    'product.id',
+                    'product.original_price',
+                    'product.sale_price',
+                    'product.about',
+                    'product.name',
+                    'product.created_at',
+                    'product_picture.name as img'
+                )
+                ->leftJoin('product_picture', function ($join) {
+                    $join->on('product_picture.product_id', '=', 'product.id')
+                         ->where('product_picture.type', '=', 1);
+                })
+                ->whereIn('product.id', $bestSellerIds)
+                ->groupBy('product.id')
+                ->get()
+                ->keyBy('id');
+
+            $bestSellers = [];
+            foreach ($bestSellerIds as $pid) {
+                if ($dbBestSellers->has($pid)) {
+                    $row = $dbBestSellers->get($pid)->toArray();
+                    if (empty($row['img']) && isset($bestSellerFallbacks[$pid])) {
+                        $row['img'] = $bestSellerFallbacks[$pid]['img'];
+                    }
+                    $bestSellers[] = $row;
+                } elseif (isset($bestSellerFallbacks[$pid])) {
+                    $bestSellers[] = $bestSellerFallbacks[$pid];
+                }
+            }
+            $data['product'] = $bestSellers;
 
             // dd($data['product']);
 
@@ -809,8 +915,10 @@ class fn_page_control extends BaseController
             return $data;
         }
         else if ($name == 'downloads') {
-            $user = users::select('level')->where('id', session()->get('user_id'))->first();
-            $data['link_program'] = link_program::where('level', '<=', $user->level)->get();
+            $userId = session()->get('user_id');
+            $user = $userId ? users::select('level')->where('id', $userId)->first() : null;
+            $level = $user ? ($user->level ?? 1) : 1;
+            $data['link_program'] = link_program::where('level', '<=', $level)->get();
             return $data;
         }
         else if ($name == 'order_detail') {
@@ -842,6 +950,13 @@ class fn_page_control extends BaseController
         }
         else if ($name == 'profile') {
             $data['email'] = session()->get('email');
+            if(empty($data['email']) && session()->has('user_id')){
+                $user = users::find(session()->get('user_id'));
+                if($user && !empty($user->email)){
+                    $data['email'] = $user->email;
+                    session(['email' => $user->email]);
+                }
+            }
             $data['address'] = address::where('user_id', session()->get('user_id') )->first();
             return $data;
         }
@@ -871,6 +986,13 @@ class fn_page_control extends BaseController
 
             $data['address']  = address::where('user_id', session()->get('user_id'))->first();
             $data['email'] = session()->get('email');
+            if(empty($data['email']) && session()->has('user_id')){
+                $user = users::find(session()->get('user_id'));
+                if($user && !empty($user->email)){
+                    $data['email'] = $user->email;
+                    session(['email' => $user->email]);
+                }
+            }
             return $data;
         }
         else if ($name == 'cart') {

@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /backend/img/
+Disallow: /backend/listproduct
+Disallow: /backend/newproduct
+Disallow: /backend/editproduct
+
+Sitemap: http://www.duckriders.co.th/sitemap.xml

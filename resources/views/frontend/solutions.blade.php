@@ -122,6 +122,7 @@
 
 	</div>
 </section>
+<div class="container">
 <div class="row mt-5 mb-5">
 	<div class="col text-center">
 		<div class="block-27">
@@ -140,6 +141,7 @@
 			</ul>
 		</div>
 	</div>
+</div>
 </div>
 <!-- <div class="container" id="section_from">
 	<div class="comment-form-wrap pt-5">
@@ -164,7 +166,7 @@
 				<textarea name="" id="message" cols="30" rows="10" class="form-control"></textarea>
 			</div>
 			<div class="form-group">
-				<input type="submit" value="Post Comment" class="btn py-3 px-4 btn-primary">
+				<input type="submit" value="ส่งคำขอใบเสนอราคา / Request Quote" class="btn py-3 px-4 btn-primary">
 			</div>
 
 		</form>

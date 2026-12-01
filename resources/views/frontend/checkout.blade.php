@@ -35,7 +35,7 @@
 				
 						<div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="firstname">Firt Name/ชื่อ</label>
+                                    <label for="firstname">First Name / ชื่อ</label>
                                     <input type="text"  name="first_name" max="64" value="{{ $address['first_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
@@ -82,9 +82,13 @@
                                 <div class="form-group">
                                     <label for="emailaddress">Email Address</label>
 									@if(!$isLogin)
-										<input type="text" name="email" value="{{ $email??'' }}" class="form-control"  placeholder="" required>
+										<input type="text" name="email" value="{{ $email??'' }}" class="form-control" placeholder="" required>
 									@else
-										<input type="text" name="email" value="{{ $email??'' }}" class="form-control"  placeholder="" disabled >
+										@if(!empty($email))
+											<input type="text" name="email" value="{{ $email }}" class="form-control" placeholder="" readonly required>
+										@else
+											<input type="text" name="email" value="" class="form-control" placeholder="" required>
+										@endif
 									@endif
                                 </div>
                             </div>
@@ -146,7 +150,7 @@
 							<div class="form-group">
 								<div class="col-md-12">
 									<div class="radio">
-										<label><input type="radio" name="optradio" class="mr-2" checked required> Direct Bank Tranfer</label>
+										<label><input type="radio" name="optradio" class="mr-2" checked required> Direct Bank Transfer</label>
 									</div>
 								</div>
 							</div>

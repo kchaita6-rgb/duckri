@@ -6,10 +6,10 @@
 	}
 }
 .top-bar {
-    width: 100vw;
+    width: 100%;
     position: relative;
-    margin-left: -50vw;
-    left: 50%;
+    margin-left: 0;
+    left: 0;
     background-color: #f9f9f9;
     font-size: 0.875em;
     line-height: 2.714em;
@@ -46,18 +46,18 @@
 				<div style="display: inline-flex;">
 					<span style="font-size:15px;">ติดตามเราได้ที่ : </span>
 
-					<a title="facebook" target="bank" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 5px;">
+					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders" style="padding: 0px 6px 1px 5px;">
 						<img src="/frontend/img/facebook.png" width="16px" height="16px" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<!-- @duckriders -->
-					<a title="Line" target="bank" href="https://lin.ee/K5zaQxBb" style="padding: 0px 6px 1px 5px;">
+					<a title="Line" target="_blank" rel="noopener noreferrer" href="https://lin.ee/K5zaQxBb" style="padding: 0px 6px 1px 5px;">
 						<img src="/frontend/img/line.png" width="16px" height="16px" data-src="/frontend/img/line.png" class="lazy loaded" data-was-processed="true">
 					</a>
-					<a title="youtube" target="bank" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" style="padding: 0px 6px 1px 5px;">
+					<a title="youtube" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" style="padding: 0px 6px 1px 5px;">
 						<img src="/frontend/img/youtube.png" width="16px" height="16px" data-src="/frontend/img/youtube.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<!-- @duckridersofficial -->
-					<a title="tik-tok" target="bank" href="https://www.tiktok.com/@duckridersofficial" style="padding: 0px 6px 1px 5px;"> 
+					<a title="tik-tok" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial" style="padding: 0px 6px 1px 5px;"> 
 						<img src="/frontend/img/tik-tok.png" width="16px" height="16px" data-src="/frontend/img/tik-tok.png" class="lazy loaded" data-was-processed="true">
 					</a>
 				</div>

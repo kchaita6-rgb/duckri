@@ -2,11 +2,19 @@
 <html lang="en">
 
 <head>
-  <title>Duck-Riders - Design and Solution for machine</title>
-  <meta name="description" content="รับออกแบบและสร้างเครื่องจักรอัตโนมัติให้โรงงานอุตสาหกรรมต่างๆ ออกแบบระบบคอนโทรล ตู้คอนโทรล Wiring รับประกอบเครื่องจักรตามแบบ รับผลิตชิ้นส่วนเครื่องจักร ตามแบบ โดยเครื่องจักรที่เราออกแบบก็จะมีลักษณะรูปร่างการทำงานที่แตกต่าง การทำงานที่ต่างกันไป ตามแต่ลูกค้าจะต้องการ" />
+  <title>@yield('title', 'Duck-Riders - Design and Solution for machine')</title>
+  <meta name="description" content="@yield('meta_description', 'รับออกแบบและสร้างเครื่องจักรอัตโนมัติให้โรงงานอุตสาหกรรมต่างๆ ออกแบบระบบคอนโทรล ตู้คอนโทรล Wiring รับประกอบเครื่องจักรตามแบบ รับผลิตชิ้นส่วนเครื่องจักร ตามแบบ โดยเครื่องจักรที่เราออกแบบก็จะมีลักษณะรูปร่างการทำงานที่แตกต่าง การทำงานที่ต่างกันไป ตามแต่ลูกค้าจะต้องการ')" />
+  <meta name="keywords" content="@yield('meta_keywords', 'Duck Riders, ออกแบบเครื่องจักรอัตโนมัติ, ตู้คอนโทรล, Automation, FujiMAC, FujiMAC 40RⅡ, FujiMAC 40R2, ปั๊มลมไดอะแฟรม, เครื่องเติมอากาศ')" />
+  <meta name="robots" content="@yield('meta_robots', 'index, follow')" />
+  @if(!empty($google_meta))
+  <meta name="google-site-verification" content="{{ $google_meta }}" />
+  @endif
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  @yield('canonical')
+  @yield('schema')
 
   <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
   <link rel="stylesheet" href="/frontend/css/open-iconic-bootstrap.min.css">
@@ -17,7 +25,7 @@
   <link rel="stylesheet" href="/frontend/css/aos.css">
   <link rel="stylesheet" href="/frontend/css/ionicons.min.css">
   <link rel="stylesheet" href="/frontend/css/bootstrap-datepicker.css">
-  <link rel="stylesheet" href="css/jquery.timepicker.css">
+  <link rel="stylesheet" href="/frontend/css/jquery.timepicker.css">
   <link rel="stylesheet" href="/frontend/css/flaticon.css">
   <link rel="stylesheet" href="/frontend/css/icomoon.css">
   <link rel="stylesheet" href="/frontend/css/style.css">
@@ -145,6 +153,11 @@
     .form-control:disabled, .form-control[readonly] {
         background-color: #e9ecef !important;
     }
+    .hero-wrap .slider-text .bread,
+    .hero-wrap .slider-text .breadcrumbs span,
+    .hero-wrap .slider-text .breadcrumbs span a {
+        color: #ffffff !important;
+    }
   </style>
 </head>
 
@@ -238,7 +251,7 @@
               <div class="form-group mb-1">
                 <input type="password" class="form-control" name="password"  id="password" placeholder="Your password..." required>
               </div>
-              <div class="text-right text-muted delimiter pb-3"><a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#forgetPasswordModal" class="text-black">For get password ?</a> </div>
+              <div class="text-right text-muted delimiter pb-3"><a href="#" onclick="$('#loginModal').modal('hide');" data-toggle="modal" data-target="#forgetPasswordModal" class="text-black">Forgot password?</a> </div>
               <button  type="submit" class="btn btn-main btn-block btn-round text-black">Login</button>
             </form>
 
@@ -352,7 +365,7 @@
                 Email:
                 <input type="email" class="form-control" id="email" name="email" placeholder="Your email address...">
               </div>
-              <button type="submit" class="btn btn-main btn-block btn-round text-black">ยืนยันตัวต้น</button>
+              <button type="submit" class="btn btn-main btn-block btn-round text-black">ยืนยันตัวตน</button>
             </form>
 
           </div>
@@ -412,6 +425,89 @@
     });
     
     // $('#forgetPasswordModal').modal('show');
+  </script>
+
+  <div id="cartToast" style="display: none; position: fixed; bottom: 30px; right: 30px; z-index: 99999; background: #28a745; color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.25); font-size: 15px; align-items: center;">
+    <span class="ion-ios-checkmark-circle mr-2" style="font-size: 22px;"></span>
+    <span id="cartToastMsg">เพิ่มสินค้าลงในตะกร้าเรียบร้อยแล้ว</span>
+    <a href="/cart" class="btn btn-sm btn-light ml-3 text-dark font-weight-bold" style="border-radius: 4px;">ดูตะกร้า</a>
+  </div>
+
+  <style>
+    @keyframes cartPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.25); color: #ffa45c; }
+      100% { transform: scale(1); }
+    }
+    .pulse-cart {
+      animation: cartPulse 0.5s ease-in-out;
+    }
+  </style>
+
+  <script>
+    function addToCartAjax(id, btn, e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      var $btn = $(btn);
+      if ($btn.data('loading')) return false;
+      $btn.data('loading', true);
+
+      var originalHtml = $btn.html();
+      $btn.html('<span class="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true" style="width: 14px; height: 14px; border-width: 2px;"></span> เพิ่ม...');
+
+      var token = $('meta[name="csrf-token"]').attr('content');
+
+      $.ajax({
+        url: '/addToCart',
+        type: 'POST',
+        data: {
+          id: id,
+          amount: 1,
+          _token: token
+        },
+        headers: {
+          'X-CSRF-TOKEN': token
+        },
+        dataType: 'json',
+        success: function(response) {
+          $btn.data('loading', false);
+          if (response && response.status === 'success') {
+            if (response.cartCount !== undefined) {
+              $('.cart-count-num').text(response.cartCount);
+              $('.nav-item.cta.cta-colored').addClass('pulse-cart');
+              setTimeout(function(){ $('.nav-item.cta.cta-colored').removeClass('pulse-cart'); }, 600);
+            }
+            $btn.removeClass('btn-dark').addClass('btn-success');
+            $btn.html('<i class="ion-ios-checkmark mr-1"></i> เพิ่มแล้ว');
+            showCartToast('เพิ่มสินค้าลงในตะกร้าเรียบร้อยแล้ว (+1)');
+            setTimeout(function() {
+              $btn.removeClass('btn-success').addClass('btn-dark');
+              $btn.html(originalHtml);
+            }, 1200);
+          } else {
+            $btn.html(originalHtml);
+            alert((response && response.message) ? response.message : 'เกิดข้อผิดพลาดในการเพิ่มสินค้า');
+          }
+        },
+        error: function(xhr) {
+          $btn.data('loading', false);
+          $btn.html(originalHtml);
+          alert('ไม่สามารถเพิ่มสินค้าลงในตะกร้าได้ กรุณาลองใหม่อีกครั้ง');
+        }
+      });
+      return false;
+    }
+
+    function showCartToast(msg) {
+      if (msg) $('#cartToastMsg').text(msg);
+      $('#cartToast').stop(true, true).css({display: 'flex', opacity: 0}).animate({opacity: 1}, 200);
+      clearTimeout(window.cartToastTimeout);
+      window.cartToastTimeout = setTimeout(function() {
+        $('#cartToast').animate({opacity: 0}, 300, function(){ $(this).hide(); });
+      }, 3000);
+    }
   </script>
 </body>
 

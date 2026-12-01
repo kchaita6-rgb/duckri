@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Middleware\CheckMaster;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +35,9 @@ Route::get('/solutions', 'fn_page_control@solutions');
 // Route::get('/product', 'fn_page_control@product');
 Route::get('/product/{id}', 'fn_page_control@product');
 Route::get('/products', 'fn_page_control@products');
+Route::get('/fujimac', function () {
+    return redirect('/products?type=fujimac');
+});
 Route::get('/service', 'fn_page_control@service');
 Route::get('/blogs', 'fn_page_control@blogs');
 Route::get('/blog/{id}', 'fn_page_control@blog');
@@ -79,9 +83,10 @@ Route::get('/logout', 'fn_page_control@logout');
 ╚═════╝░╚═╝░░╚═╝░╚════╝░╚═╝░░╚═╝╚══════╝╚═╝░░╚══╝╚═════╝░
 */
 /* Backend routes */
-Route::match(['get','post'], '/backend-login','b_dashboardController@login');
+Route::get('/backend-login', 'b_dashboardController@login')->name('backend.login');
+Route::post('/backend-login', 'b_dashboardController@login')->middleware('throttle:5,1');
 Route::match(['get','post'], '/verify_email','b_dashboardController@verify_email');
-Route::get('/backend-logout','b_dashboardController@logout');
+Route::post('/backend-logout','b_dashboardController@logout')->name('backend.logout');
 
 Route::middleware([CheckMaster::class])->group(function () {
 
@@ -99,7 +104,7 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::match(['get','post'], '/backend/member_update','b_dashboardController@member_update');
     Route::match(['get','post'], '/backend/member_add_address','b_dashboardController@member_add_address');
     Route::match(['get','post'], '/backend/member_update_password','b_dashboardController@member_update_password');
-    Route::match(['get','post'], '/backend/staff_update_password','b_dashboardController@staff_update_password');
+    Route::post('/backend/staff_update_password','b_dashboardController@staff_update_password');
     
     Route::get('/backend/member_address_delete/{id}','b_dashboardController@member_address_delete');
     Route::get('/backend/member_delete/{id}','b_dashboardController@member_delete');
@@ -182,9 +187,19 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::get('/backend/sendmail','b_mailController@sendMail');
     Route::resource('/backend/contacts','ContactController');
 });
+
 /**
- * Backend 404 Errors
+ * Legal & Compliance (PDPA)
  */
-Route::fallback(function () {
-    return view('backend/dashboard/404');
+Route::get('/terms', 'fn_page_control@terms');
+Route::get('/privacy', 'fn_page_control@privacy');
+
+/**
+ * 404 Errors - Frontend & Backend Separation
+ */
+Route::fallback(function (\Illuminate\Http\Request $request) {
+    if ($request->is('backend*')) {
+        return response()->view('backend/dashboard/404', [], 404);
+    }
+    return response()->view('frontend/404', \App\Http\Controllers\fn_page_control::getWebInformation('404'), 404);
 });

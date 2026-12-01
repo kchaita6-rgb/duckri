@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duckriders</title>
+  <meta name="csrf-token" content="kFLY1Z4lZ2FCWiLz8ZmqdFXLpmDbtvF4zoCiRK1q">
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome Icons -->  
+  <link rel="stylesheet" href="http://www.duckriders.co.th/backend/plugins/fontawesome-free/css/all.min.css">
+  <!-- IonIcons -->
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <!-- Theme style -->  
+  <link rel="stylesheet" href="http://www.duckriders.co.th/backend/dist/css/adminlte.min.css">
+
+  <link rel="stylesheet" href="http://www.duckriders.co.th/backend/frontawesome/css/fontawesome.css">
+  <link rel="stylesheet" href="http://www.duckriders.co.th/backend/frontawesome/css/brands.css">
+  <link rel="stylesheet" href="http://www.duckriders.co.th/backend/frontawesome/css/solid.css">
+
+
+
+
+</head>
+<body>
+    <div id="page-container" class="enable-page-overlay side-scroll page-header-fixed ">
+        <div class="wrapper">
+            <!-- Content Wrapper. Contains page content -->
+            <div class="">
+            
+<!-- Content Header (Page header) -->
+<div class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      </div><!-- /.col -->
+    </div><!-- /.row -->
+  </div><!-- /.container-fluid -->
+</div>
+<!-- /.content-header -->
+<div class="error-page">
+  <h2 class="headline text-warning"> 404</h2>
+
+  <div class="error-content">
+    <h3><i class="fas fa-exclamation-triangle text-warning"></i> Oops! Page not found.</h3>
+
+    <p>
+      We could not find the page you were looking for.
+      Meanwhile, you may <a href="/">return to homepage</a>
+    </p>
+
+  </div>
+  <!-- /.error-content -->
+</div>
+<!-- /.error-page -->
+</div>
+<!-- /.content -->
+
+<!-- jQuery -->
+<script src="http://www.duckriders.co.th/backend/plugins/jquery/jquery.min.js"></script>
+
+            </div>
+            <!-- /.content-wrapper -->
+        
+        </div>
+    </div>
+    <!-- REQUIRED SCRIPTS -->
+    <!-- Bootstrap -->
+    <script src="http://www.duckriders.co.th/backend/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- AdminLTE -->
+    <script src="http://www.duckriders.co.th/backend/dist/js/adminlte.js"></script>
+    <!-- OPTIONAL SCRIPTS -->
+    <script src="http://www.duckriders.co.th/backend/plugins/chart.js/Chart.min.js"></script>
+
+</body>
+</html>
