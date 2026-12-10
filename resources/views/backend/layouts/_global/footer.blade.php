@@ -1,9 +1,4 @@
-<!-- Main Footer -->
-<footer class="main-footer">
-  <strong>Copyright &copy; 2023 <a href="http://duckriders.co.th">Duckriders</a>.</strong>
-  All rights reserved.
-  <div class="float-right d-none d-sm-inline-block">
-    <b>Version</b> 1.0.0
-  </div>
+<footer class="dr-footer-bar">
+  <span>&copy; 2026 Duck Riders Development Co., Ltd.</span>
+  <span class="font-mono-code">Industrial Console v4.2</span>
 </footer>
-

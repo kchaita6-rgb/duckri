@@ -1,57 +1,373 @@
-@extends('frontend.layouts.default') 
+@php
+  $blogId = isset($myContent['id']) ? (int)$myContent['id'] : 0;
+  $blogTitleLoc = $myContent['title'] ?? __('blog_ui.article.default_title');
+  $blogDescLoc = $myContent['description'] ?? '';
+  $blogSeoTitle = $blogTitleLoc . ' | Duck Riders';
+  $blogSeoDesc = !empty($blogDescLoc)
+    ? \Illuminate\Support\Str::limit(trim(strip_tags($blogDescLoc)), 160)
+    : __('blog_ui.article.default_desc');
+  $blogCanonical = 'https://www.duckriders.co.th/blog/' . $blogId;
+  $blogOgImage = 'https://www.duckriders.co.th/frontend/img/bg_title.webp';
+
+  if ($blogId === 9) {
+    $blogSeoTitle = __('blog_ui.article.blog9_seo_title');
+    $blogSeoDesc = __('blog_ui.article.blog9_seo_desc');
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.png';
+  } elseif ($blogId === 15) {
+    $blogSeoTitle = __('blog_ui.article.blog15_seo_title');
+    $blogSeoDesc = __('blog_ui.article.blog15_seo_desc');
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_15/01_toyo_gth8-rbg.png';
+  } elseif (!empty($myContent['img'])) {
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_' . $blogId . '/' . $myContent['img'];
+  }
+
+  $blogKeywords = $blogId === 9
+    ? 'FujiMAC, Diaphragm Air Pump, Air Blower, FujiMAC 40RII, FujiMAC 80RII, ปั๊มลม FujiMAC, Duck Riders'
+    : ($blogId === 15
+      ? 'TOYO Robotics, TOYO Actuator, Electric Actuator, GTH Series, ETH Series, Rod Type Actuator, Ball Screw Actuator, Duck Riders'
+      : 'Duck Riders, Industrial Automation, Custom Machine Builder, Engineering Blog');
+
+  $blogSchema = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+      [
+        '@type' => 'BlogPosting',
+        'mainEntityOfPage' => [
+          '@type' => 'WebPage',
+          '@id' => $blogCanonical,
+        ],
+        'headline' => $blogSeoTitle,
+        'description' => $blogSeoDesc,
+        'image' => [$blogOgImage],
+        'datePublished' => !empty($myContent['created_at']) ? date('c', strtotime($myContent['created_at'])) : '2026-12-02T00:00:00+07:00',
+        'dateModified' => $blogId === 9 ? '2026-12-08T14:00:00+07:00' : (!empty($myContent['updated_at']) ? date('c', strtotime($myContent['updated_at'])) : '2026-12-04T00:00:00+07:00'),
+        'author' => [
+          '@type' => 'Organization',
+          'name' => 'Duck Riders Development Co., Ltd. (DRD)',
+          'url' => 'https://www.duckriders.co.th',
+        ],
+        'publisher' => [
+          '@type' => 'Organization',
+          'name' => 'Duck Riders Development Co., Ltd.',
+          'logo' => [
+            '@type' => 'ImageObject',
+            'url' => 'https://www.duckriders.co.th/frontend/img/logo.png',
+          ],
+        ],
+      ],
+      [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+          [
+            '@type' => 'ListItem',
+            'position' => 1,
+            'name' => __('blog_ui.article.breadcrumb_home'),
+            'item' => 'https://www.duckriders.co.th/',
+          ],
+          [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => __('blog_ui.article.breadcrumb_blog'),
+            'item' => 'https://www.duckriders.co.th/blogs',
+          ],
+          [
+            '@type' => 'ListItem',
+            'position' => 3,
+            'name' => $blogTitleLoc,
+            'item' => $blogCanonical,
+          ],
+        ],
+      ],
+    ],
+  ];
+@endphp
+@extends('frontend.layouts.default')
+@section('title', $blogSeoTitle)
+@section('meta_description', $blogSeoDesc)
+@section('meta_keywords', $blogKeywords)
+@section('canonical')
+  <link rel="canonical" href="{{ $blogCanonical }}" />
+  <meta property="og:title" content="{{ $blogSeoTitle }}" />
+  <meta property="og:description" content="{{ $blogSeoDesc }}" />
+  <meta property="og:url" content="{{ $blogCanonical }}" />
+  <meta property="og:image" content="{{ $blogOgImage }}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
+@endsection
+@section('schema')
+  <script type="application/ld+json">{!! json_encode($blogSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+@endsection
+@section('mp_hybrid', true)
+@section('mp_custom_header')
+	@php
+		$mpHeaderBlogId = isset($myContent['id']) ? (int) $myContent['id'] : 0;
+		$mpHeaderGuide = $mpHeaderBlogId === 15
+			? 'ACTUATOR GUIDE'
+			: (in_array($mpHeaderBlogId, [9, 10, 11, 12, 13], true)
+				? 'FUJIMAC GUIDE'
+				: ($mpHeaderBlogId === 14 ? 'AUTOMATION CASE' : 'ENGINEERING GUIDE'));
+	@endphp
+	<header class="dr-mp-only dr-mp-ctx-header">
+		<div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+			<a href="/blogs" class="dr-mp-icon-btn" aria-label="{{ __('blog_ui.article.header_back_aria') }}" style="width: 36px; height: 36px; flex-shrink: 0;">
+				<span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">arrow_back</span>
+			</a>
+			<div style="display: flex; flex-direction: column; min-width: 0;">
+				<span class="dr-mp-mono" style="font-size: 11px; font-weight: 500; color: #005f2e; line-height: 1.2;">{{ $mpHeaderGuide }}</span>
+				<span style="font-size: 15.5px; font-weight: 600; color: #191c1c; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ __('blog_ui.article.header_sub') }}</span>
+			</div>
+		</div>
+		<button type="button" id="drMpShareBlogBtn" class="dr-mp-pill-btn" aria-label="{{ __('blog_ui.article.share_aria') }}" style="height: 36px; flex-shrink: 0;">
+			<span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">share</span>
+			<span>{{ __('blog_ui.article.share_btn') }}</span>
+		</button>
+	</header>
+@endsection
 @section('content')
+@include('frontend.partials.blog_styles')
 
-<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center">
-          <div class="col-md-9 ftco-animate text-center">
-          	<p class="breadcrumbs"><span class="mr-2"><a href="/">บทความ</a></span></p>
-            <h1 class="mb-0 bread">{{ $myContent['title'] }}</h1>
-          </div>
-        </div>
-      </div>
-    </div>
+@if($blogId === 9)
+  @include('frontend.partials.blog_9')
+@elseif($blogId === 10)
+  @include('frontend.partials.blog_10')
+@elseif($blogId === 11)
+  @include('frontend.partials.blog_11')
+@elseif($blogId === 12)
+  @include('frontend.partials.blog_12')
+@elseif($blogId === 13)
+  @include('frontend.partials.blog_13')
+@elseif($blogId === 15)
+  @include('frontend.partials.blog_15')
+@elseif($blogId === 14)
+  @include('frontend.partials.blog_14')
+@else
+  @php
+    $blogDir = public_path('backend/img/blogs/blog_' . $blogId);
+    $extraImages = [];
+    if (is_dir($blogDir)) {
+      foreach (scandir($blogDir) as $file) {
+        if (preg_match('/\.(jpe?g|png|webp)$/i', $file)) {
+          $extraImages[] = $file;
+        }
+      }
+    }
+    $heroImage = !empty($myContent['img'])
+      ? '/backend/img/blogs/blog_' . $blogId . '/' . $myContent['img']
+      : (!empty($extraImages) ? '/backend/img/blogs/blog_' . $blogId . '/' . $extraImages[0] : '/frontend/img/bg_title.webp');
 
-		<section class="ftco-section ftco-degree-bg pt-4">
+    $autoSections = [];
+    $secCounter = 0;
+    $processedContent = preg_replace_callback(
+      '/<h([23])([^>]*)>(.*?)<\/h\1>/is',
+      function ($m) use (&$autoSections, &$secCounter) {
+        $secCounter++;
+        $id = 'sec-auto-' . $secCounter;
+        $label = trim(strip_tags($m[3]));
+        $shortLabel = mb_strlen($label, 'UTF-8') > 24 ? mb_substr($label, 0, 22, 'UTF-8') . '…' : $label;
+        $autoSections[] = ['id' => $id, 'label' => $shortLabel];
+        $attrs = preg_replace('/\sid\s*=\s*(["\']).*?\1/i', '', $m[2]);
+        return '<h' . $m[1] . ' id="' . $id . '"' . $attrs . '>' . $m[3] . '</h' . $m[1] . '>';
+      },
+      $myContent['content'] ?? ''
+    );
+    $autoSections[] = ['id' => 'sec-services', 'label' => __('blog_ui.article.sec_services')];
+    if (count($extraImages) > 1) {
+      $autoSections[] = ['id' => 'sec-gallery', 'label' => __('blog_ui.article.sec_gallery')];
+    }
+  @endphp
+
+  <div class="drd-article-page">
+    <!-- Hero Banner -->
+    <header class="drd-hero">
       <div class="container">
-      <nav aria-label="breadcrumb">
-			<ol class="breadcrumb">
-				<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
-				<li class="breadcrumb-item"><a href="/blogs">บทความ</a></li>
-				<li class="breadcrumb-item active" aria-current="page">{{ $myContent['title'] }}</li>
-			</ol>
-		</nav>
-    
-        <div class="row">
-          <div class="col-md-12 text-center">
-          <img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/blogs/blog_{{ $myContent['id'] }}/{{ $myContent['img']  }}" alt="{{ $myContent['title'] }}">
-            <div class="meta mb-3">
-                <span class="f_stylt1">Date : {{  $myContent['created_at'] }}</span>
+        <div class="row align-items-center">
+          <div class="col-lg-7 mb-4 mb-lg-0">
+            <nav class="drd-breadcrumb" aria-label="breadcrumb">
+              <a href="/"><i class="fa fa-home mr-1"></i>{{ __('blog_ui.article.breadcrumb_home') }}</a>
+              <span>&gt;</span>
+              <a href="/blogs">{{ __('blog_ui.article.breadcrumb_blog') }}</a>
+              <span>&gt;</span>
+              <span class="drd-breadcrumb-tag">AUTOMATION &amp; ENGINEERING</span>
+            </nav>
+
+            <h1 class="drd-hero-title">{{ $myContent['title'] }}</h1>
+            @if(!empty($myContent['description']))
+              <p class="drd-hero-subtitle">{{ $myContent['description'] }}</p>
+            @endif
+
+            <div class="drd-hero-meta">
+              <span class="drd-hero-meta-item">
+                <i class="fa fa-calendar-o"></i> {{ $myContent['created_at'] }}
+              </span>
+              <span class="drd-hero-meta-divider">|</span>
+              <span class="drd-hero-meta-item">
+                <i class="fa fa-user-circle-o"></i> {{ __('blog_ui.article.by_team') }}
+              </span>
             </div>
           </div>
-          <div class="col-lg-12">
-            <?php echo $myContent['content']; ?>
-  
-						<!-- <h2 class="mb-3">8 Tips For Shopping</h2>
-            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis, eius mollitia suscipit, quisquam doloremque distinctio perferendis et doloribus unde architecto optio laboriosam porro adipisci sapiente officiis nemo accusamus ad praesentium? Esse minima nisi et. Dolore perferendis, enim praesentium omnis, iste doloremque quia officia optio deserunt molestiae voluptates soluta architecto tempora.</p>
-            <p>
-              <img src="images/image_1.jpg" alt="" class="img-fluid">
-            </p>
-            <p>Molestiae cupiditate inventore animi, maxime sapiente optio, illo est nemo veritatis repellat sunt doloribus nesciunt! Minima laborum magni reiciendis qui voluptate quisquam voluptatem soluta illo eum ullam incidunt rem assumenda eveniet eaque sequi deleniti tenetur dolore amet fugit perspiciatis ipsa, odit. Nesciunt dolor minima esse vero ut ea, repudiandae suscipit!</p>
-            <h2 class="mb-3 mt-5">#2. Creative WordPress Themes</h2>
-            <p>Temporibus ad error suscipit exercitationem hic molestiae totam obcaecati rerum, eius aut, in. Exercitationem atque quidem tempora maiores ex architecto voluptatum aut officia doloremque. Error dolore voluptas, omnis molestias odio dignissimos culpa ex earum nisi consequatur quos odit quasi repellat qui officiis reiciendis incidunt hic non? Debitis commodi aut, adipisci.</p>
-            <p>
-              <img src="images/image_2.jpg" alt="" class="img-fluid">
-            </p>
-            <p>Quisquam esse aliquam fuga distinctio, quidem delectus veritatis reiciendis. Nihil explicabo quod, est eos ipsum. Unde aut non tenetur tempore, nisi culpa voluptate maiores officiis quis vel ab consectetur suscipit veritatis nulla quos quia aspernatur perferendis, libero sint. Error, velit, porro. Deserunt minus, quibusdam iste enim veniam, modi rem maiores.</p>
-            <p>Odit voluptatibus, eveniet vel nihil cum ullam dolores laborum, quo velit commodi rerum eum quidem pariatur! Quia fuga iste tenetur, ipsa vel nisi in dolorum consequatur, veritatis porro explicabo soluta commodi libero voluptatem similique id quidem? Blanditiis voluptates aperiam non magni. Reprehenderit nobis odit inventore, quia laboriosam harum excepturi ea.</p>
-            <p>Adipisci vero culpa, eius nobis soluta. Dolore, maxime ullam ipsam quidem, dolor distinctio similique asperiores voluptas enim, exercitationem ratione aut adipisci modi quod quibusdam iusto, voluptates beatae iure nemo itaque laborum. Consequuntur et pariatur totam fuga eligendi vero dolorum provident. Voluptatibus, veritatis. Beatae numquam nam ab voluptatibus culpa, tenetur recusandae!</p>
-            <p>Voluptas dolores dignissimos dolorum temporibus, autem aliquam ducimus at officia adipisci quasi nemo a perspiciatis provident magni laboriosam repudiandae iure iusto commodi debitis est blanditiis alias laborum sint dolore. Dolores, iure, reprehenderit. Error provident, pariatur cupiditate soluta doloremque aut ratione. Harum voluptates mollitia illo minus praesentium, rerum ipsa debitis, inventore?</p>
-             -->
 
-
-          </div> <!-- .col-md-8 -->
+          <div class="col-lg-5">
+            <div class="drd-hero-media drd-lightbox-trigger"
+                 data-src="{{ $heroImage }}"
+                 data-caption="{{ $myContent['title'] }}">
+              <img src="{{ $heroImage }}" alt="{{ $myContent['title'] }}">
+              <span class="drd-hero-badge"><i class="fa fa-cogs mr-1"></i> DRD Automation</span>
+            </div>
+          </div>
         </div>
       </div>
-    </section> <!-- .section -->
+    </header>
+
+    <!-- Main Content (Single Column) -->
+    <section class="drd-main-section">
+      <div class="container">
+        <div id="sec-article-body" class="drd-article-rich mb-4">
+          {!! $processedContent !!}
+        </div>
+
+        <!-- DRD Services (Full Width) -->
+        <div id="sec-services" class="drd-service-card mb-4">
+          <div class="row align-items-center">
+            <div class="col-lg-7 mb-3 mb-lg-0">
+              <div class="drd-sec-heading mb-2">
+                <span class="drd-sec-bar"></span>
+                <h2>{{ __('blog_ui.article.drd_services_title') }}</h2>
+              </div>
+              <p class="small text-muted mb-3" style="line-height: 1.65;">
+                {{ __('blog_ui.article.drd_services_sub') }}
+              </p>
+              <ul class="drd-service-list row">
+                @foreach(__('blog_ui.article.drd_services_list') as $svcLi)
+                  <li class="col-md-6">{{ $svcLi }}</li>
+                @endforeach
+              </ul>
+            </div>
+            <div class="col-lg-5">
+              <div class="drd-flow-diagram my-0" aria-label="{{ __('blog_ui.article.flow_aria') }}">
+                <div class="drd-flow-step">
+                  <div class="drd-flow-circle"><i class="fa fa-lightbulb-o"></i></div>
+                  <div class="drd-flow-label">DESIGN &amp;<br>CONTROL</div>
+                </div>
+                <span class="drd-flow-arrow"><i class="fa fa-arrow-right"></i></span>
+                <div class="drd-flow-step">
+                  <div class="drd-flow-circle"><i class="fa fa-cogs"></i></div>
+                  <div class="drd-flow-label">BUILD &amp;<br>AUTOMATE</div>
+                </div>
+                <span class="drd-flow-arrow"><i class="fa fa-arrow-right"></i></span>
+                <div class="drd-flow-step">
+                  <div class="drd-flow-circle"><i class="fa fa-wrench"></i></div>
+                  <div class="drd-flow-label">INSTALL &amp;<br>SUPPORT</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        @if(count($extraImages) > 1)
+          <div id="sec-gallery" class="drd-gallery-section">
+            <div class="drd-sec-heading">
+              <span class="drd-sec-bar"></span>
+              <h2>{{ __('blog_ui.article.gallery_title') }}</h2>
+            </div>
+            <div class="drd-gallery-grid cols-3">
+              @foreach($extraImages as $idx => $imgFile)
+                <div class="drd-gallery-item drd-lightbox-trigger"
+                     data-src="/backend/img/blogs/blog_{{ $blogId }}/{{ $imgFile }}"
+                     data-caption="{{ $myContent['title'] }} ({{ __('blog_ui.article.photo_label', ['num' => $idx + 1]) }})">
+                  <div class="drd-gallery-thumb">
+                    <img src="/backend/img/blogs/blog_{{ $blogId }}/{{ $imgFile }}" alt="{{ $myContent['title'] }}" loading="lazy">
+                    <span class="drd-gallery-cat">{{ __('blog_ui.article.photo_label', ['num' => $idx + 1]) }}</span>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          </div>
+        @endif
+
+        @include('frontend.partials.blog_cta')
+      </div>
+    </section>
+  </div>
+
+  @include('frontend.partials.section_timeline', ['sections' => $autoSections])
+@endif
+
+@include('frontend.partials.blog_scripts')
+@endsection
+
+@section('mobile_portrait_content')
+	@php
+		$mpBlogId = isset($myContent['id']) ? (int) $myContent['id'] : 0;
+		$mpBlogTitle = $myContent['title'] ?? __('blog_ui.article.header_sub');
+		$mpBlogDesc = $myContent['description'] ?? '';
+		$mpBlogDir = public_path('backend/img/blogs/blog_' . $mpBlogId);
+		$mpScannedImg = null;
+		if ($mpBlogId > 0 && is_dir($mpBlogDir)) {
+			foreach (scandir($mpBlogDir) as $fItem) {
+				if (preg_match('/\.(jpe?g|png|webp)$/i', $fItem)) {
+					$mpScannedImg = '/backend/img/blogs/blog_' . $mpBlogId . '/' . $fItem;
+					break;
+				}
+			}
+		}
+		$mpBlogImg = !empty($myContent['img'])
+			? '/backend/img/blogs/blog_' . $mpBlogId . '/' . $myContent['img']
+			: ($mpScannedImg ?: '/frontend/img/bg_title.webp');
+		$mpBlogDate = !empty($myContent['created_at']) ? date('d/m/Y', strtotime($myContent['created_at'])) : __('blog_ui.article.mp_date_fallback');
+		$mpBlogTag = $mpBlogId === 15
+			? 'TOYO ROBOTICS'
+			: (in_array($mpBlogId, [9, 10, 11, 12, 13], true)
+				? 'FUJIMAC'
+				: ($mpBlogId === 14 ? 'DRD SOLUTIONS' : 'DRD ENGINEERING'));
+	@endphp
+
+	{{-- Stitch Article Hero Card (Full Desktop Engineering Body follows right below via .dr-desktop-content) --}}
+	<article class="dr-mp-card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+		<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+			<span style="padding: 2px 10px; border-radius: 9999px; background: #dae6d8; color: #005f2e; font-size: 11px; font-weight: 600;">{{ $mpBlogTag }}</span>
+			<span class="dr-mp-mono" style="font-size: 11.5px; color: #3f493f;">{{ $mpBlogDate }} • DRD Team</span>
+		</div>
+
+		<h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #191c1c; line-height: 1.32;">{{ $mpBlogTitle }}</h1>
+
+		<div style="border-radius: 8px; background: #f2f4f3; border: 1px solid #becabc; overflow: hidden;">
+			<img src="{{ $mpBlogImg }}" alt="{{ $mpBlogTitle }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 100%; max-height: 220px; object-fit: contain; padding: 8px; display: block;">
+		</div>
+
+		@if(!empty($mpBlogDesc))
+			<p style="margin: 0; font-size: 14px; color: #191c1c; line-height: 1.55;">{{ $mpBlogDesc }}</p>
+		@endif
+	</article>
+@endsection
+
+@section('mobile_portrait_after')
+	<section aria-label="{{ __('blog_ui.article.mp_cta_aria') }}" class="dr-mp-emerald-card" style="display: flex; flex-direction: column; gap: 12px;">
+		<div style="display: flex; flex-direction: column; gap: 2px;">
+			<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #ffffff;">
+				{{ $mpBlogId === 15 ? __('blog_ui.article.mp_cta_15_title') : __('blog_ui.article.mp_cta_default_title') }}
+			</h2>
+			<p style="margin: 0; font-size: 12px; color: #7bda93; line-height: 1.45;">
+				{{ $mpBlogId === 15 ? __('blog_ui.article.mp_cta_15_desc') : __('blog_ui.article.mp_cta_default_desc') }}
+			</p>
+		</div>
+		<a href="/request-quote" class="dr-mp-btn-orange" style="align-self: flex-start; padding: 8px 16px; font-size: 13.5px;">
+			<span>{{ __('blog_ui.article.mp_cta_btn') }}</span>
+			<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_forward</span>
+		</a>
+	</section>
+
+	<script>
+		(function () {
+			var shareBtn = document.getElementById('drMpShareBlogBtn');
+			if (!shareBtn) return;
+			shareBtn.addEventListener('click', function () {
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(window.location.href).catch(function () {});
+				}
+				if (typeof window.drMpShowToast === 'function') {
+					window.drMpShowToast(@json(__('blog_ui.article.share_copied')));
+				}
+			});
+		})();
+	</script>
 @endsection

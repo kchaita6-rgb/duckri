@@ -1,53 +1,140 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Duckriders</title>
+  <title>@yield('title', 'DuckRiders Industrial Console — /backend')</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+  <link rel="shortcut icon" href="/favicon.ico?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <!-- Google Font: Source Sans Pro -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-  <!-- Font Awesome Icons -->  
-  <link rel="stylesheet" href="{{ asset('backend/plugins/fontawesome-free/css/all.min.css')  }}">
-  <!-- IonIcons -->
-  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-  <!-- Theme style -->  
-  <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css')  }}">
 
-  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/fontawesome.css')  }}">
-  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/brands.css')  }}">
-  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/solid.css')  }}">
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Code+Pro:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
 
+  <!-- Legacy Plugin CSS preserved for DataTables / Dropzone / Forms -->
+  <link rel="stylesheet" href="{{ asset('backend/plugins/fontawesome-free/css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/fontawesome.css') }}">
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/solid.css') }}">
 
-
-
+  @include('backend.layouts._global.industrial_theme')
+  @stack('styles')
 </head>
 <body>
-    <div id="page-container" class="sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed ">
-        <div class="wrapper">
-        @include('backend.layouts._global.navbar')
-        @include('backend.layouts._global.sidebar')
-        
-            <!-- Content Wrapper. Contains page content -->
-            <div class="content-wrapper">
-            @yield('content')
-            </div>
-            <!-- /.content-wrapper -->
-        
-        @include('backend.layouts._global.controlsidebar')
-        @include('backend.layouts._global.footer')
-        </div>
-    </div>
-    <!-- REQUIRED SCRIPTS -->
-    <!-- Bootstrap -->
-    <script src="{{ asset('backend/plugins/bootstrap/js/bootstrap.bundle.min.js')  }}"></script>
-    <!-- AdminLTE -->
-    <script src="{{ asset('backend/dist/js/adminlte.js')  }}"></script>
-    <!-- OPTIONAL SCRIPTS -->
-    <script src="{{ asset('backend/plugins/chart.js/Chart.min.js')  }}"></script>
-    <!-- AdminLTE for demo purposes -->
-    <script src="{{ asset('backend/dist/js/demo.js')  }}"></script>
+  <div class="dr-shell">
+    @include('backend.layouts._global.sidebar')
 
-    
+    <div class="dr-main">
+      @include('backend.layouts._global.navbar')
+
+      <div class="dr-content-area">
+        <div class="content-wrapper">
+          @yield('content')
+        </div>
+      </div>
+
+      @include('backend.layouts._global.footer')
+    </div>
+  </div>
+
+  <!-- Ensure jQuery is available if a child view didn't load it first -->
+  <script>
+    if (!window.jQuery) {
+      document.write('<script src="{{ asset('backend/plugins/jquery/jquery.min.js') }}"><\/script>');
+    }
+  </script>
+  <script src="{{ asset('backend/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ asset('backend/dist/js/adminlte.js') }}"></script>
+  <script src="{{ asset('backend/plugins/chart.js/Chart.min.js') }}"></script>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.dr-main select.custom-select').forEach(function (el) {
+        el.classList.remove('custom-select', 'rounded-0');
+        el.classList.add('dr-native-select');
+      });
+
+      var menuBtn = document.getElementById('drMobileMenuBtn');
+      var sidebar = document.getElementById('drSidebar');
+      var backdrop = document.getElementById('drSidebarBackdrop');
+      if (menuBtn && sidebar && backdrop) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+      }
+
+      // Global Ctrl+K quick search across /backend (skipped if DRD SPA manages #globalSearchInput)
+      if (!window.__DRD_SPA_SEARCH__) {
+        var input = document.getElementById('globalSearchInput');
+        var resultsEl = document.getElementById('globalSearchResults');
+        if (input && resultsEl) {
+          var timer = null;
+          document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+              e.preventDefault();
+              input.focus();
+              input.select();
+            }
+            if (e.key === 'Escape') {
+              resultsEl.classList.remove('open');
+            }
+          });
+          document.addEventListener('click', function (e) {
+            if (!e.target.closest('.global-search-wrap')) {
+              resultsEl.classList.remove('open');
+            }
+          });
+          input.addEventListener('input', function () {
+            clearTimeout(timer);
+            var q = input.value.trim();
+            if (!q) {
+              resultsEl.classList.remove('open');
+              return;
+            }
+            timer = setTimeout(function () {
+              fetch('/backend/global-search?q=' + encodeURIComponent(q), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                  var items = (data && data.results) || [];
+                  if (!items.length) {
+                    resultsEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--dr-ink-muted);font-size:13px;">ไม่พบข้อมูลที่ค้นหา</div>';
+                  } else {
+                    resultsEl.innerHTML = items.map(function (it) {
+                      var esc = function (s) {
+                        return String(s || '').replace(/[&<>'"]/g, function (c) {
+                          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c];
+                        });
+                      };
+                      return '<a class="dr-gs-item" href="' + esc(it.url) + '"><div><strong>' + esc(it.title) + '</strong><small>' + esc(it.sub) + '</small></div><span class="dr-gs-type">' + esc(it.type) + '</span></a>';
+                    }).join('');
+                  }
+                  resultsEl.classList.add('open');
+                })
+                .catch(function () {
+                  resultsEl.classList.remove('open');
+                });
+            }, 180);
+          });
+        }
+      }
+    })();
+  </script>
+  @include('backend.layouts._global.typhoon_drawer')
+  @stack('scripts')
 </body>
 </html>

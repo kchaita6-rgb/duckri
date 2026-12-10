@@ -1,0 +1,341 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\product;
+use App\Models\purchase_order;
+use App\Models\quatation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+
+class TyphoonService
+{
+    public const MODEL_FAST = 'typhoon-v2.5-30b-a3b-instruct';
+    public const MODEL_DEEP = 'typhoon-v2.5-30b-a3b-instruct';
+
+    public const ALLOWED_MODELS = [
+        self::MODEL_DEEP => 'Typhoon v2.5 30B A3B Instruct (โมเดลหลัก · แม่นยำ & รวดเร็ว)',
+    ];
+
+    public function isConfigured(): bool
+    {
+        return trim((string) config('services.typhoon.api_key', '')) !== '';
+    }
+
+    public function defaultModel(): string
+    {
+        return $this->resolveModel((string) config('services.typhoon.model', self::MODEL_FAST));
+    }
+
+    public function resolveModel(?string $requestedModel): string
+    {
+        $candidate = trim((string) $requestedModel);
+        if ($candidate !== '' && array_key_exists($candidate, self::ALLOWED_MODELS)) {
+            return $candidate;
+        }
+
+        $configured = trim((string) config('services.typhoon.model', self::MODEL_FAST));
+        if (array_key_exists($configured, self::ALLOWED_MODELS)) {
+            return $configured;
+        }
+
+        return self::MODEL_FAST;
+    }
+
+    /**
+     * Send a chat completion request to OpenTyphoon (OpenAI-compatible endpoint).
+     *
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array{model?: string, temperature?: float, max_tokens?: int}  $options
+     * @return array{content: string, model: string, usage: array}
+     */
+    public function chat(array $messages, array $options = []): array
+    {
+        $apiKey = trim((string) config('services.typhoon.api_key', ''));
+        if ($apiKey === '') {
+            throw new RuntimeException('ยังไม่ได้ตั้งค่า TYPHOON_API_KEY ในระบบหลังบ้าน');
+        }
+
+        $baseUrl = rtrim((string) config('services.typhoon.base_url', 'https://api.opentyphoon.ai/v1'), '/');
+        $model = $this->resolveModel($options['model'] ?? null);
+        $timeout = max(5, min(60, (int) config('services.typhoon.timeout', 30)));
+
+        $payload = [
+            'model' => $model,
+            'messages' => array_values($messages),
+            'temperature' => isset($options['temperature']) ? (float) $options['temperature'] : 0.4,
+            'max_tokens' => isset($options['max_tokens']) ? (int) $options['max_tokens'] : 1024,
+        ];
+
+        $http = Http::withToken($apiKey)
+            ->acceptJson()
+            ->asJson()
+            ->timeout($timeout);
+
+        $caBundle = $this->resolveCaBundle();
+        if ($caBundle !== null) {
+            $http = $http->withOptions(['verify' => $caBundle]);
+        }
+
+        $response = $http->post($baseUrl . '/chat/completions', $payload);
+
+        if (!$response->successful()) {
+            $status = $response->status();
+            $errBody = $response->json();
+            $upstreamMsg = is_array($errBody)
+                ? (string) ($errBody['error']['message'] ?? $errBody['detail'] ?? $errBody['message'] ?? '')
+                : '';
+
+            if ($status === 401 || $status === 403) {
+                throw new RuntimeException('Typhoon API ปฏิเสธการยืนยันตัวตน (ตรวจสอบ TYPHOON_API_KEY)');
+            }
+            if ($status === 429) {
+                throw new RuntimeException('เรียกใช้งาน Typhoon API ถี่เกินกำหนด กรุณารอสักครู่แล้วลองใหม่');
+            }
+
+            $msg = 'Typhoon API ตอบกลับผิดพลาด (HTTP ' . $status . ')';
+            if ($upstreamMsg !== '') {
+                $msg .= ': ' . mb_substr($upstreamMsg, 0, 160);
+            }
+            throw new RuntimeException($msg);
+        }
+
+        $data = $response->json();
+        $content = trim((string) ($data['choices'][0]['message']['content'] ?? ''));
+        if ($content === '') {
+            throw new RuntimeException('ไม่ได้รับข้อความตอบกลับจากโมเดล Typhoon');
+        }
+
+        return [
+            'content' => $content,
+            'model' => (string) ($data['model'] ?? $model),
+            'usage' => is_array($data['usage'] ?? null) ? $data['usage'] : [],
+        ];
+    }
+
+    /**
+     * Resolve a local CA bundle path when Windows PHP lacks php.ini curl.cainfo, keeping TLS verification enabled.
+     */
+    protected function resolveCaBundle(): ?string
+    {
+        $configured = trim((string) config('services.typhoon.ca_bundle', ''));
+        if ($configured !== '' && is_file($configured)) {
+            return $configured;
+        }
+
+        if (trim((string) ini_get('curl.cainfo')) !== '' || trim((string) ini_get('openssl.cafile')) !== '') {
+            return null;
+        }
+
+        $candidates = [
+            'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt',
+            'C:\\xampp\\phpMyAdmin\\vendor\\composer\\ca-bundle\\res\\cacert.pem',
+            'C:\\php74\\extras\\ssl\\cacert.pem',
+            'C:\\php74\\cacert.pem',
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build a PDPA-safe operational snapshot for daily AI briefing.
+     */
+    public function buildOperationalSnapshot(): array
+    {
+        $snapshot = [
+            'pending_orders_count' => 0,
+            'pending_quotations_count' => 0,
+            'low_stock_items' => [],
+            'blocked_tasks' => [],
+            'active_projects_count' => 0,
+        ];
+
+        try {
+            if (Schema::hasTable('purchase_order')) {
+                $snapshot['pending_orders_count'] = (int) purchase_order::whereIn('status', [0, 1, 2])->count();
+            }
+            if (Schema::hasTable('quatation')) {
+                $snapshot['pending_quotations_count'] = (int) quatation::where('status', 0)->count();
+            }
+            if (Schema::hasTable('drd_stock_items')) {
+                $snapshot['low_stock_items'] = DB::table('drd_stock_items')
+                    ->where('isActive', 1)
+                    ->whereColumn('quantityOnHand', '<=', 'minimumStock')
+                    ->select('itemCode', 'name', 'quantityOnHand', 'minimumStock', 'unit')
+                    ->limit(8)
+                    ->get()
+                    ->map(function ($row) {
+                        return [
+                            'code' => (string) $row->itemCode,
+                            'name' => (string) $row->name,
+                            'qty' => (float) $row->quantityOnHand,
+                            'min' => (float) $row->minimumStock,
+                            'unit' => (string) ($row->unit ?: 'ชิ้น'),
+                        ];
+                    })
+                    ->all();
+            }
+            if (Schema::hasTable('drd_projects')) {
+                $snapshot['active_projects_count'] = (int) DB::table('drd_projects')
+                    ->where('isArchived', 0)
+                    ->whereIn('status', ['PLANNING', 'ACTIVE'])
+                    ->count();
+            }
+            if (Schema::hasTable('drd_tasks')) {
+                $snapshot['blocked_tasks'] = DB::table('drd_tasks')
+                    ->where('status', 'BLOCKED')
+                    ->select('title', 'blockerSummary', 'dueDate')
+                    ->limit(6)
+                    ->get()
+                    ->map(function ($row) {
+                        return [
+                            'title' => (string) $row->title,
+                            'blocker' => (string) ($row->blockerSummary ?: 'รอระบุสาเหตุ'),
+                            'due_date' => (string) ($row->dueDate ?: '-'),
+                        ];
+                    })
+                    ->all();
+            }
+        } catch (\Throwable $e) {
+            // Safe fallback when partial tables exist in minimal environments
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * Build PDPA-masked context for a Quotation or Purchase Order (no personal email/phone/address).
+     */
+    public function buildMaskedDocumentContext(string $recordType, int $recordId): array
+    {
+        if ($recordId <= 0) {
+            return [];
+        }
+
+        if ($recordType === 'quotation' && Schema::hasTable('quatation')) {
+            $q = quatation::find($recordId);
+            if (!$q) {
+                return [];
+            }
+            $code = $q->quote_number ?: ('QT-' . str_pad((string) $q->id, 5, '0', STR_PAD_LEFT));
+            $items = [];
+            if (!empty($q->quote_items)) {
+                $decoded = is_string($q->quote_items) ? json_decode($q->quote_items, true) : $q->quote_items;
+                if (is_array($decoded)) {
+                    foreach (array_slice($decoded, 0, 10) as $it) {
+                        $items[] = trim((string) ($it['name'] ?? 'สินค้า')) . ' x' . (int) ($it['amount'] ?? 1);
+                    }
+                }
+            }
+            $statusMap = [0 => 'รอดำเนินการ', 1 => 'เสร็จสิ้น', 2 => 'ยกเลิก'];
+
+            return [
+                'type' => 'quotation',
+                'code' => $code,
+                'status' => $statusMap[(int) $q->status] ?? (string) $q->status,
+                'company' => (string) ($q->company ?: 'ลูกค้าองค์กร'),
+                'solution' => (string) ($q->solution_name ?: $q->quote_type ?: '-'),
+                'items' => $items,
+                'customer_detail' => mb_substr((string) ($q->detail ?? ''), 0, 300),
+            ];
+        }
+
+        if ($recordType === 'order' && Schema::hasTable('purchase_order')) {
+            $o = purchase_order::find($recordId);
+            if (!$o) {
+                return [];
+            }
+            $code = $o->order_number ?: ('PO-' . str_pad((string) $o->id, 5, '0', STR_PAD_LEFT));
+            $statusMap = [
+                0 => 'ออเดอร์ใหม่',
+                1 => 'ชำระเงินแล้ว',
+                2 => 'เตรียมสินค้า',
+                3 => 'จัดส่งแล้ว',
+                4 => 'ยกเลิก',
+            ];
+            $items = [];
+            if (Schema::hasTable('relate_order_product') && Schema::hasTable('product')) {
+                $items = DB::table('relate_order_product')
+                    ->leftJoin('product', 'product.id', '=', 'relate_order_product.product_id')
+                    ->where('purchase_order_id', $o->id)
+                    ->limit(10)
+                    ->get(['product.name', 'relate_order_product.amount'])
+                    ->map(function ($r) {
+                        return trim((string) ($r->name ?: 'สินค้า')) . ' x' . (int) $r->amount;
+                    })
+                    ->all();
+            }
+
+            return [
+                'type' => 'order',
+                'code' => $code,
+                'status' => $statusMap[(int) $o->status] ?? (string) $o->status,
+                'tracking_number' => (string) ($o->tracking_number ?: '-'),
+                'total_cost' => (float) $o->total_cost,
+                'items' => $items,
+            ];
+        }
+
+        return [];
+    }
+
+    /**
+     * Load recent non-PII summaries for dropdowns in /backend/ai-assistant.
+     */
+    public function recentLists(): array
+    {
+        $quotes = [];
+        $orders = [];
+        $products = [];
+
+        try {
+            if (Schema::hasTable('quatation')) {
+                $quotes = quatation::orderByDesc('id')->take(12)->get()->map(function ($q) {
+                    $code = $q->quote_number ?: ('QT-' . str_pad((string) $q->id, 5, '0', STR_PAD_LEFT));
+                    return [
+                        'id' => (int) $q->id,
+                        'code' => $code,
+                        'label' => $code . ' · ' . ($q->company ?: ($q->solution_name ?: 'ใบเสนอราคา')),
+                        'status' => (int) $q->status,
+                    ];
+                })->all();
+            }
+            if (Schema::hasTable('purchase_order')) {
+                $orders = purchase_order::orderByDesc('id')->take(12)->get()->map(function ($o) {
+                    $code = $o->order_number ?: ('PO-' . str_pad((string) $o->id, 5, '0', STR_PAD_LEFT));
+                    return [
+                        'id' => (int) $o->id,
+                        'code' => $code,
+                        'label' => $code . ' · ฿' . number_format((float) $o->total_cost, 2),
+                        'status' => (int) $o->status,
+                    ];
+                })->all();
+            }
+            if (Schema::hasTable('product')) {
+                $products = product::orderByDesc('id')->take(15)->get(['id', 'name', 'model_name'])->map(function ($p) {
+                    return [
+                        'id' => (int) $p->id,
+                        'name' => (string) $p->name,
+                        'model_name' => (string) ($p->model_name ?: ''),
+                    ];
+                })->all();
+            }
+        } catch (\Throwable $e) {
+            // Safe fallback
+        }
+
+        return [
+            'quotations' => $quotes,
+            'orders' => $orders,
+            'products' => $products,
+        ];
+    }
+}

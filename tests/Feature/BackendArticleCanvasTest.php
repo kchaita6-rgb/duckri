@@ -1,0 +1,276 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\blog;
+use App\Models\users;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class BackendArticleCanvasTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @var array<int, string>
+     */
+    protected $createdFiles = [];
+
+    /**
+     * @var array<int, int>
+     */
+    protected $createdBlogIds = [];
+
+    protected function tearDown(): void
+    {
+        foreach ($this->createdFiles as $path) {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
+        foreach ($this->createdBlogIds as $id) {
+            $dir = public_path('backend/img/blogs/blog_' . $id);
+            if (File::isDirectory($dir)) {
+                File::deleteDirectory($dir);
+            }
+        }
+        parent::tearDown();
+    }
+
+    protected function createAdmin(int $userType = 4): users
+    {
+        return users::create([
+            'name' => '',
+            'username' => 'canvas_admin_' . uniqid(),
+            'email' => 'canvas_admin_' . uniqid() . '@duckriders.test',
+            'password' => Hash::make('SecretPass123!'),
+            'prefix' => 'คุณ',
+            'firstname' => 'Canvas',
+            'surname' => 'Editor',
+            'phone' => '0812345678',
+            'level' => 1,
+            'user_type' => $userType,
+            'status' => 1,
+            'email_verify' => 1,
+        ]);
+    }
+
+    protected function backendSession(users $admin): array
+    {
+        return [
+            'backend_user_id' => $admin->id,
+            'backend_username' => $admin->username,
+            'backend_user_type' => (int) $admin->user_type,
+            'backend_email' => $admin->email,
+            'backend_logined' => true,
+        ];
+    }
+
+    public function test_add_article_page_renders_canvas_studio_and_english_checkbox(): void
+    {
+        $admin = $this->createAdmin(4);
+
+        $res = $this->withSession($this->backendSession($admin))
+            ->get('/backend/add_article');
+
+        $res->assertStatus(200)
+            ->assertSee('Canvas Studio (Canva / Word)')
+            ->assertSee('รองรับภาษาอังกฤษ (Support English)')
+            ->assertSee('id="enableEnCheckbox"', false)
+            ->assertSee('data-insert-type="text"', false)
+            ->assertSee('data-insert-type="image"', false)
+            ->assertSee('data-insert-type="video"', false)
+            ->assertSee('data-insert-type="table"', false)
+            ->assertSee('คัดลอกโครงสร้าง Canvas จากภาษาไทย');
+    }
+
+    public function test_media_upload_endpoint_accepts_images_and_videos_and_rejects_dangerous_files(): void
+    {
+        $admin = $this->createAdmin(4);
+        $session = $this->backendSession($admin);
+
+        // 1. Valid PNG image upload
+        $png = UploadedFile::fake()->image('diagram.png', 120, 80);
+        $imgRes = $this->withSession($session)->postJson('/backend/article_upload_media', [
+            'file' => $png,
+            'media_type' => 'image',
+        ]);
+        $imgRes->assertStatus(200)->assertJson(['ok' => true, 'mediaType' => 'image']);
+        $imgUrl = $imgRes->json('url');
+        $this->assertStringStartsWith('/backend/media/blogs/images/', $imgUrl);
+        $imgPath = public_path(ltrim($imgUrl, '/'));
+        $this->createdFiles[] = $imgPath;
+        $this->assertFileExists($imgPath);
+
+        // 2. Valid MP4 video upload (minimal ftyp header)
+        $mp4Bytes = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom";
+        $mp4 = UploadedFile::fake()->createWithContent('machine_demo.mp4', $mp4Bytes);
+        $vidRes = $this->withSession($session)->postJson('/backend/article_upload_media', [
+            'file' => $mp4,
+            'media_type' => 'video',
+        ]);
+        $vidRes->assertStatus(200)->assertJson(['ok' => true, 'mediaType' => 'video']);
+        $vidUrl = $vidRes->json('url');
+        $this->assertStringStartsWith('/backend/media/blogs/videos/', $vidUrl);
+        $vidPath = public_path(ltrim($vidUrl, '/'));
+        $this->createdFiles[] = $vidPath;
+        $this->assertFileExists($vidPath);
+
+        // 3. Reject PHP / spoofed payload
+        $badFile = UploadedFile::fake()->createWithContent('evil.php.png', '<?php echo "pwn"; ?>');
+        $badRes = $this->withSession($session)->postJson('/backend/article_upload_media', [
+            'file' => $badFile,
+            'media_type' => 'image',
+        ]);
+        $badRes->assertStatus(422)->assertJson(['ok' => false]);
+    }
+
+    public function test_store_article_without_english_clears_english_fields_and_saves_canvas_json(): void
+    {
+        $admin = $this->createAdmin(4);
+        $cover = UploadedFile::fake()->image('cover.png', 80, 60);
+
+        $canvasTh = json_encode([
+            'version' => 1,
+            'width' => 960,
+            'height' => 880,
+            'objects' => [
+                ['id' => 'o1', 'type' => 'text', 'x' => 40, 'y' => 24, 'w' => 700, 'h' => 80, 'z' => 1, 'data' => ['html' => '<h2>หัวข้อทดสอบ</h2>']],
+            ],
+        ]);
+        $htmlTh = '<div class="drd-canvas-render" data-canvas-width="960"><div class="drd-canvas-obj drd-canvas-obj--text"><h2>หัวข้อทดสอบ</h2></div></div>';
+
+        $res = $this->withSession($this->backendSession($admin))
+            ->post('/backend/store_article', [
+                'title' => 'บทความทดสอบ Canvas ไทย',
+                'description' => 'คำอธิบาย SEO ภาษาไทย',
+                'content' => $htmlTh,
+                'canvas_json' => $canvasTh,
+                'enable_en' => '0',
+                'title_en' => 'Should Be Cleared',
+                'description_en' => 'Should Be Cleared',
+                'content_en' => '<p>Should Be Cleared</p>',
+                'status' => '1',
+                'cover_image' => $cover,
+            ]);
+
+        $res->assertRedirect('/backend/list_article');
+        $article = blog::where('title', 'บทความทดสอบ Canvas ไทย')->firstOrFail();
+        $this->createdBlogIds[] = $article->id;
+
+        $this->assertSame(0, (int) $article->enable_en);
+        $this->assertSame($canvasTh, $article->canvas_json);
+        $this->assertNull($article->title_en);
+        $this->assertNull($article->description_en);
+        $this->assertNull($article->content_en);
+        $this->assertNull($article->canvas_json_en);
+        $this->assertNotEmpty($article->img);
+        $this->assertFileExists(public_path('backend/img/blogs/blog_' . $article->id . '/' . $article->img));
+    }
+
+    public function test_store_article_with_english_enabled_validates_and_persists_both_canvases_for_frontend(): void
+    {
+        $admin = $this->createAdmin(8);
+        $session = $this->backendSession($admin);
+
+        // Missing English fields should fail validation
+        $failRes = $this->withSession($session)->post('/backend/store_article', [
+            'title' => 'บทความสองภาษา',
+            'description' => 'คำอธิบายภาษาไทย',
+            'content' => '<div class="drd-canvas-render"><p>เนื้อหาไทย</p></div>',
+            'enable_en' => '1',
+            'status' => '1',
+        ]);
+        $failRes->assertSessionHasErrors(['title_en', 'description_en', 'content_en']);
+
+        // Valid bilingual submission
+        $canvasTh = json_encode(['version' => 1, 'width' => 960, 'height' => 880, 'objects' => [['id' => 't1', 'type' => 'text']]]);
+        $canvasEn = json_encode(['version' => 1, 'width' => 960, 'height' => 880, 'objects' => [['id' => 'e1', 'type' => 'text']]]);
+        $htmlTh = '<div class="drd-canvas-render" data-canvas-width="960"><div class="drd-canvas-obj"><h2>โซลูชันไทย</h2></div></div>';
+        $htmlEn = '<div class="drd-canvas-render" data-canvas-width="960"><div class="drd-canvas-obj"><h2>English Canvas Solution</h2></div></div>';
+
+        $okRes = $this->withSession($session)->post('/backend/store_article', [
+            'title' => 'บทความสองภาษา',
+            'description' => 'คำอธิบายภาษาไทย',
+            'content' => $htmlTh,
+            'canvas_json' => $canvasTh,
+            'enable_en' => '1',
+            'title_en' => 'Bilingual Canvas Article',
+            'description_en' => 'English SEO summary',
+            'content_en' => $htmlEn,
+            'canvas_json_en' => $canvasEn,
+            'status' => '1',
+        ]);
+        $okRes->assertRedirect('/backend/list_article');
+
+        $article = blog::where('title', 'บทความสองภาษา')->firstOrFail();
+        $this->createdBlogIds[] = $article->id;
+        $this->assertSame(1, (int) $article->enable_en);
+        $this->assertSame('Bilingual Canvas Article', $article->title_en);
+        $this->assertSame($canvasEn, $article->canvas_json_en);
+
+        // Frontend renders Thai on default locale and English on en locale
+        $this->withSession(['locale' => 'th'])
+            ->get('/blog/' . $article->id)
+            ->assertStatus(200)
+            ->assertSee('โซลูชันไทย')
+            ->assertSee('drd-canvas-render');
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/blog/' . $article->id)
+            ->assertStatus(200)
+            ->assertSee('Bilingual Canvas Article')
+            ->assertSee('English Canvas Solution');
+    }
+
+    public function test_edit_article_hydrates_legacy_and_canvas_articles_and_updates_status(): void
+    {
+        $admin = $this->createAdmin(4);
+        $session = $this->backendSession($admin);
+
+        // Legacy article without canvas_json
+        $legacy = blog::create([
+            'title' => 'Legacy Summernote Article',
+            'description' => 'Legacy SEO description',
+            'content' => '<p>Old Summernote HTML body</p>',
+            'status' => 0,
+            'img' => '',
+        ]);
+        $this->createdBlogIds[] = $legacy->id;
+
+        $editRes = $this->withSession($session)->get('/backend/edit_article/' . $legacy->id);
+        $editRes->assertStatus(200)
+            ->assertSee('Legacy Summernote Article')
+            ->assertSee('Old Summernote HTML body')
+            ->assertSee('id="statusRadio0" name="status" value="0" checked', false);
+
+        // Update legacy article with Canvas data + English enabled
+        $newCanvasTh = json_encode(['version' => 1, 'width' => 960, 'height' => 900, 'objects' => [['id' => 'x1', 'type' => 'table']]]);
+        $newCanvasEn = json_encode(['version' => 1, 'width' => 960, 'height' => 900, 'objects' => [['id' => 'x2', 'type' => 'table']]]);
+
+        $updRes = $this->withSession($session)->post('/backend/update_article', [
+            'id' => $legacy->id,
+            'title' => 'Upgraded Canvas Article',
+            'description' => 'Updated SEO description',
+            'content' => '<div class="drd-canvas-render"><p>Upgraded body</p></div>',
+            'canvas_json' => $newCanvasTh,
+            'enable_en' => '1',
+            'title_en' => 'Upgraded Canvas EN',
+            'description_en' => 'Updated SEO EN',
+            'content_en' => '<div class="drd-canvas-render"><p>Upgraded EN body</p></div>',
+            'canvas_json_en' => $newCanvasEn,
+            'status' => '1',
+        ]);
+        $updRes->assertRedirect('/backend/list_article');
+
+        $legacy->refresh();
+        $this->assertSame('Upgraded Canvas Article', $legacy->title);
+        $this->assertSame(1, (int) $legacy->status);
+        $this->assertSame(1, (int) $legacy->enable_en);
+        $this->assertSame($newCanvasTh, $legacy->canvas_json);
+        $this->assertSame($newCanvasEn, $legacy->canvas_json_en);
+    }
+}

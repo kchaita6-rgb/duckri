@@ -272,11 +272,130 @@ class b_dashboardController extends BaseController
         
         return view('backend/dashboard/staff_profile')->with($data);
     }
+
+    public function global_search(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        if ($q === '') {
+            return response()->json(['results' => []]);
+        }
+
+        $like = '%' . $q . '%';
+        $results = [];
+
+        try {
+            $orders = purchase_order::where('order_number', 'like', $like)
+                ->orWhere('tracking_number', 'like', $like)
+                ->orWhere('first_name', 'like', $like)
+                ->orWhere('last_name', 'like', $like)
+                ->orderByDesc('id')
+                ->take(4)
+                ->get();
+            foreach ($orders as $o) {
+                $code = $o->order_number ?: ('PO-' . str_pad((string) $o->id, 5, '0', STR_PAD_LEFT));
+                $results[] = [
+                    'type' => 'คำสั่งซื้อ',
+                    'title' => $code . ' · ' . trim($o->first_name . ' ' . $o->last_name),
+                    'sub' => '฿' . number_format((float) $o->total_cost, 2) . ($o->tracking_number ? ' · ' . $o->tracking_number : ''),
+                    'url' => '/backend/purchaseorder_view/' . $o->id,
+                ];
+            }
+
+            $quotes = \App\Models\quatation::where('quote_number', 'like', $like)
+                ->orWhere('name', 'like', $like)
+                ->orWhere('company', 'like', $like)
+                ->orWhere('email', 'like', $like)
+                ->orderByDesc('id')
+                ->take(4)
+                ->get();
+            foreach ($quotes as $qt) {
+                $code = $qt->quote_number ?: ('QT-' . str_pad((string) $qt->id, 5, '0', STR_PAD_LEFT));
+                $results[] = [
+                    'type' => 'ใบเสนอราคา',
+                    'title' => $code . ' · ' . ($qt->company ?: $qt->name),
+                    'sub' => $qt->email ?: '-',
+                    'url' => '/backend/view_quatation/' . $qt->id,
+                ];
+            }
+
+            $products = product::where('name', 'like', $like)
+                ->orWhere('model_name', 'like', $like)
+                ->orderByDesc('id')
+                ->take(4)
+                ->get();
+            foreach ($products as $p) {
+                $results[] = [
+                    'type' => 'สินค้า',
+                    'title' => $p->name,
+                    'sub' => ($p->model_name ?: 'SKU #' . $p->id) . ' · ฿' . number_format((float) $p->sale_price, 2),
+                    'url' => '/backend/viewproduct/' . $p->id,
+                ];
+            }
+
+            $members = users::where('user_type', 1)
+                ->where(function ($sub) use ($like) {
+                    $sub->where('username', 'like', $like)
+                        ->orWhere('firstname', 'like', $like)
+                        ->orWhere('surname', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                })
+                ->orderByDesc('id')
+                ->take(3)
+                ->get();
+            foreach ($members as $m) {
+                $results[] = [
+                    'type' => 'สมาชิก',
+                    'title' => trim(($m->firstname ?? '') . ' ' . ($m->surname ?? '')) ?: $m->username,
+                    'sub' => $m->email ?: '-',
+                    'url' => '/backend/member_edit/' . $m->id,
+                ];
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('drd_projects')) {
+                $projects = DB::table('drd_projects')
+                    ->where('name', 'like', $like)
+                    ->orWhere('customerName', 'like', $like)
+                    ->orWhere('drawingNo', 'like', $like)
+                    ->take(3)
+                    ->get();
+                foreach ($projects as $prj) {
+                    $results[] = [
+                        'type' => 'โปรเจกต์ DRD',
+                        'title' => $prj->name,
+                        'sub' => ($prj->customerName ?? '-') . ' · ' . ($prj->progress ?? 0) . '%',
+                        'url' => '/backend/dashboard?view=projects',
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Return partial results cleanly
+        }
+
+        return response()->json(['results' => array_slice($results, 0, 10)]);
+    }
     public function login(Request $request)
     {
         $isBackendLoggedIn = session()->get('backend_logined') === true
             && session()->has('backend_user_id')
             && in_array((int) session()->get('backend_user_type'), [4, 8], true);
+
+        if ($isBackendLoggedIn) {
+            $isActiveAdmin = users::where('id', session()->get('backend_user_id'))
+                ->whereIn('user_type', [4, 8])
+                ->where('status', 1)
+                ->exists();
+
+            if (!$isActiveAdmin) {
+                $request->session()->forget([
+                    'backend_user_id',
+                    'backend_username',
+                    'backend_user_type',
+                    'backend_email',
+                    'backend_logined',
+                ]);
+                $isBackendLoggedIn = false;
+            }
+        }
 
         if (!$isBackendLoggedIn) {
             if ($request->isMethod('post')) {
@@ -319,7 +438,20 @@ class b_dashboardController extends BaseController
                         'backend_email' => $user->email,
                         'backend_logined' => true,
                     ]);
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'ok' => true,
+                            'redirect' => '/backend/dashboard',
+                        ]);
+                    }
                     return redirect('/backend/dashboard');
+                }
+
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'ok' => false,
+                        'message' => 'Email หรือ Password ไม่ถูกต้อง',
+                    ], 401);
                 }
 
                 return redirect('/backend-login')

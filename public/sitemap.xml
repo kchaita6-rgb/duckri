@@ -1,110 +1,126 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Main Pages -->
   <url>
-    <loc>http://www.duckriders.co.th/</loc>
+    <loc>https://www.duckriders.co.th/</loc>
     <lastmod>2026-10-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <!-- Highlight Products: FujiMAC 40RII - 300RII -->
   <url>
-    <loc>http://www.duckriders.co.th/product/40</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://www.duckriders.co.th/products?type=fujimac</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
-  <url><loc>http://www.duckriders.co.th/product/41</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/42</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/43</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/44</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/45</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/46</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/47</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/48</loc><lastmod>2026-10-26</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url>
+    <loc>https://www.duckriders.co.th/product/40</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url><loc>https://www.duckriders.co.th/product/41</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/42</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/43</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/44</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/45</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/46</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/47</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/48</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <!-- Highlight Products: TOYO Robotics -->
   <url>
-    <loc>http://www.duckriders.co.th/products?type=toyo_robotics</loc>
+    <loc>https://www.duckriders.co.th/products?type=toyo_robotics</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
-  <url><loc>http://www.duckriders.co.th/product/49</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/50</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/51</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/52</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/53</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/54</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/49</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/50</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/51</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/52</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/53</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/54</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url>
-    <loc>http://www.duckriders.co.th/products</loc>
+    <loc>https://www.duckriders.co.th/products</loc>
     <lastmod>2026-10-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>http://www.duckriders.co.th/solutions</loc>
-    <lastmod>2026-10-19</lastmod>
+    <loc>https://www.duckriders.co.th/solutions</loc>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.duckriders.co.th/service</loc>
+    <lastmod>2026-10-19</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>http://www.duckriders.co.th/service</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>http://www.duckriders.co.th/about</loc>
+    <loc>https://www.duckriders.co.th/about</loc>
     <lastmod>2026-10-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>http://www.duckriders.co.th/contact</loc>
+    <loc>https://www.duckriders.co.th/contact</loc>
     <lastmod>2026-10-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>http://www.duckriders.co.th/blogs</loc>
-    <lastmod>2026-10-19</lastmod>
+    <loc>https://www.duckriders.co.th/blogs</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.75</priority>
   </url>
+  <!-- Blog Articles -->
+  <url><loc>https://www.duckriders.co.th/blog/1</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/2</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/9</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/10</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/11</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/12</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/13</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/15</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/16</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <!-- Catalog Products -->
-  <url><loc>http://www.duckriders.co.th/product/39</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/38</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/37</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/36</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/35</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/34</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/33</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/32</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/31</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/30</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/29</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/28</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/27</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/26</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/25</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/24</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/23</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/22</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/21</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/20</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/19</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/18</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/17</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/16</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/15</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/14</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/13</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/12</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/11</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/9</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/8</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/7</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/5</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/4</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>http://www.duckriders.co.th/product/3</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/39</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/38</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/37</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/36</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/35</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/34</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/33</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/32</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/31</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/30</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/29</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/28</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/27</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/26</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/25</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/24</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/23</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/22</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/21</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/20</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/19</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/18</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/17</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/16</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/15</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/14</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/13</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/12</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/11</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/9</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/8</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/7</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/5</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/4</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/3</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
 </urlset>

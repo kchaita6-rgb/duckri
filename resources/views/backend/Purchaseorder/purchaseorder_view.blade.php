@@ -91,7 +91,8 @@
             <div class="col-sm-4 invoice-col">
               {{-- <b>Invoice #007612</b><br> --}}
               <br>
-              <b>Order ID:</b> #OR-{{ sprintf("%05d", $item->id) }}<br>
+              <b>Order ID:</b> {{ $item->order_number ?: ('PO-' . sprintf('%05d', $item->id)) }}<br>
+              <b>Tracking:</b> {{ $item->tracking_number ?: '-' }}<br>
               <b>Payment Due:</b> 2023-10-08<br>
               <b>Account:</b> กสิกรไทย XXX-X-X2664-X
             </div>
@@ -182,6 +183,10 @@
               <form action="/backend/purchaseorder_update" method="post">
                 @csrf
                 <input type="hidden" value="{{ $item->id }}" name="id">
+                <div class="form-group">
+                  <label>เลขที่สั่งซื้อ (PO)</label>
+                  <input type="text" class="form-control rounded-0" name="order_number" maxlength="16" value="{{ $item->order_number ?: ('PO-' . sprintf('%05d', $item->id)) }}">
+                </div>
                 <div class="form-group ">
                   <label for="exampleSelectRounded0">สถานะออเดอร์</label>
                   <select class="custom-select rounded-0" name="status">                    
@@ -191,6 +196,14 @@
                     <option value="3" <?php if($item->status == 3) { echo "selected"; } ?>>เสร็จสิ้น/จัดส่งแล้ว</option>
                     <option value="4" <?php if($item->status == 4) { echo "selected"; } ?>>ยกเลิก/หมดอายุ</option>                    
                   </select>
+                </div>
+                <div class="form-group">
+                  <label>เลขพัสดุ (Tracking Number)</label>
+                  <input type="text" class="form-control rounded-0" name="tracking_number" value="{{ $item->tracking_number ?? '' }}" placeholder="ระบุเลขพัสดุ (ถ้ามี)">
+                </div>
+                <div class="form-group">
+                  <label>หมายเหตุถึงลูกค้า (แสดงบน /purchase_history)</label>
+                  <textarea class="form-control rounded-0" name="admin_note" rows="2" data-ai-record-type="order" data-ai-record-id="{{ $item->id }}" placeholder="ระบุข้อความแจ้งสถานะเพิ่มเติม...">{{ $item->admin_note ?? '' }}</textarea>
                 </div>
                 <!-- this row will not appear when printing -->
                 <div class="row no-print">

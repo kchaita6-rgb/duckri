@@ -2,14 +2,90 @@
 	$selectedType = strtolower(request('type') ?? request('category') ?? request('brand') ?? '');
 	$isFujiMacSelected = ($selectedType === 'fujimac');
 	$isToyoSelected = ($selectedType === 'toyo_robotics');
+
+	if (dr_is_en()) {
+		$productsTitle = $isFujiMacSelected
+			? 'Genuine FujiMAC Air Pumps (40RⅡ–300RⅡ) In Stock | Duck Riders'
+			: ($isToyoSelected
+				? 'TOYO Robotics Electric Actuators, Ball Screws & Cylinders | Duck Riders'
+				: 'Industrial Automation Products & FujiMAC Air Pumps | Duck Riders');
+
+		$productsDesc = $isFujiMacSelected
+			? 'Authorized supplier of Made-in-Japan FujiMAC diaphragm air pumps (40RⅡ–300RⅡ). Ready local stock, fast quotation, genuine spare parts, and engineering support by Duck Riders.'
+			: ($isToyoSelected
+				? 'TOYO Robotics Electric Actuators (GTH, ETH, ETB, Rod Type, CGTH, CHG2) with micron-level precision. Ready stock and custom integration by Duck Riders.'
+				: 'Shop industrial automation components, FujiMAC diaphragm air pumps, TOYO Robotics actuators, sensors, inverters, and machine spare parts from Duck Riders.');
+	} else {
+		$productsTitle = $isFujiMacSelected
+			? 'ปั๊มลม FujiMAC ของแท้ ทุกรุ่น (40RⅡ–300RⅡ) มีสต็อกพร้อมส่ง | Duck Riders'
+			: ($isToyoSelected
+				? 'TOYO Robotics Electric Actuator บอลสกรู กระบอกสูบไฟฟ้า มีสต็อกพร้อมส่ง | Duck Riders'
+				: 'สินค้าและอุปกรณ์อุตสาหกรรม | ปั๊มลมไดอะแฟรม FujiMAC | Duck Riders');
+
+		$productsDesc = $isFujiMacSelected
+			? 'จำหน่ายเครื่องเติมอากาศและปั๊มลมไดอะแฟรม FujiMAC (Made in Japan) ทุกรุ่น มีสต็อกพร้อมส่ง ออกใบเสนอราคาไว พร้อมทีมวิศวกรให้คำปรึกษาและบริการอะไหล่แท้โดย Duck Riders'
+			: ($isToyoSelected
+				? 'ตัวแทนจำหน่าย TOYO Robotics Electric Actuator (GTH, ETH, ETB, Rod Type, CGTH, CHG2) ความแม่นยำสูงระดับไมครอน มีสต็อกพร้อมส่ง ทีมวิศวกรให้คำปรึกษาและออกแบบระบบโดย Duck Riders'
+				: 'รวมสินค้าและอุปกรณ์ระบบอัตโนมัติอุตสาหกรรม ปั๊มลมระบบไดอะแฟรม FujiMAC เครื่องเติมอากาศ เซนเซอร์ อินเวอร์เตอร์ และอะไหล่เครื่องจักร โดย Duck Riders');
+	}
+
+	$productsCanonical = $isFujiMacSelected
+		? 'https://www.duckriders.co.th/products?type=fujimac'
+		: ($isToyoSelected
+			? 'https://www.duckriders.co.th/products?type=toyo_robotics'
+			: 'https://www.duckriders.co.th/products');
+
+	$productsOgImg = $isFujiMacSelected
+		? 'https://www.duckriders.co.th/backend/img/products/product_40/product_image_40/fujimac_40r2_thumb.png'
+		: ($isToyoSelected
+			? 'https://www.duckriders.co.th/backend/img/products/product_49/product_image_49/GTH8@2x.webp'
+			: 'https://www.duckriders.co.th/frontend/img/bg_title.webp');
+
+	$productsSchema = [
+		'@context' => 'https://schema.org',
+		'@graph' => [
+			[
+				'@type' => 'CollectionPage',
+				'name' => $productsTitle,
+				'description' => $productsDesc,
+				'url' => $productsCanonical,
+			],
+			[
+				'@type' => 'BreadcrumbList',
+				'itemListElement' => [
+					[
+						'@type' => 'ListItem',
+						'position' => 1,
+						'name' => __('frontend.nav.home'),
+						'item' => 'https://www.duckriders.co.th/',
+					],
+					[
+						'@type' => 'ListItem',
+						'position' => 2,
+						'name' => $isFujiMacSelected ? 'FujiMAC Air Pumps' : ($isToyoSelected ? 'TOYO Robotics' : __('catalog.products.all_products')),
+						'item' => $productsCanonical,
+					],
+				],
+			],
+		],
+	];
 @endphp
 @extends('frontend.layouts.default')
-@section('title', $isFujiMacSelected ? 'ปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค (FujiMAC) เครื่องเติมอากาศ ปั๊มลมไดอะแฟรม ทุกรุ่น | Duck Riders' : ($isToyoSelected ? 'Electric Actuators ยี่ห้อ Toyo robotics บอลสกรู กระบอกสูบไฟฟ้า | Duck Riders' : 'สินค้าและอุปกรณ์อุตสาหกรรม | ปั๊มลมไดอะแฟรม FujiMAC | Duck Riders'))
-@section('meta_description', $isFujiMacSelected ? 'จำหน่ายปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค (FujiMAC) ทุกรุ่น (40RⅡ - 300RⅡ) เครื่องเติมอากาศและปั๊มลมระบบไดอะแฟรมคุณภาพสูง ผลิตในประเทศญี่ปุ่น ประหยัดพลังงาน ทนทาน เสียงเงียบ จัดส่งรวดเร็ว โดย Duck Riders' : ($isToyoSelected ? 'จำหน่าย Electric Actuators ยี่ห้อ Toyo robotics อุปกรณ์ขับเคลื่อนเชิงเส้นด้วยระบบไฟฟ้า Ball Screw, Belt Drive, Rod Type ความแม่นยำสูงระดับไมครอน โดย Duck Riders' : 'รวมสินค้าและอุปกรณ์ระบบอัตโนมัติอุตสาหกรรม ปั๊มลมระบบไดอะแฟรม FujiMAC เครื่องเติมอากาศ เซนเซอร์ อินเวอร์เตอร์ และอะไหล่เครื่องจักร โดย Duck Riders'))
+@section('title', $productsTitle)
+@section('meta_description', $productsDesc)
 @section('canonical')
-	<link rel="canonical"
-		href="{{ $isFujiMacSelected ? 'http://www.duckriders.co.th/products?type=fujimac' : ($isToyoSelected ? 'http://www.duckriders.co.th/products?type=toyo_robotics' : 'http://www.duckriders.co.th/products') }}" />
+	<link rel="canonical" href="{{ $productsCanonical }}" />
+	<meta property="og:title" content="{{ $productsTitle }}" />
+	<meta property="og:description" content="{{ $productsDesc }}" />
+	<meta property="og:url" content="{{ $productsCanonical }}" />
+	<meta property="og:image" content="{{ $productsOgImg }}" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
+@endsection
+@section('schema')
+	<script type="application/ld+json">{!! json_encode($productsSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
 @endsection
+
 @section('content')
 	<style>
 		.page-title {
@@ -126,6 +202,309 @@
 			display: none;
 		}
 
+		/* Mobile Collapsible Sidebar & Motion */
+		.mobile-sidebar-toggle-bar {
+			display: none;
+		}
+
+		.sidebar-box-2 ul li a.active-sub {
+			color: #e67e22 !important;
+			font-weight: 600;
+		}
+
+		@keyframes subListReveal {
+			from {
+				opacity: 0;
+				transform: translateY(-4px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.sidebar-box-2 ul:not(.hide) {
+			animation: subListReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+		}
+
+		@media (max-width: 767.98px) {
+			.mobile-sidebar-toggle-bar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				width: 100%;
+				background: #ffffff;
+				border: 1px solid #e2e8f0;
+				border-left: 4px solid #ffa45c;
+				border-radius: 10px;
+				padding: 10px 14px;
+				margin-bottom: 12px;
+				box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+				cursor: pointer;
+				text-align: left;
+				transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+			}
+
+			.mobile-sidebar-toggle-bar:active {
+				transform: scale(0.99);
+			}
+
+			.mobile-sidebar-toggle-bar.is-open {
+				border-color: #ffa45c;
+				box-shadow: 0 4px 14px rgba(255, 164, 92, 0.18);
+			}
+
+			.mobile-toggle-info {
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+				flex: 1;
+				padding-right: 10px;
+			}
+
+			.mobile-toggle-kicker {
+				font-size: 0.72rem;
+				color: #64748b;
+				line-height: 1.2;
+				margin-bottom: 2px;
+			}
+
+			.mobile-toggle-current {
+				font-size: 0.88rem;
+				font-weight: 600;
+				color: #1e293b;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+				line-height: 1.3;
+			}
+
+			.toggle-action-pill {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				flex-shrink: 0;
+				background: #fff7ed;
+				color: #c2410c;
+				border: 1px solid #fed7aa;
+				border-radius: 999px;
+				padding: 5px 12px;
+				font-size: 0.78rem;
+				font-weight: 600;
+				transition: background-color 0.2s ease, color 0.2s ease;
+			}
+
+			.mobile-sidebar-toggle-bar.is-open .toggle-action-pill {
+				background: #c2410c;
+				color: #ffffff;
+				border-color: #c2410c;
+			}
+
+			.toggle-chevron {
+				display: inline-block;
+				transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+				font-size: 0.9rem;
+				line-height: 1;
+			}
+
+			.mobile-sidebar-toggle-bar.is-open .toggle-chevron {
+				transform: rotate(180deg);
+			}
+
+			.mobile-sidebar-drawer {
+				display: grid;
+				grid-template-rows: 0fr;
+				opacity: 0;
+				transform: translateY(-6px);
+				margin-bottom: 0;
+				pointer-events: none;
+				transition:
+					grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+					opacity 0.26s ease,
+					transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+					margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+			}
+
+			.mobile-sidebar-drawer.is-open {
+				grid-template-rows: 1fr;
+				opacity: 1;
+				transform: translateY(0);
+				margin-bottom: 14px;
+				pointer-events: auto;
+			}
+
+			.mobile-sidebar-drawer-inner {
+				overflow: hidden;
+			}
+
+			.sidebar-box-2 {
+				margin-bottom: 10px;
+			}
+
+			.sidebar-box-2 .heading {
+				margin-bottom: 6px !important;
+			}
+
+			.sidebar-box-2 ul li {
+				padding: 8px 10px;
+			}
+
+			/* Mobile Page Layout & 2-Column Product Grid */
+			.ftco-section {
+				padding-top: 14px !important;
+				padding-bottom: 28px !important;
+			}
+
+			.breadcrumb {
+				padding: 8px 12px;
+				margin-bottom: 10px;
+				font-size: 0.8rem;
+				border-radius: 8px;
+			}
+
+			.search-form .form-group {
+				margin-bottom: 10px;
+			}
+
+			.search-form .form-group input {
+				height: 44px;
+				font-size: 0.85rem;
+				border-radius: 10px;
+				border-color: #cbd5e1;
+				padding-left: 14px;
+				padding-right: 42px;
+			}
+
+			.search-form .icon {
+				right: 6px;
+				padding: 10px !important;
+			}
+
+			.shop-control-bar {
+				margin-bottom: 12px;
+				padding-bottom: 6px;
+			}
+
+			.page-title {
+				font-size: 1.15rem;
+				font-weight: 600;
+				line-height: 1.35;
+			}
+
+			.fujimac-info-box {
+				padding: 14px 16px;
+				margin-bottom: 14px;
+				border-radius: 10px;
+			}
+
+			.fujimac-card-title {
+				font-size: 1.05rem;
+				margin-bottom: 8px;
+			}
+
+			.fujimac-card-desc,
+			.fujimac-card-subdesc {
+				font-size: 0.84rem;
+				line-height: 1.6;
+				text-align: left;
+			}
+
+			#main_products {
+				margin-left: -6px;
+				margin-right: -6px;
+			}
+
+			#main_products > [class*="col-"] {
+				padding-left: 6px;
+				padding-right: 6px;
+				display: flex;
+			}
+
+			#main_products .product {
+				display: flex;
+				flex-direction: column;
+				width: 100%;
+				margin-bottom: 12px;
+				border-radius: 10px;
+				border: 1px solid #e2e8f0;
+				background: #ffffff;
+				overflow: hidden;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+			}
+
+			#main_products .product .img-prod {
+				padding: 8px;
+				background: #ffffff;
+			}
+
+			#main_products .img-product {
+				min-height: 115px;
+				max-height: 115px;
+				width: 100%;
+				object-fit: contain;
+			}
+
+			#main_products .product .img-prod span.status {
+				top: 6px;
+				left: 0;
+				padding: 2px 8px;
+				font-size: 0.72rem;
+				border-radius: 0 4px 4px 0;
+			}
+
+			#main_products .product .text {
+				padding: 10px 8px 12px !important;
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				justify-content: space-between;
+			}
+
+			#main_products .product .text h3 {
+				font-size: 0.82rem;
+				line-height: 1.35;
+				letter-spacing: 0.2px;
+				margin-bottom: 6px;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+
+			#main_products .product .text p.price {
+				font-size: 0.84rem;
+				margin-bottom: 6px !important;
+			}
+
+			#main_products .product .text .badge {
+				font-size: 0.7rem !important;
+				padding: 4px 8px !important;
+				white-space: normal;
+				line-height: 1.25;
+			}
+
+			#main_products .product .text .btn-sm {
+				width: 100%;
+				font-size: 0.76rem;
+				padding: 6px 8px;
+				border-radius: 6px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 4px;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.mobile-sidebar-drawer,
+			.toggle-chevron,
+			.sidebar-box-2 ul:not(.hide) {
+				transition: none !important;
+				animation: none !important;
+			}
+		}
+
 		/* FujiMAC Brand Card Styles */
 		.fujimac-info-box {
 			background: #ffffff;
@@ -150,6 +529,47 @@
 			color: #475569;
 			margin-bottom: 10px;
 			text-align: justify;
+		}
+
+		@media (max-width: 991.98px) {
+			.fujimac-card-desc {
+				text-align: left;
+			}
+			#main_products .btn-add-cart,
+			#main_products .btn {
+				min-height: 44px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+
+		@media (max-width: 767.98px) {
+			.fujimac-info-box.is-collapsed-mobile .fujimac-card-desc,
+			.fujimac-info-box.is-collapsed-mobile .fujimac-card-subdesc,
+			.fujimac-info-box.is-collapsed-mobile ul,
+			.fujimac-info-box.is-collapsed-mobile h3 {
+				display: none;
+			}
+			.fujimac-mobile-toggle-btn {
+				display: inline-flex !important;
+				align-items: center;
+				justify-content: center;
+				min-height: 40px;
+				margin-top: 8px;
+				padding: 6px 14px;
+				font-size: 0.85rem;
+				font-weight: 600;
+				color: #c2410c;
+				background: #fff7ed;
+				border: 1px solid #fed7aa;
+				border-radius: 999px;
+				cursor: pointer;
+			}
+		}
+
+		.fujimac-mobile-toggle-btn {
+			display: none;
 		}
 
 		.fujimac-card-subdesc {
@@ -190,7 +610,7 @@
 
 	//Menu
 	//Index 0
-	$typeNmae[] = "สินค้าทั้งหมด (All product)";
+	$typeNmae[] = __('catalog.products.all_products');
 	$typeId[] = 'All';
 	$data[$index] = [];
 	$product_list[$index] = [];
@@ -218,7 +638,7 @@
 
 	// Category 'FujiMAC'
 	$fujimac_index = $index;
-	$typeNmae[] = "FujiMAC - ปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค";
+	$typeNmae[] = 'FujiMAC - ' . __('catalog.products.fujimac_sidebar_sub');
 	$typeId[] = 'fujimac';
 	$fujimacDefs = [
 		40 => [90, 'FujiMAC 40RⅡ', 'fujimac_40r2_thumb.png', 'เครื่องเติมอากาศ ปั๊มลมระบบไดอะแฟรม FujiMAC 40RⅡ คุณภาพสูง ประหยัดพลังงาน ทนทาน และเสียงเงียบ ผลิตในประเทศญี่ปุ่น'],
@@ -237,7 +657,7 @@
 
 	// Category 'TOYO Robotics' right below FujiMAC
 	$toyo_index = $index;
-	$typeNmae[] = "TOYO Robotics - Electric Actuators ยี่ห้อ Toyo robotics";
+	$typeNmae[] = 'TOYO Robotics - ' . __('catalog.products.toyo_sidebar_sub');
 	$typeId[] = 'toyo_robotics';
 	$toyoDefs = [
 		49 => [99, 'GTH Series Ball Screw Actuator', 'GTH8@2x.webp', 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูอุตสาหกรรม TOYO GTH Series ความแม่นยำสูง ±0.005 มม. โครงสร้างแข็งแกร่ง รองรับงานหนัก'],
@@ -270,47 +690,79 @@
 			}
 		}
 	}
+	$localizeProductItem = function ($itemP) {
+		if (!is_object($itemP)) {
+			return $itemP;
+		}
+		$clone = clone $itemP;
+		$clone->name_th = $itemP->name ?? '';
+		$clone->name = dr_t_field($itemP, 'name');
+		$clone->about = dr_t_field($itemP, 'about');
+		if (isset($itemP->product_type_name)) {
+			$clone->product_type_name = dr_t_field($itemP, 'product_type_name');
+		}
+		if (isset($itemP->product_category_name)) {
+			$clone->product_category_name = dr_t_field($itemP, 'product_category_name');
+		}
+		if (isset($itemP->product_brand_name)) {
+			$clone->product_brand_name = dr_t_field($itemP, 'product_brand_name');
+		}
+		return $clone;
+	};
+
 	foreach ($fujimacDefs as $fid => $fdef) {
-		$itemObj = $existingById[$fid] ?? (object) [
-			'id' => $fid,
-			'original_price' => 0,
-			'sale_price' => 0,
-			'name' => $fdef[1],
-			'created_at' => date('Y-m-d H:i:s'),
-			'product_type_id' => 17,
-			'product_type_name' => 'FujiMAC',
-			'product_category_id' => $fdef[0],
-			'product_category_name' => $fdef[1],
-			'product_brand_id' => 60,
-			'product_brand_name' => 'FujiMAC',
-			'img' => $fdef[2],
-			'about' => $fdef[3],
-			'description' => '<p>' . $fdef[3] . '</p>'
-		];
+		if (isset($existingById[$fid])) {
+			$itemObj = $localizeProductItem($existingById[$fid]);
+		} else {
+			$itemObj = (object) [
+				'id' => $fid,
+				'original_price' => 0,
+				'sale_price' => 0,
+				'name' => $fdef[1],
+				'created_at' => date('Y-m-d H:i:s'),
+				'product_type_id' => 17,
+				'product_type_name' => 'FujiMAC',
+				'product_category_id' => $fdef[0],
+				'product_category_name' => $fdef[1],
+				'product_brand_id' => 60,
+				'product_brand_name' => 'FujiMAC',
+				'img' => $fdef[2],
+				'about' => $fdef[3],
+				'description' => '<p>' . $fdef[3] . '</p>'
+			];
+		}
 		$product_list[$fujimac_index][] = $itemObj;
 	}
 
 	foreach ($toyoDefs as $tid => $tdef) {
-		$itemObj = $existingById[$tid] ?? (object) [
-			'id' => $tid,
-			'original_price' => 0,
-			'sale_price' => 0,
-			'name' => $tdef[1],
-			'created_at' => date('Y-m-d H:i:s'),
-			'product_type_id' => 18,
-			'product_type_name' => 'TOYO Robotics',
-			'product_category_id' => $tdef[0],
-			'product_category_name' => $data[$toyo_index][$tdef[0]]['name'],
-			'product_brand_id' => 61,
-			'product_brand_name' => 'TOYO Robotics',
-			'img' => $tdef[2],
-			'about' => $tdef[3],
-			'description' => '<p>' . $tdef[3] . '</p>'
-		];
+		if (isset($existingById[$tid])) {
+			$itemObj = $localizeProductItem($existingById[$tid]);
+		} else {
+			$itemObj = (object) [
+				'id' => $tid,
+				'original_price' => 0,
+				'sale_price' => 0,
+				'name' => $tdef[1],
+				'created_at' => date('Y-m-d H:i:s'),
+				'product_type_id' => 18,
+				'product_type_name' => 'TOYO Robotics',
+				'product_category_id' => $tdef[0],
+				'product_category_name' => $data[$toyo_index][$tdef[0]]['name'],
+				'product_brand_id' => 61,
+				'product_brand_name' => 'TOYO Robotics',
+				'img' => $tdef[2],
+				'about' => $tdef[3],
+				'description' => '<p>' . $tdef[3] . '</p>'
+			];
+		}
 		$product_list[$toyo_index][] = $itemObj;
 	}
 
-	$product = array_merge($product_list[$fujimac_index], $product_list[$toyo_index], $otherProducts);
+	$localizedOthers = [];
+	foreach ($otherProducts as $otherP) {
+		$localizedOthers[] = $localizeProductItem($otherP);
+	}
+	$product = array_merge($product_list[$fujimac_index], $product_list[$toyo_index], $localizedOthers);
 
 	$brands = [];
 	//Other types
@@ -319,7 +771,7 @@
 			if (strtolower($item->name) == 'fujimac' || stripos($item->name, 'toyo') !== false) {
 				continue;
 			}
-			$typeNmae[] = $item->name;
+			$typeNmae[] = dr_t_field($item, 'name');
 			$typeId[] = $item->id;
 			$product_list[$index] = [];
 
@@ -355,8 +807,8 @@
 		<div class="container">
 			<div class="row no-gutters slider-text align-items-center justify-content-center">
 				<div class="col-md-9 ftco-animate text-center">
-					<p class="breadcrumbs"><span class="mr-2"><a href="/">Home</a></span> <span>Products</span></p>
-					<h1 class="mb-0 bread">Collection Products</h1>
+					<p class="breadcrumbs"><span class="mr-2"><a href="/">{{ __('frontend.nav.home') }}</a></span> <span>{{ __('catalog.products.breadcrumb_current') }}</span></p>
+					<h1 class="mb-0 bread">{{ __('catalog.products.hero_title') }}</h1>
 				</div>
 			</div>
 		</div>
@@ -367,7 +819,7 @@
 
 			<nav aria-label="breadcrumb">
 				<ol class="breadcrumb">
-					<li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+					<li class="breadcrumb-item"><a href="/">{{ __('frontend.nav.home') }}</a></li>
 					<li class="breadcrumb-item"><a href="#"
 							id='header_type'>{{ $initialIndex > 0 ? $typeNmae[$initialIndex] : '' }}</a></li>
 					<li id='header_sub' class="breadcrumb-item active" aria-current="page"></li>
@@ -376,9 +828,28 @@
 
 			<div class="row">
 				<div class="col-md-4 col-lg-3 sidebar">
+					<button type="button" id="mobileSidebarToggle" class="mobile-sidebar-toggle-bar"
+						aria-expanded="false" aria-controls="mobileSidebarDrawer" onclick="toggleMobileSidebar()">
+						<div class="mobile-toggle-info">
+							<span class="mobile-toggle-kicker"><i class="ion-ios-options mr-1"></i>{{ __('catalog.products.mobile_cat_kicker') }}</span>
+							<span id="mobileActiveCategoryLabel" class="mobile-toggle-current">
+								{{ $initialIndex > 0 ? $typeNmae[$initialIndex] : $typeNmae[0] }}
+							</span>
+						</div>
+						<span class="toggle-action-pill">
+							<span class="toggle-text">{{ __('catalog.products.mobile_choose_cat') }}</span>
+							<i class="ion-ios-arrow-down toggle-chevron"></i>
+						</span>
+					</button>
 
+					<div id="mobileSidebarDrawer" class="mobile-sidebar-drawer">
+						<div class="mobile-sidebar-drawer-inner">
 					@for($i = 0; $i < sizeof($typeNmae); $i++)
 						@php
+							$rawTypeName = trim($typeNmae[$i] ?? '');
+							if ($rawTypeName === '' || $rawTypeName === 'ชื่อประเภทสินค้า') {
+								continue;
+							}
 							$isFujimac = ($typeId[$i] === 'fujimac');
 							$isToyo = ($typeId[$i] === 'toyo_robotics');
 						@endphp
@@ -390,33 +861,33 @@
 								@elseif($isToyo)
 									style="background: linear-gradient(90deg, #ffe0cc 0%, #ffd0b0 50%, #ffc499 100%) !important; color: #1a1a1a; cursor: pointer;"
 								@endif>
-								<div class="d-flex align-items-center justify-content-between w-100" onclick="type_active({{ $i }})" style="cursor: pointer;">
+								<div class="d-flex align-items-center justify-content-between w-100" onclick="type_active({{ $i }}, true, true)" style="cursor: pointer;">
 									<div class="pr-2" style="min-width: 0; flex: 1; @if($isFujimac || $isToyo) color: #1a1a1a; @endif">
 										@if($isFujimac)
 											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">FUJIMAC
 											</div>
 											<div
 												style="font-size: 0.72rem; color: #333; line-height: 1.25; margin-top: 2px; font-weight: 500;">
-												ปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค</div>
+												{{ __('catalog.products.fujimac_sidebar_sub') }}</div>
 										@elseif($isToyo)
 											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">TOYO ROBOTICS
 											</div>
 											<div
 												style="font-size: 0.72rem; color: #333; line-height: 1.25; margin-top: 2px; font-weight: 500;">
-												Electric Actuators ยี่ห้อ Toyo robotics</div>
+												{{ __('catalog.products.toyo_sidebar_sub') }}</div>
 										@else
 											{{ $typeNmae[$i] }}
 										@endif
 									</div>
 									<div class="text-right head_menu">
-										<span id="status_{{ $i }}" class="f_2em span_deactive">แสดง</span>
+										<span id="status_{{ $i }}" class="f_2em span_deactive">{{ __('catalog.products.show') }}</span>
 									</div>
 								</div>
 							</h4>
 							<ul id="sub_{{ $i }}" class="hide">
 								@if(isset($data[$i]) && count($data[$i]) > 0)
 									@foreach($data[$i] as $cat)
-										<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == $index_brand) ? $cat['id'] : ''  }}')"
+										<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == $index_brand) ? $cat['id'] : ''  }}', true, this)"
 												href="javascript:;">{{ $cat['name'] }}</a></li>
 									@endforeach
 								@endif
@@ -424,6 +895,8 @@
 							</ul>
 						</div>
 					@endfor
+						</div>
+					</div>
 
 				</div>
 
@@ -437,7 +910,7 @@
 									<span class="icon ion-ios-search p-3" style="cursor: pointer;"
 										onclick="searchP()"></span>
 									<input style="text-transform: none;" type="text" id="searchP" class="form-control"
-										placeholder="Type a keyword and hit enter">
+										placeholder="{{ __('catalog.products.search_placeholder') }}">
 								</div>
 							</div>
 						</div>
@@ -451,73 +924,69 @@
 						<!-- FujiMAC Brand Information Card -->
 						<div id="fujimac_brand_card" class="col-12"
 							style="{{ $isFujiMacSelected ? '' : 'display: none;' }}">
-							<div class="fujimac-info-box shadow-sm">
-								<h2 class="fujimac-card-title">เครื่องเติมอากาศ Fujimac (ปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค)</h2>
+							<div class="fujimac-info-box shadow-sm is-collapsed-mobile" id="fujimacInfoBox">
+								<h2 class="fujimac-card-title">{{ __('catalog.products.fujimac_card_title') }}</h2>
 								<p class="fujimac-card-desc">
-									<strong>ปั๊มเติมอากาศ ยี่ห้อ ฟูจิแมค (FujiMAC)</strong>
-									เครื่องเติมอากาศและปั๊มลมระบบไดอะแฟรมคุณภาพสูง
-									มาตรฐานระดับพรีเมียมนำเข้าจากประเทศญี่ปุ่น (Made in Japan) ขับเคลื่อนด้วยเทคโนโลยี
-									Electromagnetic Linear Diaphragm อันล้ำสมัย ช่วยให้อัตราการจ่ายลม (Air Flow Rate)
-									สม่ำเสมอและทรงพลังต่อเนื่องยาวนาน โดดเด่นด้านการประหยัดพลังงาน กินไฟต่ำ ทำงานเงียบสนิท
-									ไร้เสียงรบกวน พร้อมระบบลดแรงสั่นสะเทือน
-									โครงสร้างตัวเรือนอะลูมิเนียมคุณภาพสูงระบายความร้อนได้รวดเร็ว แข็งแรงทนทาน
-									ทนต่อทุกสภาพแวดล้อมและความชื้นสูง รองรับการทำงานต่อเนื่อง 24 ชั่วโมงได้อย่างมีเสถียรภาพ
+									{!! __('catalog.products.fujimac_card_p1') !!}
 								</p>
 								<p class="fujimac-card-subdesc">
-									เหมาะอย่างยิ่งสำหรับ <strong>ระบบบำบัดน้ำเสีย</strong> ทุกประเภท,
-									<strong>การเพาะเลี้ยงสัตว์น้ำ</strong> (เช่น บ่อปลาคาร์ฟ บ่อกุ้ง บ่อปลา
-									และตู้ปลาสวยงาม), งานเติมอากาศทางการแพทย์และห้องปฏิบัติการ
-									ตลอดจนระบบอุตสาหกรรมที่ต้องการความน่าเชื่อถือระดับสากล
+									{!! __('catalog.products.fujimac_card_p2') !!}
 								</p>
 								<div class="fujimac-card-badges">
-									<span class="fujimac-badge">✓ มาตรฐาน Made in Japan</span>
-									<span class="fujimac-badge">✓ ทำงานเงียบสนิท ประหยัดไฟ</span>
-									<span class="fujimac-badge">✓ บ่อปลาคาร์ฟและบำบัดน้ำเสีย</span>
-									<span class="fujimac-badge">✓ ทนทาน ใช้งานต่อเนื่อง 24 ชม.</span>
+									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_1') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_2') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_3') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_4') }}</span>
 								</div>
+								<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+									<i class="fa fa-book text-success mr-1" aria-hidden="true"></i>
+									<a href="/blog/9" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+								</div>
+								<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('fujimacInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
 							</div>
 						</div>
 
 						<!-- TOYO Robotics Brand Information Card -->
 						<div id="toyo_brand_card" class="col-12"
 							style="{{ $isToyoSelected ? '' : 'display: none;' }}">
-							<div class="fujimac-info-box shadow-sm">
-								<h2 class="fujimac-card-title">Electric Actuators ยี่ห้อ Toyo robotics</h2>
+							<div class="fujimac-info-box shadow-sm is-collapsed-mobile" id="toyoInfoBox">
+								<h2 class="fujimac-card-title">{{ __('catalog.products.toyo_card_title') }}</h2>
 								<p class="fujimac-card-desc mb-3">
-									<strong>Electric Actuator จากแบรนด์ TOYO Robotics</strong> คือ อุปกรณ์ขับเคลื่อนเชิงเส้นด้วยระบบไฟฟ้า (Electric Linear Actuator / Single-axis / Rod Type / Belt Drive) ที่ใช้สำหรับงานระบบอัตโนมัติในโรงงานอุตสาหกรรม (Industrial Automation) ทำหน้าที่เปลี่ยนพลังงานไฟฟ้าให้เป็นการเคลื่อนที่เชิงกลในแนวตรงด้วยความแม่นยำสูง
+									{!! __('catalog.products.toyo_card_p1') !!}
 								</p>
 
-								<h3 class="h6 font-weight-bold text-dark mb-2" style="font-size: 1.05rem;">จุดเด่นและประเภทของ TOYO Electric Actuator</h3>
+								<h3 class="h6 font-weight-bold text-dark mb-2" style="font-size: 1.05rem;">{{ __('catalog.products.toyo_card_h3') }}</h3>
 								<ul class="mb-3 pl-3 text-muted" style="font-size: 0.91rem; line-height: 1.75; color: #475569 !important;">
 									<li class="mb-2">
-										<strong>ประเภทการขับเคลื่อน (Driving Mechanisms):</strong>
+										<strong>{{ __('catalog.products.toyo_drives_label') }}</strong>
 										<ul class="pl-3 mt-1" style="list-style-type: circle;">
-											<li><strong>Ball Screw Actuator:</strong> เน้นความแม่นยำสูงในการกำหนดตำแหน่ง และรับแรงผลัก/น้ำหนักได้ดี</li>
-											<li><strong>Belt Drive Actuator:</strong> เน้นการเคลื่อนที่ด้วยความเร็วสูงและระยะชัก (Stroke) ที่ยาว</li>
-											<li><strong>Rod Type Actuator (กระบอกสูบไฟฟ้า):</strong> ออกแบบมาทดแทนกระบอกลม (Air Cylinder) ควบคุมตำแหน่งและความเร็วได้ยืดหยุ่นกว่า</li>
-											<li><strong>Linear Motor Series / Cleanroom / Dust-proof:</strong> รุ่นพิเศษสำหรับงานความเร็วสูงพิเศษ หรือห้องคลีนรูม/ป้องกันฝุ่น</li>
+											<li>{!! __('catalog.products.toyo_drive_1') !!}</li>
+											<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
+											<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
+											<li>{!! __('catalog.products.toyo_drive_4') !!}</li>
 										</ul>
 									</li>
 									<li class="mb-2">
-										<strong>ความแม่นยำสูง:</strong> มีค่าความทำซ้ำ (Repeatability) ละเอียดระดับไมครอน เช่น ซีรีส์ GLTH
+										{!! __('catalog.products.toyo_acc_label') !!}
 									</li>
 									<li>
-										<strong>การประยุกต์ใช้งาน:</strong> ใช้ในงานหยิบ-วาง (Pick & Place), งานประกอบอัตโนมัติ, งานจ่ายกาวหรือซีลแลนต์ (Dispensing) และงานในสายการผลิตที่ต้องการทำงานต่อเนื่อง
+										{!! __('catalog.products.toyo_app_label') !!}
 									</li>
 								</ul>
 
 								<div class="fujimac-card-badges">
-									<span class="fujimac-badge">✓ Ball Screw & Belt Drive</span>
-									<span class="fujimac-badge">✓ Rod Type (กระบอกสูบไฟฟ้า)</span>
-									<span class="fujimac-badge">✓ Repeatability ระดับไมครอน</span>
-									<span class="fujimac-badge">✓ Pick & Place / Automation</span>
-									<span class="fujimac-badge">✓ Cleanroom & Dust-proof</span>
+									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_1') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_2') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_3') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_4') }}</span>
+									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_5') }}</span>
 								</div>
+								<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('toyoInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
 							</div>
 						</div>
 						<div class="col-md-12">
 							<div class="row" id="main_products">
-								<div class="col-sm-6 col-md-6 col-lg-4">
+								<div class="col-6 col-sm-6 col-md-6 col-lg-4">
 									<div class="product">
 										<a href="/product/40" class="img-prod">
 											<img class="img-fluid"
@@ -548,6 +1017,7 @@
 		</div>
 	</section>
 	<script>
+		var DR_PROD_I18N = @json(__('catalog.products'));
 		var typeId = [<?php echo json_encode($typeId); ?>][0];
 		var typeNmae = [<?php echo json_encode($typeNmae); ?>][0];
 		var size_data = 7;
@@ -585,7 +1055,23 @@
 				}
 			});
 
-		function type_active(id_, updateUrl) {
+		function isMobileViewport() {
+			return window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches;
+		}
+
+		function toggleMobileSidebar(forceOpen) {
+			var $drawer = $("#mobileSidebarDrawer");
+			var $toggle = $("#mobileSidebarToggle");
+			if (!$drawer.length) return;
+
+			var shouldOpen = (typeof forceOpen === 'boolean') ? forceOpen : !$drawer.hasClass('is-open');
+			$drawer.toggleClass('is-open', shouldOpen);
+			$toggle.toggleClass('is-open', shouldOpen);
+			$toggle.attr('aria-expanded', shouldOpen ? 'true' : 'false');
+			$toggle.find('.toggle-text').text(shouldOpen ? DR_PROD_I18N.hide : DR_PROD_I18N.mobile_choose_cat);
+		}
+
+		function type_active(id_, updateUrl, isUserAction) {
 			for (let i = 0; i < typeId.length; i++) {
 				setLeftMenu(i, 0);
 			}
@@ -601,38 +1087,53 @@
 					window.history.replaceState({ typeId: id_ }, '', newUrl);
 				} catch (e) { }
 			}
+
+			// On mobile: if user clicked a heading without sub-items, auto-hide sidebar immediately to show products
+			if (isUserAction && isMobileViewport()) {
+				var hasSubItems = $("#sub_" + id_ + " li").length > 0;
+				if (!hasSubItems) {
+					toggleMobileSidebar(false);
+				}
+			}
 		}
 
 		function setLeftMenu(id_, mode) {
 			if (mode == 0) {
-				$("#status_" + id_).text('แสดง');
+				$("#status_" + id_).text(DR_PROD_I18N.show);
 				$("#sub_" + id_).addClass('hide');
 				$("#type_" + id_).removeClass('active');
 
 			} else if (mode == 1) {
-				$("#status_" + id_).text('ซ่อน');
+				$("#status_" + id_).text(DR_PROD_I18N.hide);
 				$("#sub_" + id_).removeClass('hide');
 				$("#type_" + id_).addClass('active');
 				setNameSub(typeNmae[id_], '', id_, '', '');
 			} else {
 				var data = $("#status_" + id_).text();
-				if (data == 'แสดง') {
-					$("#status_" + id_).text('ซ่อน');
+				if (data == DR_PROD_I18N.show) {
+					$("#status_" + id_).text(DR_PROD_I18N.hide);
 					$("#sub_" + id_).removeClass('hide');
 					$("#type_" + id_).addClass('active');
 				} else {
-					$("#status_" + id_).text('แสดง');
+					$("#status_" + id_).text(DR_PROD_I18N.show);
 					$("#sub_" + id_).addClass('hide');
 					$("#type_" + id_).removeClass('active');
 				}
 			}
 		}
 
-		function setNameSub(name_type, name_sub, typeId, catId, brandId) {
+		function setNameSub(name_type, name_sub, typeId, catId, brandId, fromSubClick, linkEl) {
 			var displaySub = (name_sub && name_sub !== '') ? name_sub : name_type;
 			$("#item_sub").text(displaySub);
 			$("#header_sub").text(name_sub);
 			$("#header_type").text(name_type);
+			$("#mobileActiveCategoryLabel").text(displaySub);
+
+			// Highlight active subcategory link
+			$(".sidebar-box-2 ul li a").removeClass('active-sub');
+			if (linkEl) {
+				$(linkEl).addClass('active-sub');
+			}
 
 			// Toggle Brand Cards
 			var curTypeStr = '';
@@ -660,6 +1161,11 @@
 			currect_p.brandId = brandId;
 			currect_p.searchP = '';
 			currect_p.offset = 0;
+
+			// On mobile: auto-hide sidebar immediately when a subcategory (li) is selected
+			if (fromSubClick && isMobileViewport()) {
+				toggleMobileSidebar(false);
+			}
 		}
 
 		function setProductList(typeId, catId, brandId, search) {
@@ -732,7 +1238,7 @@
 			var str = '';
 			var isToyoProd = (id >= 49 && id <= 54) || (name && (name.indexOf('GTH') !== -1 || name.indexOf('ETH') !== -1 || name.indexOf('ETB') !== -1 || name.indexOf('CGTH') !== -1 || name.indexOf('CHG2') !== -1 || name.indexOf('Rod Type') !== -1 || name.indexOf('TOYO') !== -1));
 			var isNoPrice = isToyoProd || (id == 40 || (name && name.indexOf('FujiMAC') !== -1) || !sale_price || sale_price <= 0);
-			str += '<div class="col-sm-6 col-md-6 col-lg-4 ">'
+			str += '<div class="col-6 col-sm-6 col-md-6 col-lg-4 ">'
 			str += '<div class="product">'
 			str += '<a target="_blank" href="/product/' + id + '" class="img-prod text-center bg-white"><img class="img-fluid img-product" src="/backend/img/products/product_' + id + '/product_image_' + id + '/' + img + '" alt="' + name + '">'
 			if (!isNoPrice && original_price && sale_price && original_price > sale_price) {
@@ -744,15 +1250,20 @@
 			str += '<div class="d-flex text-center">'
 			str += '<div class="pricing">'
 			if (isNoPrice) {
-				str += '<p class="price my-2">'
 				if (!isToyoProd) {
-					str += '<span class="badge badge-warning px-3 py-2" style="font-size: 0.95em; background-color: #ffa45c; color: #fff; border-radius: 20px; font-weight: 500;">จัดส่งสินค้าใน 1 - 2 วัน</span>'
+					str += '<p class="price my-2">'
+					str += '<span class="badge badge-warning px-3 py-2" style="font-size: 0.9em; background-color: #ffa45c; color: #fff; border-radius: 20px; font-weight: 500;">' + DR_PROD_I18N.js_ship_1_2 + '</span>'
+					str += '</p>'
 				}
-				str += '</p>'
-				str += '<a target="_blank" href="/product/' + id + '" type="button" class="btn btn-dark btn-sm text-center color-main px-3">';
-				str += '<i class="ion-ios-information-circle-outline mr-1"></i>';
-				str += '<b> ดูรายละเอียด </b>';
+				str += '<div class="d-flex flex-wrap justify-content-center mt-2" style="gap: 6px;">'
+				str += '<button type="button" onclick="addToCartAjax(' + id + ', this, event)" class="btn btn-dark btn-sm text-center color-main px-2 btn-add-cart">';
+				str += '<i class="ion-ios-cart mr-1"></i>';
+				str += '<b> ' + DR_PROD_I18N.js_add_cart_short + ' </b>';
+				str += '</button>';
+				str += '<a target="_blank" href="/product/' + id + '" class="btn btn-sm text-center px-2" style="background-color: #ffa45c; color: #fff; font-weight: 600;">';
+				str += '<i class="ion-ios-information-circle-outline mr-1"></i> ' + DR_PROD_I18N.js_view_details;
 				str += '</a>';
+				str += '</div>';
 			} else {
 				str += '<p class="price">'
 				if (original_price != sale_price) {
@@ -767,7 +1278,7 @@
 				str += '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">';
 				str += '<path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>';
 				str += '</svg> ';
-				str += '<b> Add to Cart </b>';
+				str += '<b> ' + DR_PROD_I18N.js_add_cart + ' </b>';
 				str += '</button>';
 			}
 
@@ -854,4 +1365,226 @@
 			transform: translateY(-1px);
 		}
 	</style>
+@endsection
+
+@section('mobile_portrait_content')
+	@php
+		$mpAllProducts = $product ?? [];
+		$mpInitialCat = 'all';
+		if ($selectedType === 'fujimac') {
+			$mpInitialCat = 'fujimac';
+		} elseif ($selectedType === 'toyo_robotics') {
+			$mpInitialCat = 'toyo_robotics';
+		} elseif (!empty($selectedType)) {
+			$mpInitialCat = $selectedType;
+		}
+		$mpInitialQ = trim((string) request('q', ''));
+		$mpExtraTypes = [];
+		foreach ($mpAllProducts as $mpP) {
+			$tid = strtolower((string) ($mpP->product_type_id ?? ''));
+			$tname = (string) ($mpP->product_type_name ?? '');
+			if ($tid !== '' && $tid !== '17' && $tid !== '18' && stripos($tname, 'fujimac') === false && stripos($tname, 'toyo') === false) {
+				$mpExtraTypes['type_' . $tid] = $tname ?: ($tid);
+			}
+		}
+		$mpFujiSpecs = __('catalog.products.mp_fuji_specs');
+		$mpToyoSpecs = __('catalog.products.mp_toyo_specs');
+	@endphp
+
+	{{-- Dark Navy Catalog Header Card --}}
+	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 10px;">
+		<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+			<span class="dr-mp-badge-emerald">{{ __('catalog.products.mp_ready_badge') }}</span>
+			<span id="drMpCatalogCount" class="dr-mp-tabular" style="font-size: 11.5px; font-weight: 600; color: #7bda93;">{{ count($mpAllProducts) }}{{ __('catalog.products.mp_count_suffix') }}</span>
+		</div>
+		<h1 id="drMpCatalogHeading" style="margin: 0; font-size: 21px; font-weight: 700; color: #ffffff;">{{ __('catalog.products.mp_heading_all') }}</h1>
+		<form id="drMpCatalogSearchForm" role="search" style="display: flex; align-items: center; width: 100%; border-radius: 9999px; background: #ffffff; padding: 4px 6px 4px 12px; gap: 6px;">
+			<input id="drMpCatalogSearchInput" type="search" value="{{ $mpInitialQ }}" aria-label="{{ __('frontend.mobile_header.search_input_aria') }}" placeholder="{{ __('catalog.products.mp_search_placeholder') }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 13px; color: #191c1c; padding: 5px 0;">
+			<button type="submit" aria-label="{{ __('frontend.mobile_header.search_submit_aria') }}" style="width: 32px; height: 32px; border-radius: 9999px; border: 0; background: #e8611a; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
+				<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">search</span>
+			</button>
+		</form>
+	</section>
+
+	{{-- Collection Filter Chips --}}
+	<div class="dr-mp-chips-row" role="group" aria-label="{{ __('catalog.products.mobile_cat_kicker') }}">
+		<button type="button" data-cat="all" class="dr-mp-chip {{ $mpInitialCat === 'all' ? 'is-active' : '' }}">{{ __('catalog.products.mp_all_chip', ['count' => count($mpAllProducts)]) }}</button>
+		<button type="button" data-cat="fujimac" class="dr-mp-chip {{ $mpInitialCat === 'fujimac' ? 'is-active' : '' }}">FujiMAC (Japan)</button>
+		<button type="button" data-cat="toyo_robotics" class="dr-mp-chip {{ $mpInitialCat === 'toyo_robotics' ? 'is-active' : '' }}">TOYO Robotics</button>
+		@foreach($mpExtraTypes as $extraKey => $extraLabel)
+			<button type="button" data-cat="{{ $extraKey }}" class="dr-mp-chip {{ $mpInitialCat === $extraKey ? 'is-active' : '' }}">{{ $extraLabel }}</button>
+		@endforeach
+	</div>
+
+	{{-- Brand Info Cards --}}
+	<section id="drMpFujimacInfoCard" @if($mpInitialCat !== 'fujimac') hidden @endif class="dr-mp-card" style="border-left: 4px solid #005f2e;">
+		<details>
+			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">
+				{{ __('catalog.products.fujimac_card_title') }}
+			</summary>
+			<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #3f493f; line-height: 1.55;">
+				<p style="margin: 0;">
+					{!! __('catalog.products.fujimac_card_p1') !!}
+				</p>
+				<p style="margin: 0;">
+					{!! __('catalog.products.fujimac_card_p2') !!}
+				</p>
+				<div style="display: flex; flex-wrap: wrap; gap: 4px;">
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_1') }}</span>
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_2') }}</span>
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_4') }}</span>
+				</div>
+				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #becabc;">
+					<a href="/blog/9" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+				</div>
+			</div>
+		</details>
+	</section>
+
+	<section id="drMpToyoInfoCard" @if($mpInitialCat !== 'toyo_robotics') hidden @endif class="dr-mp-card" style="border-left: 4px solid #e8611a;">
+		<details>
+			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">
+				{{ __('catalog.products.toyo_card_title') }}
+			</summary>
+			<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #3f493f; line-height: 1.55;">
+				<p style="margin: 0;">
+					{!! __('catalog.products.toyo_card_p1') !!}
+				</p>
+				<ul style="margin: 0; padding-left: 16px;">
+					<li>{!! __('catalog.products.toyo_drive_1') !!}</li>
+					<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
+					<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
+				</ul>
+				<div style="display: flex; flex-wrap: wrap; gap: 4px;">
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_1') }}</span>
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_2') }}</span>
+					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_3') }}</span>
+				</div>
+			</div>
+		</details>
+	</section>
+
+	{{-- 2-Column Mobile Product Grid --}}
+	<section aria-label="{{ __('catalog.products.hero_title') }}" id="drMpCatalogGrid" class="dr-mp-grid-2">
+		@foreach($mpAllProducts as $pItem)
+			@php
+				$pId = (int) ($pItem->id ?? 0);
+				$pName = (string) ($pItem->name ?? '');
+				$pTypeName = (string) ($pItem->product_type_name ?? '');
+				$pBrandName = (string) ($pItem->product_brand_name ?? '');
+				$pOrig = (float) ($pItem->original_price ?? 0);
+				$pSale = (float) ($pItem->sale_price ?? 0);
+				$pIsToyo = ($pId >= 49 && $pId <= 54) || stripos($pName, 'TOYO') !== false || stripos($pTypeName, 'toyo') !== false || stripos($pName, 'GTH') !== false || stripos($pName, 'ETH') !== false || stripos($pName, 'ETB') !== false || stripos($pName, 'CGTH') !== false || stripos($pName, 'CHG2') !== false || stripos($pName, 'Rod Type') !== false;
+				$pIsFujimac = !$pIsToyo && (($pId >= 40 && $pId <= 48) || stripos($pName, 'FujiMAC') !== false || stripos($pTypeName, 'fujimac') !== false);
+				$pCatKey = $pIsFujimac ? 'fujimac' : ($pIsToyo ? 'toyo_robotics' : ('type_' . ($pItem->product_type_id ?? 'other')));
+				$pImg = (string) ($pItem->img ?? '');
+				$pSpecLine = $mpFujiSpecs[$pId] ?? ($mpToyoSpecs[$pId] ?? ($pItem->product_category_name ?? $pTypeName));
+				$pDiscountPct = (!$pIsToyo && !$pIsFujimac && $pOrig > $pSale && $pSale > 0) ? round((($pOrig - $pSale) / $pOrig) * 100) : 0;
+			@endphp
+			<article data-cat="{{ $pCatKey }}" class="dr-mp-product-card dr-mp-catalog-card">
+				<a href="/product/{{ $pId }}" style="text-decoration: none; display: flex; flex-direction: column; gap: 5px;">
+					<div class="dr-mp-product-media">
+						<img src="/backend/img/products/product_{{ $pId }}/product_image_{{ $pId }}/{{ $pImg }}" alt="{{ $pName }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+						@if($pDiscountPct > 0)
+							<span class="dr-mp-ship-badge" style="background: #e8611a; color: #ffffff;">-{{ $pDiscountPct }}%</span>
+						@else
+							<span class="dr-mp-ship-badge">{{ $pIsToyo ? __('catalog.products.mp_thai_stock') : ($pIsFujimac ? __('catalog.products.mp_ship_short') : ($pSale > 0 ? __('catalog.products.mp_in_stock') : __('catalog.products.mp_quote_badge'))) }}</span>
+						@endif
+					</div>
+					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #005f2e;">
+						{{ $pIsFujimac ? 'FUJIMAC • JAPAN' : ($pIsToyo ? 'TOYO ROBOTICS' : strtoupper($pBrandName ?: $pTypeName ?: 'INDUSTRIAL')) }}
+					</span>
+					<h2 class="dr-mp-product-title">{{ $pName }}</h2>
+					@if(!$pIsToyo && !$pIsFujimac && $pSale > 0)
+						<div style="display: flex; align-items: baseline; gap: 6px;">
+							@if($pOrig > $pSale)
+								<span class="dr-mp-tabular" style="font-size: 11px; color: #6f7a6f; text-decoration: line-through;">{{ number_format($pOrig, 0) }}</span>
+							@endif
+							<span class="dr-mp-tabular" style="font-size: 13px; font-weight: 700; color: #a43d00;">{{ number_format($pSale, 0) }} {{ __('frontend.common.thb') }}</span>
+						</div>
+					@else
+						<p class="dr-mp-product-spec dr-mp-tabular">{{ $pSpecLine }}</p>
+					@endif
+				</a>
+				<div class="dr-mp-card-actions">
+					<button type="button" class="dr-mp-btn-add" onclick="drMpAddToCart({{ $pId }}, {{ json_encode($pName) }}, 1, this)">{{ __('catalog.products.js_add_cart_short') }}</button>
+					<a href="{{ ($pIsToyo || $pIsFujimac || $pSale <= 0) ? '/product/' . $pId : '/request-quote?product_id=' . $pId }}" class="dr-mp-btn-quote-sm">{{ ($pIsToyo || $pIsFujimac || $pSale <= 0) ? __('catalog.products.mp_details_short') : __('catalog.products.mp_quote_badge') }}</a>
+				</div>
+			</article>
+		@endforeach
+	</section>
+
+	<div id="drMpCatalogEmpty" hidden class="dr-mp-card" style="text-align: center; padding: 24px;">
+		<p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #191c1c;">{{ __('catalog.products.mp_empty') }}</p>
+		<button type="button" id="drMpCatalogResetBtn" class="dr-mp-btn-emerald">{{ __('catalog.products.mp_reset') }}</button>
+	</div>
+
+	<script>
+		(function () {
+			var mpI18n = @json(__('catalog.products'));
+			var chips = document.querySelectorAll('.dr-mp-chips-row .dr-mp-chip');
+			var cards = document.querySelectorAll('.dr-mp-catalog-card');
+			var searchInput = document.getElementById('drMpCatalogSearchInput');
+			var searchForm = document.getElementById('drMpCatalogSearchForm');
+			var countEl = document.getElementById('drMpCatalogCount');
+			var headingEl = document.getElementById('drMpCatalogHeading');
+			var fujiCard = document.getElementById('drMpFujimacInfoCard');
+			var toyoCard = document.getElementById('drMpToyoInfoCard');
+			var emptyEl = document.getElementById('drMpCatalogEmpty');
+			var resetBtn = document.getElementById('drMpCatalogResetBtn');
+			var activeCat = @json($mpInitialCat);
+
+			function applyFilter() {
+				var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+				var visible = 0;
+				cards.forEach(function (card) {
+					var cat = card.getAttribute('data-cat');
+					var txt = (card.textContent || '').toLowerCase();
+					var catOk = activeCat === 'all' || cat === activeCat;
+					var qOk = !q || txt.indexOf(q) !== -1;
+					var show = catOk && qOk;
+					card.hidden = !show;
+					if (show) visible++;
+				});
+				if (fujiCard) fujiCard.hidden = (activeCat !== 'fujimac');
+				if (toyoCard) toyoCard.hidden = (activeCat !== 'toyo_robotics');
+				if (headingEl) {
+					if (activeCat === 'fujimac') headingEl.textContent = mpI18n.mp_heading_fujimac;
+					else if (activeCat === 'toyo_robotics') headingEl.textContent = mpI18n.mp_heading_toyo;
+					else headingEl.textContent = mpI18n.mp_heading_all;
+				}
+				if (countEl) countEl.textContent = visible + mpI18n.mp_count_suffix;
+				if (emptyEl) emptyEl.hidden = visible > 0;
+			}
+
+			chips.forEach(function (chip) {
+				chip.addEventListener('click', function () {
+					activeCat = chip.getAttribute('data-cat') || 'all';
+					chips.forEach(function (c) { c.classList.remove('is-active'); });
+					chip.classList.add('is-active');
+					applyFilter();
+				});
+			});
+
+			if (searchInput) searchInput.addEventListener('input', applyFilter);
+			if (searchForm) {
+				searchForm.addEventListener('submit', function (e) {
+					e.preventDefault();
+					applyFilter();
+				});
+			}
+			if (resetBtn) {
+				resetBtn.addEventListener('click', function () {
+					activeCat = 'all';
+					if (searchInput) searchInput.value = '';
+					chips.forEach(function (c) {
+						c.classList.toggle('is-active', c.getAttribute('data-cat') === 'all');
+					});
+					applyFilter();
+				});
+			}
+
+			applyFilter();
+		})();
+	</script>
 @endsection

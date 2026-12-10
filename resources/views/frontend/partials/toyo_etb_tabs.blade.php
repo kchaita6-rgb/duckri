@@ -23,56 +23,54 @@
         <div class="tab-pane fade show active" id="etb-overview" role="tabpanel" aria-labelledby="etb-overview-tab">
             <h4 class="font-weight-bold text-dark mb-3">ETB Series: High-Speed, Long-Stroke Belt Drive Actuators</h4>
             <p class="lead text-muted" style="font-size: 1.05rem; line-height: 1.8;">
-                <strong>TOYO ETB Series</strong> คือแอคชูเอเตอร์ขับเคลื่อนด้วยสายพานไทม์มิ่งความเร็วสูง (High-Speed Belt Drive Actuator) ออกแบบมาสำหรับการลำเลียงและขนย้ายชิ้นงานในระยะชักยาวพิเศษ (Long-Stroke) ให้ความเร็วและอัตราเร่งสูง เพื่อลดรอบเวลาการผลิต (Cycle Time) สูงสุด
+                {!! __('toyo.etb.intro') !!}
             </p>
 
             <div class="row align-items-center my-4">
                 <div class="col-md-6 text-center mb-3">
                     <img src="/backend/img/products/product_52/product_image_52/ETB14M@2x.webp" class="img-fluid rounded border shadow-sm" alt="ETB Series Main" style="max-height: 250px;">
-                    <small class="d-block text-muted mt-2">ภาพรวมแอคชูเอเตอร์ TOYO ETB Series</small>
+                    <small class="d-block text-muted mt-2">{{ __('toyo.etb.img_overview') }}</small>
                 </div>
                 <div class="col-md-6 text-center mb-3">
                     <img src="/backend/img/products/product_52/product_image_52/ETB10@2x.webp" class="img-fluid rounded border shadow-sm" alt="ETB10 Actuator" style="max-height: 250px;">
-                    <small class="d-block text-muted mt-2">รุ่นกะทัดรัด ETB10 High-Speed Model</small>
+                    <small class="d-block text-muted mt-2">{{ __('toyo.etb.img_compact') }}</small>
                 </div>
             </div>
 
             <div class="row mt-4">
                 <div class="col-md-6 mb-3">
                     <div class="card h-100 border-light bg-light p-3">
-                        <h5 class="font-weight-bold text-primary"><i class="ion-ios-speedometer mr-2"></i>สมรรถนะความเร็วและระยะชัก</h5>
+                        <h5 class="font-weight-bold text-primary"><i class="ion-ios-speedometer mr-2"></i>{{ __('toyo.etb.feat1_title') }}</h5>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>ความเร็วสูงสุด:</strong> สูงถึง <strong>5,000 มม./วินาที (5 m/s)</strong></li>
-                            <li><strong>ระยะชักยาวพิเศษ (Stroke):</strong> ขยายได้สูงสุดถึง <strong>5,000 มม. (5 เมตร)</strong></li>
-                            <li><strong>ความแม่นยำในการเคลื่อนที่ซ้ำ:</strong> <strong>&plusmn;0.05 มม. (&plusmn;40 &micro;m)</strong></li>
-                            <li><strong>สายพานเสริมแรงใยเหล็ก:</strong> Polyurethane พร้อมแกน Steel cord ไร้ปัญหาการยืดตัว ทนแรงดึงสูง</li>
+                            @foreach(__('toyo.etb.feat1_items') as $li)
+                                <li>{!! $li !!}</li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
                 <div class="col-md-6 mb-3">
                     <div class="card h-100 border-light bg-light p-3">
-                        <h5 class="font-weight-bold text-success"><i class="ion-ios-construct mr-2"></i>จุดเด่นโครงสร้าง</h5>
+                        <h5 class="font-weight-bold text-success"><i class="ion-ios-construct mr-2"></i>{{ __('toyo.etb.feat2_title') }}</h5>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li>ตัวเรือนอะลูมิเนียมคอมแพ็ค น้ำหนักเบาแต่ทนแรงบิดได้สูง</li>
-                            <li>ลูกปืนและรางเลื่อนเกรดพรีเมียม เสียงเงียบขณะเคลื่อนที่ด้วยความเร็วสูง</li>
-                            <li>รองรับโหลดแนวนอนสูงสุด 100 กิโลกรัม</li>
-                            <li>สามารถประกอบเป็นระบบหลายแกน (Gantry / Cartesian Multi-axis) ได้สะดวกรวดเร็ว</li>
+                            @foreach(__('toyo.etb.feat2_items') as $li)
+                                <li>{!! $li !!}</li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
             </div>
 
             <div class="mt-4 p-3 border-left border-primary bg-light rounded">
-                <h6 class="font-weight-bold text-primary mb-1"><i class="ion-ios-briefcase mr-1"></i> การประยุกต์ใช้งานในอุตสาหกรรม (Applications):</h6>
+                <h6 class="font-weight-bold text-primary mb-1"><i class="ion-ios-briefcase mr-1"></i> {{ __('toyo.common.applications') }}</h6>
                 <p class="mb-0 text-muted" style="line-height: 1.7;">
-                    ระบบพาเลทไทยซิ่งและจัดเรียงสินค้า (Palletizing), ระบบคัดแยกพัสดุในศูนย์กระจายสินค้า (Logistics &amp; Sorting), ระบบลำเลียงชิ้นส่วนข้ามสถานีการผลิต (Inter-station transfer), เครื่องตัดและพ่นสีอัตโนมัติ
+                    {{ __('toyo.etb.apps') }}
                 </p>
             </div>
         </div>
 
         <!-- Tab 2: Engineering Specifications -->
         <div class="tab-pane fade" id="etb-specs" role="tabpanel" aria-labelledby="etb-specs-tab">
-            <h4 class="font-weight-bold text-dark mb-3">ข้อมูลจำเพาะทางวิศวกรรม (Engineering Specifications)</h4>
+            <h4 class="font-weight-bold text-dark mb-3">{{ __('toyo.common.specs_title') }}</h4>
             <div class="table-responsive mb-4">
                 <table class="table table-bordered table-striped text-center">
                     <thead class="thead-dark">
@@ -86,49 +84,49 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <th class="text-left bg-light">ขนาดบอดี้ Product Size (W x H mm)</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_size') }}</th>
                             <td>100 x 78</td>
                             <td>135 x 93</td>
                             <td>170 x 108</td>
                             <td>220 x 134</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">ความแม่นยำการเคลื่อนที่ซ้ำ Repeatability</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_repeatability') }}</th>
                             <td>&plusmn;0.05 mm</td>
                             <td>&plusmn;0.04 mm (&plusmn;40 &micro;m)</td>
                             <td>&plusmn;0.04 mm (&plusmn;40 &micro;m)</td>
                             <td>&plusmn;0.04 mm (&plusmn;40 &micro;m)</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">ระยะเคลื่อนที่ต่อรอบมู่เล่ย์ (mm/rev)</th>
+                            <th class="text-left bg-light">{{ __('toyo.etb.spec_lead') }}</th>
                             <td>80 mm</td>
                             <td>100 mm</td>
                             <td>100 mm</td>
                             <td>100 mm</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">ความเร็วสูงสุด Max Speed (mm/s)</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_max_speed') }}</th>
                             <td>3,000</td>
                             <td>5,000</td>
                             <td>5,000</td>
                             <td>5,000</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">น้ำหนักบรรทุกแนวนอนสูงสุด Horizontal Payload (kg)</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_horiz_payload') }}</th>
                             <td>25</td>
                             <td>122.2</td>
                             <td>191.2</td>
                             <td>263.8</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">ระยะชัก Stroke Range (mm)</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_stroke_range') }}</th>
                             <td>100 - 3,000</td>
                             <td>100 - 5,000</td>
                             <td>100 - 5,000</td>
                             <td>100 - 5,000</td>
                         </tr>
                         <tr>
-                            <th class="text-left bg-light">กำลังมอเตอร์ Motor Output (W)</th>
+                            <th class="text-left bg-light">{{ __('toyo.common.spec_motor_output') }}</th>
                             <td>100W</td>
                             <td>200W / 400W</td>
                             <td>400W / 750W</td>
@@ -141,23 +139,23 @@
 
         <!-- Tab 3: Catalogs & Manuals -->
         <div class="tab-pane fade" id="etb-catalogs" role="tabpanel" aria-labelledby="etb-catalogs-tab">
-            <h4 class="font-weight-bold text-dark mb-3">แคตตาล็อกและคู่มือทางเทคนิค (Catalogs &amp; Manuals)</h4>
+            <h4 class="font-weight-bold text-dark mb-3">{{ __('toyo.common.catalogs_title') }}</h4>
             <div class="card border p-4 bg-light">
                 <div class="row align-items-center">
                     <div class="col-md-2 text-center mb-3 mb-md-0">
                         <i class="fa fa-file-pdf-o text-danger" style="font-size: 4rem;"></i>
                     </div>
                     <div class="col-md-7">
-                        <h5 class="font-weight-bold text-dark mb-1">ETB Series Technical Catalog (แคตตาล็อกฉบับสมบูรณ์)</h5>
-                        <p class="text-muted mb-2">ไฟล์ PDF ขนาด 3.8 MB มิติขนาด ภาพตัดขวาง และตารางเปรียบเทียบสเปกความเร็วและระยะชัก</p>
-                        <span class="badge badge-primary px-2 py-1">ภาษาอังกฤษ / สากล</span>
+                        <h5 class="font-weight-bold text-dark mb-1">{{ __('toyo.etb.catalog_name') }}</h5>
+                        <p class="text-muted mb-2">{{ __('toyo.etb.catalog_desc') }}</p>
+                        <span class="badge badge-primary px-2 py-1">{{ __('toyo.common.lang_badge') }}</span>
                         <span class="badge badge-success px-2 py-1">PDF Download</span>
                     </div>
                     <div class="col-md-3 text-md-right text-center mt-3 mt-md-0">
                         <a href="/assets/catalogs/ETB_Series_TOYO.pdf" target="_blank" class="btn btn-danger btn-block py-2">
-                            <i class="fa fa-download mr-1"></i> ดาวน์โหลด PDF
+                            <i class="fa fa-download mr-1"></i> {{ __('toyo.common.download_pdf') }}
                         </a>
-                        <small class="d-block text-muted mt-1">ไฟล์เก็บในเซิร์ฟเวอร์ท้องถิ่น</small>
+                        <small class="d-block text-muted mt-1">{{ __('toyo.common.local_server_note') }}</small>
                     </div>
                 </div>
             </div>
@@ -165,9 +163,9 @@
 
         <!-- Tab 4: CAD Files -->
         <div class="tab-pane fade" id="etb-cad" role="tabpanel" aria-labelledby="etb-cad-tab">
-            <h4 class="font-weight-bold text-dark mb-3">โมเดล 3D CAD ทางวิศวกรรม (Native CAD Models)</h4>
+            <h4 class="font-weight-bold text-dark mb-3">{{ __('toyo.common.cad_title') }}</h4>
             <p class="text-muted" style="line-height: 1.8;">
-                ดาวน์โหลดโมเดล CAD 3 มิติ รองรับ SolidWorks, Autodesk Inventor, PTC Creo, CATIA, STEP, IGES:
+                {{ __('toyo.common.cad_desc') }}
             </p>
             <div class="row text-center my-4">
                 <div class="col-6 col-md-3 mb-3">
@@ -196,17 +194,17 @@
                 </div>
             </div>
             <div class="p-4 bg-light rounded border text-center">
-                <h5 class="font-weight-bold mb-2">เข้าถึงพอร์ทัลดาวน์โหลด CAD Files ของ TOYO Robotics</h5>
+                <h5 class="font-weight-bold mb-2">{{ __('toyo.common.cad_portal_heading') }}</h5>
                 <a href="https://toyo.partcommunity.com/3d-cad-models/etb-series-belt-drive-cylinder-toyo?info=toyo%2Fbelt_drive_cylinder&cwid=3023" target="_blank" rel="noopener noreferrer" class="btn btn-primary px-4 py-2 font-weight-bold">
-                    <i class="ion-ios-open mr-1"></i> เปิด TOYO CAD Portal &raquo;
+                    <i class="ion-ios-open mr-1"></i> {{ __('toyo.common.cad_portal_btn') }}
                 </a>
             </div>
         </div>
 
         <!-- Tab 5: Ordering Code -->
         <div class="tab-pane fade" id="etb-ordering" role="tabpanel" aria-labelledby="etb-ordering-tab">
-            <h4 class="font-weight-bold text-dark mb-3">รหัสการสั่งซื้อ (Ordering Code Configuration)</h4>
-            <p class="text-muted">เลือกขนาดโมเดลเพื่อดูไดอะแกรมการกำหนดรหัสสั่งซื้อ:</p>
+            <h4 class="font-weight-bold text-dark mb-3">{{ __('toyo.common.ordering_title') }}</h4>
+            <p class="text-muted">{{ __('toyo.common.ordering_select_model') }}</p>
             <ul class="nav nav-pills mb-3" id="etb-order-pills" role="tablist">
                 <li class="nav-item"><a class="nav-link active" data-toggle="pill" href="#order-etb14m">ETB14M</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="pill" href="#order-etb17m">ETB17M</a></li>

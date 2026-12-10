@@ -6,22 +6,19 @@
 @include('backend.layouts._global.css_form_and_date')
 
 <!-- Content Header (Page header) -->
-<div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">รายการสั่งซื้อ <small>(Purchase Order)</small></h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">Purchase Order</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+<div class="dr-page-head">
+  <div>
+    <h1 class="dr-page-title">คำสั่งซื้อ &amp; ขอใบเสนอราคา</h1>
+    <p class="dr-page-sub">จัดการคำสั่งซื้อ B2B ตรวจสอบสลิปโอนเงิน และอัปเดตสถานะซิงก์ไปหน้า /purchase_history</p>
+  </div>
+  <div class="dr-head-actions">
+    <a href="/backend/tracking-sync" class="dr-btn dr-btn-primary">
+      <span class="material-symbols-outlined" style="font-size:17px;">sync</span>
+      <span>ซิงก์สถานะ /purchase_history</span>
+    </a>
+  </div>
 </div>
-<!-- /.content-header -->
+@include('backend.purchaseorder._tabs')
 
 <!-- Main content -->
 <div class="content">
@@ -42,77 +39,48 @@
           {!! session()->get('red_fail') !!}
         </div>
         @enderror  
-        <!-- Small boxes (Stat box) -->       
-        <div class="row">
-        
-          <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-info">
-              <div class="inner">
-                <h3>{{ $status_neworder }}</h3>
-
-                <p>ออเดอร์ใหม่</p>
-              </div>
-              <div class="icon">
-                {{-- <i class="ion ion-bag"></i> --}}
-                <i class="fa-brands fa-shopify"></i>
-              </div>              
-              <a href="javascript: void(0)" class="small-box-footer">รอตรวจสอบการชำระเงิน</a>
+        <div class="dr-kpi-row">
+          <div class="dr-kpi-card">
+            <div>
+              <div class="dr-kpi-label">ออเดอร์ใหม่ (0)</div>
+              <div class="dr-kpi-value">{{ $status_neworder }}</div>
+              <div class="dr-kpi-sub">รอตรวจสอบการชำระเงิน</div>
             </div>
-            
-          </div>
-          <!-- ./col -->
-          <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-warning">
-              <div class="inner">
-                <h3>{{ $status_paymentsuccess }}</h3>
-
-                <p>ชำระเงินเสร็จสิ้น</p>
-              </div>
-              <div class="icon">
-                {{-- <i class="ion ion-person"></i> --}}
-                <i class="fa-solid fa-money-check-dollar"></i>
-              </div>
-              <a href="javascript: void(0)" class="small-box-footer">กำลังเตรียมสินค้า</a>
+            <div class="dr-kpi-icon" style="background:#E0F2FE;color:#0284C7;">
+              <span class="material-symbols-outlined">shopping_bag</span>
             </div>
           </div>
-          <!-- ./col -->
-          <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-primary">
-              <div class="inner">
-                <h3>{{ $status_preparesuccess }}</h3>
-
-                <p>เตรียมสินค้าเสร็จสิ้น</p>
-              </div>
-              <div class="icon">
-                {{-- <i class="ion ion-person"></i> --}}
-                <i class="fa-solid fa-dolly"></i>
-              </div>
-              <a href="javascript: void(0)" class="small-box-footer">กำลังเตรียมจัดส่ง</a>
+          <div class="dr-kpi-card">
+            <div>
+              <div class="dr-kpi-label">ชำระเงินเสร็จสิ้น (1)</div>
+              <div class="dr-kpi-value" style="color:var(--dr-orange);">{{ $status_paymentsuccess }}</div>
+              <div class="dr-kpi-sub">กำลังเตรียมสินค้า</div>
+            </div>
+            <div class="dr-kpi-icon" style="background:#FFF1E8;color:var(--dr-orange);">
+              <span class="material-symbols-outlined">payments</span>
             </div>
           </div>
-          <!-- ./col -->
-          <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-success">
-              <div class="inner">
-                <h3>{{ $status_ordersuccess }}</h3>
-
-                <p>เสร็จสิ้น/จัดส่งแล้ว</p>
-              </div>
-              <div class="icon">
-                {{-- <i class="ion ion-stats-bars"></i> --}}
-                <i class="fa-solid fa-truck-fast"></i>
-              </div>
-              <a href="javascript: void(0)" class="small-box-footer">ออเดอร์สมบูรณ์</a>
+          <div class="dr-kpi-card">
+            <div>
+              <div class="dr-kpi-label">เตรียมสินค้าเสร็จสิ้น (2)</div>
+              <div class="dr-kpi-value">{{ $status_preparesuccess }}</div>
+              <div class="dr-kpi-sub">กำลังเตรียมจัดส่ง</div>
+            </div>
+            <div class="dr-kpi-icon">
+              <span class="material-symbols-outlined">inventory_2</span>
             </div>
           </div>
-          <!-- ./col -->                    
-        
+          <div class="dr-kpi-card">
+            <div>
+              <div class="dr-kpi-label">เสร็จสิ้น / จัดส่งแล้ว (3)</div>
+              <div class="dr-kpi-value" style="color:var(--dr-emerald);">{{ $status_ordersuccess }}</div>
+              <div class="dr-kpi-sub">ออเดอร์สมบูรณ์</div>
+            </div>
+            <div class="dr-kpi-icon">
+              <span class="material-symbols-outlined">local_shipping</span>
+            </div>
+          </div>
         </div>
-        <!-- /.row -->
         
         <div class="card">
           <div class="card-header">
@@ -193,7 +161,7 @@
               <tbody>
                 @foreach($items as $item)
                 <tr>
-                  <td>#OR-{{ sprintf("%05d", $item->id) }}</td>          
+                  <td>{{ $item->order_number ?: ('PO-' . sprintf('%05d', $item->id)) }}</td>          
                   <td>{{ $item->first_name." ".$item->last_name }}</td>
                   <td class="text-primary">{{ number_format($item->total_cost, 2) }}</td>
                                   
@@ -202,7 +170,9 @@
                   </td>
                   <td>{{ $item->updated_at }}</td>
                   <td>
-                    <a href="/backend/purchaseorder_view/{{ $item->id }}"><i class="fa-solid fa-magnifying-glass" ></i> view</a>                                     
+                    @php $poCode = $item->order_number ?: ('PO-' . sprintf('%05d', $item->id)); @endphp
+                    <a href="/backend/purchaseorder_view/{{ $item->id }}" class="dr-btn dr-btn-sm">ดู / อัปเดต</a>
+                    <a href="/backend/tracking-sync?code={{ urlencode($poCode) }}" class="dr-btn dr-btn-sm dr-btn-primary">ซิงก์</a>
                   </td>
                 </tr>
                 @endforeach                                                       

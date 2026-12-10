@@ -25,18 +25,27 @@ class b_machinesController extends BaseController
 
     public function listmachine(Request $request)
     {
-        $data['items'] = solution::select('solution.id',
-        'solution.name',
-        'solution.about',
-        'solution.price',
-        'solution.status',
-        'solution.created_at',
-        'solution.updated_at',
-        'solution_picture.name as img'
+        $data['items'] = solution::select(
+            'solution.id',
+            'solution.name',
+            'solution.about',
+            'solution.price',
+            'solution.status',
+            'solution.created_at',
+            'solution.updated_at',
+            DB::raw('MIN(solution_picture.name) as img')
         )
-        ->leftJoin('solution_picture','solution_picture.solution_id','=','solution.id')
-        ->groupBy('solution.id')
-        ->orderBy('solution.id','desc')
+        ->leftJoin('solution_picture', 'solution_picture.solution_id', '=', 'solution.id')
+        ->groupBy(
+            'solution.id',
+            'solution.name',
+            'solution.about',
+            'solution.price',
+            'solution.status',
+            'solution.created_at',
+            'solution.updated_at'
+        )
+        ->orderBy('solution.id', 'desc')
         ->get();
         
         return view('backend/machines/list_machine')->with($data);

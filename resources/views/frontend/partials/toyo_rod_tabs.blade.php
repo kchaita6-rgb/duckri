@@ -13,9 +13,9 @@
             </div>
 
             <div class="p-3 bg-white rounded border mb-4">
-                <h5 class="font-weight-bold text-dark mb-2"><i class="ion-ios-information-circle text-primary mr-1"></i> คำอธิบายการทำงาน (ภาษาไทย):</h5>
+                <h5 class="font-weight-bold text-dark mb-2"><i class="ion-ios-information-circle text-primary mr-1"></i> {{ __('toyo.rod.th_desc_title') }}</h5>
                 <p class="mb-0 text-muted" style="line-height: 1.8;">
-                    <strong>กระบอกสูบไฟฟ้าลิเนียร์แบบแกนลูกสูบ (Rod Type Actuator / Electric Piston Actuator)</strong> ทำหน้าที่แปลงการเคลื่อนที่เชิงมุมจากการหมุนของมอเตอร์ไฟฟ้า ให้เป็นการเคลื่อนที่เชิงเส้นในแนวตรง โดยประกอบด้วยเพลาหรือแกนลูกสูบที่เชื่อมต่อกับมอเตอร์และกลไกขับเคลื่อนด้วยบอลสกรู (Ball Screw / Lead Screw) ซึ่งจะเคลื่อนที่เข้า-ออกจากเสื้อกระบอกสูบอย่างแม่นยำและราบเรียบ
+                    {!! __('toyo.rod.th_desc_body') !!}
                 </p>
             </div>
 
@@ -39,10 +39,9 @@
                             <i class="ion-ios-construct mr-2"></i>Applications
                         </h5>
                         <ul class="pl-3 mb-0" style="line-height: 1.9; font-size: 0.95rem;">
-                            <li>Positioning (การกำหนดและวางตำแหน่งชิ้นงาน)</li>
-                            <li>Pick and place (การหยิบและย้ายตำแหน่งชิ้นงาน)</li>
-                            <li>Carrying (การลำเลียงและขนย้าย)</li>
-                            <li>Press fitting (งานอัดประกอบชิ้นส่วน)</li>
+                            @foreach(__('toyo.rod.apps_list') as $appItem)
+                                <li>{{ $appItem }}</li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
@@ -65,7 +64,7 @@
     </div>
 
     <!-- Sub-Product Tabs Navigation -->
-    <h4 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-apps mr-2 text-primary"></i>เลือกรุ่นสินค้าย่อย Rod Type Actuator (Sub-product Series)</h4>
+    <h4 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-apps mr-2 text-primary"></i>{{ __('toyo.rod.select_sub') }}</h4>
     <nav class="w-100 mb-3">
         <div class="nav nav-pills custom-rod-subpills p-2 bg-light border rounded" id="rod-tab" role="tablist" style="display: flex; flex-wrap: wrap; gap: 6px;">
             <a class="nav-item nav-link active px-3 py-2 font-weight-bold text-center" id="y43-tab" data-toggle="tab" href="#y43" role="tab" aria-controls="y43" aria-selected="true" style="border-radius: 6px; min-width: 100px;">
@@ -120,23 +119,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y43.png" class="img-fluid" style="max-height: 220px;" alt="Y43 series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y43 series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43 series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y43 series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้าแบบสเต็ปตรง มอเตอร์ต่อตรง (Direct inline) กะทัดรัด ประสิทธิภาพสูง</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y43 series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y43') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y43 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y43 series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -236,10 +235,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y43 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y43.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43 series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y43 series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43 series</small>
             </div>
         </div>
         <!-- Tab Pane: Y43D series -->
@@ -253,23 +252,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y43D.png" class="img-fluid" style="max-height: 220px;" alt="Y43D series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y43D series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43D series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y43D series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้าแบบมอเตอร์พับขนานด้านล่าง (Bottom parallel motor) ลดความยาวรวมของตัวเครื่อง</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y43D series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y43D') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y43D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y43D series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -373,10 +372,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y43D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y43D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43D series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y43D series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43D series</small>
             </div>
         </div>
         <!-- Tab Pane: Y43L series -->
@@ -390,23 +389,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y43L.png" class="img-fluid" style="max-height: 220px;" alt="Y43L series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y43L series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43L series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y43L series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้าแบบมอเตอร์พับข้างซ้าย (Left parallel motor) เหมาะสำหรับพื้นที่จำกัด</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y43L series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y43L') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y43L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y43L series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -509,10 +508,10 @@
 </tr></table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y43L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y43L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43L series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y43L series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43L series</small>
             </div>
         </div>
         <!-- Tab Pane: Y50 series -->
@@ -526,23 +525,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y50.png" class="img-fluid" style="max-height: 220px;" alt="Y50 series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y50 series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50 series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y50 series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่นขนาดกลาง 50 มม. บอลสกรูความเร็วสูง ตอบสนองแม่นยำ</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y50 series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y50') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y50 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y50 series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -606,10 +605,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y50 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y50.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50 series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y50 series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50 series</small>
             </div>
         </div>
         <!-- Tab Pane: Y50D series -->
@@ -623,23 +622,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y50D.png" class="img-fluid" style="max-height: 220px;" alt="Y50D series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y50D series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50D series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y50D series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้าขนาด 50 มม. มอเตอร์พับขนานด้านล่าง ประหยัดพื้นที่การติดตั้ง</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y50D series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y50D') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y50D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y50D series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -703,10 +702,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y50D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y50D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50D series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y50D series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50D series</small>
             </div>
         </div>
         <!-- Tab Pane: Y50L series -->
@@ -720,23 +719,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y50L.png" class="img-fluid" style="max-height: 220px;" alt="Y50L series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y50L series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50L series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y50L series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้าขนาด 50 มม. มอเตอร์พับขนานด้านข้าง รองรับงานประกอบอัตโนมัติ</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y50L series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y50L') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y50L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y50L series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -800,10 +799,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y50L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y50L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50L series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y50L series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50L series</small>
             </div>
         </div>
         <!-- Tab Pane: Y62 series -->
@@ -817,23 +816,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y62.png" class="img-fluid" style="max-height: 220px;" alt="Y62 series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y62 series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62 series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y62 series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่นรับโหลดสูง 62 มม. โครงสร้างแข็งแกร่ง ทนแรงอัดและแรงดัดสูง</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y62 series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y62') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y62 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y62 series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -927,10 +926,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y62 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y62.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62 series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y62 series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62 series</small>
             </div>
         </div>
         <!-- Tab Pane: Y62D series -->
@@ -944,23 +943,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y62D.png" class="img-fluid" style="max-height: 220px;" alt="Y62D series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y62D series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62D series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y62D series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่น 62 มม. มอเตอร์พับขนานด้านล่าง โครงสร้างทนทานพิเศษ</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y62D series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y62D') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y62D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y62D series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -1054,10 +1053,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y62D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y62D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62D series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y62D series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62D series</small>
             </div>
         </div>
         <!-- Tab Pane: Y62L series -->
@@ -1071,23 +1070,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y62L.png" class="img-fluid" style="max-height: 220px;" alt="Y62L series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y62L series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62L series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y62L series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่น 62 มม. มอเตอร์พับขนานด้านข้าง สำหรับเครื่องจักรขนาดใหญ่</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y62L series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y62L') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y62L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y62L series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -1181,10 +1180,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y62L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y62L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62L series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y62L series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62L series</small>
             </div>
         </div>
         <!-- Tab Pane: Y65 series -->
@@ -1198,23 +1197,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y65.png" class="img-fluid" style="max-height: 220px;" alt="Y65 series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y65 series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65 series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y65 series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่นสมรรถนะสูง 65 มม. มอเตอร์ 400W รับโหลดแนวราบสูงสุด 110 กก.</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y65 series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y65') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y65 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y65 series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -1290,10 +1289,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y65 series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y65.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65 series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y65 series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65 series</small>
             </div>
         </div>
         <!-- Tab Pane: Y65D series -->
@@ -1307,23 +1306,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y65D.png" class="img-fluid" style="max-height: 220px;" alt="Y65D series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y65D series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65D series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y65D series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่น 65 มม. มอเตอร์พับล่าง มอเตอร์ 400W สำหรับงานกดอัดและยกชิ้นงานหนัก</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y65D series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y65D') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y65D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y65D series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -1399,10 +1398,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y65D series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y65D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65D series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y65D series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65D series</small>
             </div>
         </div>
         <!-- Tab Pane: Y65L series -->
@@ -1416,23 +1415,23 @@
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
                         <img src="/backend/img/products/product_51/product_image_51/Y65L.png" class="img-fluid" style="max-height: 220px;" alt="Y65L series">
-                        <h6 class="font-weight-bold mt-2 text-dark">รูปภาพโมเดล Y65L series</h6>
+                        <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65L series</h6>
                     </div>
                 </div>
                 <div class="col-md-7 mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center bg-light">
-                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>คุณสมบัติเฉพาะ Y65L series</h5>
-                        <p class="text-muted mb-3" style="line-height: 1.8;">กระบอกสูบไฟฟ้ารุ่น 65 มม. มอเตอร์พับข้าง มอเตอร์ 400W ทนทาน ความแม่นยำสูง</p>
+                        <h5 class="font-weight-bold text-dark mb-3"><i class="ion-ios-checkmark-circle text-success mr-2"></i>{{ __('toyo.rod.feat_prefix') }}Y65L series</h5>
+                        <p class="text-muted mb-3" style="line-height: 1.8;">{{ __('toyo.rod.series_desc.Y65L') }}</p>
                         <ul class="pl-3 mb-0" style="line-height: 1.8;">
-                            <li><strong>โครงสร้าง:</strong> กระบอกสูบไฟฟ้าลิเนียร์แบบแกนเพลาผลัก-ดึงความแม่นยำสูง</li>
-                            <li><strong>ความแม่นยำการเคลื่อนที่ซ้ำ (Repeatability):</strong> &plusmn;0.01 มม.</li>
-                            <li><strong>การใช้งาน:</strong> เหมาะสำหรับงานอัดประกอบ (Press fitting), วางตำแหน่ง (Positioning), และหยิบวาง (Pick &amp; Place)</li>
+                            <li>{!! __('toyo.rod.shared_structure') !!}</li>
+                            <li>{!! __('toyo.rod.shared_repeatability') !!}</li>
+                            <li>{!! __('toyo.rod.shared_usage') !!}</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>ตารางข้อมูลจำเพาะ (Specification) - Y65L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.spec_prefix') }}Y65L series</h5>
             <div class="table-responsive mb-4 shadow-sm border rounded bg-white p-2">
                 <table class="table table-bordered toyo-rod-table" style="width: 100%; margin-bottom: 0; background-color: #ffffff; border-collapse: collapse;">
 <tr>
@@ -1508,10 +1507,10 @@
 </table>
             </div>
 
-            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>ผังชิ้นส่วนโครงสร้าง (Parts Diagram) - Y65L series</h5>
+            <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
                 <img src="/backend/img/products/product_51/product_spec_51/Y65L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65L series">
-                <small class="text-muted mt-2 d-block">แผนผังส่วนประกอบและชิ้นส่วนอะไหล่ (Parts Breakdown) ของ Y65L series</small>
+                <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65L series</small>
             </div>
         </div>
     </div>

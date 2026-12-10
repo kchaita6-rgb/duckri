@@ -38,7 +38,7 @@
           
 
             <div class="card-body">                     
-              <h3 class="my-3">Quatation ID : {{ $item->id }} / {{ $item->created_at }}</h3>
+              <h3 class="my-3">Quotation : {{ $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)) }} / {{ $item->created_at }}</h3>
               <hr>
               <div class="row">
                 <strong class="mr-2">ID ผู้ขอ : </strong>          
@@ -56,13 +56,19 @@
                   {{ $item->name }}
                 </p>
               </div>
+              @if(!empty($item->company))
+              <div class="row">
+                <strong class="mr-2">บริษัท / หน่วยงาน : </strong>
+                <p>{{ $item->company }}</p>
+              </div>
+              @endif
               <div class="row">
                 <strong class="mr-2">Email : </strong>          
                 <p> {{ $item->email }}</p>
               </div>
               <div class="row">
                 <strong class="mr-2">เบอร์โทร : </strong>          
-                <p> {{ $item->phone }}</p>
+                <p> {{ $item->phone ?: '-' }}</p>
               </div>
               <div class="row">
                 <strong class="mr-2">สถานะ : </strong>          
@@ -74,10 +80,38 @@
                 <span class="badge bg-danger"> ยกเลิก </span>
                 @endif
               </div><br>
+              @if(!empty($quote_items) && count($quote_items) > 0)
+              <div class="mb-3">
+                <strong class="d-block mb-2">รายการสินค้าที่ขอใบเสนอราคา ({{ count($quote_items) }} รายการ) :</strong>
+                <table class="table table-bordered table-sm" style="max-width: 720px;">
+                  <thead class="thead-light">
+                    <tr>
+                      <th style="width: 60px;">#</th>
+                      <th>ชื่อสินค้า</th>
+                      <th>แบรนด์ / ประเภท</th>
+                      <th class="text-center" style="width: 100px;">จำนวน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach($quote_items as $idx => $qi)
+                    <tr>
+                      <td>{{ $idx + 1 }}</td>
+                      <td>
+                        <a href="/product/{{ $qi['id'] ?? '' }}" target="_blank">{{ $qi['name'] ?? '-' }}</a>
+                      </td>
+                      <td>{{ trim(($qi['brand'] ?? '') . ' ' . (($qi['type'] ?? '') && ($qi['type'] ?? '') !== ($qi['brand'] ?? '') ? '/ ' . $qi['type'] : '')) ?: '-' }}</td>
+                      <td class="text-center font-weight-bold">{{ $qi['amount'] ?? 1 }}</td>
+                    </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+              @else
               <div class="row">
                 <strong class="mr-2">solution ที่ขอ : </strong>          
                 <p> <a href="/backend/viewmachine/{{ $item->solution_id }}" target="bank">{{ $item->solution_name }}</a> </p>                
               </div>
+              @endif
               <div class="row">
                 <strong class="mr-2">อัพเดตล่าสุด : </strong>          
                 <p> {{ $item->updated_at }}  </p>
@@ -87,7 +121,29 @@
                 <strong class="mr-2">หมายเหตุจาก ลูกค้า : </strong>          
                 <p> {{ $item->detail }} </p>
                 
-              </div>                  
+              </div>
+              <hr>
+              <form action="/backend/update_quotation" method="post" style="max-width: 520px;">
+                @csrf
+                <input type="hidden" name="id" value="{{ $item->id }}">
+                <div class="form-group">
+                  <label>เลขที่ใบเสนอราคา (QT)</label>
+                  <input type="text" class="form-control" name="quote_number" maxlength="32" value="{{ $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)) }}">
+                </div>
+                <div class="form-group">
+                  <label>สถานะใบเสนอราคา</label>
+                  <select class="custom-select" name="status">
+                    <option value="0" {{ (int)$item->status === 0 ? 'selected' : '' }}>รอดำเนินการ</option>
+                    <option value="1" {{ (int)$item->status === 1 ? 'selected' : '' }}>เสร็จสิ้น / จัดส่งแล้ว</option>
+                    <option value="2" {{ (int)$item->status === 2 ? 'selected' : '' }}>ยกเลิก</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>หมายเหตุถึงลูกค้า (แสดงบน /purchase_history)</label>
+                  <textarea class="form-control" name="admin_note" rows="2" data-ai-record-type="quotation" data-ai-record-id="{{ $item->id }}" placeholder="เช่น ส่งใบเสนอราคาทางอีเมลแล้ว">{{ $item->admin_note ?? '' }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> บันทึกสถานะใบเสนอราคา</button>
+              </form>
             </div>
             <!-- /.card-body -->
             

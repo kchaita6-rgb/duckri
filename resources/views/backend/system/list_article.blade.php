@@ -6,22 +6,19 @@
 @include('backend.layouts._global.css_form_and_date')
 
 <!-- Content Header (Page header) -->
-<div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">จัดการบทความ <small>(Article)</small></h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">Article</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+<div class="dr-page-head">
+  <div>
+    <h1 class="dr-page-title">ตั้งค่าระบบ เนื้อหา และการสื่อสาร</h1>
+    <p class="dr-page-sub">จัดการบทความเทคนิค ข้อความติดต่อ B2B ลิงก์โปรแกรม ระบบอีเมล และบันทึกการใช้งาน</p>
+  </div>
+  <div class="dr-head-actions">
+    <a href="/backend/add_article" class="dr-btn dr-btn-primary">
+      <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+      <span>เขียนบทความใหม่</span>
+    </a>
+  </div>
 </div>
-<!-- /.content-header -->
+@include('backend.system._tabs')
 
 <!-- Main content -->
 <div class="content">

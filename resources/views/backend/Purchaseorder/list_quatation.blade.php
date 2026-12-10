@@ -6,22 +6,19 @@
 @include('backend.layouts._global.css_form_and_date')
 
 <!-- Content Header (Page header) -->
-<div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">ขอใบเสนอราคา <small>(Quatation)</small></h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">Quatation</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+<div class="dr-page-head">
+  <div>
+    <h1 class="dr-page-title">คำขอใบเสนอราคา (Quotations)</h1>
+    <p class="dr-page-sub">ตรวจสอบคำขอใบเสนอราคาจากลูกค้า B2B และซิงก์สถานะกับ /purchase_history</p>
+  </div>
+  <div class="dr-head-actions">
+    <a href="/backend/tracking-sync" class="dr-btn dr-btn-primary">
+      <span class="material-symbols-outlined" style="font-size:17px;">sync</span>
+      <span>ซิงก์สถานะ /purchase_history</span>
+    </a>
+  </div>
 </div>
-<!-- /.content-header -->
+@include('backend.purchaseorder._tabs')
 
 <!-- Main content -->
 <div class="content">
@@ -34,14 +31,14 @@
           <h5><i class="fa-solid fa-circle-check "></i> บันทึก:</h5>
           {!! session()->get('red_status') !!}
         </div>
-        @enderror    
+        @endif
         @if("" != session()->get('red_fail'))
         
         <div class="callout callout-danger text-danger">
           <h5><i class="fa-solid fa-triangle-exclamation"></i> บันทึก:</h5>
           {!! session()->get('red_fail') !!}
         </div>
-        @enderror  
+        @endif
         
         <div class="card">
           <div class="card-header">
@@ -75,7 +72,7 @@
                   <th>ชื่อลูกค้า</th>
                   <th>E-mail</th>     
                   <th>เบอร์โทร</th>
-                  <th>solution</th>                                
+                  <th>รายการสินค้า / Solution</th>                                
                   <th style="width: 40px">สถานะ</th>
                   <th>วันที่ขอ</th>
                   <th>อัพเดตสถานะ</th>
@@ -84,11 +81,25 @@
               <tbody>
                 @foreach($items as $key=>$item)
                 <tr>
-                  <td>#{{ $key + 1 }}</td>             
-                  <td>{{ $item->name }}</td>
+                  <td><strong>{{ $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)) }}</strong></td>             
+                  <td>{{ $item->name }}@if(!empty($item->company))<br><small class="text-muted">{{ $item->company }}</small>@endif</td>
                   <td>{{ $item->email }}</td>
-                  <td>{{ $item->phone }}</td>
-                  <td class="text-primary">{{ $item->solution_name }}</td>
+                  <td>{{ $item->phone ?: '-' }}</td>
+                  <td class="text-primary">
+                    @php
+                      $decodedItems = !empty($item->items_json) ? json_decode($item->items_json, true) : [];
+                      $qItems = is_array($decodedItems) ? $decodedItems : [];
+                    @endphp
+                    @if(count($qItems) > 0)
+                      @foreach($qItems as $qi)
+                        @if(is_array($qi))
+                        <div>{{ $qi['name'] ?? '' }} <span class="badge badge-light border">x{{ $qi['amount'] ?? 1 }}</span></div>
+                        @endif
+                      @endforeach
+                    @else
+                      {{ $item->solution_name ?: '-' }}
+                    @endif
+                  </td>
                                    
                   <td>
                     @if($item->status == 0)
@@ -107,7 +118,9 @@
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu">                                                
-                        <a class="dropdown-item" href="/backend/view_quatation/{{ $item->id }}"><i class="text-primary fa-brands fa-algolia"></i> ดูลายละเอียด</a>
+                        @php $qtCode = $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)); @endphp
+                        <a class="dropdown-item" href="/backend/view_quatation/{{ $item->id }}"><i class="text-primary fa-brands fa-algolia"></i> ดูรายละเอียด</a>
+                        <a class="dropdown-item" href="/backend/tracking-sync?code={{ urlencode($qtCode) }}"><i class="fa-solid fa-rotate text-success"></i> ซิงก์ /purchase_history</a>
                         <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=1"><i class="fa-solid fa-circle-check text-success"></i> จัดส่งเรียบร้อย</a>
                         <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=2"><i class="fa-solid fa-circle-xmark text-danger"></i> ยกเลิก</a>
                       </div>

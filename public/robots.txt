@@ -5,4 +5,4 @@ Disallow: /backend/listproduct
 Disallow: /backend/newproduct
 Disallow: /backend/editproduct
 
-Sitemap: http://www.duckriders.co.th/sitemap.xml
+Sitemap: https://www.duckriders.co.th/sitemap.xml

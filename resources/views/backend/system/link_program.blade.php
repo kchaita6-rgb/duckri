@@ -6,22 +6,19 @@
 @include('backend.layouts._global.css_form_and_date')
 
 <!-- Content Header (Page header) -->
-<div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">จัดการลิ้งโปรแกรม <small>(Link Program)</small></h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">Link Program</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+<div class="dr-page-head">
+  <div>
+    <h1 class="dr-page-title">ตั้งค่าระบบ เนื้อหา และการสื่อสาร — ลิงก์โปรแกรม</h1>
+    <p class="dr-page-sub">จัดการลิงก์โปรแกรมและทรัพยากรดาวน์โหลดภายในระบบ</p>
+  </div>
+  <div class="dr-head-actions">
+    <a href="/backend/add_link_program" class="dr-btn dr-btn-primary">
+      <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+      <span>เพิ่มลิงก์โปรแกรม</span>
+    </a>
+  </div>
 </div>
-<!-- /.content-header -->
+@include('backend.system._tabs')
 
 <!-- Main content -->
 <div class="content">

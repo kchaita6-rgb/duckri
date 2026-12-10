@@ -44,8 +44,8 @@
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
             <div class="col-md-9 ftco-animate text-center">
-                <p class="breadcrumbs"><span class="mr-2"><a href="/">หน้าแรก</a></span> <span>ดาวน์โหลด / เอกสาร</span></p>
-                <h1 class="mb-0 bread">Downloads / เอกสารและโปรแกรม</h1>
+                <p class="breadcrumbs"><span class="mr-2"><a href="/">{{ __('frontend.common.home') }}</a></span> <span>{{ __('commerce.portal.downloads_breadcrumb') }}</span></p>
+                <h1 class="mb-0 bread">{{ __('commerce.portal.downloads_hero') }}</h1>
             </div>
         </div>
     </div>
@@ -55,8 +55,8 @@
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
-                <li class="breadcrumb-item active" aria-current="page">ดาวน์โหลด / เอกสาร</li>
+                <li class="breadcrumb-item"><a href="/">{{ __('frontend.common.home') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ __('commerce.portal.downloads_breadcrumb') }}</li>
             </ol>
         </nav>
 
@@ -64,22 +64,22 @@
         <div class="row p-3">
             <div class="col-sm-3 text-center profile-btn p-2">
                 <a href="/profile">
-                    <p class="m-0 text-white profile-btn-font">ข้อมูลส่วนตัว</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_profile') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/security">
-                    <p class="m-0 text-white profile-btn-font">ความปลอดภัย</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_security') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/purchase_history">
-                    <p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_history') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn-active  p-2">
                 <a href="/downloads">
-                    <p class="m-0 text-white profile-btn-font">ดาวน์โหลด / เอกสาร</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_downloads') }}</p>
                 </a>
             </div>
             <div class="col-sm-12 p-3">
@@ -88,16 +88,16 @@
                         <thead  class="thead-dark">
                             <tr>
                                 <th scope="col">#</th>
-                                <th scope="col">รายการ</th>
-                                <th scope="col">Link</th>
+                                <th scope="col">{{ __('commerce.portal.downloads_col_item') }}</th>
+                                <th scope="col">{{ __('commerce.portal.downloads_col_link') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                         @foreach($link_program as $key => $item)
                             <tr>
                                 <th scope="row">{{ $key + 1 }}</th>
-                                <td>{{ $item->program_name }}</td>
-                                <td><a href="{{ $item->link }}">Link</a></td>
+                                <td>{{ dr_t_field($item, 'program_name') }}</td>
+                                <td><a href="{{ $item->link }}" target="_blank" rel="noopener noreferrer">{{ __('commerce.portal.downloads_btn') }}</a></td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -110,4 +110,12 @@
     </div>
 </section>
 
+@endsection
+
+@section('mp_custom_header')
+	@include('frontend.partials.mobile_portrait_portal_header')
+@endsection
+
+@section('mobile_portrait_content')
+	@include('frontend.partials.mobile_portrait_portal', ['portalMode' => 'downloads'])
 @endsection

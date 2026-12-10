@@ -5,8 +5,8 @@
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
             <div class="col-md-9 ftco-animate text-center">
-                <p class="breadcrumbs"><span class="mr-2"><a href="{{ url('/') }}">Home</a></span> <span>Privacy</span></p>
-                <h1 class="mb-0 bread">นโยบายความเป็นส่วนตัว (PDPA)</h1>
+                <p class="breadcrumbs"><span class="mr-2"><a href="{{ url('/') }}">{{ __('frontend.common.home') }}</a></span> <span>{{ __('pages.privacy.breadcrumb') }}</span></p>
+                <h1 class="mb-0 bread">{{ __('pages.privacy.hero') }}</h1>
             </div>
         </div>
     </div>
@@ -16,41 +16,39 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-10 bg-white p-4 p-md-5 rounded shadow-sm">
-                <h2 class="mb-4 f1_color">นโยบายความเป็นส่วนตัว (Privacy Policy - PDPA)</h2>
-                <p class="text-muted">ปรับปรุงล่าสุด: 18 ตุลาคม 2026</p>
+                <h2 class="mb-4 f1_color">{{ __('pages.privacy.heading') }}</h2>
+                <p class="text-muted">{{ __('pages.privacy.updated') }}</p>
                 <hr>
                 
-                <h4 class="mt-4 font-weight-bold">1. บทนำ</h4>
-                <p>บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด ("บริษัท") ตระหนักถึงความสำคัญของการคุ้มครองข้อมูลส่วนบุคคลของท่าน ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) นโยบายนี้อธิบายถึงวิธีการที่บริษัทเก็บรวบรวม ใช้ เปิดเผย และปกป้องข้อมูลส่วนบุคคลของท่าน</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s1_title') }}</h4>
+                <p>{{ __('pages.privacy.s1_body') }}</p>
 
-                <h4 class="mt-4 font-weight-bold">2. ข้อมูลส่วนบุคคลที่เราเก็บรวบรวม</h4>
-                <p>บริษัทอาจเก็บรวบรวมข้อมูลส่วนบุคคลของท่าน ได้แก่:</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s2_title') }}</h4>
+                <p>{{ __('pages.privacy.s2_intro') }}</p>
                 <ul>
-                    <li>ข้อมูลการติดต่อ เช่น ชื่อ-นามสกุล, ที่อยู่สำหรับจัดส่ง, เบอร์โทรศัพท์, อีเมล</li>
-                    <li>ข้อมูลบัญชีผู้ใช้งาน เช่น ชื่อผู้ใช้, รหัสผ่าน (เข้ารหัสความปลอดภัย)</li>
-                    <li>ข้อมูลคำสั่งซื้อและประวัติการทำธุรกรรม</li>
-                    <li>ข้อมูลทางเทคนิค เช่น IP Address, ข้อมูลเบราว์เซอร์ และการใช้งานเว็บไซต์ผ่านคุกกี้ (Cookies)</li>
+                    @foreach(__('pages.privacy.s2_items') as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
                 </ul>
 
-                <h4 class="mt-4 font-weight-bold">3. วัตถุประสงค์ในการประมวลผลข้อมูล</h4>
-                <p>เรานำข้อมูลส่วนบุคคลของท่านไปใช้เพื่อวัตถุประสงค์ดังต่อไปนี้:</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s3_title') }}</h4>
+                <p>{{ __('pages.privacy.s3_intro') }}</p>
                 <ul>
-                    <li>ดำเนินการตามคำสั่งซื้อ การจัดส่งสินค้า และการออกใบเสร็จรับเงิน/ใบกำกับภาษี</li>
-                    <li>ให้บริการประสานงาน ขอใบเสนอราคา และตอบคำถามของลูกค้า</li>
-                    <li>ปรับปรุงประสิทธิภาพและการใช้งานของเว็บไซต์</li>
-                    <li>ปฏิบัติตามภาระหน้าที่ทางกฎหมายและระเบียบข้อบังคับที่เกี่ยวข้อง</li>
+                    @foreach(__('pages.privacy.s3_items') as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
                 </ul>
 
-                <h4 class="mt-4 font-weight-bold">4. ความปลอดภัยของข้อมูล</h4>
-                <p>บริษัทใช้มาตรการรักษาความปลอดภัยทั้งทางเทคนิคและการบริหารจัดการที่เหมาะสม เพื่อป้องกันการเข้าถึง การสูญหาย การทำลาย หรือการเปิดเผยข้อมูลส่วนบุคคลโดยมิชอบ</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s4_title') }}</h4>
+                <p>{{ __('pages.privacy.s4_body') }}</p>
 
-                <h4 class="mt-4 font-weight-bold">5. สิทธิของเจ้าของข้อมูลส่วนบุคคล</h4>
-                <p>ท่านมีสิทธิในการขอเข้าถึง ขอแก้ไข ขอรับหรือโอนย้าย คัดค้าน หรือขอให้ลบข้อมูลส่วนบุคคลของท่านตามที่กฎหมาย PDPA กำหนด โดยติดต่อเจ้าหน้าที่คุ้มครองข้อมูลของบริษัท</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s5_title') }}</h4>
+                <p>{{ __('pages.privacy.s5_body') }}</p>
 
-                <h4 class="mt-4 font-weight-bold">6. ช่องทางการติดต่อ</h4>
-                <p><strong>บริษัท ดั๊ค ไรเดอร์ส ดีเวลอปเมนท์ จำกัด</strong><br>
-                57/2 หมู่ 2 ตำบลบางแก้ว อำเภอบางพลี จังหวัดสมุทรปราการ 10540<br>
-                โทร: 02-103-4404 | อีเมล: center@duckriders.co.th</p>
+                <h4 class="mt-4 font-weight-bold">{{ __('pages.privacy.s6_title') }}</h4>
+                <p><strong>{{ __('pages.terms.contact_company') }}</strong><br>
+                {{ __('pages.terms.contact_addr') }}<br>
+                {{ __('pages.terms.contact_line') }}</p>
             </div>
         </div>
     </div>

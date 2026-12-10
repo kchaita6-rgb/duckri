@@ -79,15 +79,45 @@
     padding: 3px 4px;
     color: white;
 }
+.dr-lang-pill {
+	display: inline-flex;
+	align-items: center;
+	background: #f1f5f9;
+	border: 1px solid #cbd5e1;
+	border-radius: 999px;
+	padding: 2px;
+	gap: 2px;
+	margin-right: 12px;
+}
+.dr-lang-pill a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 9px !important;
+	border-radius: 999px;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	line-height: 1.4 !important;
+	color: #475569 !important;
+	text-decoration: none !important;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+.dr-lang-pill a.is-active {
+	background: #0d9444;
+	color: #ffffff !important;
+}
+.dr-lang-pill a:not(.is-active):hover {
+	color: #0d9444 !important;
+}
 </style>
 <div class="top-bar top-bar-v10">
 	<div class="col-full">
 		<div class="row no-gutters align-items-center w-100 mx-0">
 			<div class="col-8 col-sm-7 col-md-6 p-0">
 				<div class="top-bar-social">
-					<span class="top-bar-social-label">ติดตามเราได้ที่ :</span>
+					<span class="top-bar-social-label">{{ __('frontend.topbar.follow_us') }}</span>
 
-					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders">
+					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/DuckRiders">
 						<img src="/frontend/img/facebook.png" width="16" height="16" alt="Facebook" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<!-- @duckriders -->
@@ -105,41 +135,18 @@
 			</div>
 			<div class="col-4 col-sm-5 col-md-6 p-0">
 				<ul id="menu-top-bar-right" class="nav menu-top-bar-right">
-					<!-- <li class="hidden-sm-down menu-item animate-dropdown">
-						<a title="Track Your Order" href="https://santatechnology.com/track-your-order">
-							<i class="tm tm-order-tracking"></i>ติดตามสถานะสินค้าของคุณ</a>
-					</li> -->
-					<!-- <li class="menu-item menu-item-has-children animate-dropdown dropdown">
-						<a title="Language (TH)" data-toggle="dropdown" class="dropdown-toggle" href="#">
-							ภาษาไทย <span class="caret"></span>
-						</a>
-						<ul role="menu" class="dropdown-menu">
-							<li class="menu-item animate-dropdown">
-								<a title="TH" href="https://santatechnology.com/lg.php?lg=TH&amp;uri=https://santatechnology.com/">TH</a>
-							</li>
-							<li class="menu-item animate-dropdown">
-								<a title="EN" href="https://santatechnology.com/lg.php?lg=EN&amp;uri=https://santatechnology.com/">EN</a>
-							</li>
-						</ul>
-					</li> -->
+					<li class="menu-item d-flex align-items-center">
+						<div class="dr-lang-pill" role="group" aria-label="{{ __('frontend.lang.switch_label') }}">
+							<a href="{{ route('frontend.lang.switch', ['locale' => 'th']) }}" class="{{ dr_locale() === 'th' ? 'is-active' : '' }}" hreflang="th" lang="th">{{ __('frontend.lang.th') }}</a>
+							<a href="{{ route('frontend.lang.switch', ['locale' => 'en']) }}" class="{{ dr_locale() === 'en' ? 'is-active' : '' }}" hreflang="en" lang="en">{{ __('frontend.lang.en') }}</a>
+						</div>
+					</li>
 					@if(false == $isLogin)
-					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">เข้าสู่ระบบ</span></a></li>
-
-					<!-- <li class="nav-item my-auto ms-3 ms-lg-0 ml-2 ">
-						<a href="#" class="btn btn-sm  bg-gradient-primary  mb-0 me-1 mt-2 mt-md-0" data-toggle="modal" data-target="#loginModal">Sign In</a>
-					</li> -->
+					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.login') }}</span></a></li>
 					@else
-					<li class="menu-item"><a href="/logout"  class=" f_logout">
-						<!-- <span class="icon icon-user"></span> -->
-					 <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">ออกจากระบบ</span></a></li>
-
-					<!-- <li class="nav-item"><a href="/profile" class="nav-link"><span class="icon icon-user"></span></br>Profile</a></li>
-					<li class="nav-item my-auto ms-3 ms-lg-0 ml-2">
-						<a href="/logout" class="btn btn-sm text-white bg-danger  mb-0 me-1 mt-2 mt-md-0" >Logout</a>
-					</li> -->
+					<li class="menu-item"><a href="/logout" class="f_logout">
+					 <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.logout') }}</span></a></li>
 					@endif
-
-					
 				</ul>
 			</div>
 		</div>

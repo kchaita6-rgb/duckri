@@ -40,8 +40,8 @@
     <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
             <div class="col-md-9 ftco-animate text-center">
-                <p class="breadcrumbs"><span class="mr-2">โปรไฟล์</span> </p>
-                <h1 class="mb-0 bread">Profile</h1>
+                <p class="breadcrumbs"><span class="mr-2">{{ __('commerce.portal.tab_profile') }}</span> </p>
+                <h1 class="mb-0 bread">{{ __('commerce.portal.profile_hero') }}</h1>
             </div>
         </div>
     </div>
@@ -51,8 +51,8 @@
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
-                <li class="breadcrumb-item active" aria-current="page">โปรไฟล์</li>
+                <li class="breadcrumb-item"><a href="/">{{ __('frontend.common.home') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ __('commerce.portal.tab_profile') }}</li>
             </ol>
         </nav>
 
@@ -61,22 +61,22 @@
 
             <div class="col-sm-3 text-center profile-btn-active p-2">
                 <a href="/profile">
-                    <p class="m-0 text-white profile-btn-font">ข้อมูลส่วนตัว</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_profile') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/security">
-                    <p class="m-0 text-white profile-btn-font">ความปลอดภัย</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_security') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/purchase_history">
-                    <p class="m-0 text-white profile-btn-font">ประวัติการสั่งซื้อ</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_history') }}</p>
                 </a>
             </div>
             <div class="col-sm-3 text-center profile-btn  p-2">
                 <a href="/downloads">
-                    <p class="m-0 text-white profile-btn-font">ดาวน์โหลด / เอกสาร</p>
+                    <p class="m-0 text-white profile-btn-font">{{ __('commerce.portal.tab_downloads') }}</p>
                 </a>
             </div>
             <div class="col-sm-12 p-3">
@@ -86,80 +86,80 @@
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
-                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> คำเตือน</h5>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> {{ __('frontend.common.warning') }}</h5>
                     <p class="mb-0">{!! session()->get('error') !!}</p>
                 </div>
-                @enderror  
+                @endif
 
                 @if("" != session()->get('success'))
                 <div class="alert alert-success alert-dismissable" role="alert">
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
-                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> สำเร็จ</h5>
+                    <h5 class="alert-heading font-w300 my-2"><i class="fa-solid fa-triangle-exclamation"></i> {{ __('frontend.common.success') }}</h5>
                     <p class="mb-0">{!! session()->get('success') !!}</p>
                 </div>
-                @enderror  
+                @endif
 
                     <form action="save_profile" class="billing-form" method="post">
                         @csrf
-                        <h3 class="mb-4 billing-heading">ที่อยู่การจัดส่ง </h3>
+                        <h3 class="mb-4 billing-heading">{{ __('commerce.portal.profile_heading') }}</h3>
                         <div class="row align-items-end">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="firstname">First Name / ชื่อ</label>
+                                    <label for="firstname">{{ __('commerce.checkout.first_name') }}</label>
                                     <input type="text"  name="first_name" max="64" value="{{ $address['first_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="lastname">Last Name / นามสกุล</label>
+                                    <label for="lastname">{{ __('commerce.checkout.last_name') }}</label>
                                     <input type="text"  name="last_name"  max="64" value="{{ $address['last_name']??'' }}" class="form-control" placeholder="" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="streetaddress">Street Address / ที่อยู่</label>
-                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="House number and street name" required>
+                                    <label for="streetaddress">{{ __('commerce.checkout.street_address') }}</label>
+                                    <input type="text" name="address1"  class="form-control" value="{{ $address['address1']??'' }}" placeholder="{{ __('commerce.checkout.street_placeholder') }}" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="towncity">Town / City / อำเภอ</label>
+                                    <label for="towncity">{{ __('commerce.checkout.town_city') }}</label>
                                     <input type="text" name="address2"  class="form-control" value="{{ $address['address2']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="postcodezip">Postcode / ZIP / รหัสไปรษณีย์</label>
+                                    <label for="postcodezip">{{ __('commerce.checkout.postcode') }}</label>
                                     <input type="text" name="postcode"  class="form-control" value="{{ $address['postcode']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="streetaddress">Country / ประเทศ</label>
-                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="House number and street name" required>
+                                    <label for="streetaddress">{{ __('commerce.portal.country_province') }}</label>
+                                    <input type="text" name="address3"  class="form-control" value="{{ $address['address3']??'' }}" placeholder="{{ __('commerce.checkout.province') }}" required>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="phone">Phone / เบอร์</label>
+                                    <label for="phone">{{ __('commerce.checkout.phone') }}</label>
                                     <input type="text" name="phone"  class="form-control" max="15" value="{{ $address['phone']??'' }}" placeholder="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="emailaddress">Email Address</label>
+                                    <label for="emailaddress">{{ __('commerce.checkout.email') }}</label>
                                     <input type="text" name="email" value="{{ $email??'' }}" class="form-control"  placeholder="" disabled>
                                 </div>
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-12 text-rigth">
                                 <p class="text-center">
-                                    <button type="submit" class="btn btn-primary py-3 px-4">บันทึก</button>
+                                    <button type="submit" class="btn btn-primary py-3 px-4">{{ __('frontend.common.save') }}</button>
                                 </p>
 
                             </div>
@@ -174,4 +174,12 @@
     </div>
 </section>
 
+@endsection
+
+@section('mp_custom_header')
+	@include('frontend.partials.mobile_portrait_portal_header')
+@endsection
+
+@section('mobile_portrait_content')
+	@include('frontend.partials.mobile_portrait_portal', ['portalMode' => 'profile'])
 @endsection

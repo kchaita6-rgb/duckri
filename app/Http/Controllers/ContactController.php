@@ -13,11 +13,17 @@ class ContactController extends Controller
     public function index()
     {
         $data = contact::orderBy('id','desc')->paginate(10)->setPath('contacts');
+        if (request()->is('backend*')) {
+            return view('backend.system.contacts', compact(['data']));
+        }
         return view('frontend.contacts.index',compact(['data']));
     }
 
     public function create()
     {
+        if (request()->is('backend*')) {
+            return view('backend.system.contacts_create');
+        }
         return view('frontend.contacts.create');
     }
 
@@ -30,6 +36,9 @@ class ContactController extends Controller
         ]);
 
         contact::create($request->except('_method', '_token'));
+        if (request()->is('backend*')) {
+            return redirect()->route('contacts.index')->with('success', 'Create Successfully');
+        }
         return redirect()->back()->with('success','Create Successfully');
     }
 
@@ -42,6 +51,10 @@ class ContactController extends Controller
 
     public function edit($id)
     {
+       if (request()->is('backend*')) {
+           $data = contact::findOrFail($id);
+           return view('backend.system.contacts_edit', compact(['data']));
+       }
        $data = contact::find($id);
        return view('frontend.contacts.edit',compact(['data']));
     }
@@ -55,6 +68,9 @@ class ContactController extends Controller
         ]);
 
         contact::where('id',$id)->update($request->except('_method', '_token'));
+        if (request()->is('backend*')) {
+            return redirect()->route('contacts.index')->with('success', 'Update Successfully');
+        }
         return redirect()->back()->with('success','Update Successfully');
 
     }

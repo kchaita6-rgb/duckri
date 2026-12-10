@@ -30,4 +30,21 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'typhoon' => [
+        'api_key' => env('TYPHOON_API_KEY'),
+        'base_url' => env('TYPHOON_BASE_URL', 'https://api.opentyphoon.ai/v1'),
+        'model' => env('TYPHOON_MODEL', 'typhoon-v2.5-30b-a3b-instruct'),
+        'timeout' => (int) env('TYPHOON_TIMEOUT', 30),
+        'ca_bundle' => env('TYPHOON_CA_BUNDLE'),
+    ],
+
+    'tracking' => [
+        'gtm_id' => env('GTM_ID', 'GTM-MDSN65DN'),
+        'ga4_id' => env('GA4_MEASUREMENT_ID', 'G-B00WB3P0W5'),
+        'google_ads_id' => env('GOOGLE_ADS_ID'),
+        'google_ads_conversion_label' => env('GOOGLE_ADS_CONVERSION_LABEL'),
+        'meta_pixel_id' => env('META_PIXEL_ID'),
+        'debug' => (bool) env('TRACKING_DEBUG', false),
+    ],
+
 ];

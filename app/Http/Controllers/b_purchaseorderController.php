@@ -9,12 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 /* My include */
 use App\Models\purchase_order;
 use App\Models\relate_order_product;
 use App\Models\quatation;
+use App\Services\OrderTrackingService;
 use Carbon\Carbon;
 
 class b_purchaseorderController extends BaseController
@@ -63,9 +65,14 @@ class b_purchaseorderController extends BaseController
             }
             if(isset($request->order_number)) {
                 $data['order_number'] = $request->order_number;
-                $numericString = (int)preg_replace('/[^0-9]/', '', $request->order_number);           
-                //dd($numericString);
-                $data['items']->where('id',$numericString);
+                $rawOrderNo = ltrim(trim((string)$request->order_number), '#');
+                $numericString = (int)preg_replace('/[^0-9]/', '', $rawOrderNo);
+                $data['items']->where(function($q) use ($rawOrderNo, $numericString) {
+                    $q->where('order_number', 'like', '%' . $rawOrderNo . '%');
+                    if ($numericString > 0) {
+                        $q->orWhere('id', $numericString);
+                    }
+                });
             }
             if(!isset($request->check0)) {
                 //dd($request->check0);
@@ -121,8 +128,26 @@ class b_purchaseorderController extends BaseController
             
             if(isset($item)) {
                 try{
+                    $existingCols = $this->getTableColumns('purchase_order');
+
                     $item->status = $request->status;
+                    if ((empty($existingCols) || isset($existingCols['tracking_number'])) && $request->has('tracking_number')) {
+                        $item->tracking_number = trim((string) $request->input('tracking_number', ''));
+                    }
+                    if ((empty($existingCols) || isset($existingCols['admin_note'])) && $request->has('admin_note')) {
+                        $item->admin_note = trim((string) $request->input('admin_note', ''));
+                    }
+                    if (empty($existingCols) || isset($existingCols['order_number'])) {
+                        if ($request->filled('order_number')) {
+                            $item->order_number = substr(trim((string) $request->input('order_number')), 0, 16);
+                        } elseif (empty($item->order_number)) {
+                            $item->order_number = 'PO-' . str_pad((string) $item->id, 5, '0', STR_PAD_LEFT);
+                        }
+                    }
                     $item->update();
+                    if ($request->input('redirect_to') === 'tracking-sync') {
+                        return redirect('/backend/tracking-sync?code=' . urlencode($item->order_number))->with('red_status', 'บันทึกและซิงก์สถานะเรียบร้อยแล้ว');
+                    }
                     return redirect('/backend/list_purchaseorder')->with("red_status","บันทึกข้อมูลเรียบร้อย");   
                 }catch(Exception $ex) {
                     return redirect('/backend/list_purchaseorder')->with("red_fail",$ex->getMessage());
@@ -137,17 +162,53 @@ class b_purchaseorderController extends BaseController
             return redirect('/backend/list_purchaseorder')->with("red_fail","ผิดพลาด");
         }        
     }
+    /**
+     * Get flipped column names for a table to guard optional schema fields.
+     */
+    private function getTableColumns(string $table): array
+    {
+        try {
+            return array_flip(Schema::getColumnListing($table));
+        } catch (Exception $e) {
+            return [];
+        }
+    }
+
+    private function quotationSelectColumns(array $columns)
+    {
+        $existing = $this->getTableColumns('quatation');
+
+        $selects = [];
+        foreach ($columns as $col) {
+            if (empty($existing) || isset($existing[$col])) {
+                $selects[] = 'quatation.' . $col;
+            } else {
+                $selects[] = DB::raw('NULL as `' . $col . '`');
+            }
+        }
+
+        return $selects;
+    }
+
     public function list_quotation(Request $request)
     {
         $data['status'] = -1;
-        $data['items'] = quatation::select('quatation.id',
-        'quatation.name', 
-        'quatation.phone',
-        'quatation.email',
-        'quatation.status',
-        'quatation.created_at',
-        'solution.name as solution_name',
-        );
+        $selects = $this->quotationSelectColumns([
+            'id',
+            'quote_number',
+            'name',
+            'phone',
+            'company',
+            'email',
+            'quote_type',
+            'items_json',
+            'status',
+            'admin_note',
+            'created_at',
+        ]);
+        $selects[] = 'solution.name as solution_name';
+
+        $data['items'] = quatation::select($selects);
         
         if(isset($request->status)) {
             $data['status'] = $request->status;
@@ -164,23 +225,33 @@ class b_purchaseorderController extends BaseController
     public function view_quotation($id, Request $request)
     {
         $data = null;
+        $selects = $this->quotationSelectColumns([
+            'id',
+            'quote_number',
+            'name',
+            'user_id',
+            'email',
+            'phone',
+            'company',
+            'quote_type',
+            'items_json',
+            'status',
+            'admin_note',
+            'detail',
+            'created_at',
+            'updated_at',
+        ]);
+        $selects[] = 'solution.name as solution_name';
+        $selects[] = 'solution.id as solution_id';
 
-        $data['item'] = quatation::select('quatation.id',
-        'quatation.name',
-        'quatation.user_id',
-        'quatation.email',
-        'quatation.phone',
-        'quatation.status',
-        'quatation.detail',
-        'quatation.created_at',
-        'quatation.updated_at',
-        'solution.name as solution_name',
-        'solution.id as solution_id',       
-        )
+        $data['item'] = quatation::select($selects)
         ->where('quatation.id',$id)
         ->leftJoin('solution','solution.id','=','quatation.solution_id')
         ->first();
         if(isset($data['item'])) {
+            $data['quote_items'] = !empty($data['item']->items_json)
+                ? (json_decode($data['item']->items_json, true) ?: [])
+                : [];
             return view('backend/purchaseorder/view_quatation')->with($data);   
         }else{
             return redirect('/backend/list_quotation')->with("red_fail", "ไม่พบ ใบร้องขอ");
@@ -196,7 +267,19 @@ class b_purchaseorderController extends BaseController
         try{
             $item = quatation::where('id',$request->id)->first();
             if(isset($item)) {
+                $existingCols = $this->getTableColumns('quatation');
+
                 $item->status = $request->status;
+                if ((empty($existingCols) || isset($existingCols['admin_note'])) && $request->has('admin_note')) {
+                    $item->admin_note = trim((string) $request->input('admin_note', ''));
+                }
+                if (empty($existingCols) || isset($existingCols['quote_number'])) {
+                    if ($request->filled('quote_number')) {
+                        $item->quote_number = substr(trim((string) $request->input('quote_number')), 0, 32);
+                    } elseif (empty($item->quote_number)) {
+                        $item->quote_number = 'QT-' . str_pad((string) $item->id, 5, '0', STR_PAD_LEFT);
+                    }
+                }
                 $item->update();
             }else{
                 return redirect('/backend/list_quotation')->with("red_fail", "ไม่พบ ใบร้องขอ");   
@@ -206,7 +289,67 @@ class b_purchaseorderController extends BaseController
         }
         
 
+        if ($request->input('redirect_to') === 'tracking-sync') {
+            $qCode = isset($item) ? ($item->quote_number ?: ('QT-' . str_pad((string) $item->id, 5, '0', STR_PAD_LEFT))) : '';
+            return redirect('/backend/tracking-sync?code=' . urlencode($qCode))->with('red_status', 'บันทึกและซิงก์สถานะใบเสนอราคาเรียบร้อยแล้ว');
+        }
+
         return redirect('/backend/list_quotation')->with("red_status","บันทึกข้อมูลเรียบร้อย");        
+    }
+
+    public function tracking_sync(Request $request)
+    {
+        $service = new OrderTrackingService();
+        $code = trim((string) $request->query('code', ''));
+        $previewMode = $request->query('preview', 'owner') === 'guest' ? 'guest' : 'owner';
+
+        if ($code === '') {
+            $latestOrder = purchase_order::orderByDesc('id')->first();
+            if ($latestOrder) {
+                $code = OrderTrackingService::formatOrderCode($latestOrder);
+            } else {
+                $latestQuote = quatation::orderByDesc('id')->first();
+                if ($latestQuote) {
+                    $code = OrderTrackingService::formatQuotationCode($latestQuote);
+                }
+            }
+        }
+
+        $ownerMatches = $code !== '' ? $service->searchByCode($code, null) : [];
+        // For owner preview inside backend, build an owner-authenticated version using the record's user_id or forced owner view
+        $activeRecord = $ownerMatches[0] ?? null;
+        if ($activeRecord) {
+            if ($previewMode === 'owner') {
+                // Reload with owner visibility if user_id > 0, or force full details in preview
+                $ownerId = $activeRecord['record_type'] === 'order'
+                    ? (int) optional(purchase_order::find($activeRecord['id']))->user_id
+                    : (int) optional(quatation::find($activeRecord['id']))->user_id;
+                if ($ownerId > 0) {
+                    $reloaded = $service->searchByCode($code, $ownerId);
+                    if (!empty($reloaded[0])) {
+                        $activeRecord = $reloaded[0];
+                    }
+                } else {
+                    $activeRecord['is_owner'] = true;
+                    if ($activeRecord['record_type'] === 'order') {
+                        $activeRecord['detail_url'] = '/order_detail/' . $activeRecord['id'];
+                    }
+                }
+            }
+        }
+
+        $recentOrders = purchase_order::orderByDesc('id')->take(5)->get();
+        $recentQuotes = quatation::orderByDesc('id')->take(5)->get();
+
+        return view('backend/purchaseorder/tracking_sync', [
+            'code' => $code,
+            'previewMode' => $previewMode,
+            'activeRecord' => $activeRecord,
+            'recentOrders' => $recentOrders,
+            'recentQuotes' => $recentQuotes,
+            'orderStatuses' => OrderTrackingService::ORDER_STATUS_META,
+            'quoteStatuses' => OrderTrackingService::QUOTATION_STATUS_META,
+        ]);
     }
 }
 

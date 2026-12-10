@@ -4,23 +4,62 @@
 
 @include('backend.layouts._global.css_table')
 
+@php
+  $memberStatsQuery = \App\Models\users::where('user_type', 1);
+  $totalMembers = (clone $memberStatsQuery)->count();
+  $activeMembers = (clone $memberStatsQuery)->where('status', 1)->count();
+  $verifiedMembers = (clone $memberStatsQuery)->where('email_verify', 1)->count();
+  $suspendedMembers = (clone $memberStatsQuery)->where('status', 0)->count();
+@endphp
+
 <!-- Content Header (Page header) -->
-<div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">รายการสมาชิก</h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="dashboard">Home</a></li>          
-          <li class="breadcrumb-item active">รายการสมาชิก</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+<div class="dr-page-head">
+  <div>
+    <h1 class="dr-page-title">จัดการสมาชิกและลูกค้าองค์กร</h1>
+    <p class="dr-page-sub">บริหารจัดการบัญชีลูกค้า B2B ลูกค้าทั่วไป ที่อยู่จัดส่ง และสถานะบัญชี</p>
+  </div>
+  <div class="dr-head-actions">
+    <a href="/backend/member_add" class="dr-btn dr-btn-primary">
+      <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+      <span>เพิ่มสมาชิกใหม่</span>
+    </a>
+  </div>
 </div>
-<!-- /.content-header -->
+
+<div class="dr-kpi-row">
+  <div class="dr-kpi-card">
+    <div>
+      <div class="dr-kpi-label">สมาชิกในรายการ</div>
+      <div class="dr-kpi-value">{{ $totalMembers }} บัญชี</div>
+      <div class="dr-kpi-sub">ตามตัวกรองปัจจุบัน</div>
+    </div>
+    <div class="dr-kpi-icon"><span class="material-symbols-outlined">group</span></div>
+  </div>
+  <div class="dr-kpi-card">
+    <div>
+      <div class="dr-kpi-label">ยืนยันอีเมลแล้ว</div>
+      <div class="dr-kpi-value" style="color:var(--dr-emerald);">{{ $verifiedMembers }} ราย</div>
+      <div class="dr-kpi-sub">Email Verified</div>
+    </div>
+    <div class="dr-kpi-icon"><span class="material-symbols-outlined">verified</span></div>
+  </div>
+  <div class="dr-kpi-card">
+    <div>
+      <div class="dr-kpi-label">ใช้งานปกติ</div>
+      <div class="dr-kpi-value">{{ $activeMembers }} บัญชี</div>
+      <div class="dr-kpi-sub">สถานะ Active</div>
+    </div>
+    <div class="dr-kpi-icon"><span class="material-symbols-outlined">person_check</span></div>
+  </div>
+  <div class="dr-kpi-card">
+    <div>
+      <div class="dr-kpi-label">ระงับการใช้งาน</div>
+      <div class="dr-kpi-value" style="color:var(--dr-danger);">{{ $suspendedMembers }} บัญชี</div>
+      <div class="dr-kpi-sub">Suspended</div>
+    </div>
+    <div class="dr-kpi-icon" style="background:#FFDAD6;color:var(--dr-danger);"><span class="material-symbols-outlined">person_off</span></div>
+  </div>
+</div>
 
 <!-- Main content -->
 <div class="content">
