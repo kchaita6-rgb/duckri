@@ -80,8 +80,16 @@
               </thead>
               <tbody>
                 @foreach($items as $key=>$item)
+                @php $qtCode = $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)); @endphp
                 <tr>
-                  <td><strong>{{ $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)) }}</strong></td>             
+                  <td>
+                    <a href="/backend/quotation-builder/{{ $item->id }}" class="font-weight-bold text-success" title="คลิกเพื่อออกใบเสนอราคา (Canvas Editor)">
+                      <i class="fa-solid fa-file-pen mr-1"></i>{{ $qtCode }}
+                    </a>
+                    @if(!empty($item->pdf_path))
+                      <div><span class="badge badge-info mt-1" style="font-size:10px;"><i class="fa-solid fa-file-pdf mr-1"></i>ออกใบเสนอราคาแล้ว</span></div>
+                    @endif
+                  </td>             
                   <td>{{ $item->name }}@if(!empty($item->company))<br><small class="text-muted">{{ $item->company }}</small>@endif</td>
                   <td>{{ $item->email }}</td>
                   <td>{{ $item->phone ?: '-' }}</td>
@@ -105,7 +113,7 @@
                     @if($item->status == 0)
                     <span class="badge bg-warning"> รอดำเนินการ </span>
                     @elseif($item->status == 1)
-                    <span class="badge bg-success"> จัดส่งเรียบร้อย </span>
+                    <span class="badge bg-success"> ส่งใบเสนอราคาแล้ว </span>
                     @elseif($item->status == 2)
                     <span class="badge bg-danger"> ยกเลิก </span>
                     @endif
@@ -113,15 +121,15 @@
                   <td>{{ $item->created_at }}</td>
                   <td>
                     <div class="btn-group">
-                      <button type="button" class="btn btn-default"><i class="fa-solid fa-pen-to-square"></i></button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                      <a href="/backend/view_quatation/{{ $item->id }}" class="btn btn-default" title="ดูรายละเอียด / แก้ไข"><i class="fa-solid fa-pen-to-square"></i></a>
+                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
-                      <div class="dropdown-menu" role="menu">                                                
-                        @php $qtCode = $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)); @endphp
-                        <a class="dropdown-item" href="/backend/view_quatation/{{ $item->id }}"><i class="text-primary fa-brands fa-algolia"></i> ดูรายละเอียด</a>
+                      <div class="dropdown-menu dropdown-menu-right" role="menu">                                                
+                        <a class="dropdown-item" href="/backend/quotation-builder/{{ $item->id }}"><i class="fa-solid fa-object-group text-success"></i> ออกใบเสนอราคา (Canvas)</a>
+                        <a class="dropdown-item" href="/backend/view_quatation/{{ $item->id }}"><i class="text-primary fa-brands fa-algolia"></i> ดูรายละเอียด / แก้ไข</a>
                         <a class="dropdown-item" href="/backend/tracking-sync?code={{ urlencode($qtCode) }}"><i class="fa-solid fa-rotate text-success"></i> ซิงก์ /purchase_history</a>
-                        <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=1"><i class="fa-solid fa-circle-check text-success"></i> จัดส่งเรียบร้อย</a>
+                        <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=1"><i class="fa-solid fa-circle-check text-success"></i> ส่งใบเสนอราคาแล้ว</a>
                         <a class="dropdown-item" href="/backend/update_quotation?id={{ $item->id }}&status=2"><i class="fa-solid fa-circle-xmark text-danger"></i> ยกเลิก</a>
                       </div>
                     </div>

@@ -1310,6 +1310,45 @@
           </div>
         </div>
 
+        <h3 class="dr-manual-subhead">การออกใบเสนอราคาแบบ Canvas (Word + Canva) และการส่งให้ลูกค้า</h3>
+        <div class="dr-manual-table-wrap">
+          <table class="dr-manual-table">
+            <thead>
+              <tr>
+                <th>ขั้นตอน</th>
+                <th>การใช้งานในระบบ</th>
+                <th>ผลลัพธ์</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. เข้าหน้าจัดการใบเสนอราคา</strong></td>
+                <td>เปิด <code class="dr-code">/backend/list_quotation</code> กดปุ่มแก้ไข (ไอคอนดินสอ) เพื่อดูรายละเอียด หรือคลิกที่เลข <code class="dr-code">QT-000xx</code> ในตารางโดยตรง</td>
+                <td>เข้าสู่หน้า <code class="dr-code">/backend/quotation-builder/{id}</code> ทันที</td>
+              </tr>
+              <tr>
+                <td><strong>2. ออกแบบใบเสนอราคาบน Canvas</strong></td>
+                <td>ลากวางและปรับขนาด Object บนกระดาษ A4 (หัวเอกสารบริษัท, ข้อมูลลูกค้า, กล่องข้อความ, รูปภาพ/ตราประทับ/ลายเซ็น, เส้นคั่น, ตารางสินค้าพร้อมคำนวณ VAT 7% อัตโนมัติ)</td>
+                <td>สามารถกด <strong>บันทึกร่าง</strong> เพื่อกลับมาแก้ไขต่อได้ตลอดเวลา</td>
+              </tr>
+              <tr>
+                <td><strong>3. Export เอกสาร</strong></td>
+                <td>กดปุ่ม <strong>Export .DOCX</strong> หรือ <strong>Export .PDF</strong> บนแถบเครื่องมือด้านบน</td>
+                <td>ดาวน์โหลดไฟล์ Word (.docx) หรือ PDF (.pdf) ตามรูปแบบที่จัดไว้บน Canvas</td>
+              </tr>
+              <tr>
+                <td><strong>4. ส่งให้ลูกค้าทันที</strong></td>
+                <td>กดปุ่ม <strong>ส่งให้ลูกค้าทันที</strong> เพื่อสร้างไฟล์ PDF และส่งออกอัตโนมัติ</td>
+                <td>
+                  • ส่งอีเมลแนบไฟล์ PDF ให้ลูกค้า<br>
+                  • แสดงปุ่มดาวน์โหลด PDF ในหน้าโปรไฟล์ (<code class="dr-code">/profile</code> และ <code class="dr-code">/purchase_history</code>)<br>
+                  • สร้าง<strong>การแจ้งเตือนกระดิ่ง</strong>บนเว็บไซต์หลัก (เฉพาะสมาชิกที่ Sign up / Login แล้วเท่านั้น)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <figure class="dr-figure">
           <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/06-tracking-sync.png" data-lightbox-caption="หน้าซิงก์สถานะคำสั่งซื้อ & ใบเสนอราคา (/backend/tracking-sync) แสดงฟอร์มอัปเดตซ้ายและการ์ดตัวอย่างลูกค้าขวา">
             <img src="/backend/img/manual/06-tracking-sync.png" alt="ตัวอย่างหน้าซิงก์สถานะ /backend/tracking-sync" loading="lazy">
@@ -1319,6 +1358,73 @@
             <span><strong>ภาพที่ 6:</strong> หน้า <code class="dr-code">/backend/tracking-sync</code> — ด้านซ้ายอัปเดตสถานะและเลขพัสดุ ด้านขวาจำลองการ์ดบน <code class="dr-code">/purchase_history</code> แบบเรียลไทม์</span>
           </figcaption>
         </figure>
+
+        <h3 class="dr-manual-subhead">ภาพประกอบขั้นตอนทดสอบครบวงจร (E2E: สั่งซื้อ PO/QT → จัดการหลังบ้าน → แจ้งเตือน &amp; /purchase_history)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px;">
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/14-e2e-qt-confirmation.png" data-lightbox-caption="1. ยืนยันคำขอใบเสนอราคา (QT-00022) จากหน้า /request-quote">
+              <img src="/backend/img/manual/14-e2e-qt-confirmation.png" alt="ยืนยันคำขอใบเสนอราคา QT-00022" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.1:</strong> ยืนยันคำขอใบเสนอราคา (<code class="dr-code">QT-00022</code>) บน <code class="dr-code">/request-quote</code></span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/16-e2e-po-confirmation.png" data-lightbox-caption="2. ยืนยันคำสั่งซื้อสินค้า (PO-00020) ที่ /order_detail/20">
+              <img src="/backend/img/manual/16-e2e-po-confirmation.png" alt="ยืนยันคำสั่งซื้อ PO-00020" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.2:</strong> ยืนยันคำสั่งซื้อ (<code class="dr-code">PO-00020</code>) ที่ <code class="dr-code">/order_detail/20</code></span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/17-e2e-po-status-update.png" data-lightbox-caption="3. อัปเดตสถานะ PO-00020 เป็น 'ชำระเงินเสร็จสิ้น' ใน /backend/purchaseorder_view/20">
+              <img src="/backend/img/manual/17-e2e-po-status-update.png" alt="อัปเดตสถานะ PO-00020" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.3:</strong> อัปเดตสถานะ <code class="dr-code">PO-00020</code> ใน <code class="dr-code">/backend/purchaseorder_view/20</code></span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/19-e2e-quotation-builder.png" data-lightbox-caption="4. จัดทำใบเสนอราคา QT-00022 บน Canvas (/backend/quotation-builder/22)">
+              <img src="/backend/img/manual/19-e2e-quotation-builder.png" alt="Quotation Builder QT-00022" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.4:</strong> จัดทำใบเสนอราคาบน <code class="dr-code">/backend/quotation-builder/22</code></span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/20-e2e-quotation-sent.png" data-lightbox-caption="5. ยืนยันการส่งใบเสนอราคาให้ลูกค้าทันที (ส่งใบเสนอราคาเรียบร้อย!)">
+              <img src="/backend/img/manual/20-e2e-quotation-sent.png" alt="ส่งใบเสนอราคาเรียบร้อย" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.5:</strong> ยืนยันหลังกดปุ่ม <strong>ส่งให้ลูกค้าทันที</strong></span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/21-e2e-customer-notification.png" data-lightbox-caption="6. แจ้งเตือนกระดิ่งบนเว็บไซต์หลักแสดงข้อความ 'ได้รับใบเสนอราคา QT-00022'">
+              <img src="/backend/img/manual/21-e2e-customer-notification.png" alt="แจ้งเตือนลูกค้าหน้าเว็บไซต์หลัก" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.6:</strong> แจ้งเตือนกระดิ่งบนเว็บไซต์หลักเมื่อลูกค้าได้รับใบเสนอราคา</span>
+            </figcaption>
+          </figure>
+          <figure class="dr-figure" style="margin:0;">
+            <button type="button" class="dr-figure-btn" data-lightbox-src="/backend/img/manual/22-e2e-purchase-history-qt-po.png" data-lightbox-caption="7. หน้า /purchase_history?code=QT-00022 แสดงสถานะ QT ครบ 4 ขั้นตอน ปุ่มดาวน์โหลด PDF และสถานะ PO-00020">
+              <img src="/backend/img/manual/22-e2e-purchase-history-qt-po.png" alt="หน้า purchase_history แสดง QT และ PO" loading="lazy">
+              <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
+            </button>
+            <figcaption class="dr-figure-caption">
+              <span><strong>ภาพที่ 6.7:</strong> หน้า <code class="dr-code">/purchase_history?code=QT-00022</code> แสดงสถานะ QT, PDF และ PO</span>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       {{-- SECTION 06 --}}

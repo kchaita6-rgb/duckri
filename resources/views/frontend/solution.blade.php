@@ -98,6 +98,7 @@
 				<label for="message">{{ __('solutions_service.solutions.detail_form_detail') }}</label>
 				<textarea name="detail" id="message" cols="30" rows="10" class="form-control" placeholder="{{ __('solutions_service.solutions.detail_form_detail_ph') }}" required></textarea>
 			</div>
+			@include('frontend.partials.anti_bot_fields')
 			<div class="form-group">
 				<input type="submit" value="{{ __('solutions_service.solutions.detail_form_submit') }}" class="btn py-3 px-4 btn-primary">
 			</div>
@@ -165,6 +166,7 @@
 					<label style="margin: 0; font-size: 12px; font-weight: 600;">{{ __('solutions_service.solutions.detail_form_detail') }} *</label>
 					<textarea name="detail" rows="3" class="dr-mp-input" required placeholder="{{ __('solutions_service.solutions.detail_form_detail_ph') }}"></textarea>
 				</div>
+				@include('frontend.partials.anti_bot_fields')
 				<button type="submit" class="dr-mp-btn-orange" style="width: 100%; padding: 11px; font-size: 14px;">{{ __('solutions_service.solutions.detail_form_submit') }}</button>
 			</form>
 		</section>

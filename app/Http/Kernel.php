@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'CheckMaster' => \App\Http\Middleware\CheckMaster::class,
         'CheckNewMaster' => \App\Http\Middleware\CheckNewMaster::class,
         'CheckNewRole' => \App\Http\Middleware\CheckNewRole::class,
+        'antibot' => \App\Http\Middleware\VerifyAntiBot::class,
     ];
 }

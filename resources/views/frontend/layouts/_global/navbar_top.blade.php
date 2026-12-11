@@ -8,6 +8,8 @@
 .top-bar {
     width: 100%;
     position: relative;
+    z-index: 1055;
+    overflow: visible;
     margin-left: 0;
     left: 0;
     background-color: #f9f9f9;
@@ -144,6 +146,34 @@
 					@if(false == $isLogin)
 					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.login') }}</span></a></li>
 					@else
+					<li class="menu-item mr-2" id="drMemberNotifWrap" style="position:relative;">
+						<button type="button" id="drMemberNotifBtn" aria-haspopup="true" aria-expanded="false" title="การแจ้งเตือน" style="position:relative;background:transparent;border:none;color:#0f172a;padding:4px 8px;cursor:pointer;line-height:1;display:inline-flex;align-items:center;">
+							<i class="fa-solid fa-bell" style="font-size:16px;"></i>
+							@if(!empty($unreadNotificationCount) && $unreadNotificationCount > 0)
+							<span class="badge badge-danger" id="drMemberNotifBadge" style="position:absolute;top:-2px;right:0;font-size:10px;border-radius:999px;padding:2px 5px;line-height:1;">{{ $unreadNotificationCount }}</span>
+							@endif
+						</button>
+						<div class="dropdown-menu dropdown-menu-right shadow p-0" id="drMemberNotifMenu" aria-labelledby="drMemberNotifBtn" style="display:none;position:absolute;top:100%;right:0;min-width:300px;max-width:340px;white-space:normal;border-radius:10px;overflow:hidden;z-index:2060;margin-top:4px;border:1px solid #cbd5e1;background:#ffffff;">
+							<div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+								<strong style="font-size:13px;color:#005f2e;">การแจ้งเตือนสมาชิก</strong>
+								@if(!empty($unreadNotificationCount) && $unreadNotificationCount > 0)
+								<button type="button" class="btn btn-link btn-sm p-0" id="drMarkAllReadBtn" style="font-size:11.5px;">อ่านทั้งหมด</button>
+								@endif
+							</div>
+							<div style="max-height:260px;overflow-y:auto;">
+								@if(!empty($customerNotifications) && count($customerNotifications) > 0)
+									@foreach($customerNotifications as $notif)
+									<a href="{{ $notif->link ?: '/purchase_history' }}" class="dropdown-item py-2 px-3 border-bottom dr-notif-item {{ $notif->is_read ? '' : 'bg-light font-weight-bold' }}" data-notif-id="{{ $notif->id }}" style="white-space:normal;line-height:1.4;">
+										<div style="font-size:12.5px;color:#0f172a;">{{ $notif->title }}</div>
+										<div style="font-size:11.5px;color:#475569;font-weight:400;">{{ $notif->message }}</div>
+									</a>
+									@endforeach
+								@else
+									<div class="px-3 py-3 text-center text-muted" style="font-size:12px;">ยังไม่มีการแจ้งเตือนใหม่</div>
+								@endif
+							</div>
+						</div>
+					</li>
 					<li class="menu-item"><a href="/logout" class="f_logout">
 					 <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.logout') }}</span></a></li>
 					@endif
@@ -152,3 +182,74 @@
 		</div>
 	</div>
 </div>
+@if(!empty($isLogin))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+	var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '{{ csrf_token() }}';
+	var notifBtn = document.getElementById('drMemberNotifBtn');
+	var notifMenu = document.getElementById('drMemberNotifMenu');
+	var notifWrap = document.getElementById('drMemberNotifWrap');
+
+	if (notifBtn && notifMenu) {
+		notifBtn.addEventListener('click', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			var isOpen = notifMenu.style.display === 'block';
+			notifMenu.style.display = isOpen ? 'none' : 'block';
+			notifMenu.classList.toggle('show', !isOpen);
+			notifBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+		});
+
+		document.addEventListener('click', function (e) {
+			if (notifWrap && !notifWrap.contains(e.target)) {
+				notifMenu.style.display = 'none';
+				notifMenu.classList.remove('show');
+				notifBtn.setAttribute('aria-expanded', 'false');
+			}
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				notifMenu.style.display = 'none';
+				notifMenu.classList.remove('show');
+				notifBtn.setAttribute('aria-expanded', 'false');
+			}
+		});
+	}
+
+	document.querySelectorAll('.dr-notif-item').forEach(function (el) {
+		el.addEventListener('click', function () {
+			var id = el.getAttribute('data-notif-id');
+			if (id && navigator.sendBeacon) {
+				var fd = new FormData();
+				fd.append('_token', csrfToken);
+				navigator.sendBeacon('/notifications/read/' + id, fd);
+			} else if (id) {
+				fetch('/notifications/read/' + id, {
+					method: 'POST',
+					headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
+				}).catch(function () {});
+			}
+		});
+	});
+	var markAllBtn = document.getElementById('drMarkAllReadBtn');
+	if (markAllBtn) {
+		markAllBtn.addEventListener('click', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			fetch('/notifications/read/all', {
+				method: 'POST',
+				headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
+			}).then(function () {
+				var badge = document.getElementById('drMemberNotifBadge');
+				if (badge) badge.style.display = 'none';
+				document.querySelectorAll('.dr-notif-item').forEach(function (item) {
+					item.classList.remove('bg-light', 'font-weight-bold');
+				});
+				markAllBtn.style.display = 'none';
+			}).catch(function () {});
+		});
+	}
+});
+</script>
+@endif

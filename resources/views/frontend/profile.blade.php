@@ -168,6 +168,47 @@
                     </form><!-- END -->
                 </div>
 
+                @if(!empty($quotation_history_items) && count($quotation_history_items) > 0)
+                <div class="card row p-3 mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0" style="font-weight:700;color:#005f2e;">ใบเสนอราคาที่ได้รับ (Quotations)</h4>
+                        <a href="/purchase_history" class="btn btn-sm btn-outline-success">ดูทั้งหมดในประวัติ</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>เลขที่ใบเสนอราคา</th>
+                                    <th>สถานะ</th>
+                                    <th>ยอดรวม</th>
+                                    <th>วันที่อัปเดต</th>
+                                    <th>เอกสาร</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($quotation_history_items as $qtItem)
+                                <tr>
+                                    <td><strong>{{ $qtItem['code'] }}</strong></td>
+                                    <td><span class="badge badge-{{ $qtItem['status_tone'] ?? 'info' }}">{{ $qtItem['status_label'] }}</span></td>
+                                    <td>{{ !empty($qtItem['total_cost']) ? '฿' . number_format((float)$qtItem['total_cost'], 2) : '-' }}</td>
+                                    <td>{{ $qtItem['updated_at'] }}</td>
+                                    <td>
+                                        @if(!empty($qtItem['pdf_path']))
+                                            <a href="/quotation/download/{{ $qtItem['id'] }}" target="_blank" class="btn btn-danger btn-xs" style="padding:2px 10px;font-size:12px;">
+                                                <i class="fa-solid fa-file-pdf mr-1"></i> ดาวน์โหลด PDF
+                                            </a>
+                                        @else
+                                            <span class="text-muted small">กำลังจัดทำ</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @endif
+
             </div>
 
         </div>

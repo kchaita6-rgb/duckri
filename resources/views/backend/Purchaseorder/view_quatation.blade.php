@@ -30,8 +30,18 @@
     <div class="row">
       <div class="col-md-12">
         <div class="card card-primary">
-          <div class="card-header">
+          <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="card-title">Quatation View</h3>
+            <div class="ml-auto d-flex" style="gap: 8px;">
+              <a href="/backend/quotation-builder/{{ $item->id }}" class="btn btn-success btn-sm">
+                <i class="fa-solid fa-object-group mr-1"></i> เปิดหน้าออกใบเสนอราคา (Canvas Editor)
+              </a>
+              @if(!empty($item->pdf_path))
+              <a href="{{ asset($item->pdf_path) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-file-pdf mr-1"></i> ดู PDF ที่ส่งแล้ว
+              </a>
+              @endif
+            </div>
           </div>
           <!-- /.card-header -->
           <!-- form start -->

@@ -1,6 +1,8 @@
 <script>
   const initialParams = new URLSearchParams(window.location.search);
   const initialView = initialParams.get('view');
+  let pendingAutoOpenProject = initialParams.get('open_project') === '1';
+  let pendingProjectFromQtId = initialParams.get('from_qt') || '';
   const state = {
     data: null,
     view: ['dashboard','projects','tasks','stock','sales','kpi','admin'].includes(initialView) ? initialView : 'dashboard',
@@ -42,6 +44,15 @@
       if (uRole) uRole.textContent = roleLabel(data.user.role);
       if (uInit) uInit.textContent = (data.user.fullName || data.user.email || 'D').charAt(0).toUpperCase();
       renderNavigation(); renderView();
+      if (pendingAutoOpenProject && state.view === 'projects' && ['ADMIN', 'PROJECT_MANAGER'].includes(data.user.role)) {
+        const fromQtId = pendingProjectFromQtId;
+        pendingAutoOpenProject = false;
+        pendingProjectFromQtId = '';
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, '/backend/dashboard?view=projects');
+        }
+        openProjectModal({ fromQtId: fromQtId });
+      }
     }).catch(showFatalError);
   }
 
@@ -958,6 +969,74 @@
       renderNavigation();
       renderView();
     }
+    if (actBtn && actBtn.dataset.action === 'ai-autofill-project') {
+      const form = document.querySelector('#modalRoot form[data-form="project"]');
+      if (!form) return;
+      const statusEl = document.getElementById('aiAutofillStatus');
+      const qtId = form.querySelector('[name="from_qt_id"]') ? form.querySelector('[name="from_qt_id"]').value : '';
+      const hintParts = [];
+      if (form.name && form.name.value.trim()) hintParts.push(form.name.value.trim());
+      if (form.description && form.description.value.trim()) hintParts.push(form.description.value.trim());
+
+      const bomTargets = [];
+      (state.data.webSolutions || []).forEach(function(s) {
+        bomTargets.push({ value: 'SOLUTION:' + s.id, label: 'เครื่องจักร/โซลูชัน: ' + s.name });
+      });
+      (state.data.webProducts || []).forEach(function(p) {
+        bomTargets.push({ value: 'PRODUCT:' + p.id, label: 'สินค้า: ' + p.name });
+      });
+      const employees = (state.data.users || []).map(function(u) {
+        return { id: u.id, name: employeeLabel(u), role: u.role };
+      });
+
+      actBtn.disabled = true;
+      const originalLabel = actBtn.innerHTML;
+      actBtn.textContent = 'กำลังให้ AI วิเคราะห์...';
+      if (statusEl) statusEl.textContent = 'Typhoon AI กำลังวิเคราะห์ข้อมูลและกรอกทุกช่อง...';
+
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      fetch('/backend/ai-assistant/autofill-project', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfMeta ? csrfMeta.getAttribute('content') : ''
+        },
+        body: JSON.stringify({
+          quotation_id: qtId ? Number(qtId) : null,
+          hint: hintParts.join(' | '),
+          bom_targets: bomTargets,
+          employees: employees
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data.ok || !data.fields) {
+          throw new Error(data.message || 'AI ไม่สามารถกรอกข้อมูลได้');
+        }
+        const f = data.fields;
+        Object.keys(f).forEach(function(key) {
+          const el = form.elements[key];
+          if (!el || f[key] === null || f[key] === undefined) return;
+          el.value = String(f[key]);
+        });
+        if (statusEl) {
+          statusEl.textContent = data.fallback
+            ? 'กรอกข้อมูลอัตโนมัติจากใบเสนอราคาเรียบร้อย (โหมดสำรอง)'
+            : '✨ กรอกข้อมูลครบทุกช่องด้วย Typhoon AI เรียบร้อยแล้ว กรุณาตรวจสอบก่อนบันทึก';
+        }
+        toast('AI กรอกข้อมูลโครงการครบทุกช่องแล้ว', 'success');
+      })
+      .catch(function(err) {
+        if (statusEl) statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+        toast(err.message, 'error');
+      })
+      .finally(function() {
+        actBtn.disabled = false;
+        actBtn.innerHTML = originalLabel;
+      });
+      return;
+    }
     if (actBtn && actBtn.dataset.action === 'add-spo-line') {
       const container = document.getElementById('spoLinesContainer');
       if (container) {
@@ -1032,11 +1111,23 @@
       (prods ? '<optgroup label="สินค้า / อุปกรณ์">' + prods + '</optgroup>' : '');
   }
 
-  function openProjectModal() {
+  function openProjectModal(options) {
+    const opts = options || {};
+    const fromQtId = opts.fromQtId ? String(opts.fromQtId) : '';
     const employeeOptions = optionList(state.data.users, 'id', employeeLabel);
     const initialStatuses = state.data.projectStatus.filter(function(status) { return status !== 'DELIVERED'; });
     const bomModeOpts = '<option value="">อัตโนมัติตามสถานะ (วางแผน=จอง / กำลังดำเนินการ=หักสต๊อก)</option><option value="RESERVE">จองอะไหล่ตาม BOM ทันที</option><option value="ISSUE">เบิกหักอะไหล่ในคลังทันที</option><option value="NONE">ยังไม่จัดการอะไหล่อัตโนมัติ</option>';
-    openModal('สร้างโครงการ', '<form data-form="project"><div class="form-grid">' + field('name','ชื่อโครงการ', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('projectType','ประเภทงาน', 'text') + selectField('projectManagerId','ผู้ดูแลโครงการ', employeeOptions) + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+    const aiBar = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:10px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;">' +
+      '<div style="font-size:13px;color:#1e3a8a;">' +
+        '<strong>' + (fromQtId ? ('สร้างโครงการจากใบเสนอราคา #' + esc(fromQtId)) : 'ผู้ช่วยสร้างโครงการอัจฉริยะ') + '</strong><br>' +
+        '<span id="aiAutofillStatus" style="font-size:12px;color:#475569;">กดปุ่มด้านขวาเพื่อให้ Typhoon AI วิเคราะห์และกรอกข้อมูลครบทุกช่อง</span>' +
+      '</div>' +
+      '<button type="button" class="button" data-action="ai-autofill-project" style="background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:#2563eb;white-space:nowrap;">✨ AI กรอกอัตโนมัติทุกช่อง</button>' +
+    '</div>';
+    const qtHidden = fromQtId
+      ? '<input type="hidden" name="from_qt_id" value="' + esc(fromQtId) + '"><input type="hidden" name="sourceType" value="QUOTATION"><input type="hidden" name="sourceRefId" value="' + esc(fromQtId) + '">'
+      : '<input type="hidden" name="from_qt_id" value="">';
+    openModal('สร้างโครงการ', '<form data-form="project">' + qtHidden + aiBar + '<div class="form-grid">' + field('name','ชื่อโครงการ', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('projectType','ประเภทงาน', 'text') + selectField('projectManagerId','ผู้ดูแลโครงการ', employeeOptions) + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function openProjectUpdateModal(projectId) {

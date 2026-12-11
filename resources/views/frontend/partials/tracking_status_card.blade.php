@@ -119,6 +119,11 @@
 		@if(!empty($item['detail_url']))
 			<a href="{{ $item['detail_url'] }}" class="btn btn-sm btn-success" style="background:#005f2e;border-color:#005f2e;border-radius:9999px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;">{{ __('commerce.tracking.view_detail_btn') }}</a>
 		@endif
+		@if($item['record_type'] === 'quotation' && !empty($item['is_owner']) && !empty($item['pdf_path']))
+			<a href="/quotation/download/{{ $item['id'] }}" target="_blank" class="btn btn-sm btn-danger" style="border-radius:9999px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;">
+				<i class="fa-solid fa-file-pdf mr-1"></i> ดาวน์โหลดใบเสนอราคา (PDF)
+			</a>
+		@endif
 		@if(!empty($item['cancel_url']))
 			<a href="{{ $item['cancel_url'] }}" class="btn btn-sm btn-outline-danger" style="border-radius:9999px;padding:6px 14px;font-size:12px;font-weight:600;" onclick="return confirm(@json(__('commerce.portal.confirm_cancel')));">{{ __('commerce.tracking.cancel_btn') }}</a>
 		@endif

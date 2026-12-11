@@ -8,6 +8,7 @@ use App\Services\TyphoonService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -223,6 +224,285 @@ class b_typhoonController extends BaseController
             ['temperature' => 0.4, 'max_tokens' => 1100],
             $request
         );
+    }
+
+    public function autofillProject(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'model' => 'nullable|string|max:64',
+            'quotation_id' => 'nullable|integer|min:1',
+            'hint' => 'nullable|string|max:1000',
+            'bom_targets' => 'nullable|array|max:120',
+            'employees' => 'nullable|array|max:80',
+        ]);
+
+        $quotationContext = null;
+        $quotationId = !empty($validated['quotation_id']) ? (int) $validated['quotation_id'] : null;
+
+        if ($quotationId && Schema::hasTable('quatation')) {
+            $q = DB::table('quatation')
+                ->leftJoin('solution', 'solution.id', '=', 'quatation.solution_id')
+                ->where('quatation.id', $quotationId)
+                ->select([
+                    'quatation.id',
+                    'quatation.quote_number',
+                    'quatation.name',
+                    'quatation.company',
+                    'quatation.email',
+                    'quatation.phone',
+                    'quatation.quote_type',
+                    'quatation.items_json',
+                    'quatation.total_amount',
+                    'quatation.admin_note',
+                    'quatation.detail',
+                    'quatation.solution_id',
+                    'solution.name as solution_name',
+                ])
+                ->first();
+
+            if ($q) {
+                $items = [];
+                if (!empty($q->items_json)) {
+                    $decoded = json_decode((string) $q->items_json, true);
+                    if (is_array($decoded)) {
+                        $items = $decoded;
+                    }
+                }
+                $qtCode = !empty($q->quote_number)
+                    ? (string) $q->quote_number
+                    : ('QT-' . str_pad((string) $q->id, 5, '0', STR_PAD_LEFT));
+
+                $quotationContext = [
+                    'id' => (int) $q->id,
+                    'qt_code' => $qtCode,
+                    'customer_name' => trim((string) ($q->company ?: $q->name ?: '')),
+                    'contact_name' => trim((string) ($q->name ?: '')),
+                    'email' => trim((string) ($q->email ?: '')),
+                    'phone' => trim((string) ($q->phone ?: '')),
+                    'solution_id' => $q->solution_id ? (int) $q->solution_id : null,
+                    'solution_name' => trim((string) ($q->solution_name ?: '')),
+                    'items' => $items,
+                    'total_amount' => $q->total_amount !== null ? (float) $q->total_amount : null,
+                    'admin_note' => trim((string) ($q->admin_note ?: '')),
+                    'detail' => trim((string) ($q->detail ?: '')),
+                ];
+            }
+        }
+
+        $bomTargets = array_slice((array) ($validated['bom_targets'] ?? []), 0, 80);
+        $employees = array_slice((array) ($validated['employees'] ?? []), 0, 50);
+        $hint = trim((string) ($validated['hint'] ?? ''));
+
+        $defaults = $this->buildProjectAutofillDefaults($quotationContext, $bomTargets, $employees, $hint);
+
+        $systemPrompt = 'คุณคือวิศวกรวางแผนโครงการ (Project Manager) ของบริษัท DuckRiders Industrial Console '
+            . 'จงวิเคราะห์ข้อมูลใบเสนอราคา/โจทย์ที่ได้รับ แล้วตอบกลับเป็น JSON Object เพียงก้อนเดียว (ห้ามมีคำอธิบายหรือ Markdown อื่นนอก JSON) '
+            . 'โดยต้องมี key ครบทุกช่องดังนี้: '
+            . 'name (ชื่อโครงการภาษาไทยที่ชัดเจน), '
+            . 'drawingNo (รหัส Drawing เช่น DRW-QT-00022 หรือ DRW-2026-001), '
+            . 'customerName (ชื่อบริษัท/ลูกค้า), '
+            . 'projectType (ประเภทงาน เช่น งานติดตั้งระบบ, งานผลิตตามสั่ง, งานซ่อมบำรุง), '
+            . 'projectManagerId (เลือก id ที่เหมาะสมจาก employees หรือ ""), '
+            . 'status (เลือกได้เฉพาะ "PLANNING" หรือ "ACTIVE"), '
+            . 'priority (เลือกได้เฉพาะ "LOW", "MEDIUM", "HIGH", "CRITICAL"), '
+            . 'source (แหล่งที่มา เช่น เลข QT-00022 หรือ "ลูกค้าติดต่อตรง"), '
+            . 'bomTarget (เลือก value ที่ตรงกับสินค้า/เครื่องจักรจาก bom_targets เช่น "PRODUCT:12" หรือ "SOLUTION:3" ถ้าไม่มีให้ใส่ ""), '
+            . 'bomMode (เลือกได้เฉพาะ "", "RESERVE", "ISSUE", "NONE"), '
+            . 'startDate (รูปแบบ YYYY-MM-DD), '
+            . 'dueDate (รูปแบบ YYYY-MM-DD หลัง startDate อย่างน้อย 7-30 วัน), '
+            . 'quantity (ตัวเลขจำนวนผลิต >= 1), '
+            . 'unit (หน่วย เช่น ชิ้น, เครื่อง, ชุด), '
+            . 'budget (ตัวเลขงบประมาณ หรือ null), '
+            . 'estimatedHours (ตัวเลขชั่วโมงประมาณการ เช่น 16, 24, 40), '
+            . 'description (รายละเอียดขอบเขตงานภาษาไทยที่ครบถ้วนพร้อมรายการสินค้า/หมายเหตุ).';
+
+        $userPayload = [
+            'today' => date('Y-m-d'),
+            'quotation' => $quotationContext,
+            'hint' => $hint,
+            'bom_targets' => $bomTargets,
+            'employees' => $employees,
+        ];
+
+        $resolvedModel = $this->typhoon->resolveModel($validated['model'] ?? null);
+
+        try {
+            $result = $this->typhoon->chat([
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user', 'content' => json_encode($userPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
+            ], [
+                'model' => $resolvedModel,
+                'temperature' => 0.25,
+                'max_tokens' => 1200,
+            ]);
+
+            $parsed = $this->parseJsonObject((string) ($result['content'] ?? ''));
+            $fields = $this->normalizeProjectAutofillFields($parsed, $defaults, $bomTargets, $employees);
+
+            AuditLogger::log('typhoon_ai_assist', $quotationContext ? 'quatation' : null, $quotationId, [
+                'mode' => 'autofill_project',
+                'model' => $result['model'],
+                'total_tokens' => $result['usage']['total_tokens'] ?? null,
+            ], $request);
+
+            return response()->json([
+                'ok' => true,
+                'fields' => $fields,
+                'model' => $result['model'],
+                'usage' => $result['usage'] ?? null,
+            ]);
+        } catch (Throwable $e) {
+            if ($quotationContext !== null || $hint !== '') {
+                return response()->json([
+                    'ok' => true,
+                    'fields' => $defaults,
+                    'fallback' => true,
+                    'warning' => $e->getMessage(),
+                ]);
+            }
+
+            return response()->json([
+                'ok' => false,
+                'message' => $e->getMessage(),
+            ], 502);
+        }
+    }
+
+    protected function buildProjectAutofillDefaults(?array $qt, array $bomTargets, array $employees, string $hint): array
+    {
+        $today = date('Y-m-d');
+        $due = date('Y-m-d', strtotime('+14 days'));
+
+        $matchedBom = '';
+        $totalQty = 1;
+        $firstItemName = '';
+
+        if ($qt) {
+            if (!empty($qt['solution_id'])) {
+                $candidate = 'SOLUTION:' . $qt['solution_id'];
+                foreach ($bomTargets as $bt) {
+                    if (($bt['value'] ?? '') === $candidate) {
+                        $matchedBom = $candidate;
+                        break;
+                    }
+                }
+            }
+            if (!empty($qt['items']) && is_array($qt['items'])) {
+                $sumQty = 0;
+                foreach ($qt['items'] as $idx => $it) {
+                    if ($idx === 0) {
+                        $firstItemName = trim((string) ($it['name'] ?? $it['product_name'] ?? ''));
+                    }
+                    $sumQty += max(1, (int) ($it['amount'] ?? $it['qty'] ?? 1));
+                    $pid = (int) ($it['id'] ?? $it['product_id'] ?? 0);
+                    if ($matchedBom === '' && $pid > 0) {
+                        $candidate = 'PRODUCT:' . $pid;
+                        foreach ($bomTargets as $bt) {
+                            if (($bt['value'] ?? '') === $candidate) {
+                                $matchedBom = $candidate;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if ($sumQty > 0) {
+                    $totalQty = $sumQty;
+                }
+            }
+        }
+
+        $firstEmpId = !empty($employees[0]['id']) ? (string) $employees[0]['id'] : '';
+        $qtCode = $qt['qt_code'] ?? '';
+        $customer = $qt['customer_name'] ?? '';
+        $subject = $firstItemName ?: ($qt['solution_name'] ?? '') ?: ($hint ?: 'งานโครงการใหม่');
+
+        return [
+            'name' => $qtCode ? "{$qtCode}: {$subject}" . ($customer ? " ({$customer})" : '') : $subject,
+            'drawingNo' => $qtCode ? ('DRW-' . preg_replace('/[^A-Za-z0-9_-]/', '', $qtCode)) : ('DRW-' . date('Ymd')),
+            'customerName' => $customer ?: 'ลูกค้าทั่วไป',
+            'projectType' => ($qt && !empty($qt['solution_id'])) ? 'งานติดตั้งโซลูชันวิศวกรรม' : 'งานผลิตและจัดส่งสินค้าตามใบเสนอราคา',
+            'projectManagerId' => $firstEmpId,
+            'status' => 'PLANNING',
+            'priority' => 'MEDIUM',
+            'source' => $qtCode ?: 'สร้างจากระบบหลังบ้าน',
+            'bomTarget' => $matchedBom,
+            'bomMode' => $matchedBom ? 'RESERVE' : '',
+            'startDate' => $today,
+            'dueDate' => $due,
+            'quantity' => $totalQty,
+            'unit' => 'ชุด',
+            'budget' => ($qt && $qt['total_amount'] !== null) ? round((float) $qt['total_amount'], 2) : null,
+            'estimatedHours' => max(8, $totalQty * 8),
+            'description' => trim(implode("\n", array_filter([
+                $qtCode ? "อ้างอิงใบเสนอราคา: {$qtCode}" : '',
+                $firstItemName ? "รายการหลัก: {$firstItemName} (จำนวน {$totalQty})" : '',
+                ($qt && $qt['admin_note'] !== '') ? "หมายเหตุทีมขาย: {$qt['admin_note']}" : '',
+                ($qt && $qt['detail'] !== '') ? "รายละเอียดจากลูกค้า: {$qt['detail']}" : '',
+                $hint !== '' ? $hint : '',
+            ]))) ?: 'ดำเนินงานผลิต ตรวจสอบคุณภาพ และจัดส่งตามกำหนด',
+        ];
+    }
+
+    protected function parseJsonObject(string $raw): array
+    {
+        $clean = trim($raw);
+        if (preg_match('/```(?:json)?\s*(\{.*\})\s*```/s', $clean, $m)) {
+            $clean = $m[1];
+        } elseif (preg_match('/(\{.*\})/s', $clean, $m)) {
+            $clean = $m[1];
+        }
+        $decoded = json_decode($clean, true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    protected function normalizeProjectAutofillFields(array $ai, array $defaults, array $bomTargets, array $employees): array
+    {
+        $out = $defaults;
+        $strKeys = ['name', 'drawingNo', 'customerName', 'projectType', 'source', 'unit', 'description'];
+        foreach ($strKeys as $k) {
+            if (isset($ai[$k]) && is_string($ai[$k]) && trim($ai[$k]) !== '') {
+                $out[$k] = trim($ai[$k]);
+            }
+        }
+
+        if (isset($ai['status']) && in_array($ai['status'], ['PLANNING', 'ACTIVE'], true)) {
+            $out['status'] = $ai['status'];
+        }
+        if (isset($ai['priority']) && in_array($ai['priority'], ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'], true)) {
+            $out['priority'] = $ai['priority'];
+        }
+        if (isset($ai['bomMode']) && in_array($ai['bomMode'], ['', 'RESERVE', 'ISSUE', 'NONE'], true)) {
+            $out['bomMode'] = $ai['bomMode'];
+        }
+
+        $validEmpIds = array_map(static function ($e) { return (string) ($e['id'] ?? ''); }, $employees);
+        if (isset($ai['projectManagerId']) && in_array((string) $ai['projectManagerId'], $validEmpIds, true)) {
+            $out['projectManagerId'] = (string) $ai['projectManagerId'];
+        }
+
+        $validBomValues = array_map(static function ($b) { return (string) ($b['value'] ?? ''); }, $bomTargets);
+        if (isset($ai['bomTarget']) && in_array((string) $ai['bomTarget'], $validBomValues, true)) {
+            $out['bomTarget'] = (string) $ai['bomTarget'];
+        }
+
+        if (isset($ai['startDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $ai['startDate'])) {
+            $out['startDate'] = (string) $ai['startDate'];
+        }
+        if (isset($ai['dueDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $ai['dueDate'])) {
+            $out['dueDate'] = (string) $ai['dueDate'];
+        }
+
+        if (isset($ai['quantity']) && is_numeric($ai['quantity']) && (float) $ai['quantity'] >= 1) {
+            $out['quantity'] = (int) round((float) $ai['quantity']);
+        }
+        if (isset($ai['budget']) && is_numeric($ai['budget']) && (float) $ai['budget'] >= 0) {
+            $out['budget'] = round((float) $ai['budget'], 2);
+        }
+        if (isset($ai['estimatedHours']) && is_numeric($ai['estimatedHours']) && (float) $ai['estimatedHours'] > 0) {
+            $out['estimatedHours'] = round((float) $ai['estimatedHours'], 1);
+        }
+
+        return $out;
     }
 
     protected function runTyphoonTask(

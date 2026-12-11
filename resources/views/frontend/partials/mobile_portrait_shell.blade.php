@@ -166,6 +166,7 @@
         <input id="drMpQuoteEmailInput" name="email" type="email" class="dr-mp-input" required placeholder="{{ __('frontend.quick_quote.email_placeholder') }}" value="{{ session()->get('email', '') }}">
       </div>
       <input type="hidden" name="detail" id="drMpQuoteDetailHidden" value="">
+      @include('frontend.partials.anti_bot_fields')
       <button type="submit" class="dr-mp-btn-orange" style="width: 100%; padding: 11px 16px; font-size: 14px;">
         {{ __('frontend.quick_quote.submit_btn') }}
       </button>

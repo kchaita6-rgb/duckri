@@ -169,6 +169,50 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
+
+    public function download_quotation_pdf($id, Request $request)
+    {
+        if (!self::isLogin()) {
+            return redirect('/')->with('login_error', 'กรุณาเข้าสู่ระบบเพื่อดาวน์โหลดใบเสนอราคา');
+        }
+        $quote = quatation::where('id', $id)->first();
+        if (!$quote || empty($quote->pdf_path)) {
+            abort(404, 'ไม่พบไฟล์ใบเสนอราคา');
+        }
+        $userId = (int) session()->get('user_id', 0);
+        $userEmail = strtolower(trim((string) session()->get('email', '')));
+        $quoteEmail = strtolower(trim((string) ($quote->email ?? '')));
+        if ((int) $quote->user_id !== $userId && ($userEmail === '' || $quoteEmail !== $userEmail)) {
+            abort(403, 'ไม่มีสิทธิ์เข้าถึงใบเสนอราคานี้');
+        }
+        $fullPath = public_path($quote->pdf_path);
+        if (!is_file($fullPath)) {
+            abort(404, 'ไม่พบไฟล์ PDF บนเซิร์ฟเวอร์');
+        }
+        $qtCode = $quote->quote_number ?: ('QT-' . str_pad((string) $quote->id, 5, '0', STR_PAD_LEFT));
+        $safeName = (preg_replace('/[^A-Za-z0-9_-]/', '', $qtCode) ?: 'quotation') . '.pdf';
+        return response()->download($fullPath, $safeName, ['Content-Type' => 'application/pdf']);
+    }
+
+    public function mark_notification_read($id, Request $request)
+    {
+        if (!self::isLogin()) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 401);
+        }
+        $userId = (int) session()->get('user_id', 0);
+        if (\Illuminate\Support\Facades\Schema::hasTable('customer_notifications')) {
+            if ($id === 'all') {
+                \App\Models\CustomerNotification::where('user_id', $userId)
+                    ->where('is_read', false)
+                    ->update(['is_read' => true, 'read_at' => now()]);
+            } else {
+                \App\Models\CustomerNotification::where('id', (int) $id)
+                    ->where('user_id', $userId)
+                    ->update(['is_read' => true, 'read_at' => now()]);
+            }
+        }
+        return response()->json(['ok' => true]);
+    }
     public function terms(Request $request)
     {
         return self::getView($request, null);
@@ -705,23 +749,23 @@ class fn_page_control extends BaseController
         return redirect('/purchase_history');
     }
     public function request_solution(Request $request){
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:64',
+            'detail' => 'nullable|string|max:5000',
+            'id' => 'nullable|integer',
+        ]);
 
-        // "name" => "213"
-        // "email" => "sornphet.p55555@gmail.com"
-        // "solution_name" => "AUTO BRAZING"
-        // "detail" => "213asdmlsad"
-        // dd($request->all());
-        //TODO: send email
-        
         $quatation = new quatation();
         if(session()->has('logined')) { 
             $quatation->user_id = session()->get('user_id');            
         }
-        $quatation->name =   $request->name;
-        $quatation->email =   $request->email;
-        $quatation->detail =   $request->detail;
-        $quatation->solution_id =   $request->id;
-        $quatation->phone = $request->phone;
+        $quatation->name = trim((string) $request->name);
+        $quatation->email = trim((string) $request->email);
+        $quatation->detail = trim((string) $request->input('detail', ''));
+        $quatation->solution_id = (int) $request->input('id', 0);
+        $quatation->phone = trim((string) $request->phone);
         $quatation->quote_type = 'solution';
         $quatation->status = 0; 
         $quatation->save();
@@ -1033,8 +1077,19 @@ class fn_page_control extends BaseController
             'pageName' => $name,
             'detailPage' => self::getMenu($name),
             'agent_name' => env('AGENT_NAME'),
-            'google_meta' => env('GOOGLE_META'),     
+            'google_meta' => env('GOOGLE_META'),
+            'customerNotifications' => collect(),
+            'unreadNotificationCount' => 0,
         ];
+        if (self::isLogin() && (int) session()->get('user_id', 0) > 0 && \Illuminate\Support\Facades\Schema::hasTable('customer_notifications')) {
+            $uid = (int) session()->get('user_id', 0);
+            $notifs = \App\Models\CustomerNotification::where('user_id', $uid)
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get();
+            $data['customerNotifications'] = $notifs;
+            $data['unreadNotificationCount'] = $notifs->where('is_read', false)->count();
+        }
         if(session()->has('first_login')){
             $data['first_login'] = true;
             session()->forget('first_login');
@@ -1304,6 +1359,9 @@ class fn_page_control extends BaseController
                 }
             }
             $data['address'] = address::where('user_id', session()->get('user_id') )->first();
+            $trackingService = new OrderTrackingService();
+            $memberHistory = $trackingService->getMemberHistory((int) session()->get('user_id', 0), (string) ($data['email'] ?? ''));
+            $data['quotation_history_items'] = $memberHistory['quotations'] ?? [];
             return $data;
         }
         

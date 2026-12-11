@@ -65,7 +65,7 @@ Route::get('/blog/{id}', 'fn_page_control@blog');
 Route::get('/contact', 'fn_page_control@contact');
 Route::get('/cart', 'fn_page_control@cart');
 Route::get('/request-quote', 'fn_page_control@request_quote');
-Route::post('/request-quote', 'fn_page_control@submit_quote');
+Route::post('/request-quote', 'fn_page_control@submit_quote')->middleware(['throttle:5,1', 'antibot']);
 Route::get('/checkout', 'fn_page_control@checkout');
 Route::get('/about', 'fn_page_control@about');
 Route::get('/solution/{id}', 'fn_page_control@solution');
@@ -73,6 +73,8 @@ Route::get('/downloads', 'fn_page_control@downloads');
 Route::get('/profile', 'fn_page_control@profile');
 Route::get('/security', 'fn_page_control@security');
 Route::get('/purchase_history', 'fn_page_control@purchase_history');
+Route::get('/quotation/download/{id}', 'fn_page_control@download_quotation_pdf');
+Route::post('/notifications/read/{id}', 'fn_page_control@mark_notification_read');
 Route::get('/order_detail/{id}', 'fn_page_control@order_detail');
 
 Route::post('/upload_pay_slip', 'fn_page_control@upload_pay_slip');
@@ -80,7 +82,7 @@ Route::post('/upload_pay_slip', 'fn_page_control@upload_pay_slip');
 Route::post('/save_profile', 'fn_page_control@save_profile');
 Route::post('/update_password', 'fn_page_control@update_password');
 Route::post('/confirm_order', 'fn_page_control@confirm_order');
-Route::post('/request_solution', 'fn_page_control@request_solution');
+Route::post('/request_solution', 'fn_page_control@request_solution')->middleware(['throttle:5,1', 'antibot']);
 
 
 Route::post('/login', 'fn_page_control@login');
@@ -195,6 +197,9 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::get('/backend/list_quotation', 'b_purchaseorderController@list_quotation');
     Route::match(['get', 'post'], '/backend/view_quatation/{id}', 'b_purchaseorderController@view_quotation');
     Route::match(['get', 'post'], '/backend/update_quotation', 'b_purchaseorderController@update_quotation');
+    Route::get('/backend/quotation-builder/{id}', 'b_purchaseorderController@quotation_builder');
+    Route::post('/backend/quotation-builder/{id}/save', 'b_purchaseorderController@save_quotation_canvas');
+    Route::post('/backend/quotation-builder/{id}/send', 'b_purchaseorderController@send_quotation_to_customer');
 
     /* link program */
     Route::get('/backend/link_program', 'b_systemSettingController@link_program');
@@ -229,6 +234,7 @@ Route::middleware([CheckMaster::class])->group(function () {
     Route::post('/backend/ai-assistant/draft-note', 'b_typhoonController@draftCustomerNote')->middleware('throttle:30,1');
     Route::post('/backend/ai-assistant/generate-copy', 'b_typhoonController@generateCopy')->middleware('throttle:30,1');
     Route::post('/backend/ai-assistant/chat', 'b_typhoonController@chat')->middleware('throttle:30,1');
+    Route::post('/backend/ai-assistant/autofill-project', 'b_typhoonController@autofillProject')->middleware('throttle:30,1');
 
     Route::resource('/backend/contacts', 'ContactController');
 });

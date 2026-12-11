@@ -101,6 +101,8 @@ return [
         'mp_add_label' => 'Add Product Model / Machine',
         'mp_add_short' => '+ Add',
         'mp_line_btn' => 'Chat via LINE',
+        'anti_bot_failed' => 'Security verification failed. Please wait a moment and try submitting again.',
+        'rate_limited' => 'Too many requests. Please wait a moment and try again.',
     ],
     'portal' => [
         'tab_profile' => 'Profile',

@@ -1032,6 +1032,24 @@
         simUrl: 'SANDBOX://backend/tracking-sync',
         steps: [
           {
+            id: 'e0',
+            title: 'ออกใบเสนอราคา Canvas & ส่งลูกค้า',
+            desc: 'คลิกที่เลข QT-DEMO-01 (หรือปุ่มแก้ไข/Canvas) เพื่อเปิดหน้าจำลอง Canvas ลาก Object ปรับราคา Export .PDF/.DOCX แล้วกด "ส่งให้ลูกค้า"',
+            target: '[data-sb-target="open-qt-canvas"]',
+            secondaryTarget: '[data-sb-target="send-qt-canvas"]',
+            autoDemo: function (done) {
+              state.salesTab = 'quotations';
+              renderAll();
+              scheduleDemo(function () {
+                openQuotationCanvasModal();
+                scheduleDemo(function () {
+                  sendSimulatedQuotation();
+                  done();
+                }, 420);
+              }, 350);
+            }
+          },
+          {
             id: 'e1',
             title: 'แปลงใบเสนอราคาเป็น Project',
             desc: 'กดปุ่ม "→ แปลงเป็น Project" ที่ใบเสนอราคา QT-DEMO-01 เพื่อสร้างโครงการและปิด QT เป็นเสร็จสิ้น',
@@ -1387,6 +1405,36 @@
     }
 
     // ==================== TRACK 3 ACTIONS ====================
+    function openQuotationCanvasModal() {
+      var qt = state.quotations[0];
+      openModal('จำลอง Canvas ออกใบเสนอราคา (' + esc(qt ? qt.id : 'QT-DEMO-01') + ')',
+        '<div style="font-size:13px;color:var(--dr-ink-sec);margin-bottom:10px;">ลากวาง/ปรับขนาด Object บนกระดาษ A4 จำลอง (หัวเอกสาร, ข้อมูลลูกค้า, ตารางสินค้า + VAT 7%) แล้วกด Export หรือส่งให้ลูกค้า:</div>' +
+        '<div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #005f2e;padding-bottom:8px;">' +
+            '<div><strong style="color:#005f2e;">บริษัท ดั๊กไรเดอร์ส จำกัด</strong><br><small>ใบเสนอราคา ' + esc(qt ? qt.id : 'QT-DEMO-01') + '</small></div>' +
+            '<span class="dr-pill dr-pill-info">Draggable Object</span>' +
+          '</div>' +
+          '<div><strong>ลูกค้า:</strong> ' + esc(qt ? qt.customer : '-') + ' · <strong>รายการ:</strong> ' + esc(qt ? qt.solution : '-') + '</div>' +
+          '<div style="background:#ffffff;border:1px dashed #0d9444;border-radius:8px;padding:8px;">ยอดรวมสุทธิ (รวม VAT 7%): <strong style="color:#005f2e;">฿187,250.00</strong></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">' +
+          '<button type="button" class="dr-btn dr-btn-sm" data-sb-close-modal="1">Export .PDF / .DOCX (จำลอง)</button>' +
+          '<button type="button" class="dr-btn dr-btn-primary dr-btn-sm" data-sb-action="send-qt-canvas" data-sb-target="send-qt-canvas">ส่งให้ลูกค้าทันที (Email + โปรไฟล์ + แจ้งเตือน)</button>' +
+        '</div>'
+      );
+    }
+
+    function sendSimulatedQuotation() {
+      var qt = state.quotations[0];
+      if (qt) {
+        qt.status = 1;
+        qt.canvasSent = true;
+      }
+      closeModal();
+      addLog('SEND_QT_CANVAS', 'ส่งใบเสนอราคา ' + (qt ? qt.id : 'QT-DEMO-01') + ' (PDF) ทางอีเมล + หน้าโปรไฟล์ และแจ้งเตือนสมาชิกแล้ว');
+      completeStep('e0', 'สำเร็จขั้น 1: ส่งใบเสนอราคา Canvas ให้ลูกค้าและแจ้งเตือนสมาชิกเรียบร้อยแล้ว');
+    }
+
     function convertFirstQuotation() {
       var qt = state.quotations[0];
       if (qt && qt.status === 0) {
@@ -1686,8 +1734,10 @@
         '</div>';
       } else {
         var qt = state.quotations[0];
-        body = '<div class="dr-sb-table-wrap"><table class="dr-sb-table"><thead><tr><th>เลขที่ QT</th><th>ลูกค้า</th><th>โซลูชัน</th><th>สถานะ</th><th>โครงการที่เชื่อม</th></tr></thead><tbody>' +
-          '<tr><td><strong>' + esc(qt.id) + '</strong></td><td>' + esc(qt.customer) + '</td><td>' + esc(qt.solution) + '</td><td><span class="dr-pill ' + (qt.status === 1 ? 'dr-pill-success' : 'dr-pill-warn') + '">' + (qt.status === 1 ? '1: เสร็จสิ้น' : '0: รอดำเนินการ') + '</span></td><td>' +
+        body = '<div class="dr-sb-table-wrap"><table class="dr-sb-table"><thead><tr><th>เลขที่ QT</th><th>ลูกค้า</th><th>โซลูชัน</th><th>สถานะ</th><th>จัดการ / แก้ไข</th></tr></thead><tbody>' +
+          '<tr><td><button type="button" class="btn btn-link p-0 font-weight-bold text-success" data-sb-action="open-qt-canvas" data-sb-target="open-qt-canvas">' + esc(qt.id) + ' (Canvas)</button></td><td>' + esc(qt.customer) + '</td><td>' + esc(qt.solution) + '</td><td><span class="dr-pill ' + (qt.status === 1 ? 'dr-pill-success' : 'dr-pill-warn') + '">' + (qt.status === 1 ? '1: จัดส่งเรียบร้อย' : '0: รอดำเนินการ') + '</span>' +
+          (qt.canvasSent ? ' <span class="dr-pill dr-pill-info">ส่ง PDF + แจ้งเตือนสมาชิกแล้ว</span>' : '') + '</td><td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="dr-btn dr-btn-sm" data-sb-action="open-qt-canvas" title="แก้ไข / ออกใบเสนอราคา Canvas">✏️ แก้ไข / Canvas</button>' +
           (qt.convertedProject ? '<span class="dr-pill dr-pill-success">' + esc(qt.convertedProject) + '</span>' : '<button type="button" class="dr-btn dr-btn-primary dr-btn-sm" data-sb-action="convert-qt" data-sb-target="convert-qt">→ แปลงเป็น Project</button>') +
           '</td></tr></tbody></table></div>';
       }
@@ -1972,6 +2022,7 @@
       else if (act === 'receive-po') receiveFirstPo();
       else if (act === 'set-sales-tab') { state.salesTab = el.getAttribute('data-tab'); saveState(); renderAll(); }
       else if (act === 'convert-qt') convertFirstQuotation();
+      else if (act === 'open-qt-canvas') openQuotationCanvasModal();
       else if (act === 'ship-po') shipFirstOrder();
       else if (act === 'toggle-guest-preview') toggleGuestPreview();
       else if (act === 'set-catalog-tab') { state.catalogTab = el.getAttribute('data-tab'); saveState(); renderAll(); }
@@ -1993,6 +2044,7 @@
       var act = actEl.getAttribute('data-sb-action');
       if (act === 'submit-create-project') submitCreateProject();
       else if (act === 'submit-add-product') submitAddProduct();
+      else if (act === 'send-qt-canvas') sendSimulatedQuotation();
     });
 
     document.getElementById('sbSpotlightToggle').addEventListener('click', function () {

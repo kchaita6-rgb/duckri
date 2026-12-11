@@ -631,10 +631,13 @@ try {
             $bomAutoDeduct = (!isset($payload['bomAutoDeduct']) || ($payload['bomAutoDeduct'] !== false && $payload['bomAutoDeduct'] !== 'false' && $payload['bomAutoDeduct'] !== 0 && $payload['bomAutoDeduct'] !== '0')) ? 1 : 0;
             $bomMode = strtoupper(trim((string)($payload['bomMode'] ?? '')));
 
+            $sourceType = !empty($payload['sourceType']) ? strtoupper(cleanText($payload['sourceType'])) : null;
+            $sourceRefId = !empty($payload['sourceRefId']) ? (int)$payload['sourceRefId'] : null;
+
             $pdo->beginTransaction();
             $stmt = $pdo->prepare(
-                "INSERT INTO drd_projects (id, name, drawingNo, customerId, customerName, projectType, source, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)"
+                "INSERT INTO drd_projects (id, name, drawingNo, customerId, customerName, projectType, source, sourceType, sourceRefId, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)"
             );
             $stmt->execute([
                 $id,
@@ -644,6 +647,8 @@ try {
                 cleanText($payload['customerName']),
                 cleanText($payload['projectType'] ?? ''),
                 cleanText($payload['source'] ?? ''),
+                $sourceType,
+                $sourceRefId,
                 $bomTargetType,
                 $bomTargetId,
                 $bomAutoDeduct,

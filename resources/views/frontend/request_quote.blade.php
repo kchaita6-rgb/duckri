@@ -453,6 +453,7 @@
                 </div>
 
                 <div id="rqHiddenInputs"></div>
+                @include('frontend.partials.anti_bot_fields')
 
                 <button type="submit" id="rqSubmitBtn" class="rq-submit-btn">
                   {{ __('commerce.quote.submit_btn') }}
@@ -760,6 +761,7 @@
 				</div>
 
 				<div id="drMpRqHiddenInputs"></div>
+				@include('frontend.partials.anti_bot_fields')
 
 				<button type="submit" id="drMpRqSubmitBtn" class="dr-mp-btn-orange" style="width: 100%; padding: 11px; font-size: 14px;">
 					{{ __('commerce.quote.submit_btn') }}

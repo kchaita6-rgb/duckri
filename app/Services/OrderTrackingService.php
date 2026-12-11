@@ -333,7 +333,7 @@ class OrderTrackingService
                     $stepDone = 2;
                 }
             } elseif ($statusInt === 1) {
-                $stepDone = 3;
+                $stepDone = 4;
             } else {
                 $stepDone = 2;
             }
@@ -364,7 +364,9 @@ class OrderTrackingService
                 'admin_note' => trim((string) ($quote->admin_note ?? '')),
                 'detail' => trim((string) ($quote->detail ?? '')),
                 'quote_type' => (string) ($quote->quote_type ?? 'solution'),
-                'total_cost' => null,
+                'total_cost' => isset($quote->total_amount) && $quote->total_amount !== null ? (float) $quote->total_amount : null,
+                'pdf_path' => trim((string) ($quote->pdf_path ?? '')),
+                'sent_at' => !empty($quote->sent_at) ? (string) $quote->sent_at : null,
                 'customer_name' => $isOwner ? $rawName : $this->maskName($rawName),
                 'company' => $isOwner ? $rawCompany : $this->maskName($rawCompany),
                 'contact_summary' => $isOwner
