@@ -7,6 +7,15 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Mailable: DuckMail
+ * ใช้สำหรับส่งอีเมลทั่วไปจากระบบหลังบ้าน (เช่น ส่งข้อความหรือประกาศถึงลูกค้า/ผู้ใช้)
+ *
+ * เทมเพลตที่ใช้งาน: `resources/views/backend/mail_template/sendmail.blade.php`
+ * ตัวแปรที่ส่งเข้า view: `$details` (เนื้อหา/ข้อมูลเมล) และ `$subject2` (หัวข้ออีเมล)
+ *
+ * ข้อควรระวัง: คงชื่อ property `$subject2` ไว้ตามเดิมเพราะ view/caller เดิมอ้างอิงชื่อนี้
+ */
 class DuckMail extends Mailable
 {
     use Queueable, SerializesModels;
@@ -14,7 +23,7 @@ class DuckMail extends Mailable
     public $subject2;
 
     /**
-     * Create a new message instance.
+     * กำหนดข้อมูลเนื้อหา ($details) และหัวข้ออีเมล ($subject2) ก่อนส่ง
      *
      * @return void
      */
@@ -25,7 +34,7 @@ class DuckMail extends Mailable
     }
 
     /**
-     * Build the message.
+     * ประกอบอีเมลโดยตั้งหัวข้อและผูกกับ Blade template ฝั่ง backend
      *
      * @return $this
      */

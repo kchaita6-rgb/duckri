@@ -1,3 +1,4 @@
+{{-- หน้ารวมโซลูชันและบริการทางวิศวกรรม (Solutions & Our Services) — แท็บ 6 เสาหลักบริการ ผลงานตัวอย่าง เครื่องจักรและกำลังการผลิต พร้อม SEO Meta/Schema (รองรับ Desktop และ Mobile Portrait) --}}
 @php
 	$allSolutionTags = [];
 	if (!empty($capabilityPillars)) {
@@ -113,6 +114,7 @@
 		],
 	];
 @endphp
+{{-- ตั้งค่า SEO Meta Tags และ JSON-LD Schema สำหรับหน้าโซลูชัน --}}
 @extends('frontend.layouts.default')
 @section('title', $solutionsTitle)
 @section('meta_description', $solutionsDesc)
@@ -363,6 +365,7 @@
 	}
 </style>
 
+{{-- ส่วน Hero Banner และ Breadcrumb --}}
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
 	<div class="container">
 		<div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -375,6 +378,7 @@
 </div>
 
 {{-- Proof & Value Proposition Strip --}}
+{{-- ส่วนสรุปจุดเด่นและความน่าเชื่อถือ (Proof Strip) --}}
 <section id="sol-overview" class="dr-solutions-hero-strip py-4 dr-mp-hide-in-mobile">
 	<div class="container">
 		<div class="row align-items-center">
@@ -410,6 +414,7 @@
 </section>
 
 {{-- ===================== OUR SERVICES (DRD Company Profile 2025) ===================== --}}
+{{-- ส่วน Our Services: แท็บ 6 เสาหลักบริการ (DRD Company Profile 2025) --}}
 <section id="our-services" class="drd-services-section py-5">
   <style>
     .drd-services-section {
@@ -1289,6 +1294,7 @@
 
 {{-- Anonymized Project Showcase --}}
 @if(!empty($projectShowcases))
+{{-- ส่วนตัวอย่างผลงานโปรเจกต์ที่ผ่านมา (พร้อม Modal ดูรายละเอียด) --}}
 <section id="sol-showcase" class="py-5" style="background: #f8faf9;">
 	<div class="container">
 		<div class="row justify-content-center mb-4 dr-mp-hide-in-mobile">
@@ -1453,6 +1459,7 @@
 
 {{-- Bottom Conversion CTA --}}
 {{-- OUR MACHINERY & MANUFACTURING CAPACITY --}}
+{{-- ส่วนรายการเครื่องจักรและกำลังการผลิตของโรงงาน --}}
 <section id="our-machinery" class="py-5" style="background-color: #f8f9fa; border-top: 1px solid #e9ecef;">
   <style>
     #our-machinery .drd-mach-head {
@@ -1726,6 +1733,7 @@
   </div>
 </section>
 
+{{-- แถบ CTA ชวนติดต่อปรึกษาวิศวกรท้ายหน้า --}}
 <section id="sol-cta" class="py-5 dr-mp-hide-in-mobile">
 	<div class="container">
 		<div class="dr-cta-banner">
@@ -1837,6 +1845,7 @@
 ])
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (หน้าโซลูชัน) --}}
 @section('mobile_portrait_content')
 	{{-- 1. Dark Navy Hero Summary Card --}}
 	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 6px;">

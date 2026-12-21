@@ -1,3 +1,4 @@
+{{-- Partial แท็บข้อมูลทางเทคนิคและภาพรวมของ TOYO Robotics ซีรีส์ ETH (Overview / Engineering Specifications / ฯลฯ) --}}
 <div class="toyo-tabs-container mt-4">
     <nav class="w-100">
         <div class="nav nav-tabs custom-toyo-nav" id="eth-tab" role="tablist">

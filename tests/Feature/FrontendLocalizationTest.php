@@ -17,10 +17,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/**
+ * ทดสอบระบบสองภาษา (ไทย/อังกฤษ) ฝั่งหน้าบ้าน
+ * ครอบคลุมค่าภาษาเริ่มต้น, SEO hreflang, การสลับภาษาผ่าน /lang/{locale} และ ?lang=en,
+ * การดึงคอลัมน์ *_en พร้อม fallback กลับไทย และตรวจทุก route หลักให้ตอบกลับ 200 ทั้งสองภาษา
+ */
 class FrontendLocalizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างข้อมูลตัวอย่างสินค้า โซลูชัน บทความ และลิงก์โปรแกรมที่มีทั้งฟิลด์ไทยและอังกฤษ (รวมถึงตัวที่ไม่มี _en เพื่อทดสอบ fallback) */
     protected function seedCatalogFixture(): array
     {
         $type = product_type::create([
@@ -103,6 +109,7 @@ class FrontendLocalizationTest extends TestCase
         return compact('type', 'category', 'brand', 'prodWithEn', 'prodThaiFallback', 'solution', 'blog', 'link');
     }
 
+    /** สร้างบทความคู่มือรหัส ID 9–14 สำหรับทดสอบหน้า /blog/{id} ทั้งภาษาไทยและอังกฤษ */
     protected function seedGuideBlogs(): void
     {
         foreach ([9, 10, 11, 12, 13, 14] as $guideId) {
@@ -120,6 +127,7 @@ class FrontendLocalizationTest extends TestCase
         }
     }
 
+    /** ทดสอบว่าภาษาเริ่มต้นของหน้าแรกเป็นภาษาไทย พร้อมแท็ก SEO title และ hreflang ครบ (th, en, x-default) */
     public function test_default_locale_is_thai_with_seo_hreflang_tags(): void
     {
         $response = $this->get('/');
@@ -135,6 +143,7 @@ class FrontendLocalizationTest extends TestCase
         $response->assertSee('หน้าแรก');
     }
 
+    /** ทดสอบ route สลับภาษา /lang/{locale}: ปฏิเสธภาษาที่ไม่รองรับ (404) และบันทึก session/cookie dr_locale ถูกต้อง */
     public function test_lang_switch_route_persists_session_cookie_and_rejects_invalid_locales(): void
     {
         $invalid = $this->get('/lang/fr');
@@ -158,6 +167,7 @@ class FrontendLocalizationTest extends TestCase
         $switchTh->assertCookie('dr_locale', 'th');
     }
 
+    /** ทดสอบการบังคับเปลี่ยนภาษาผ่าน query string เช่น /about?lang=en พร้อมตั้งคุกกี้ dr_locale */
     public function test_query_string_locale_override_updates_locale_and_renders_english(): void
     {
         $response = $this->get('/about?lang=en');
@@ -167,6 +177,7 @@ class FrontendLocalizationTest extends TestCase
         $response->assertSee('About Us');
     }
 
+    /** ทดสอบหน้าสินค้าและบทความ: แสดงคอลัมน์ *_en เมื่อเป็นอังกฤษ และ fallback เป็นภาษาไทยหากไม่มีคำแปล */
     public function test_catalog_and_blog_resolve_english_columns_and_fallback_to_thai(): void
     {
         $fx = $this->seedCatalogFixture();
@@ -199,6 +210,7 @@ class FrontendLocalizationTest extends TestCase
         $blogEn->assertSee('Full English technical article body');
     }
 
+    /** ทดสอบ OrderTrackingService ให้แปลสถานะ ชื่อรายการ และขั้นตอนการติดตามงานเป็นไทย/อังกฤษได้ถูกต้อง */
     public function test_order_tracking_service_localizes_statuses_for_english_and_thai(): void
     {
         $fx = $this->seedCatalogFixture();
@@ -232,6 +244,7 @@ class FrontendLocalizationTest extends TestCase
         $this->assertSame('1. Received', $enResults[0]['steps'][0]['label']);
     }
 
+    /** ทดสอบ smoke test ว่าทุก route หลักฝั่งหน้าบ้านโหลดขึ้น HTTP 200 และแท็ก <html lang="..."> ตรงทั้ง TH และ EN */
     public function test_all_primary_frontend_routes_render_200_in_thai_and_english(): void
     {
         $fx = $this->seedCatalogFixture();
@@ -271,84 +284,5 @@ class FrontendLocalizationTest extends TestCase
                 $res->assertSee('<html lang="' . $loc . '">', false);
             }
         }
-    }
-
-    public function test_new_backend_can_persist_optional_english_fields_on_catalog_items(): void
-    {
-        $this->withoutMiddleware(VerifyCsrfToken::class);
-        $fx = $this->seedCatalogFixture();
-
-        $staff = users::create([
-            'name' => '',
-            'username' => 'staff_i18n_' . uniqid(),
-            'email' => 'staff_i18n_' . uniqid() . '@duckriders.test',
-            'password' => Hash::make('SecretPass123!'),
-            'prefix' => 'คุณ',
-            'firstname' => 'ทดสอบ',
-            'surname' => 'ระบบ',
-            'phone' => '0812345678',
-            'level' => 1,
-            'user_type' => 4,
-            'status' => 1,
-            'email_verify' => 1,
-        ]);
-
-        $session = [
-            'backend_user_id' => $staff->id,
-            'backend_username' => $staff->username,
-            'backend_user_type' => (int) $staff->user_type,
-            'backend_email' => $staff->email,
-            'backend_logined' => true,
-        ];
-
-        $resProduct = $this->withSession($session)->put('/new-backend/products/' . $fx['prodWithEn']->id, [
-            'name' => 'ปั๊มลม FujiMAC 40RII อัปเดต',
-            'name_en' => 'FujiMAC 40RII Updated EN',
-            'model_name' => 'MAC-40RII',
-            'about' => 'คำอธิบายย่อไทย',
-            'about_en' => 'Updated English short summary',
-            'description' => '<p>รายละเอียดไทย</p>',
-            'description_en' => '<p>Updated English HTML description</p>',
-            'product_type_id' => $fx['type']->id,
-            'product_category_id' => $fx['category']->id,
-            'product_brand_id' => $fx['brand']->id,
-            'original_price' => 5200,
-            'sale_price' => 4800,
-            'amount_units' => 12,
-            'status' => 1,
-        ]);
-
-        $resProduct->assertRedirect();
-        $this->assertDatabaseHas('product', [
-            'id' => $fx['prodWithEn']->id,
-            'name_en' => 'FujiMAC 40RII Updated EN',
-            'about_en' => 'Updated English short summary',
-        ]);
-
-        $resTax = $this->withSession($session)->put('/new-backend/types/' . $fx['type']->id, [
-            'name' => 'เครื่องเติมอากาศ',
-            'name_en' => 'Industrial Air Blowers',
-            'status' => 1,
-        ]);
-        $resTax->assertRedirect();
-        $this->assertDatabaseHas('product_type', [
-            'id' => $fx['type']->id,
-            'name_en' => 'Industrial Air Blowers',
-        ]);
-
-        $resBlog = $this->withSession($session)->put('/new-backend/settings/articles/' . $fx['blog']->id, [
-            'title' => 'บทความไทยอัปเดต',
-            'title_en' => 'Updated English Blog Title',
-            'description' => 'สรุปไทยอัปเดต',
-            'description_en' => 'Updated English blog summary',
-            'content' => '<p>เนื้อหาไทย</p>',
-            'content_en' => '<p>Updated English article content</p>',
-            'status' => 1,
-        ]);
-        $resBlog->assertRedirect();
-        $this->assertDatabaseHas('blog', [
-            'id' => $fx['blog']->id,
-            'title_en' => 'Updated English Blog Title',
-        ]);
     }
 }

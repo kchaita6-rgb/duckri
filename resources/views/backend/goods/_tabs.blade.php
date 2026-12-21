@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/goods/_tabs.blade.php
+  หน้าที่: Partial หัวข้อหน้าและแถบแท็บย่อยของหมวดจัดการสินค้า เครื่องจักร ประเภท หมวดหมู่ และแบรนด์
+  ปุ่มลัดด้านขวา: เพิ่มเครื่องจักร/โซลูชัน (/backend/newmachine), เพิ่มสินค้าใหม่ (/backend/newproduct)
+--}}
 @php
   $isProd = request()->is('backend/listproduct*', 'backend/newproduct*', 'backend/editproduct*', 'backend/viewproduct*', 'backend/add_img*product*');
   $isMach = request()->is('backend/listmachine*', 'backend/newmachine*', 'backend/editmachine*', 'backend/viewmachine*', 'backend/add_img_machine*');

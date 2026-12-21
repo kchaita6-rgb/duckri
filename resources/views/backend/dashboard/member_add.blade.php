@@ -1,4 +1,10 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/member_add.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มสมาชิกใหม่ในระบบหลังบ้าน
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/member_create
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -32,6 +38,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มกรอกข้อมูลสมาชิกใหม่ (อีเมล, เบอร์โทร 10 หลัก, ชื่อ-นามสกุล, Level 1-3, รหัสผ่าน, สถานะ) --}}
           <form action="/backend/member_create" method="post">
             @csrf
             <div class="card-body">
@@ -141,6 +148,7 @@
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+{{-- สคริปต์กรองค่ากรอกเฉพาะตัวเลขสำหรับฟิลด์ #phone และ #postcode --}}
 <script>
   
   // Restricts input for the set of matched elements to the given inputFilter function.

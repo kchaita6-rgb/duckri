@@ -1,3 +1,4 @@
+{{-- บทความ #9: ปั๊มลม FUJIMAC (Made in Japan) — หลักการทำงาน Electromagnetic Linear Diaphragm จุดเด่นเชิงวิศวกรรม วิธีดูแล/เปลี่ยนไดอะแฟรม 10 ขั้นตอน ตารางเทียบสเปก อะไหล่ แกลเลอรี และ FAQ --}}
 <style>
   .drd-blog9-page {
     overflow-x: clip;
@@ -58,7 +59,7 @@
     gap: 0.35rem;
     background: #F0FDF4;
     border: 1px solid #BBF7D0;
-    color: #0D9444;
+    color: #065F2C;
     font-size: 0.8rem;
     font-weight: 600;
     padding: 0.28rem 0.68rem;
@@ -219,6 +220,43 @@
     height: 100%;
     border: 0;
   }
+  .drd-blog9-page .drd-yt-facade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: #0F172A;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .drd-blog9-page .drd-yt-facade img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+  }
+  .drd-blog9-page .drd-yt-facade:hover img,
+  .drd-blog9-page .drd-yt-facade:focus-visible img {
+    opacity: 1;
+  }
+  .drd-blog9-page .drd-yt-play {
+    position: relative;
+    z-index: 2;
+    width: 68px;
+    height: 48px;
+    transition: transform 0.18s ease;
+  }
+  .drd-blog9-page .drd-yt-facade:hover .drd-yt-play,
+  .drd-blog9-page .drd-yt-facade:focus-visible .drd-yt-play {
+    transform: scale(1.08);
+  }
   .drd-blog9-page .drd-b9-video-body {
     padding: 1rem 1.15rem;
   }
@@ -374,6 +412,7 @@
   }
 </style>
 
+{{-- โครงสร้างบทความ #9: Hero Banner, หลักการทำงาน, จุดเด่น, การใช้งาน, วิธีดูแลรักษา, สเปก, บริการ DRD, แกลเลอรี และ FAQ --}}
 <div class="drd-article-page drd-blog9-page">
   <!-- Hero Banner -->
   <header class="drd-hero">
@@ -401,12 +440,32 @@
             <span class="drd-hero-meta-item">
               <i class="fa fa-user-circle-o"></i> {{ __('blog_ui.article.by_team') }}
             </span>
+            <span class="drd-hero-meta-divider">|</span>
+            <a href="{{ url('/games/fujimac-air-flow') }}"
+               class="drd-hero-meta-item"
+               style="color: #E8611A; font-weight: 700; text-decoration: none;"
+               data-drd-track="game_cta"
+               data-drd-track-channel="fujimac_hero_link">
+              <i class="fa fa-gamepad"></i> เกม Air Flow
+            </a>
+            <span class="drd-hero-meta-divider">|</span>
+            <a href="{{ url('/games/fujimac-match-pull') }}"
+               class="drd-hero-meta-item"
+               style="color: #005F2E; font-weight: 700; text-decoration: none;"
+               data-drd-track="game_cta"
+               data-drd-track-channel="fujimac_match_pull_hero">
+              <i class="fa fa-diamond"></i> เกม Match &amp; Pull
+            </a>
           </div>
         </div>
 
         <div class="col-lg-5">
           <div class="drd-hero-media">
-            <img src="/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.png"
+            <img src="/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.webp"
+                 width="1195"
+                 height="896"
+                 fetchpriority="high"
+                 decoding="async"
                  alt="{{ __('blog_9.hero_alt') }}">
           </div>
         </div>
@@ -450,12 +509,15 @@
 
         <div class="col-lg-5">
           <div class="drd-visual-card drd-lightbox-trigger mb-0"
-               data-src="/backend/img/blogs/blog_9/fujimac_internal_structure.png"
+               data-src="/backend/img/blogs/blog_9/fujimac_internal_structure.webp"
                data-caption="{{ __('blog_9.cutaway_cap') }}">
-            <img src="/backend/img/blogs/blog_9/fujimac_internal_structure.png"
+            <img src="/backend/img/blogs/blog_9/fujimac_internal_structure.webp"
+                 width="532"
+                 height="424"
                  alt="{{ __('blog_9.cutaway_alt') }}"
                  style="object-fit: contain; background: #FFFFFF; padding: 0.75rem;"
-                 loading="lazy">
+                 loading="lazy"
+                 decoding="async">
             <div class="drd-visual-caption">
               <span>{{ __('blog_9.cutaway_bar') }}</span>
               <i class="fa fa-search-plus"></i>
@@ -472,12 +534,23 @@
         <div class="row no-gutters align-items-center">
           <div class="col-lg-7">
             <div class="drd-b9-video-frame">
-              <iframe src="https://www.youtube.com/embed/o4YPLivaDEg?rel=0"
-                      title="Introducing FujiMAC Air Pumps - Samurai"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerpolicy="strict-origin-when-cross-origin"
-                      allowfullscreen
-                      loading="lazy"></iframe>
+              <button type="button"
+                      class="drd-yt-facade"
+                      data-yt-id="o4YPLivaDEg"
+                      data-yt-params="rel=0"
+                      data-yt-title="Introducing FujiMAC Air Pumps - Samurai"
+                      aria-label="Play video: Introducing FujiMAC Air Pumps - Samurai">
+                <img src="https://i.ytimg.com/vi/o4YPLivaDEg/hqdefault.jpg"
+                     alt="Introducing FujiMAC Air Pumps - Samurai"
+                     width="480"
+                     height="360"
+                     loading="lazy"
+                     decoding="async">
+                <svg class="drd-yt-play" viewBox="0 0 68 48" aria-hidden="true">
+                  <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#FF0000"/>
+                  <path d="M45 24L27 14v20" fill="#FFFFFF"/>
+                </svg>
+              </button>
             </div>
           </div>
           <div class="col-lg-5">
@@ -613,12 +686,15 @@
 
         <div class="col-lg-5 d-flex flex-column">
           <div class="drd-visual-card drd-lightbox-trigger mb-0"
-               data-src="/backend/img/blogs/blog_9/fujimac_endurance_crosscut.jpg"
+               data-src="/backend/img/blogs/blog_9/fujimac_endurance_crosscut.webp"
                data-caption="{{ __('blog_9.endurance_cap') }}">
-            <img src="/backend/img/blogs/blog_9/fujimac_endurance_crosscut.jpg"
+            <img src="/backend/img/blogs/blog_9/fujimac_endurance_crosscut.webp"
+                 width="470"
+                 height="156"
                  alt="{{ __('blog_9.endurance_alt') }}"
                  style="height: 185px; object-fit: cover;"
-                 loading="lazy">
+                 loading="lazy"
+                 decoding="async">
             <div class="drd-visual-caption">
               <span>{{ __('blog_9.endurance_bar') }}</span>
               <i class="fa fa-search-plus"></i>
@@ -670,11 +746,14 @@
           <div class="row">
             <div class="col-sm-6 mb-3 mb-sm-0">
               <div class="drd-visual-card drd-lightbox-trigger h-100"
-                   data-src="/backend/img/blogs/blog_9/02_fujimac_training_bench.jpg"
+                   data-src="/backend/img/blogs/blog_9/02_fujimac_training_bench.webp"
                    data-caption="{{ __('blog_9.train1_cap') }}">
-                <img src="/backend/img/blogs/blog_9/02_fujimac_training_bench.jpg"
+                <img src="/backend/img/blogs/blog_9/02_fujimac_training_bench.webp"
+                     width="1108"
+                     height="1477"
                      alt="FUJIMAC Product & Service Training"
-                     loading="lazy">
+                     loading="lazy"
+                     decoding="async">
                 <div class="drd-visual-caption">
                   <span>{{ __('blog_9.train1_bar') }}</span>
                   <i class="fa fa-search-plus"></i>
@@ -683,11 +762,14 @@
             </div>
             <div class="col-sm-6">
               <div class="drd-visual-card drd-lightbox-trigger h-100"
-                   data-src="/backend/img/blogs/blog_9/04_fujimac_aeration_test.jpg"
+                   data-src="/backend/img/blogs/blog_9/04_fujimac_aeration_test.webp"
                    data-caption="{{ __('blog_9.train2_cap') }}">
-                <img src="/backend/img/blogs/blog_9/04_fujimac_aeration_test.jpg"
+                <img src="/backend/img/blogs/blog_9/04_fujimac_aeration_test.webp"
+                     width="1108"
+                     height="1477"
                      alt="FUJIMAC Aeration Test"
-                     loading="lazy">
+                     loading="lazy"
+                     decoding="async">
                 <div class="drd-visual-caption">
                   <span>{{ __('blog_9.train2_bar') }}</span>
                   <i class="fa fa-search-plus"></i>
@@ -722,12 +804,23 @@
         <div class="row no-gutters align-items-stretch">
           <div class="col-lg-6 d-flex flex-column justify-content-between" style="background: #F8FAFC;">
             <div class="drd-b9-video-frame">
-              <iframe src="https://www.youtube.com/embed/N1mzNlOaNsQ"
-                      title="FujiMAC Maintenance Replacement of Diaphragm"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerpolicy="strict-origin-when-cross-origin"
-                      allowfullscreen
-                      loading="lazy"></iframe>
+              <button type="button"
+                      class="drd-yt-facade"
+                      data-yt-id="N1mzNlOaNsQ"
+                      data-yt-params="rel=0"
+                      data-yt-title="FujiMAC Maintenance Replacement of Diaphragm"
+                      aria-label="Play video: FujiMAC Maintenance Replacement of Diaphragm">
+                <img src="https://i.ytimg.com/vi/N1mzNlOaNsQ/hqdefault.jpg"
+                     alt="FujiMAC Maintenance Replacement of Diaphragm"
+                     width="480"
+                     height="360"
+                     loading="lazy"
+                     decoding="async">
+                <svg class="drd-yt-play" viewBox="0 0 68 48" aria-hidden="true">
+                  <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#FF0000"/>
+                  <path d="M45 24L27 14v20" fill="#FFFFFF"/>
+                </svg>
+              </button>
             </div>
             <div class="p-3">
               <div class="drd-b9-card-title mb-1" style="font-size: 0.95rem;">
@@ -816,9 +909,12 @@
         </p>
 
         <div class="drd-b9-lineup-banner">
-          <img src="/backend/img/blogs/blog_9/fujimac_single_double_chambers.png"
+          <img src="/backend/img/blogs/blog_9/fujimac_single_double_chambers.webp"
+               width="351"
+               height="160"
                alt="{{ __('blog_9.lineup_alt') }}"
-               loading="lazy">
+               loading="lazy"
+               decoding="async">
           <div style="flex: 1; min-width: 220px;">
             <div class="font-weight-bold mb-1" style="color: var(--drd-navy); font-size: 0.95rem;">
               {{ __('blog_9.lineup_title') }}
@@ -847,7 +943,7 @@
               @foreach($fujimacSpecs9 as $row)
                 <tr>
                   <td>
-                    <a href="/product/{{ $row['id'] }}" style="font-weight: 600; color: #0d9444;">
+                    <a href="/product/{{ $row['id'] }}" style="font-weight: 600; color: #065F2C; text-decoration: underline;">
                       {{ $row['model'] }}
                     </a>
                   </td>
@@ -859,7 +955,10 @@
                   <td>{{ $row['pipe'] }}</td>
                   <td>{{ $row['use'] }}</td>
                   <td class="text-center" style="white-space: nowrap;">
-                    <a href="/product/{{ $row['id'] }}" class="btn btn-sm btn-outline-success">{{ __('blog_9.spec_detail_btn') }}</a>
+                    <a href="/product/{{ $row['id'] }}"
+                       class="btn btn-sm btn-outline-success"
+                       style="color: #065F2C; border-color: #065F2C;"
+                       aria-label="{{ __('blog_9.spec_detail_btn') }} {{ $row['model'] }}">{{ __('blog_9.spec_detail_btn') }}</a>
                     <a href="https://fujimacjapan.com/pdf/230-240V/{{ $row['pdf'] }}"
                        target="_blank"
                        rel="noopener noreferrer"
@@ -894,7 +993,7 @@
                  target="_blank"
                  rel="noopener noreferrer"
                  class="btn btn-success btn-sm font-weight-bold px-3 py-2"
-                 style="background-color: #06c755; border-color: #06c755;"
+                 style="background-color: #007A33; border-color: #007A33; color: #FFFFFF;"
                  data-drd-track="lead_cta"
                  data-drd-track-channel="line"
                  data-drd-utm-content="blog9_mid_cta">
@@ -1008,7 +1107,11 @@
                   <i class="fa fa-chevron-left" aria-hidden="true"></i>
                 </button>
                 <img data-slat-field="img"
-                     src="/backend/img/blogs/blog_9/fujimac_40r2_main.png"
+                     src="/backend/img/blogs/blog_9/fujimac_40r2_main.webp"
+                     width="799"
+                     height="1024"
+                     loading="lazy"
+                     decoding="async"
                      alt="{{ __('blog_9.slat_alt') }}">
               </div>
 
@@ -1104,6 +1207,8 @@
 
       <script type="application/ld+json">{!! json_encode($fujimacFaqSchema9, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
 
+      @include('frontend.partials.fujimac_game_banner')
+
       @include('frontend.partials.blog_cta', ['ctaUrl' => '/products?type=fujimac', 'ctaLabel' => __('blog_9.cta_label')])
 
       <div class="drd-source-note">
@@ -1131,11 +1236,27 @@
 
 <script>
   (function() {
+    document.querySelectorAll('.drd-yt-facade').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var vid = btn.getAttribute('data-yt-id');
+        var params = btn.getAttribute('data-yt-params') || 'rel=0';
+        var title = btn.getAttribute('data-yt-title') || 'YouTube Video';
+        if (!vid) return;
+        var iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&' + params;
+        iframe.title = title;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allowFullscreen = true;
+        btn.parentNode.replaceChild(iframe, btn);
+      });
+    });
+
     function fireBlog9View() {
       if (typeof window.drdTrackEvent === 'function') {
         window.drdTrackEvent('view_content', {
           content_type: 'blog',
-          content_id: 'blog_9',
+          content_id: 'fujimac_drd',
           content_name: 'FUJIMAC Air Pump (Made in Japan)'
         });
       }

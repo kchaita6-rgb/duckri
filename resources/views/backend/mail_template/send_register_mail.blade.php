@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/mail_template/send_register_mail.blade.php
+  หน้าที่: เทมเพลตอีเมล HTML ส่งลิงก์ยืนยันอีเมลให้ลูกค้าที่สมัครสมาชิกใหม่
+  ตัวแปรที่รับเข้ามา: $details['link']
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/mail_template/send_forgetpassword_mail.blade.php
+  หน้าที่: เทมเพลตอีเมล HTML ส่งรหัสผ่านใหม่ให้ลูกค้าเมื่อกดลืมรหัสผ่าน
+  ตัวแปรที่รับเข้ามา: $details['new_pass']
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

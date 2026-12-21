@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/system/edit_article.blade.php
+  หน้าที่: หน้าแก้ไขบทความด้วย Canvas Editor (โหมด edit) พร้อมปุ่มเปิดดูบทความจริง (/blog/{id})
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs, backend.system._canvas_editor
+  Route ที่ส่งฟอร์ม: POST /backend/update_article
+  ตัวแปรที่รับเข้ามา: $item
+--}}
 @extends('backend.layouts.dashboard')
 @section('content')
 

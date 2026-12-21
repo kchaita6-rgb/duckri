@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/system/sandbox_guide.blade.php
+  หน้าที่: หน้าจำลองการใช้งานระบบหลังบ้านทีละขั้นตอน (Interactive Sandbox) ข้อมูลทั้งหมดทำงานชั่วคราวในเบราว์เซอร์ ไม่กระทบฐานข้อมูลจริง พร้อมโหมด Auto-Demo และความคืบหน้า 5 Tracks / 17 ขั้นตอน
+  Layout: backend.layouts.dashboard
+  ตัวแปรที่รับเข้ามา: $staffName
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'จำลองการใช้งาน (Sandbox) — DuckRiders Industrial Console')
@@ -638,6 +644,7 @@
 </style>
 @endpush
 
+{{-- ส่วนแบนเนอร์แจ้งเตือนโหมดจำลอง, แถบเลือก Track, Coach Guide ฝั่งซ้าย และพื้นที่จำลองระบบหลังบ้านฝั่งขวา --}}
 @section('content')
   <div class="dr-sb-banner" role="status">
     <div class="dr-sb-banner-left">
@@ -663,7 +670,7 @@
     </div>
     <div class="dr-sb-overall">
       <span class="material-symbols-outlined" style="color:var(--dr-emerald);font-size:19px;">task_alt</span>
-      <span id="sbOverallProgress">ความคืบหน้ารวม: 0 / 16 ขั้นตอน</span>
+      <span id="sbOverallProgress">ความคืบหน้ารวม: 0 / 17 ขั้นตอน</span>
     </div>
   </div>
 
@@ -740,6 +747,7 @@
   <div id="sbToast" class="dr-sb-toast" role="status" aria-live="polite"></div>
 @endsection
 
+{{-- สคริปต์เครื่องยนต์จำลอง Sandbox (State จำลอง, Track 1-5 Actions, Auto-Demo, Renderers และ Event Handlers) --}}
 @push('scripts')
 <script>
   (function () {
@@ -763,8 +771,28 @@
         salesTab: 'quotations',
         guestPreview: false,
         catalogTab: 'products',
-        govTab: 'members',
+        govTab: 'staff',
         simulatedRole: 'ADMIN',
+        staffUsers: [
+          {
+            id: 'STF-01',
+            username: 'admin.master',
+            fullName: 'คุณธนกร แอดมิน',
+            position: 'ผู้บริหาร / ผู้ดูแลระบบ',
+            department: 'Administration',
+            role: 'ADMIN',
+            status: 1
+          },
+          {
+            id: 'STF-02',
+            username: 'somchai.tech',
+            fullName: 'คุณสมชาย ใจดี',
+            position: 'ช่างเทคนิค',
+            department: 'Engineering',
+            role: 'STAFF',
+            status: 1
+          }
+        ],
         projects: [
           {
             id: 'PRJ-DEMO-01',
@@ -1139,28 +1167,45 @@
       {
         id: 'governance',
         num: 'TRACK 05',
-        title: 'สมาชิก สิทธิ์ & Audit Logs',
-        subtitle: 'Members & Governance',
-        simUrl: 'SANDBOX://backend/audit-logs',
+        title: 'ผู้ใช้งาน สิทธิ์ & Audit Logs',
+        subtitle: '/backend/staff & Role Matrix',
+        simUrl: 'SANDBOX://backend/staff',
         steps: [
           {
-            id: 'g1',
-            title: 'สลับสถานะบัญชีสมาชิก B2B',
-            desc: 'กดปุ่ม "สลับ Active / ระงับ" ที่สมาชิก MEM-01 เพื่อฝึกจัดการบัญชีลูกค้า',
-            target: '[data-sb-target="toggle-member-status"]',
+            id: 'g0',
+            title: 'เพิ่มผู้ใช้งานหลังบ้าน (User / Password / ตำแหน่ง / สิทธิ์)',
+            desc: 'กดปุ่ม "+ เพิ่มผู้ใช้งานหลังบ้าน" ตั้ง Username, Password, ชื่อ-นามสกุล, ตำแหน่ง และระดับสิทธิ์ (เช่น STORE หรือ STAFF) แล้วบันทึกเข้าตารางจำลอง',
+            target: '[data-sb-target="open-create-staff"]',
             autoDemo: function (done) {
-              state.govTab = 'members';
+              state.govTab = 'staff';
               renderAll();
               scheduleDemo(function () {
-                toggleFirstMember();
+                openCreateStaffModal();
+                scheduleDemo(function () {
+                  submitCreateStaff();
+                  done();
+                }, 450);
+              }, 350);
+            }
+          },
+          {
+            id: 'g1',
+            title: 'สลับสถานะบัญชีพนักงาน / สมาชิก B2B',
+            desc: 'กดปุ่ม "เปิด/ปิดใช้งาน" เพื่อทดสอบระงับสิทธิ์การล็อกอินชั่วคราว (หรือสลับแท็บสมาชิก B2B)',
+            target: '[data-sb-target="toggle-staff-status"]',
+            autoDemo: function (done) {
+              state.govTab = 'staff';
+              renderAll();
+              scheduleDemo(function () {
+                toggleFirstStaffStatus();
                 done();
               }, 350);
             }
           },
           {
             id: 'g2',
-            title: 'จำลองสิทธิ์ใน Role Matrix Simulator',
-            desc: 'เปิดแท็บ "Role Matrix Simulator" แล้วกดทดสอบสิทธิ์ "STORE" เพื่อดูเมนูที่เปิด/ปิดตามบทบาทจริง',
+            title: 'จำลองสิทธิ์ 6 บทบาทใน Role Matrix Simulator',
+            desc: 'เปิดแท็บ "Role Matrix Simulator" แล้วกดทดสอบสิทธิ์ "STORE" เพื่อดูเมนูที่เปิดให้เข้าถึงและเมนูที่ถูกบล็อกด้วย HTTP 403',
             target: '[data-sb-target="gov-tab-roles"]',
             secondaryTarget: '[data-sb-target="role-sim-store"]',
             autoDemo: function (done) {
@@ -1175,7 +1220,7 @@
           {
             id: 'g3',
             title: 'ตรวจสอบบันทึก Sandbox Audit Logs',
-            desc: 'เปิดแท็บ "Audit Logs จำลอง" เพื่อตรวจสอบประวัติ Action และรายละเอียดทั้งหมดที่คุณทดลองทำมา',
+            desc: 'เปิดแท็บ "Audit Logs จำลอง" เพื่อตรวจสอบประวัติ Action (สร้างผู้ใช้, เปลี่ยนสถานะ, จำลองสิทธิ์) ทั้งหมดที่คุณทดลองทำมา',
             target: '[data-sb-target="open-audit-tab"]',
             autoDemo: function (done) {
               openAuditTab();
@@ -1518,13 +1563,81 @@
     }
 
     // ==================== TRACK 5 ACTIONS ====================
+    function openCreateStaffModal() {
+      openModal('เพิ่มผู้ใช้งานระบบหลังบ้าน (Sandbox)', '' +
+        '<div class="form-group">' +
+          '<label style="font-size:12.5px;font-weight:700;">Username สำหรับล็อกอิน</label>' +
+          '<input id="sbNewStaffUsername" type="text" class="form-control font-mono-code" value="wichai.store">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label style="font-size:12.5px;font-weight:700;">Password (อย่างน้อย 8 ตัวอักษร)</label>' +
+          '<input id="sbNewStaffPassword" type="text" class="form-control font-mono-code" value="Store@2026">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label style="font-size:12.5px;font-weight:700;">ชื่อ-นามสกุล</label>' +
+          '<input id="sbNewStaffName" type="text" class="form-control" value="คุณวิชัย คลังสินค้า">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label style="font-size:12.5px;font-weight:700;">ตำแหน่งงาน</label>' +
+          '<input id="sbNewStaffPosition" type="text" class="form-control" value="เจ้าหน้าที่คลังชิ้นงาน/Product">' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label style="font-size:12.5px;font-weight:700;">ระดับสิทธิ์ในระบบหลังบ้าน</label>' +
+          '<select id="sbNewStaffRole" class="form-control">' +
+            '<option value="STORE" selected>STORE (คลังสต๊อก สินค้า คำสั่งซื้อ)</option>' +
+            '<option value="STAFF">STAFF (ภาพรวม &amp; งานตนเอง)</option>' +
+            '<option value="TEAM_LEADER">TEAM_LEADER (โครงการ งานวิศวกรรม KPI)</option>' +
+            '<option value="PROJECT_MANAGER">PROJECT_MANAGER (โครงการ สต๊อก ออเดอร์ KPI AI)</option>' +
+            '<option value="PROGRAMMER">PROGRAMMER (สิทธิ์ระบบ &amp; พัฒนาเต็มรูปแบบ)</option>' +
+            '<option value="ADMIN">ADMIN (Master Admin สิทธิ์เต็มทุกโมดูล)</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="dr-sb-modal-foot">' +
+          '<button type="button" class="dr-btn dr-btn-sm" data-sb-close-modal="1">ยกเลิก</button>' +
+          '<button type="button" class="dr-btn dr-btn-primary dr-btn-sm" data-sb-action="submit-create-staff">สร้างบัญชีจำลอง</button>' +
+        '</div>'
+      );
+    }
+
+    function submitCreateStaff() {
+      var uEl = document.getElementById('sbNewStaffUsername');
+      var nEl = document.getElementById('sbNewStaffName');
+      var pEl = document.getElementById('sbNewStaffPosition');
+      var rEl = document.getElementById('sbNewStaffRole');
+      var username = (uEl ? uEl.value : '').trim() || 'wichai.store';
+      var fullName = (nEl ? nEl.value : '').trim() || 'คุณวิชัย คลังสินค้า';
+      var position = (pEl ? pEl.value : '').trim() || 'เจ้าหน้าที่คลังชิ้นงาน/Product';
+      var role = (rEl ? rEl.value : 'STORE') || 'STORE';
+      if (!Array.isArray(state.staffUsers)) state.staffUsers = [];
+      state.staffUsers.unshift({
+        id: 'STF-0' + (state.staffUsers.length + 1),
+        username: username,
+        fullName: fullName,
+        position: position,
+        department: 'จำลองระบบ',
+        role: role,
+        status: 1
+      });
+      closeModal();
+      addLog('STAFF_CREATE', 'สร้างบัญชีพนักงาน "' + username + '" (' + fullName + ' · ' + position + ' · Role: ' + role + ')');
+      completeStep('g0', 'สำเร็จขั้น 1: สร้างบัญชีผู้ใช้งานหลังบ้านจำลองและซิงก์ DRD เรียบร้อย');
+    }
+
+    function toggleFirstStaffStatus() {
+      if (!Array.isArray(state.staffUsers) || !state.staffUsers.length) return;
+      var target = state.staffUsers[state.staffUsers.length - 1];
+      target.status = target.status === 1 ? 0 : 1;
+      addLog('STAFF_STATUS', 'ปรับสถานะบัญชี "' + target.username + '" เป็น ' + (target.status === 1 ? 'ใช้งานปกติ (status=1)' : 'ปิดใช้งาน (status=0)'));
+      completeStep('g1', 'สำเร็จขั้น 2: ทดสอบเปิด/ปิดสถานะบัญชีผู้ใช้งานหลังบ้านเรียบร้อย');
+    }
+
     function toggleFirstMember() {
       var m = state.members[0];
       if (m) {
         m.status = m.status === 1 ? 0 : 1;
       }
       addLog('MEMBER_STATUS', 'ปรับสถานะสมาชิก MEM-01 เป็น ' + (m && m.status === 1 ? 'ใช้งานปกติ (Active)' : 'ระงับ (Suspended)'));
-      completeStep('g1', 'สำเร็จขั้น 1: ทดสอบสลับสถานะสมาชิก B2B เรียบร้อย');
+      completeStep('g1', 'สำเร็จขั้น 2: ทดสอบสลับสถานะสมาชิก B2B เรียบร้อย');
     }
 
     function selectSimRole(role) {
@@ -1772,30 +1885,73 @@
     }
 
     function renderGovernanceWorkspace() {
-      var tab = state.govTab;
+      var tab = state.govTab || 'staff';
+      var staffList = Array.isArray(state.staffUsers) ? state.staffUsers : createInitialState().staffUsers;
       var tabs = '<div class="dr-sb-subtabs">' +
+        '<button type="button" class="dr-sb-subtab ' + (tab === 'staff' ? 'is-active' : '') + '" data-sb-action="set-gov-tab" data-tab="staff">ผู้ใช้งานหลังบ้าน (/backend/staff)</button>' +
         '<button type="button" class="dr-sb-subtab ' + (tab === 'members' ? 'is-active' : '') + '" data-sb-action="set-gov-tab" data-tab="members">สมาชิก B2B</button>' +
         '<button type="button" class="dr-sb-subtab ' + (tab === 'roles' ? 'is-active' : '') + '" data-sb-action="set-gov-tab" data-tab="roles" data-sb-target="gov-tab-roles">Role Matrix Simulator</button>' +
         '<button type="button" class="dr-sb-subtab ' + (tab === 'audit' ? 'is-active' : '') + '" data-sb-action="set-gov-tab" data-tab="audit" data-sb-target="open-audit-tab">Audit Logs จำลอง</button>' +
       '</div>';
 
       var body = '';
-      if (tab === 'roles') {
+      if (tab === 'staff') {
+        body = '<div class="dr-sb-table-wrap"><table class="dr-sb-table"><thead><tr><th>Username</th><th>ชื่อ-นามสกุล</th><th>ตำแหน่ง</th><th>ระดับสิทธิ์</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>' +
+          staffList.map(function (st, idx) {
+            var isLast = idx === staffList.length - 1;
+            return '<tr>' +
+              '<td><code class="dr-code">' + esc(st.username) + '</code></td>' +
+              '<td><strong>' + esc(st.fullName) + '</strong></td>' +
+              '<td>' + esc(st.position) + '</td>' +
+              '<td><span class="dr-pill dr-pill-info font-mono-code">' + esc(st.role) + '</span></td>' +
+              '<td><span class="dr-pill ' + (st.status === 1 ? 'dr-pill-success' : 'dr-pill-danger') + '">' + (st.status === 1 ? 'ใช้งานปกติ' : 'ปิดใช้งาน') + '</span></td>' +
+              '<td><button type="button" class="dr-btn dr-btn-sm" data-sb-action="toggle-staff-status" ' + (isLast ? 'data-sb-target="toggle-staff-status"' : '') + '>' + (st.status === 1 ? 'ปิดใช้งาน' : 'เปิดใช้งาน') + '</button></td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>';
+      } else if (tab === 'roles') {
         var rolePerms = {
-          ADMIN: ['Dashboard', 'โปรเจกต์ & Gantt', 'สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'จัดการสมาชิก', 'Audit Logs'],
-          PROJECT_MANAGER: ['Dashboard', 'โปรเจกต์ & Gantt', 'สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'KPI ทีม'],
-          STORE: ['Dashboard', 'สต๊อก & BOM & PO', 'คำสั่งซื้อหน้าเว็บ'],
-          STAFF: ['Dashboard', 'งานของฉัน (My Tasks)']
+          ADMIN: {
+            allow: ['Dashboard', 'โปรเจกต์ & Gantt', 'สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'สินค้า & เครื่องจักร', 'จัดการสมาชิก', 'ผู้ใช้งานหลังบ้าน (/backend/staff)', 'บทความ/Mail', 'Typhoon AI', 'Audit Logs'],
+            deny: []
+          },
+          PROGRAMMER: {
+            allow: ['Dashboard', 'โปรเจกต์ & Gantt', 'สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'สินค้า & เครื่องจักร', 'จัดการสมาชิก', 'ผู้ใช้งานหลังบ้าน (/backend/staff)', 'บทความ/Mail', 'Typhoon AI', 'Audit Logs'],
+            deny: []
+          },
+          PROJECT_MANAGER: {
+            allow: ['Dashboard', 'โปรเจกต์ & Gantt', 'งาน & KPI ทีม', 'สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'สินค้า & เครื่องจักร', 'Typhoon AI', 'โปรไฟล์ตนเอง'],
+            deny: ['ผู้ใช้งานหลังบ้าน (/backend/staff)', 'จัดการสมาชิก B2B', 'บทความ/คอนแทค/Mail', 'Audit Logs']
+          },
+          TEAM_LEADER: {
+            allow: ['Dashboard', 'โปรเจกต์ & Gantt', 'งาน & KPI ทีม', 'คู่มือ & Sandbox', 'โปรไฟล์ตนเอง'],
+            deny: ['สต๊อก & BOM', 'คำสั่งซื้อ & QT', 'สินค้า', 'ผู้ใช้งานหลังบ้าน', 'Audit Logs']
+          },
+          STORE: {
+            allow: ['Dashboard', 'สต๊อก & BOM & PO', 'คำสั่งซื้อ & Tracking Sync', 'สินค้า & เครื่องจักร', 'ของแถมเกม FujiMAC', 'โปรไฟล์ตนเอง'],
+            deny: ['โปรเจกต์ & KPI', 'จัดการสมาชิก', 'ผู้ใช้งานหลังบ้าน', 'บทความ/Mail', 'Audit Logs']
+          },
+          STAFF: {
+            allow: ['Dashboard', 'งานของฉัน (My Tasks)', 'คู่มือ & Sandbox', 'โปรไฟล์ตนเอง (/backend/staff_profile)'],
+            deny: ['โปรเจกต์/KPI', 'สต๊อก & BOM', 'คำสั่งซื้อ & สินค้า', 'ผู้ใช้งานหลังบ้าน', 'Audit Logs']
+          }
         };
-        var btns = ['ADMIN', 'PROJECT_MANAGER', 'STORE', 'STAFF'].map(function (r) {
+        var btns = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE', 'STAFF'].map(function (r) {
           return '<button type="button" class="dr-btn dr-btn-sm ' + (state.simulatedRole === r ? 'dr-btn-primary' : '') + '" data-sb-action="select-sim-role" data-role="' + r + '" ' + (r === 'STORE' ? 'data-sb-target="role-sim-store"' : '') + '>' + r + '</button>';
         }).join(' ');
-        var perms = (rolePerms[state.simulatedRole] || []).map(function (p) {
+        var roleInfo = rolePerms[state.simulatedRole] || rolePerms.ADMIN;
+        var allowHtml = roleInfo.allow.map(function (p) {
           return '<span class="dr-pill dr-pill-success" style="margin:3px;">✓ ' + esc(p) + '</span>';
         }).join('');
+        var denyHtml = roleInfo.deny.length
+          ? '<div style="margin-top:10px;"><strong>เมนูที่ซ่อนและบล็อกด้วย HTTP 403:</strong><div style="margin-top:6px;">' + roleInfo.deny.map(function (p) {
+              return '<span class="dr-pill dr-pill-danger" style="margin:3px;">✕ ' + esc(p) + '</span>';
+            }).join('') + '</div></div>'
+          : '<div style="margin-top:10px;font-size:12.5px;color:var(--dr-emerald);"><strong>✓ สิทธิ์เต็มรูปแบบ: ไม่มีเมนูที่ถูกจำกัด</strong></div>';
         body = '<div style="border:1px solid var(--dr-border);border-radius:10px;padding:14px;background:var(--dr-canvas);">' +
           '<div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap;">' + btns + '</div>' +
-          '<div><strong>เมนูที่บทบาท <code class="dr-code">' + esc(state.simulatedRole) + '</code> เข้าถึงได้:</strong><div style="margin-top:8px;">' + perms + '</div></div>' +
+          '<div><strong>เมนูที่บทบาท <code class="dr-code">' + esc(state.simulatedRole) + '</code> เข้าถึงได้:</strong><div style="margin-top:8px;">' + allowHtml + '</div></div>' +
+          denyHtml +
         '</div>';
       } else if (tab === 'audit') {
         body = '<div class="dr-sb-table-wrap"><table class="dr-sb-table"><thead><tr><th>เวลา</th><th>Action</th><th>รายละเอียด (Sandbox)</th></tr></thead><tbody>' +
@@ -1810,7 +1966,8 @@
         '</tbody></table></div>';
       }
 
-      return '<div class="dr-sb-sim-head"><div><h2>สมาชิก สิทธิ์ Role Matrix &amp; Audit Logs (จำลอง)</h2><p>ทดลองสลับสถานะสมาชิก จำลองขอบเขตสิทธิ์แต่ละบทบาท และตรวจบันทึกย้อนหลัง</p></div></div>' + tabs + body;
+      return '<div class="dr-sb-sim-head"><div><h2>ผู้ใช้งานหลังบ้าน สิทธิ์ Role Matrix &amp; Audit Logs (จำลอง)</h2><p>ฝึกสร้างบัญชี Username/Password กำหนดตำแหน่ง-สิทธิ์ ทดลองระงับบัญชี และจำลองการคุมสิทธิ์ 403</p></div>' +
+        '<button type="button" class="dr-btn dr-btn-primary dr-btn-sm" data-sb-action="open-create-staff" data-sb-target="open-create-staff">+ เพิ่มผู้ใช้งานหลังบ้าน</button></div>' + tabs + body;
     }
 
     function renderWorkspace() {
@@ -2033,6 +2190,8 @@
         if (gTab === 'audit') { openAuditTab(); }
         else { state.govTab = gTab; saveState(); renderAll(); }
       }
+      else if (act === 'open-create-staff') openCreateStaffModal();
+      else if (act === 'toggle-staff-status') toggleFirstStaffStatus();
       else if (act === 'toggle-member-status') toggleFirstMember();
       else if (act === 'select-sim-role') selectSimRole(el.getAttribute('data-role'));
     });
@@ -2044,6 +2203,7 @@
       var act = actEl.getAttribute('data-sb-action');
       if (act === 'submit-create-project') submitCreateProject();
       else if (act === 'submit-add-product') submitAddProduct();
+      else if (act === 'submit-create-staff') submitCreateStaff();
       else if (act === 'send-qt-canvas') sendSimulatedQuotation();
     });
 

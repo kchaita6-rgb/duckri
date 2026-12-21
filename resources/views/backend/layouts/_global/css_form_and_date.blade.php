@@ -1,3 +1,7 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/_global/css_form_and_date.blade.php
+  หน้าที่: Partial โหลดไฟล์ CSS สำหรับฟอร์ม, DateRangePicker, iCheck, Tempusdominus และ Select2
+--}}
     <!-- daterange picker -->
     <link rel="stylesheet" href="{{ asset('backend/plugins/daterangepicker/daterangepicker.css')  }}">
     <!-- iCheck for checkboxes and radio inputs -->

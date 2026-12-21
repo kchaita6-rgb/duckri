@@ -1,3 +1,8 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มข้อมูลคำแปลภาษาอังกฤษ (เหมือน EnglishCatalogTranslationSeeder)
+-- วัตถุประสงค์: เติมค่า *_en ให้ตาราง product_category, product_brand, solution, product และ blog
+-- ข้อควรระวัง: ต้องรัน migration 2026_12_09_000001 ก่อน — ทำงานแบบ Idempotent (เติมเฉพาะช่องที่ยังว่าง)
+-- =====================================================================
 -- phpMyAdmin SQL Script: EnglishCatalogTranslationSeeder
 -- Populate initial English translations (*_en) for existing Thai catalog, solution, and blog rows.
 -- Prerequisite: Ensure the *_en columns from migration 2026_12_09_000001 exist first (ALTER TABLE).

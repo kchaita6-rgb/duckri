@@ -1,4 +1,10 @@
 
+{{--
+  ไฟล์: resources/views/backend/system/add_link_program.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มลิงก์โปรแกรม/ทรัพยากรดาวน์โหลด (กำหนดชื่อ, URL, Level 1-3 และสถานะ)
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/store_link_program
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -32,6 +38,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มเพิ่มข้อมูลลิงก์โปรแกรมใหม่ --}}
           <form action="/backend/store_link_program" method="post">
             @csrf
             <div class="card-body">   

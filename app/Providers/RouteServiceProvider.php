@@ -5,26 +5,29 @@ namespace App\Providers;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
+/**
+ * Service Provider สำหรับโหลดไฟล์ route ของแอปพลิเคชัน (web และ api)
+ * และกำหนด namespace เริ่มต้นของ Controller ให้เป็น App\Http\Controllers
+ */
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * This namespace is applied to your controller routes.
-     *
-     * In addition, it is set as the URL generator's root namespace.
+     * Namespace หลักที่จะถูกเติมหน้าชื่อ Controller ใน route แบบ string
+     * และใช้เป็น root namespace ของตัวสร้าง URL
      *
      * @var string
      */
     protected $namespace = 'App\Http\Controllers';
 
     /**
-     * The path to the "home" route for your application.
+     * Path หน้าหลักเริ่มต้นหลังล็อกอินของ Laravel
      *
      * @var string
      */
     public const HOME = '/home';
 
     /**
-     * Define your route model bindings, pattern filters, etc.
+     * กำหนด route model binding หรือ pattern filter เพิ่มเติม
      *
      * @return void
      */
@@ -36,7 +39,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Define the routes for the application.
+     * เรียกโหลดชุด route ทั้งหมดของแอปพลิเคชัน
      *
      * @return void
      */
@@ -50,9 +53,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Define the "web" routes for the application.
-     *
-     * These routes all receive session state, CSRF protection, etc.
+     * โหลด route กลุ่ม "web" จากไฟล์ routes/web.php (มี session, cookie และ CSRF protection)
      *
      * @return void
      */
@@ -64,9 +65,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Define the "api" routes for the application.
-     *
-     * These routes are typically stateless.
+     * โหลด route กลุ่ม "api" จากไฟล์ routes/api.php (เติม prefix /api และเป็นแบบ stateless)
      *
      * @return void
      */

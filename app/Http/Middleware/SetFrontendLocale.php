@@ -8,11 +8,15 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\View;
 
+/**
+ * Middleware กำหนดภาษาที่ใช้แสดงผลฝั่งหน้าเว็บ (Frontend) รองรับ 'th' และ 'en'
+ * ข้ามการทำงานทั้งหมดสำหรับ URL ฝั่งหลังบ้าน (/backend*) เพื่อคงภาษาไทยเป็นหลัก
+ */
 class SetFrontendLocale
 {
     /**
-     * Resolve and apply the active frontend locale (th | en).
-     * Priority: ?lang= query -> session('locale') -> cookie('dr_locale') -> default 'th'.
+     * คำนวณและตั้งค่าภาษาปัจจุบันของฝั่งหน้าเว็บ พร้อมแชร์ตัวแปร $currentLocale ให้ทุก View
+     * ลำดับความสำคัญ: ?lang= ใน URL -> session('locale') -> cookie('dr_locale') -> ค่าเริ่มต้น 'th'
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -20,7 +24,8 @@ class SetFrontendLocale
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->is('backend*') || $request->is('new-backend*')) {
+        // ข้ามการเปลี่ยนภาษาสำหรับหน้าหลังบ้านทั้งหมด
+        if ($request->is('backend*')) {
             return $next($request);
         }
 
@@ -29,6 +34,7 @@ class SetFrontendLocale
 
         $queryLang = $request->query('lang');
         if (is_string($queryLang) && in_array($queryLang, $supported, true)) {
+            // ถ้าผู้ใช้กดสลับภาษาผ่าน ?lang= ให้จำค่าลงทั้ง session และ cookie (อายุ 1 ปี)
             $locale = $queryLang;
             if ($request->hasSession()) {
                 $request->session()->put('locale', $locale);

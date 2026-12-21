@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/member_reset_password.blade.php
+  หน้าที่: หน้าฟอร์มรีเซ็ตรหัสผ่านสมาชิกจากระบบหลังบ้าน พร้อมปุ่มสุ่มรหัสผ่าน 8 ตัวอักษร
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/member_update_password
+  ตัวแปรที่รับเข้ามา: $user_id, $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -32,6 +39,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มตั้งรหัสผ่านใหม่พร้อมปุ่ม Random เรียกฟังก์ชัน random_text() --}}
           <form action="/backend/member_update_password" method="post">
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
@@ -74,6 +82,7 @@
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+{{-- สคริปต์สุ่มรหัสผ่าน 8 ตัวอักษร (makeid/random_text) และ inputFilter --}}
 <script>
   
   // Restricts input for the set of matched elements to the given inputFilter function.

@@ -1,3 +1,10 @@
+{{--
+  ไฟล์: resources/views/backend/login/login.blade.php
+  หน้าที่: หน้าเข้าสู่ระบบผู้ดูแลหลังบ้าน (/backend) แบบ Split Screen (ซ้าย: แบรนด์และจุดเด่น, ขวา: ฟอร์ม Login พร้อมแอนิเมชัน)
+  Layout: backend.layouts.login
+  Route ที่ส่งฟอร์ม: POST /backend-login (รองรับ AJAX JSON พร้อมแสดงข้อความผิดพลาด/429 Rate Limit)
+  สิทธิ์การเข้าถึง: รองรับเฉพาะเจ้าหน้าที่ระดับ Staff / Master / Programmer
+--}}
 @extends('backend.layouts.login')
 
 @push('styles')
@@ -827,22 +834,23 @@
           </div>
         </div>
 
+        {{-- ฟอร์มเข้าสู่ระบบผู้ดูแล (ส่งข้อมูลแบบ AJAX ไปที่ POST /backend-login) --}}
         <form id="drLoginForm" action="/backend-login" method="post" novalidate>
           @csrf
 
-          {{-- Email Field --}}
+          {{-- Username / Email Field --}}
           <div class="dr-field">
-            <label class="dr-label" for="drEmailInput">อีเมลหรือชื่อผู้ใช้งาน</label>
-            <div id="drEmailBox" class="dr-field-box @error('email') is-invalid @enderror">
-              <span class="material-symbols-outlined dr-input-icon" aria-hidden="true">mail</span>
+            <label class="dr-label" for="drEmailInput">Username หรือ Email</label>
+            <div id="drEmailBox" class="dr-field-box @error('login') is-invalid @enderror @error('email') is-invalid @enderror">
+              <span class="material-symbols-outlined dr-input-icon" aria-hidden="true">person</span>
               <input
-                type="email"
+                type="text"
                 id="drEmailInput"
-                name="email"
+                name="login"
                 class="dr-input"
-                placeholder="admin@duckriders.co.th"
-                value="{{ old('email') }}"
-                autocomplete="email"
+                placeholder="username หรือ admin@duckriders.co.th"
+                value="{{ old('login', old('email')) }}"
+                autocomplete="username"
                 required
                 autofocus
                 aria-describedby="drEmailHint"
@@ -857,7 +865,7 @@
               <div class="dr-hint-inner">
                 <div id="drEmailHint" class="dr-hint-text">
                   <span class="dr-hint-dot" aria-hidden="true"></span>
-                  <span>กรุณากรอกอีเมลให้ถูกต้อง (เช่น admin@duckriders.co.th)</span>
+                  <span>กรุณากรอก Username (อย่างน้อย 3 ตัวอักษร) หรือ Email ให้ถูกต้อง</span>
                 </div>
               </div>
             </div>
@@ -930,6 +938,7 @@
 </div>
 @endsection
 
+{{-- สคริปต์หน้า Login: (1) ตรวจสอบรูปแบบ Username/Email แบบเรียลไทม์ (2) แอนิเมชันเปิด/ปิดรหัสผ่าน (3) ส่งฟอร์ม AJAX พร้อมแอนิเมชันปุ่ม --}}
 @push('scripts')
 <script>
 (function () {
@@ -949,6 +958,7 @@
   const alertMessage = document.getElementById('drAlertMessage');
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const USERNAME_RE = /^[a-zA-Z0-9._-]{3,50}$/;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function showAlert(msg) {
@@ -962,8 +972,7 @@
   }
 
   /* ---------------------------------------------------------
-   * 1. Email Live Validation Motion
-   *    Typing shows a red hint until the email is valid, then a check.
+   * 1. Username / Email Live Validation Motion
    * --------------------------------------------------------- */
   function evaluateEmail(forceShowEmptyError) {
     const value = emailInput.value.trim();
@@ -980,7 +989,8 @@
       return false;
     }
 
-    if (EMAIL_RE.test(value)) {
+    const isValidLogin = value.indexOf('@') !== -1 ? EMAIL_RE.test(value) : USERNAME_RE.test(value);
+    if (isValidLogin) {
       emailBox.classList.remove('is-invalid');
       emailBox.classList.add('is-valid');
       emailHintCollapse.classList.remove('is-visible');
@@ -1189,7 +1199,7 @@
         return;
       }
 
-      let errorMsg = data.message || 'Email หรือ Password ไม่ถูกต้อง';
+      let errorMsg = data.message || 'Username/Email หรือ Password ไม่ถูกต้อง';
       if (response.status === 429) {
         errorMsg = 'ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่';
       } else if (data.errors) {

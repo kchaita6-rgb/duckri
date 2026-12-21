@@ -1,3 +1,4 @@
+{{-- Partial สคริปต์และ Modal Lightbox สำหรับขยายดูรูปภาพประกอบในหน้าบทความ (รองรับคีย์บอร์ดและคำบรรยายภาพ) --}}
 <!-- Lightbox Modal -->
 <div id="drdLightbox" class="drd-lightbox" role="dialog" aria-modal="true" aria-label="{{ __('blog_ui.article.lightbox_aria') }}">
   <div class="drd-lightbox-inner">

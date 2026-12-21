@@ -1,5 +1,17 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| การตั้งค่าบริการภายนอก / Third-Party Services (config/services.php)
+|--------------------------------------------------------------------------
+| รวมการตั้งค่า API Key และ ID ของบริการภายนอกที่ใช้ในโปรเจกต์ DuckRiders:
+| - mailgun / postmark / ses : บริการส่งอีเมล (สำรอง)
+| - typhoon   : ระบบผู้ช่วย AI ฝั่ง Backend (OpenTyphoon API)
+| - tracking  : GTM, GA4, Google Ads และ Meta Pixel สำหรับวัดผลหน้าเว็บ
+| - turnstile : Cloudflare Turnstile ป้องกันบอทในฟอร์มขอใบเสนอราคา/โซลูชัน
+| ข้อควรระวัง: ห้าม hard-code secret key ลงไฟล์นี้ ให้ใส่ในไฟล์ .env เท่านั้น
+*/
+
 return [
 
     /*
@@ -30,6 +42,7 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // ผู้ช่วย AI ฝั่ง Backend (OpenTyphoon) — ใช้ในหน้า /backend/ai-assistant
     'typhoon' => [
         'api_key' => env('TYPHOON_API_KEY'),
         'base_url' => env('TYPHOON_BASE_URL', 'https://api.opentyphoon.ai/v1'),
@@ -38,6 +51,7 @@ return [
         'ca_bundle' => env('TYPHOON_CA_BUNDLE'),
     ],
 
+    // รหัสติดตามผลหน้าเว็บ (GTM / GA4 / Google Ads / Meta Pixel)
     'tracking' => [
         'gtm_id' => env('GTM_ID', 'GTM-MDSN65DN'),
         'ga4_id' => env('GA4_MEASUREMENT_ID', 'G-B00WB3P0W5'),
@@ -47,9 +61,11 @@ return [
         'debug' => (bool) env('TRACKING_DEBUG', false),
     ],
 
+    // Cloudflare Turnstile สำหรับกันสแปม/บอทในฟอร์มหน้าเว็บ (ใช้งานคู่กับ middleware antibot)
     'turnstile' => [
-        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'site_key' => env('TURNSTILE_SITE_KEY', '0x4AAAAAAGqJflpfipA59tkz'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'hostnames' => env('TURNSTILE_HOSTNAMES', 'duckriders.co.th,www.duckriders.co.th'),
     ],
 
 ];

@@ -13,10 +13,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
+/**
+ * ทดสอบหน้า /solutions, /solution/{id} และระบบส่งคำขอใบเสนอราคา (/request-quote, /request_solution)
+ * ครอบคลุมการเรนเดอร์ SEO/ข้อมูลโซลูชัน, ผู้รับอีเมลตามสภาพแวดล้อม (non-prod vs production),
+ * ระบบป้องกันบอท (honeypot, timestamp, Turnstile, rate limit) และการแสดงผลราคาหลายรูปแบบ
+ */
 class FrontendSolutionsPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างโทเคนเวลาที่ถูกต้องสำหรับผ่านการตรวจ anti-bot ในการทดสอบส่งฟอร์ม */
     private function validAntiBotFields(): array
     {
         return [
@@ -24,6 +30,7 @@ class FrontendSolutionsPageTest extends TestCase
         ];
     }
 
+    /** ทดสอบว่าหน้า /solutions แสดงหมวดความสามารถ แคตตาล็อกโซลูชัน SEO canonical/JSON-LD และไม่แสดงชื่อลูกค้าที่ถูกเอาออก */
     public function test_solutions_page_renders_capabilities_catalog_and_showcases(): void
     {
         solution::create([
@@ -61,6 +68,7 @@ class FrontendSolutionsPageTest extends TestCase
         $response->assertDontSee('S.Y. TECH');
     }
 
+    /** ทดสอบว่าหน้า /request-quote รวมรายการโซลูชันไว้และบันทึกคำขอใบเสนอราคาแบบ solution ลงฐานข้อมูลได้ */
     public function test_request_quote_includes_solutions_and_accepts_solution_quote_submission(): void
     {
         $sol = solution::create([
@@ -95,6 +103,7 @@ class FrontendSolutionsPageTest extends TestCase
         ]);
     }
 
+    /** ทดสอบสภาพแวดล้อมไม่ใช่ production: ส่งอีเมลแจ้งใบเสนอราคาไปยังอีเมลทดสอบเท่านั้น ไม่ส่งเข้าอีเมลบริษัทจริง */
     public function test_submit_quote_sends_email_only_to_test_recipient_in_non_production(): void
     {
         Mail::fake();
@@ -133,6 +142,7 @@ class FrontendSolutionsPageTest extends TestCase
         });
     }
 
+    /** ทดสอบสภาพแวดล้อม production: ใบเสนอราคาแบบ solution ส่งถึง Center@ และ kchaita6@ แต่ไม่ส่งถึง lirawan@ */
     public function test_submit_quote_sends_email_to_center_and_kchaita6_in_production(): void
     {
         Mail::fake();
@@ -176,6 +186,7 @@ class FrontendSolutionsPageTest extends TestCase
         }
     }
 
+    /** ทดสอบใบเสนอราคาแบบ product: production ส่งรวม lirawan@ ด้วย ส่วน non-production ส่งเฉพาะอีเมลทดสอบ */
     public function test_submit_product_quote_sends_email_including_lirawan_in_production_and_only_test_to_in_non_production(): void
     {
         Mail::fake();
@@ -225,6 +236,7 @@ class FrontendSolutionsPageTest extends TestCase
         }
     }
 
+    /** ทดสอบกรณี SMTP ส่งเมลล้มเหลว (throw exception): ระบบต้องยังบันทึกใบเสนอราคาและ redirect แจ้งสำเร็จได้ */
     public function test_submit_quote_still_saves_and_redirects_when_mail_throws_exception(): void
     {
         Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('SMTP connection failed'));
@@ -254,6 +266,7 @@ class FrontendSolutionsPageTest extends TestCase
         ]);
     }
 
+    /** ทดสอบบล็อกบอทที่กรอกช่อง honeypot: ต้องไม่บันทึกข้อมูลและไม่ส่งอีเมล */
     public function test_submit_quote_blocks_honeypot_submission(): void
     {
         Mail::fake();
@@ -278,6 +291,7 @@ class FrontendSolutionsPageTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** ทดสอบบล็อกคำขอที่ไม่มี timestamp token หรือส่งเร็วเกินไปเหมือนสคริปต์บอท */
     public function test_submit_quote_blocks_missing_or_too_fast_timestamp(): void
     {
         Mail::fake();
@@ -311,6 +325,7 @@ class FrontendSolutionsPageTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** ทดสอบบล็อกคำขอเมื่อเปิดใช้ Cloudflare Turnstile แต่ผลตรวจโทเคนไม่ผ่าน */
     public function test_submit_quote_blocks_when_turnstile_configured_and_invalid(): void
     {
         Mail::fake();
@@ -341,6 +356,7 @@ class FrontendSolutionsPageTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** ทดสอบ rate limit ของ /request-quote: เกิน 5 ครั้งต้องตอบกลับ HTTP 429 และไม่บันทึกรายการเพิ่ม */
     public function test_submit_quote_rate_limits_excessive_requests(): void
     {
         Mail::fake();
@@ -370,6 +386,7 @@ class FrontendSolutionsPageTest extends TestCase
         $this->assertDatabaseMissing('quatation', ['email' => 'rate-blocked@example.com']);
     }
 
+    /** ทดสอบระบบกันบอทในฟอร์มขอข้อมูลด่วนหน้าโซลูชัน (/request_solution) ทั้งกรณีสแปมและกรณีผู้ใช้จริง */
     public function test_request_solution_blocks_honeypot_and_too_fast_submission(): void
     {
         $honeypotRes = $this->from('/solution/5')->post('/request_solution', array_merge([
@@ -400,5 +417,71 @@ class FrontendSolutionsPageTest extends TestCase
             'solution_id' => 5,
             'quote_type' => 'solution',
         ]);
+    }
+
+    /** ทดสอบหน้ารายละเอียดโซลูชันกับราคาหลายรูปแบบ (masked เช่น 1xx,xxx / 1,xxx,xxx และตัวเลขล้วน) พร้อมการแก้คำสะกด */
+    public function test_solution_detail_renders_masked_formatted_and_numeric_prices_without_error(): void
+    {
+        $maskedSix = solution::create([
+            'name' => 'AUTO BRAZING',
+            'price' => '1xx,xxx',
+            'about' => 'เครื่องเชื่อมอัตโนมัติ ไนโตรเจร ละยังสามารถควบคุมได้',
+            'description' => '<p>รายละเอียดเครื่องเชื่อมอัตโนมัติ</p>',
+            'status' => 1,
+        ]);
+
+        $maskedSeven = solution::create([
+            'name' => 'MINI MODULE SYSTEM TRAINING KIT',
+            'price' => '1,xxx,xxx',
+            'about' => 'ชุดฝึกจำลองการผลิตอัตโนมัติ',
+            'description' => '-',
+            'status' => 1,
+        ]);
+
+        $numericPrice = solution::create([
+            'name' => 'NUMERIC SOLUTION',
+            'price' => '120000',
+            'about' => 'รายละเอียดสั้น',
+            'description' => '<p>รายละเอียดเต็ม</p>',
+            'status' => 1,
+        ]);
+
+        $res1 = $this->get('/solution/' . $maskedSix->id);
+        $res1->assertStatus(200);
+        $res1->assertSee('AUTO BRAZING');
+        $res1->assertSee('1xx,xxx');
+        $res1->assertSee('ไนโตรเจน');
+        $res1->assertSee('และยังสามารถ');
+        $res1->assertDontSee('Solution not found');
+
+        $res2 = $this->get('/solution/' . $maskedSeven->id);
+        $res2->assertStatus(200);
+        $res2->assertSee('MINI MODULE SYSTEM TRAINING KIT');
+        $res2->assertSee('1,xxx,xxx');
+        $res2->assertDontSee('Solution not found');
+
+        $res3 = $this->get('/solution/' . $numericPrice->id);
+        $res3->assertStatus(200);
+        $res3->assertSee('120,000');
+    }
+
+    /** ทดสอบกรณีไม่พบโซลูชันหรือโซลูชันถูกปิดใช้งาน (status = 0): แสดงข้อความ Solution not found */
+    public function test_solution_detail_shows_not_found_for_missing_or_inactive_solution(): void
+    {
+        $inactive = solution::create([
+            'name' => 'HIDDEN SOLUTION',
+            'price' => '1,xxx,xxx',
+            'about' => 'ซ่อนอยู่',
+            'description' => '<p>ซ่อน</p>',
+            'status' => 0,
+        ]);
+
+        $missingRes = $this->get('/solution/999999');
+        $missingRes->assertStatus(200);
+        $missingRes->assertSee('Solution not found');
+
+        $inactiveRes = $this->get('/solution/' . $inactive->id);
+        $inactiveRes->assertStatus(200);
+        $inactiveRes->assertSee('Solution not found');
     }
 }

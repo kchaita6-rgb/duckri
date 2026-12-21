@@ -1,6 +1,8 @@
+{{-- หน้าตะกร้าสินค้า (Shopping Cart) — แสดงรายการสินค้าในตะกร้า ปรับจำนวน ลบรายการ และส่งไปขั้นตอนขอใบเสนอราคา/สั่งซื้อ (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default') 
 @section('content')
 
+{{-- ส่วน Hero Banner และ Breadcrumb --}}
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
       <div class="container">
         <div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -12,6 +14,7 @@
       </div>
     </div>
 
+    {{-- ส่วนตารางตะกร้าสินค้าและการปรับจำนวน/ส่งฟอร์ม (Desktop) --}}
     <section class="ftco-section ftco-cart pt-4">
 			<div class="container">
 			<nav aria-label="breadcrumb">
@@ -135,6 +138,7 @@
 		@endif
 			</div>
 		</section>
+{{-- สคริปต์คำนวณยอดและอัปเดตจำนวนสินค้าในตะกร้า (Desktop) --}}
 <script>
 	const options = {
 		style: 'decimal',  // Other options: 'currency', 'percent', etc.
@@ -167,6 +171,7 @@
  </script>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (ตะกร้าสินค้า) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpCartProducts = $product ?? collect();

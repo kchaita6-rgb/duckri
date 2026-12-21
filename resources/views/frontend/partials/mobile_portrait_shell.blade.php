@@ -1,3 +1,4 @@
+{{-- Partial โครง UI ด้านล่างเฉพาะ Mobile Portrait — แถบแท็บล่าง (Bottom Tab Bar), เมนู Drawer แบบเลื่อน, Modal ขอใบเสนอราคาด่วน และ Toast แจ้งเตือน --}}
 {{-- Mobile Portrait Bottom Bar, Slide-Over Drawer, Quick Quote Modal & Toast --}}
 @php
   $mpActivePage = $detailPage['pageName'] ?? ($pageName ?? 'home');

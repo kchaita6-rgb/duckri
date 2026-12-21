@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/member_address.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มที่อยู่จัดส่งใหม่ให้สมาชิกตาม ID ที่เลือก
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/member_add_address
+  ตัวแปรที่รับเข้ามา: $user_id, $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -33,6 +40,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มกรอกที่อยู่จัดส่ง (บ้านเลขที่/ถนน, ตำบล/อำเภอ, จังหวัด, รหัสไปรษณีย์ 5 หลัก) --}}
           <form action="/backend/member_add_address" method="post">
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
@@ -92,6 +100,7 @@
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+{{-- สคริปต์กรองค่ากรอกเฉพาะตัวเลขสำหรับรหัสไปรษณีย์ (#postcode) และเบอร์โทร (#phone) --}}
 <script>
   
   // Restricts input for the set of matched elements to the given inputFilter function.

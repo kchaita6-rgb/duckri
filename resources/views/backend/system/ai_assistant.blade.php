@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/system/ai_assistant.blade.php
+  หน้าที่: ศูนย์ผู้ช่วย Typhoon AI & Automation เต็มหน้าจอ สำหรับสรุปสถานการณ์ประจำวัน ร่างข้อความตอบกลับ QT/PO เขียนบทความ 2 ภาษา และแนะนำงานหลังบ้าน (เชื่อมต่อผ่านเซิร์ฟเวอร์พร้อม PDPA Data Minimization)
+  Layout: backend.layouts.dashboard
+  ตัวแปรที่รับเข้ามา: $isConfigured, $staffName, $models, $defaultModel, $snapshot
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'ผู้ช่วย Typhoon AI & Automation — DuckRiders Industrial Console')
@@ -468,6 +474,7 @@
 </style>
 @endpush
 
+{{-- ส่วนหัวหน้า Typhoon AI: แสดงสถานะการเชื่อมต่อ TYPHOON_API_KEY, PDPA และตัวเลือกโมเดล --}}
 @section('content')
   <div class="dr-ai-head">
     <div>
@@ -706,6 +713,7 @@
   </section>
 @endsection
 
+{{-- สคริปต์ควบคุมแท็บเครื่องมือ Typhoon AI และเรียก API หลังบ้านด้วยโมเดลที่เลือก --}}
 @push('scripts')
 <script>
   (function () {

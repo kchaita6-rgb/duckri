@@ -1,3 +1,4 @@
+{{-- Partial เส้นไทม์ไลน์นำทางแนวตั้งด้านซ้าย (Scroll-Spy) แสดงความคืบหน้าของหัวข้อเมื่อเลื่อนหน้าเว็บ (แสดงเฉพาะจอ >= 1100px) --}}
 {{-- Vertical Section Timeline (Left-Gutter Scroll-Spy with Motion Rail) --}}
 @if(!empty($sections))
 <style>

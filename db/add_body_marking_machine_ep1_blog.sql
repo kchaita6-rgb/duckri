@@ -1,3 +1,7 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มบทความ (blog id=10: BODY MARKING MACHINE – EP.1)
+-- วัตถุประสงค์: เพิ่มบทความความรู้การออกแบบเครื่อง Dot Matrix Marking พร้อม Vision Inspection
+-- =====================================================================
 -- phpMyAdmin SQL Dump
 -- Database: `duckri_db`
 -- Add Knowledge Blog Article: BODY MARKING MACHINE – EP.1

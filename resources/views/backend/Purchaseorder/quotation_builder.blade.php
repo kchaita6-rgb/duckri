@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/quotation_builder.blade.php
+  หน้าที่: หน้าเครื่องมือออกแบบและออกใบเสนอราคาแบบ Canvas A4 (Drag & Drop Objects, ตารางสินค้า & VAT 7%, Undo/Redo, บันทึกร่าง, Export .PDF/.DOCX และส่งอีเมลพร้อมไฟล์แนบให้ลูกค้าทันที)
+  Layout: backend.layouts.dashboard
+  ไลบรารีที่ใช้ (CDN): html2canvas, jsPDF, docx.js และ SweetAlert2 (local)
+  ตัวแปรที่รับเข้ามา: $item, $linkedOrderId, $initialPayload (เตรียมในส่วนเริ่มต้นด้านล่าง)
+  หมายเหตุ: อีเมลที่ส่งจะใช้เทมเพลต backend/mail_template/quotation_sent.blade.php
+--}}
 @extends('backend.layouts.dashboard')
 @section('content')
 
@@ -5,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+{{-- สไตล์ CSS สำหรับพื้นที่ทำงาน Quotation Builder 3 คอลัมน์ และกระดาษ A4 Canvas --}}
 <style>
   .qb-shell {
     display: flex;
@@ -230,6 +239,45 @@
   .qb-qtable-input:focus {
     background: #f0fdf4;
   }
+  .qb-discount-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+  .qb-discount-wrap .qb-qtable-input {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .qb-discount-unit {
+    flex: 0 0 auto;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 2px 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .qb-discount-unit:hover {
+    background: #eaf4ee;
+    border-color: #0d9444;
+    color: #005f2e;
+  }
+  .qb-discount-unit.is-percent {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #047857;
+  }
+  .qb-exporting .qb-discount-unit {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #475569 !important;
+    padding: 0 0 0 2px !important;
+  }
 </style>
 
 @php
@@ -243,6 +291,7 @@
                   'qty' => (int) ($qi['amount'] ?? 1),
                   'unit_price' => (float) ($qi['price'] ?? 0),
                   'discount' => 0,
+                  'discount_type' => 'amount',
               ];
           }
       }
@@ -253,6 +302,7 @@
           'qty' => 1,
           'unit_price' => 0,
           'discount' => 0,
+          'discount_type' => 'amount',
       ];
   } else {
       $safeItems[] = [
@@ -261,6 +311,7 @@
           'qty' => 1,
           'unit_price' => 0,
           'discount' => 0,
+          'discount_type' => 'amount',
       ];
   }
 
@@ -281,6 +332,7 @@
   ];
 @endphp
 
+{{-- โครงสร้างหลักของ Quotation Builder: Top Action Bar + Workspace 3 คอลัมน์ (Palette / A4 Canvas / Properties) --}}
 <div class="qb-shell">
   <!-- Top Action Bar -->
   <div class="qb-topbar">
@@ -291,6 +343,11 @@
       <a href="/backend/view_quatation/{{ $item->id }}" class="btn btn-outline-primary btn-sm">
         <i class="fa-solid fa-circle-info mr-1"></i> ดูรายละเอียด
       </a>
+      @if(!empty($linkedOrderId))
+      <a href="/backend/purchaseorder_view/{{ $linkedOrderId }}" class="btn btn-outline-info btn-sm">
+        <i class="fa-solid fa-receipt mr-1"></i> ดูใบออเดอร์
+      </a>
+      @endif
       <span class="qb-qt-badge">{{ $qtCode }}</span>
       <span class="text-muted small">ลูกค้า: <strong>{{ $item->name }}</strong> ({{ $item->email }})</span>
     </div>
@@ -493,6 +550,7 @@
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="{{ asset('backend/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
+{{-- สคริปต์จัดการ Canvas Objects, Undo/Redo, คำนวณ VAT 7%, Export PDF/DOCX และส่งอีเมลให้ลูกค้า --}}
 <script>
 (function () {
   var DATA = @json($initialPayload);
@@ -596,14 +654,66 @@
     redoStack = [];
   }
 
+  function roundMoney(num) {
+    var n = Number(num) || 0;
+    return Math.round((n * 100) + (n >= 0 ? 1e-9 : -1e-9)) / 100;
+  }
+
+  function normalizeDiscountType(type) {
+    return type === 'percent' ? 'percent' : 'amount';
+  }
+
+  function normalizeRow(r) {
+    var rawQty = (r && r.qty !== undefined && r.qty !== null && r.qty !== '') ? Number(r.qty) : 1;
+    var qty = Math.max(0, isNaN(rawQty) ? 0 : rawQty);
+    var rawPrice = r ? Number(r.unit_price) : 0;
+    var unitPrice = Math.max(0, isNaN(rawPrice) ? 0 : rawPrice);
+    var discountType = normalizeDiscountType(r && r.discount_type);
+    var rawDiscount = r ? Number(r.discount) : 0;
+    var discount = Math.max(0, isNaN(rawDiscount) ? 0 : rawDiscount);
+    if (discountType === 'percent') {
+      discount = Math.min(100, discount);
+    }
+    return {
+      qty: qty,
+      unit_price: unitPrice,
+      discount: discount,
+      discount_type: discountType
+    };
+  }
+
+  function computeRowAmounts(r) {
+    var row = normalizeRow(r);
+    var gross = roundMoney(row.qty * row.unit_price);
+    var discountAmount = row.discount_type === 'percent'
+      ? roundMoney(gross * (row.discount / 100))
+      : roundMoney(Math.min(gross, row.discount));
+    var lineTotal = roundMoney(Math.max(0, gross - discountAmount));
+    return {
+      row: row,
+      gross: gross,
+      discountAmount: discountAmount,
+      lineTotal: lineTotal
+    };
+  }
+
+  function formatDiscountText(r) {
+    var row = normalizeRow(r);
+    if (row.discount_type === 'percent') {
+      var pct = Number(row.discount.toFixed(2));
+      return pct + '%';
+    }
+    return formatMoney(row.discount) + ' ฿';
+  }
+
   function computeTableTotals(obj) {
     var subtotal = 0;
     (obj.rows || []).forEach(function (r) {
-      var line = Math.max(0, (Number(r.qty) || 0) * (Number(r.unit_price) || 0) - (Number(r.discount) || 0));
-      subtotal += line;
+      subtotal += computeRowAmounts(r).lineTotal;
     });
-    var vat = obj.includeVat ? subtotal * 0.07 : 0;
-    var grandTotal = subtotal + vat;
+    subtotal = roundMoney(subtotal);
+    var vat = obj.includeVat ? roundMoney(subtotal * 0.07) : 0;
+    var grandTotal = roundMoney(subtotal + vat);
     return { subtotal: subtotal, vat: vat, grandTotal: grandTotal };
   }
 
@@ -614,21 +724,28 @@
         total += computeTableTotals(o).grandTotal;
       }
     });
-    return Math.round(total * 100) / 100;
+    return roundMoney(total);
   }
 
   function renderTableHtml(obj) {
     var totals = computeTableTotals(obj);
     var rowsHtml = (obj.rows || []).map(function (r, idx) {
-      var lineTotal = Math.max(0, (Number(r.qty) || 0) * (Number(r.unit_price) || 0) - (Number(r.discount) || 0));
+      var calc = computeRowAmounts(r);
+      var row = calc.row;
+      var isPercent = row.discount_type === 'percent';
+      var unitLabel = isPercent ? '%' : '฿';
+      var maxAttr = isPercent ? ' max="100"' : '';
       return '<tr>' +
         '<td style="text-align:center;width:36px;">' + (idx + 1) + '</td>' +
         '<td><input class="qb-qtable-input font-weight-bold" data-row="' + idx + '" data-field="name" value="' + escapeHtml(r.name) + '">' +
         '<input class="qb-qtable-input text-muted" style="font-size:11px;" data-row="' + idx + '" data-field="detail" placeholder="รายละเอียดเพิ่มเติม..." value="' + escapeHtml(r.detail || '') + '"></td>' +
-        '<td style="width:65px;"><input type="number" class="qb-qtable-input text-center" data-row="' + idx + '" data-field="qty" min="1" value="' + (Number(r.qty) || 1) + '"></td>' +
-        '<td style="width:105px;"><input type="number" class="qb-qtable-input text-right" data-row="' + idx + '" data-field="unit_price" min="0" step="0.01" value="' + (Number(r.unit_price) || 0) + '"></td>' +
-        '<td style="width:85px;"><input type="number" class="qb-qtable-input text-right" data-row="' + idx + '" data-field="discount" min="0" step="0.01" value="' + (Number(r.discount) || 0) + '"></td>' +
-        '<td style="width:110px;text-align:right;font-weight:600;">' + formatMoney(lineTotal) +
+        '<td style="width:60px;"><input type="number" class="qb-qtable-input text-center" data-row="' + idx + '" data-field="qty" min="0" step="1" value="' + row.qty + '"></td>' +
+        '<td style="width:100px;"><input type="number" class="qb-qtable-input text-right" data-row="' + idx + '" data-field="unit_price" min="0" step="0.01" value="' + row.unit_price + '"></td>' +
+        '<td style="width:105px;"><div class="qb-discount-wrap">' +
+          '<input type="number" class="qb-qtable-input text-right" data-row="' + idx + '" data-field="discount" min="0"' + maxAttr + ' step="0.01" value="' + row.discount + '">' +
+          '<button type="button" class="qb-discount-unit' + (isPercent ? ' is-percent' : '') + '" data-toggle-discount-type="' + idx + '" title="คลิกเพื่อสลับหน่วยส่วนลด (บาท / %)">' + unitLabel + '</button>' +
+        '</div></td>' +
+        '<td style="width:110px;text-align:right;font-weight:600;">' + formatMoney(calc.lineTotal) +
         ' <button type="button" class="btn btn-xs text-danger p-0 ml-1 qb-table-edit-controls" data-del-row="' + idx + '" title="ลบแถว" style="font-size:11px;">&times;</button></td>' +
       '</tr>';
     }).join('');
@@ -639,7 +756,7 @@
         '<th>รายการสินค้า / บริการ</th>' +
         '<th style="text-align:center;">จำนวน</th>' +
         '<th style="text-align:right;">ราคา/หน่วย</th>' +
-        '<th style="text-align:right;">ส่วนลด</th>' +
+        '<th style="text-align:right;">ส่วนลด (บาท / %)</th>' +
         '<th style="text-align:right;">รวม (บาท)</th>' +
       '</tr></thead>' +
       '<tbody>' + rowsHtml + '</tbody>' +
@@ -854,14 +971,25 @@
     var rowIdx = parseInt(e.target.getAttribute('data-row'), 10);
     var field = e.target.getAttribute('data-field');
     if (!obj.rows[rowIdx]) return;
-    obj.rows[rowIdx][field] = (field === 'name' || field === 'detail') ? e.target.value : (parseFloat(e.target.value) || 0);
+    if (field === 'name' || field === 'detail') {
+      obj.rows[rowIdx][field] = e.target.value;
+    } else {
+      var parsed = parseFloat(e.target.value);
+      var clean = isNaN(parsed) ? 0 : Math.max(0, parsed);
+      if (field === 'discount' && normalizeDiscountType(obj.rows[rowIdx].discount_type) === 'percent' && clean > 100) {
+        clean = 100;
+        e.target.value = '100';
+      } else if (!isNaN(parsed) && parsed < 0) {
+        e.target.value = '0';
+      }
+      obj.rows[rowIdx][field] = clean;
+    }
 
     // Update totals without losing focus
     var tfoot = objEl.querySelector('tfoot');
     var tr = e.target.closest('tr');
     if (tr) {
-      var r = obj.rows[rowIdx];
-      var lineTotal = Math.max(0, (Number(r.qty) || 0) * (Number(r.unit_price) || 0) - (Number(r.discount) || 0));
+      var lineTotal = computeRowAmounts(obj.rows[rowIdx]).lineTotal;
       var lastTd = tr.querySelector('td:last-child');
       if (lastTd) {
         lastTd.innerHTML = formatMoney(lineTotal) + ' <button type="button" class="btn btn-xs text-danger p-0 ml-1 qb-table-edit-controls" data-del-row="' + rowIdx + '" title="ลบแถว" style="font-size:11px;">&times;</button>';
@@ -879,16 +1007,27 @@
   canvasEl.addEventListener('click', function (e) {
     var addBtn = e.target.closest('[data-add-row]');
     var delBtn = e.target.closest('[data-del-row]');
-    if (!addBtn && !delBtn) return;
+    var toggleUnitBtn = e.target.closest('[data-toggle-discount-type]');
+    if (!addBtn && !delBtn && !toggleUnitBtn) return;
     var objEl = e.target.closest('.qb-obj');
     var obj = objEl ? findObj(objEl.getAttribute('data-obj-id')) : null;
     if (!obj || obj.type !== 'table') return;
     pushUndo();
     if (addBtn) {
-      obj.rows.push({ name: 'รายการสินค้าใหม่', detail: '', qty: 1, unit_price: 0, discount: 0 });
+      obj.rows.push({ name: 'รายการสินค้าใหม่', detail: '', qty: 1, unit_price: 0, discount: 0, discount_type: 'amount' });
     } else if (delBtn) {
       var idx = parseInt(delBtn.getAttribute('data-del-row'), 10);
       if (obj.rows.length > 1) obj.rows.splice(idx, 1);
+    } else if (toggleUnitBtn) {
+      var tIdx = parseInt(toggleUnitBtn.getAttribute('data-toggle-discount-type'), 10);
+      var targetRow = obj.rows[tIdx];
+      if (targetRow) {
+        var nextType = normalizeDiscountType(targetRow.discount_type) === 'percent' ? 'amount' : 'percent';
+        targetRow.discount_type = nextType;
+        if (nextType === 'percent') {
+          targetRow.discount = Math.min(100, Math.max(0, Number(targetRow.discount) || 0));
+        }
+      }
     }
     renderCanvas();
   });
@@ -917,7 +1056,7 @@
         newObj.html = '<div style="font-size:17px;font-weight:700;color:#005f2e;">บริษัท ดั๊กไรเดอร์ส จำกัด (DuckRiders)</div><div style="font-size:12px;color:#475569;">www.duckriders.co.th | sales@duckriders.co.th</div>';
       } else if (type === 'table') {
         newObj.w = 714; newObj.h = 300; newObj.includeVat = true;
-        newObj.rows = [{ name: 'สินค้า / บริการ', detail: '', qty: 1, unit_price: 0, discount: 0 }];
+        newObj.rows = [{ name: 'สินค้า / บริการ', detail: '', qty: 1, unit_price: 0, discount: 0, discount_type: 'amount' }];
       } else if (type === 'line') {
         newObj.w = 680; newObj.h = 4; newObj.transparentBg = false; newObj.bg = '#005f2e';
       } else if (type === 'box') {
@@ -986,7 +1125,7 @@
   });
   document.getElementById('qbAddTableRowBtn').addEventListener('click', function () {
     var obj = findObj(selectedId); if (!obj || obj.type !== 'table') return;
-    pushUndo(); obj.rows.push({ name: 'รายการสินค้าใหม่', detail: '', qty: 1, unit_price: 0, discount: 0 }); renderCanvas();
+    pushUndo(); obj.rows.push({ name: 'รายการสินค้าใหม่', detail: '', qty: 1, unit_price: 0, discount: 0, discount_type: 'amount' }); renderCanvas();
   });
 
   document.getElementById('propBoldBtn').addEventListener('click', function () {
@@ -1106,7 +1245,7 @@
           var totals = computeTableTotals(obj);
           var tRows = [
             new D.TableRow({
-              children: ['#', 'รายการสินค้า / บริการ', 'จำนวน', 'ราคา/หน่วย', 'ส่วนลด', 'รวม (บาท)'].map(function (h) {
+              children: ['#', 'รายการสินค้า / บริการ', 'จำนวน', 'ราคา/หน่วย', 'ส่วนลด (บาท / %)', 'รวม (บาท)'].map(function (h) {
                 return new D.TableCell({
                   shading: { fill: '005F2E' },
                   children: [new D.Paragraph({ children: [new D.TextRun({ text: h, bold: true, color: 'FFFFFF', size: 20 })] })]
@@ -1115,14 +1254,14 @@
             })
           ];
           (obj.rows || []).forEach(function (r, i) {
-            var lineTotal = Math.max(0, (Number(r.qty) || 0) * (Number(r.unit_price) || 0) - (Number(r.discount) || 0));
+            var calc = computeRowAmounts(r);
             var vals = [
               String(i + 1),
               r.name + (r.detail ? ' (' + r.detail + ')' : ''),
-              String(r.qty || 1),
-              formatMoney(r.unit_price),
-              formatMoney(r.discount),
-              formatMoney(lineTotal)
+              String(calc.row.qty),
+              formatMoney(calc.row.unit_price),
+              formatDiscountText(r),
+              formatMoney(calc.lineTotal)
             ];
             tRows.push(new D.TableRow({
               children: vals.map(function (v) {

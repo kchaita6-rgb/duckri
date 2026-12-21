@@ -1,7 +1,9 @@
+{{-- Layout หลักของฝั่งหน้าบ้าน (Master Layout) — คุมโครงสร้าง <head>, tracking_head, แถบนำทาง Desktop/Mobile Portrait, แบนเนอร์หน้าแรก, Modal สมาชิก (Login/Register/ลืมรหัสผ่าน), สคริปต์ และ footer --}}
 <!DOCTYPE html>
 <html lang="{{ dr_locale() }}">
 
 <head>
+  {{-- โหลดสคริปต์ Tracking (GTM / GA4 / Google Ads / Meta Pixel) --}}
   @include('frontend.partials.tracking_head')
   <title>@yield('title', __('frontend.seo.title'))</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
@@ -25,47 +27,36 @@
   @yield('canonical')
   @yield('schema')
 
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  @if(($pageName ?? '') === 'home')
+  <link rel="preload" as="image" href="/frontend/img/banner_fujimac.webp?v=2" media="(max-width: 767.98px) and (orientation: portrait)" fetchpriority="high">
+  <link rel="preload" as="image" href="/frontend/img/banner_main2.webp" media="(min-width: 768px), (orientation: landscape)" fetchpriority="high">
+  @endif
+
   <link rel="stylesheet" href="/frontend/css/open-iconic-bootstrap.min.css">
-  <link rel="stylesheet" href="/frontend/css/animate.css">
-  <link rel="stylesheet" href="/frontend/css/owl.carousel.min.css">
-  <link rel="stylesheet" href="/frontend/css/owl.theme.default.min.css">
-  <link rel="stylesheet" href="/frontend/css/magnific-popup.css">
-  <link rel="stylesheet" href="/frontend/css/aos.css">
-  <link rel="stylesheet" href="/frontend/css/ionicons.min.css">
-  <link rel="stylesheet" href="/frontend/css/bootstrap-datepicker.css">
-  <link rel="stylesheet" href="/frontend/css/jquery.timepicker.css">
-  <link rel="stylesheet" href="/frontend/css/flaticon.css">
+  <link rel="stylesheet" href="/frontend/css/animate.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/owl.carousel.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/owl.theme.default.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/magnific-popup.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/aos.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/ionicons.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/bootstrap-datepicker.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/jquery.timepicker.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/frontend/css/flaticon.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/frontend/css/icomoon.css">
   <link rel="stylesheet" href="/frontend/css/style.css">
   <link rel="stylesheet" href="/frontend/css/responsive-overrides.css?v=1">
-  <link rel="stylesheet" href="/frontend/css/mobile-portrait-stitch.css?v=5">
-  <link rel="stylesheet" href="/frontend/css/font-awesome-4.7.0/css/font-awesome.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
-
-  <!-- owlcarousel2 Stylesheets -->
-  <!-- <link href="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
-<link href="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/assets/owl.theme.default.min.css" rel="stylesheet">
-<script src="https://owlcarousel2.github.io/OwlCarousel2/assets/vendors/jquery.min.js">
-</script>
- <script src="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/owl.carousel.js">
-   </script> -->
-
-
-   <!-- <link href="/frontend/owl-carousel/owl.carousel.css" rel="stylesheet">
-    <link href="/frontend/owl-carousel/owl.theme.css" rel="stylesheet"> -->
-
-
-  
-    <!-- Owl Stylesheets -->
-    <!-- <link rel="stylesheet" href="/frontend/assets/owlcarousel/assets/owl.carousel.min.css">
-    <link rel="stylesheet" href="/frontend/assets/owlcarousel/assets/owl.theme.default.min.css"> -->
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Prompt&display=swap');
-  </style>
+  <link rel="stylesheet" href="/frontend/css/mobile-portrait-stitch.css?v=6">
+  <link rel="stylesheet" href="/frontend/css/font-awesome-4.7.0/css/font-awesome.min.css" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <noscript>
+    <link rel="stylesheet" href="/frontend/css/animate.css">
+    <link rel="stylesheet" href="/frontend/css/owl.carousel.min.css">
+    <link rel="stylesheet" href="/frontend/css/ionicons.min.css">
+    <link rel="stylesheet" href="/frontend/css/font-awesome-4.7.0/css/font-awesome.min.css">
+  </noscript>
   <style>
     html {
       scroll-padding-top: 90px;
@@ -117,16 +108,21 @@
     }
   </style>
 
-  <!-- Load jQuery in head so inline scripts in content never throw "$ is not defined" -->
+  <!-- Load jQuery in head so inline scripts in content never throw "$ is not defined" (deferred on blog pages) -->
+  @if(($pageName ?? '') === 'blog')
+  <script defer src="/frontend/js/jquery.min.js"></script>
+  <script defer src="/frontend/js/jquery-migrate-3.0.1.min.js"></script>
+  @else
   <script src="/frontend/js/jquery.min.js"></script>
   <script src="/frontend/js/jquery-migrate-3.0.1.min.js"></script>
+  @endif
 
   <style>
     :root {
       --dr-primary: #0d9444;
       --dr-primary-dark: #097033;
-      --dr-accent: #f97316;
-      --dr-accent-hover: #ea580c;
+      --dr-accent: #c2410c;
+      --dr-accent-hover: #9a3412;
       --dr-ink: #0f172a;
       --dr-muted: #475569;
       --dr-surface: #ffffff;
@@ -301,6 +297,7 @@
 @endif
 
 
+{{-- ส่วนหัวเว็บ: แถบ Top Bar + Navbar หลัก (Desktop) และ Header เฉพาะ Mobile Portrait --}}
 @include('frontend.layouts._global.navbar_top')
   @include('frontend.layouts._global.navbar')
 
@@ -312,9 +309,11 @@
 
   <!-- END nav -->
   @if(!empty($detailPage['activeBanner']) && ($pageName ?? '') === 'home')
+  {{-- แบนเนอร์สไลด์หน้าแรก (แสดงเฉพาะหน้า home เมื่อเปิดใช้งาน activeBanner) --}}
   @include('frontend.layouts._global.banner')
   @endif
 
+  {{-- ส่วนเนื้อหาหลักของหน้าเว็บ (รองรับทั้งโหมด mp_hybrid และแยก Desktop / Mobile Portrait) --}}
   @hasSection('mp_hybrid')
     @hasSection('mobile_portrait_content')
       <div class="dr-mp-page dr-mp-page--top">
@@ -329,9 +328,9 @@
       @include('frontend.partials.mobile_portrait_footer')
     </div>
   @else
-    <div class="dr-desktop-content">
+    <main id="drDesktopMain" class="dr-desktop-content">
       @yield('content')
-    </div>
+    </main>
 
     @hasSection('mobile_portrait_content')
       <main id="drMpMain" class="dr-mp-page">
@@ -344,13 +343,16 @@
   @if(!View::hasSection('fb_ad_inline'))
     @include('frontend.partials.facebook_ribbon_ad')
   @endif
+  {{-- ส่วนท้ายเว็บ: แบนเนอร์ Facebook, Footer หลัก และ Mobile Portrait Shell --}}
   @include('frontend.layouts._global.footer')
   @include('frontend.partials.mobile_portrait_shell')
+  @if(($pageName ?? '') !== 'blog')
   <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px">
+  <div id="ftco-loader" class="fullscreen"><svg class="circular" width="48px" height="48px">
       <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
       <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
     </svg></div>
+  @endif
 
   <style>
     .modal-content {
@@ -888,6 +890,7 @@
       }
     }
   </style>
+  {{-- Modal เข้าสู่ระบบสมาชิก --}}
   <div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="feLoginModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -917,7 +920,7 @@
             <div class="dr-fe-field">
               <label class="dr-fe-label" for="email">{{ __('frontend.auth.email_label') }}</label>
               <div id="feEmailBox" class="dr-fe-box">
-                <input type="email" class="dr-fe-input" name="email" id="email" placeholder="{{ __('frontend.auth.email_placeholder') }}" autocomplete="email" required aria-describedby="feEmailHint">
+                <input type="email" class="dr-fe-input" name="email" id="loginEmail" placeholder="{{ __('frontend.auth.email_placeholder') }}" autocomplete="email" required aria-describedby="feEmailHint">
                 <span class="dr-fe-status" aria-hidden="true">
                   <svg class="dr-fe-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 13l4 4L19 7"></path>
@@ -935,9 +938,9 @@
             </div>
 
             <div class="dr-fe-field">
-              <label class="dr-fe-label" for="password">{{ __('frontend.auth.password_label') }}</label>
+              <label class="dr-fe-label" for="loginPassword">{{ __('frontend.auth.password_label') }}</label>
               <div id="fePasswordBox" class="dr-fe-box">
-                <input type="password" class="dr-fe-input dr-fe-pw-input" name="password" id="password" placeholder="{{ __('frontend.auth.password_placeholder') }}" autocomplete="current-password" required>
+                <input type="password" class="dr-fe-input dr-fe-pw-input" name="password" id="loginPassword" placeholder="{{ __('frontend.auth.password_placeholder') }}" autocomplete="current-password" required>
                 <div id="fePasswordTrack" class="dr-fe-pw-track" aria-hidden="true"></div>
                 <button type="button" id="feEyeToggle" class="dr-fe-eye-btn" aria-label="{{ __('frontend.auth.toggle_pw_show') }}" aria-pressed="false">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -974,6 +977,7 @@
       </div>
     </div>
   </div>
+  {{-- Modal สมัครสมาชิกใหม่ --}}
   <div class="modal fade" id="registerModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1010,16 +1014,16 @@
               @endif  
 
               <div class="form-group text-left mb-3">
-                <label for="email" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.email_label') }}:</label>
-                <input type="email" class="form-control" id="email" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}" required style="min-height: 44px;">
+                <label for="registerEmail" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.email_label') }}:</label>
+                <input type="email" class="form-control" id="registerEmail" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}" required style="min-height: 44px;">
               </div>
               <div class="form-group text-left mb-3">
                 <label for="phone" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.register_phone') }}:</label>
                 <input type="text" class="form-control justNum" maxlength="10" id="phone" name="phone" placeholder="08X-XXX-XXXX" required style="min-height: 44px;">
               </div>
               <div class="form-group text-left mb-3">
-                <label for="password" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.password_label') }}:</label>
-                <input type="password" class="form-control" minlength="8" id="password" name="password" placeholder="{{ __('frontend.auth.password_placeholder') }}" required style="min-height: 44px;">
+                <label for="registerPassword" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.password_label') }}:</label>
+                <input type="password" class="form-control" minlength="8" id="registerPassword" name="password" placeholder="{{ __('frontend.auth.password_placeholder') }}" required style="min-height: 44px;">
               </div>
               <div class="form-group text-left mb-4">
                 <label for="confirm_password" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.register_confirm_pw') }}:</label>
@@ -1037,6 +1041,7 @@
     </div>
   </div>
 
+  {{-- Modal ลืมรหัสผ่าน / ขอกู้คืนรหัสผ่าน --}}
   <div class="modal fade" id="forgetPasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1073,8 +1078,8 @@
               @endif  
 
               <div class="form-group text-left m-0 mb-4">
-                {{ __('frontend.auth.email_label') }}:
-                <input type="email" class="form-control" id="email" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}">
+                <label for="forgotEmail" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.email_label') }}:</label>
+                <input type="email" class="form-control" id="forgotEmail" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}">
               </div>
               <button type="submit" class="btn btn-main btn-block btn-round text-black">{{ __('frontend.auth.forgot_submit') }}</button>
             </form>
@@ -1085,20 +1090,19 @@
     </div>
   </div>
  
-  <script src="/frontend/js/popper.min.js"></script>
-  <script src="/frontend/js/bootstrap.min.js"></script>
-  <script src="/frontend/js/jquery.easing.1.3.js"></script>
-  <script src="/frontend/js/jquery.waypoints.min.js"></script>
-  <script src="/frontend/js/jquery.stellar.min.js"></script>
-  <script src="/frontend/js/owl.carousel.min.js"></script>
-  <script src="/frontend/js/jquery.magnific-popup.min.js"></script>
-  <script src="/frontend/js/aos.js"></script>
-  <script src="/frontend/js/jquery.animateNumber.min.js"></script>
-  <script src="/frontend/js/bootstrap-datepicker.js"></script>
-  <script src="/frontend/js/scrollax.min.js"></script>
-  <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script> -->
-  <!-- <script src="/frontend/js/google-map.js"></script> -->
-  <script src="/frontend/js/main.js"></script>
+  {{-- ชุดสคริปต์ JS หลักของธีม (โหลดแบบ defer) --}}
+  <script defer src="/frontend/js/popper.min.js"></script>
+  <script defer src="/frontend/js/bootstrap.min.js"></script>
+  <script defer src="/frontend/js/jquery.easing.1.3.js"></script>
+  <script defer src="/frontend/js/jquery.waypoints.min.js"></script>
+  <script defer src="/frontend/js/jquery.stellar.min.js"></script>
+  <script defer src="/frontend/js/owl.carousel.min.js"></script>
+  <script defer src="/frontend/js/jquery.magnific-popup.min.js"></script>
+  <script defer src="/frontend/js/aos.js"></script>
+  <script defer src="/frontend/js/jquery.animateNumber.min.js"></script>
+  <script defer src="/frontend/js/bootstrap-datepicker.js"></script>
+  <script defer src="/frontend/js/scrollax.min.js"></script>
+  <script defer src="/frontend/js/main.js"></script>
 
 
 
@@ -1482,6 +1486,7 @@
     <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-sticky-line"><i class="fa fa-comment"></i> {{ __('frontend.sticky_bar.line') }}</a>
     <a href="/request-quote" class="dr-sticky-quote"><i class="fa fa-file-text-o"></i> {{ __('frontend.sticky_bar.quote') }}</a>
   </div>
+  {{-- โหลดสคริปต์ติดตาม Conversion และ UTM Attribution ท้ายหน้า --}}
   @include('frontend.partials.tracking_scripts')
 </body>
 

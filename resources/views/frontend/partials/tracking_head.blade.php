@@ -1,3 +1,4 @@
+{{-- Partial สคริปต์ Tracking ใน <head> — โหลด GTM, GA4, Google Ads และ Meta Pixel ตามค่าตั้งใน config('services.tracking') --}}
 @php
   $tracking = config('services.tracking', []);
   $gtmId = trim((string) ($tracking['gtm_id'] ?? ''));

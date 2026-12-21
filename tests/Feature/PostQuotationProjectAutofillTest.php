@@ -11,10 +11,15 @@ use Illuminate\Support\Facades\Hash;
 use Mockery;
 use Tests\TestCase;
 
+/**
+ * ทดสอบขั้นตอนต่อเนื่องหลังส่งใบเสนอราคา Canvas เพื่อไปสร้างโครงการใหม่
+ * และ endpoint AI autofill-project ที่ใช้ Typhoon ช่วยเติมฟิลด์โครงการอัตโนมัติ (พร้อม fallback เมื่อ AI ล่ม)
+ */
 class PostQuotationProjectAutofillTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างบัญชีแอดมินจำลอง */
     protected function createAdmin(): users
     {
         return users::create([
@@ -33,6 +38,7 @@ class PostQuotationProjectAutofillTest extends TestCase
         ]);
     }
 
+    /** คืนค่า session ล็อกอินหลังบ้านของแอดมิน */
     protected function adminSession(users $admin): array
     {
         return [
@@ -44,6 +50,7 @@ class PostQuotationProjectAutofillTest extends TestCase
         ];
     }
 
+    /** ทดสอบว่าหน้า quotation-builder มีป๊อปอัป/ลิงก์ถามหลังส่งใบเสนอราคาว่าต้องการสร้างโครงการใหม่เลยหรือไม่ */
     public function test_quotation_builder_includes_post_send_create_project_prompt(): void
     {
         $admin = $this->createAdmin();
@@ -68,6 +75,7 @@ class PostQuotationProjectAutofillTest extends TestCase
         $res->assertSee('/backend/dashboard?view=projects&open_project=1&from_qt=', false);
     }
 
+    /** ทดสอบ AI autofill-project เมื่อ Typhoon คืน JSON ถูกต้อง ระบบต้องส่งฟิลด์โครงการที่มีโครงสร้างครบกลับไป */
     public function test_ai_autofill_project_returns_structured_fields_from_typhoon(): void
     {
         $admin = $this->createAdmin();
@@ -140,6 +148,7 @@ class PostQuotationProjectAutofillTest extends TestCase
             ]);
     }
 
+    /** ทดสอบ fallback เมื่อ TyphoonService เกิด error: ระบบต้องยังคืนค่าพื้นฐานจากใบเสนอราคาได้ (ไม่ล่ม 500) */
     public function test_ai_autofill_project_falls_back_gracefully_when_ai_fails(): void
     {
         $admin = $this->createAdmin();

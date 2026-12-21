@@ -1,3 +1,4 @@
+{{-- บทความ #13: OVERHAUL LEAK TEST MACHINE – EP.1 — ปรับปรุงเครื่องทดสอบการรั่วซึมแรงดันลม 0–35 Bar แบบจุ่มน้ำ พร้อมออกแบบ Jig 6 ชุดสำหรับชิ้นงาน 2 รุ่น --}}
 <div class="drd-article-page">
   <!-- Hero Banner -->
   <header class="drd-hero">
@@ -293,6 +294,8 @@
           </div>
         </div>
       </div>
+
+      @include('frontend.partials.fujimac_game_banner')
 
       @include('frontend.partials.blog_cta')
 

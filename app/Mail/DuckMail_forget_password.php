@@ -7,6 +7,15 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Mailable: DuckMail_forget_password
+ * ใช้สำหรับส่งอีเมลลืมรหัสผ่าน/รีเซ็ตรหัสผ่านให้ผู้ใช้งาน
+ *
+ * เทมเพลตที่ใช้งาน: `resources/views/backend/mail_template/send_forgetpassword_mail.blade.php`
+ * ตัวแปรที่ส่งเข้า view: `$details` (ข้อมูลผู้ใช้/ลิงก์หรือรหัสสำหรับรีเซ็ต) และ `$subject2` (หัวข้ออีเมล)
+ *
+ * ข้อควรระวัง: ระวังอย่า log ค่า `$details` ที่มี token หรือรหัสผ่านชั่วคราวลงไฟล์ log
+ */
 class DuckMail_forget_password extends Mailable
 {
     use Queueable, SerializesModels;
@@ -14,7 +23,7 @@ class DuckMail_forget_password extends Mailable
     public $subject2;
 
     /**
-     * Create a new message instance.
+     * รับข้อมูลสำหรับอีเมลลืมรหัสผ่าน ($details) และหัวข้ออีเมล ($subject2)
      *
      * @return void
      */
@@ -25,7 +34,7 @@ class DuckMail_forget_password extends Mailable
     }
 
     /**
-     * Build the message.
+     * ประกอบอีเมลรีเซ็ตรหัสผ่านด้วยเทมเพลต send_forgetpassword_mail
      *
      * @return $this
      */

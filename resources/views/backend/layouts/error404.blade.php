@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/error404.blade.php
+  หน้าที่: Layout สำหรับหน้าข้อผิดพลาด 404 ของระบบหลังบ้าน (ใช้ร่วมกับ dashboard/404.blade.php)
+  Section ที่รองรับ: @yield('content')
+--}}
 <!doctype html>
 <html lang="en">
 <head>

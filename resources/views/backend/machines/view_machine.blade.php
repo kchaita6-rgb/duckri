@@ -1,4 +1,10 @@
 
+{{--
+  ไฟล์: resources/views/backend/machines/view_machine.blade.php
+  หน้าที่: หน้ารายละเอียดเครื่องจักร/โซลูชัน แสดงแกลเลอรีรูปภาพ ราคา สถานะ และรายละเอียด HTML
+  Layout: backend.layouts.dashboard
+  ตัวแปรที่รับเข้ามา: $item, $images
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 <!-- Content Header (Page header) -->
@@ -26,6 +32,7 @@
   <!-- Default box -->
   <div class="card card-solid">
     <div class="card-body">
+      {{-- ส่วนบน: ซ้าย=รูปหลักและภาพย่อ (คลิกเปิด Modal), ขวา=ชื่อ สถานะ คำอธิบายย่อ และราคา --}}
       <div class="row">
         <div class="col-12 col-sm-6">
           <h3 class="d-inline-block d-sm-none">{{ $item->name }}</h3>
@@ -76,6 +83,7 @@
 
         </div>
       </div>
+      {{-- ส่วนล่าง: แท็บแสดงรายละเอียดบทความเครื่องจักร (HTML จาก Summernote) --}}
       <div class="row mt-4">
         <nav class="w-100">
           <div class="nav nav-tabs" id="product-tab" role="tablist">
@@ -98,6 +106,7 @@
 </section>
 <!-- /.content -->
 
+{{-- Modal แสดงภาพเครื่องจักรขนาดใหญ่ --}}
 @foreach($images as $key => $img)
 <div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">

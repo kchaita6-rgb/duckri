@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/machines/filedrop_machine.blade.php
+  หน้าที่: หน้าอัปโหลดรูปภาพเครื่องจักรหลายไฟล์แบบลากวางด้วย DropzoneJS
+  Layout: backend.layouts.dashboard
+  Route ที่อัปโหลด: POST /backend/machine_upload_img (แนบ params id และ CSRF _token)
+  ตัวแปรที่รับเข้ามา: $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -44,6 +51,7 @@
                   <h3 class="card-title">Dropzone <small><em>อัพโหลดภาพเครื่องจักร</em> </small></h3>
                 </div>
                 <div class="card-body">
+                  {{-- แถบควบคุมการเลือกไฟล์ เริ่มอัปโหลด ยกเลิก และแถบความคืบหน้ารวม --}}
                   <div id="actions" class="row">
                     <div class="col-lg-6">
                       <div class="btn-group w-100">
@@ -69,6 +77,7 @@
                       </div>
                     </div>
                   </div>
+                  {{-- พื้นที่แสดงรายการไฟล์ตัวอย่าง (Preview) ก่อน/ระหว่างอัปโหลด --}}
                   <div class="table table-striped files" id="previews">
                     <div id="template" class="row mt-2">
                       <div class="col-auto">
@@ -132,6 +141,7 @@
 
    
 
+{{-- สคริปต์ตั้งค่า DropzoneJS ส่งไฟล์ไปยัง /backend/machine_upload_img พร้อม CSRF token --}}
 <script>
   
   var product_id = "<?php echo $item->id; ?>";

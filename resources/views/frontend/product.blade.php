@@ -1,3 +1,4 @@
+{{-- หน้ารายละเอียดสินค้า (Product Detail) — สร้าง SEO Meta & JSON-LD (Product/Breadcrumb/FAQ) แสดงแกลเลอรีรูป ปุ่มเพิ่มลงตะกร้า/ขอใบเสนอราคา ดาวน์โหลดสเปก PDF และแท็บข้อมูลเฉพาะรุ่น TOYO Robotics --}}
 @php
     $reqId = (int) (request()->route('id') ?? ($product->id ?? 40));
     $thIntro = '<p>ผลิตและนำเข้าจากประเทศญี่ปุ่น ด้วยวัสดุคุณภาพสูง</p><ul><li>ระบบหยุดการทำงานโดยอัตโนมัติ กรณีเกิดไฟฟ้าลัดวงจร เพื่อป้องกันความเสียหายที่จะเกิดกับตัวเครื่อง</li><li>ผลิตจากอะลูมิเนียม สามารถระบายความร้อนได้ดี อุณหภูมิของเครื่องจะเพิ่มขึ้นเพียง 30°C ทำให้มีอายุการใช้งานที่ยาวนาน</li><li>ด้วยความก้าวหน้าในการออกแบบทางวิศวกรรม ทำให้ประหยัดพลังงานได้มากขึ้น</li><li>ทำงานเสียงเงียบ ด้วยความดังเพียง 43db</li><li>มีความแข็งแรง ทนทานในทุกสภาพอากาศ</li><li>น้ำหนักเบา ขนาดกระทัดรัด ใช้งานง่าย</li></ul>';
@@ -178,10 +179,16 @@
         : ($prodDisplayName . ', ' . $prodDisplayBrand . ', ' . $prodDisplayCategory . ', Duck Riders');
 
     $canonicalUrl = 'https://www.duckriders.co.th/product/' . ($product->id ?? 40);
+    $typeFilterUrl = $isToyo
+        ? '/products?type=toyo_robotics'
+        : ($isFujimac
+            ? '/products?type=fujimac'
+            : (!empty($product->product_type_id) ? '/products?type=' . $product->product_type_id : '/products'));
     $primaryImgUrl = (isset($images) && count($images) > 0)
         ? 'https://www.duckriders.co.th/backend/img/products/product_' . $product->id . '/product_image_' . $product->id . '/' . $images[0]->name
         : 'https://www.duckriders.co.th/backend/img/products/product_40/product_image_40/fujimac_40r2_thumb.png';
 @endphp
+{{-- ตั้งค่า SEO Meta Tags และ JSON-LD Schema (Product, Breadcrumb, FAQ) --}}
 @extends('frontend.layouts.default')
 @section('title', $seoTitle)
 @section('meta_description', $seoDescription)
@@ -211,6 +218,9 @@
           "mpn": "{{ $modelName }}",
       @else
           "sku": "DR-PROD-{{ $product->id ?? '' }}",
+          @if(!empty($modelName))
+          "mpn": "{{ $modelName }}",
+          @endif
       @endif
       "category": "{{ $isToyo ? 'Linear Actuator / Robotics' : ($prodDisplayCategory ?? 'Industrial Equipment') }}",
       "image": [
@@ -251,7 +261,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "{{ $prodDisplayType }}",
-          "item": "{{ $isToyo ? 'https://www.duckriders.co.th/products?type=toyo_robotics' : ($isFujimac ? 'https://www.duckriders.co.th/products?type=fujimac' : 'https://www.duckriders.co.th/products') }}"
+          "item": "{{ 'https://www.duckriders.co.th' . $typeFilterUrl }}"
         },
         {
           "@type": "ListItem",
@@ -487,18 +497,20 @@
             color: #ffffff !important;
         }
     </style>
+    {{-- ส่วน Hero Banner และ Breadcrumb --}}
     <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
         <div class="container">
             <div class="row no-gutters slider-text align-items-center justify-content-center">
                 <div class="col-md-9 ftco-animate text-center">
                     <p class="breadcrumbs"><span class="mr-2"><a href="/">{{ __('frontend.nav.home') }}</a></span> <span class="mr-2"><a
-                                href="{{ $isToyo ? '/products?type=toyo_robotics' : ($isFujimac ? '/products?type=fujimac' : '/products') }}">{{ $isFujimac ? 'FujiMAC' : ($isToyo ? 'TOYO Robotics' : __('catalog.products.breadcrumb_current')) }}</a></span> <span>{{ $prodDisplayName }}</span></p>
+                                href="{{ $typeFilterUrl }}">{{ $isFujimac ? 'FujiMAC' : ($isToyo ? 'TOYO Robotics' : ($prodDisplayType ?: __('catalog.products.breadcrumb_current'))) }}</a></span> <span>{{ $prodDisplayName }}</span></p>
                     <h1 class="mb-0 bread">{{ $prodDisplayName }}</h1>
                 </div>
             </div>
         </div>
     </div>
 
+    {{-- ส่วนแสดงรายละเอียดสินค้าหลัก: รูปภาพ ราคา ปุ่มสั่งซื้อ/ขอใบเสนอราคา และดาวน์โหลดสเปก PDF --}}
     <section class="ftco-section pt-5">
         <div class="container">
             <nav aria-label="breadcrumb">
@@ -555,7 +567,7 @@
                     @endif
 
                     <p class="m-0"><strong>{{ __('catalog.product_detail.brands_label') }}</strong> {{ $prodDisplayBrand }} </p>
-                    <p class="m-0"><strong>{{ __('catalog.product_detail.type_label') }}</strong> <a href="{{ $isToyo ? '/products?type=toyo_robotics' : ($isFujimac ? '/products?type=fujimac' : '/products') }}">{{ $prodDisplayType }}</a> </p>
+                    <p class="m-0"><strong>{{ __('catalog.product_detail.type_label') }}</strong> <a href="{{ $typeFilterUrl }}">{{ $prodDisplayType }}</a> </p>
                     <p><strong>{{ __('catalog.product_detail.category_label') }}</strong> {{ $prodDisplayCategory }} </p>
 
                     @if($isNoPrice)
@@ -614,7 +626,7 @@
                                 <div class="col-md-12 mt-2">
                                     <div class="p-2 px-3 rounded border" style="background: #f4f7fa; border-left: 4px solid #0d9444 !important; font-size: 0.92rem;">
                                         <i class="fa fa-book text-success mr-1" aria-hidden="true"></i>
-                                        <a href="/blog/9" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+                                        <a href="/blog/fujimac_drd" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
                                     </div>
                                 </div>
                             @endif
@@ -667,6 +679,7 @@
                 <div class="col-lg-12 product-details pl-md-5 ftco-animate">
                     @if($isToyo)
                         @if($product->id == 53 || stripos($rawProductName, 'CGTH') !== false)
+                            {{-- รวมแท็บข้อมูลทางเทคนิคเฉพาะซีรีส์ TOYO Robotics --}}
                             @include('frontend.partials.toyo_cgth_tabs')
                         @elseif($product->id == 50 || stripos($rawProductName, 'ETH') !== false)
                             @include('frontend.partials.toyo_eth_tabs')
@@ -682,6 +695,7 @@
                     @else
                         <div class="row mt-4">
                             <nav class="w-100">
+                                {{-- แท็บคำอธิบายสินค้าและสเปกทั่วไป --}}
                                 <div class="nav nav-tabs" id="product-tab" role="tablist">
                                     <a class="nav-item nav-link active" id="product-desc-tab" data-toggle="tab"
                                         href="#product-desc" role="tab" aria-controls="product-desc"
@@ -790,6 +804,7 @@
             </div>
         </div>
     </section>
+    {{-- Modal แสดงรูปภาพสินค้าแบบขยายใหญ่ --}}
     <div class="modal fade" id="image_model_1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -879,11 +894,12 @@
     </script>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (รายละเอียดสินค้า + แถบปุ่มสั่งซื้อ/ขอราคา) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpProdId = (int) ($product->id ?? $reqId ?? 40);
 		$mpProdName = $prodDisplayName;
-		$mpBackHref = $isToyo ? '/products?type=toyo_robotics' : ($isFujimac ? '/products?type=fujimac' : '/products');
+		$mpBackHref = $typeFilterUrl;
 		$mpBrandMono = $isFujimac ? 'FUJIMAC • JAPAN' : ($isToyo ? 'TOYO ROBOTICS' : strtoupper($prodDisplayBrand ?: 'DUCK RIDERS'));
 		$mpMainImg = (isset($images) && count($images) > 0)
 			? '/backend/img/products/product_' . $mpProdId . '/product_image_' . $mpProdId . '/' . $images[0]->name
@@ -1072,7 +1088,7 @@
 				</div>
 			@endif
 			<div style="border-top: 1px dashed #becabc; padding-top: 8px; font-size: 12.5px;">
-				<a href="/blog/9" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+				<a href="/blog/fujimac_drd" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 			</div>
 		</section>
 	@elseif(!empty($prodDisplayDesc))

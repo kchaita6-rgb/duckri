@@ -1,5 +1,16 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| การตั้งค่าการเชื่อมต่อฐานข้อมูล (config/database.php)
+|--------------------------------------------------------------------------
+| รองรับทั้ง mysql (ใช้งานหลัก), sqlite (สำหรับรันเทสต์), pgsql, sqlsrv และ Redis
+| ข้อควรระวัง:
+| - mysql ตั้งค่า strict => false เพื่อรองรับ schema/query เดิม (legacy) ของระบบ
+|   การเปลี่ยนเป็น true อาจทำให้บางคำสั่ง INSERT/GROUP BY เดิมเกิด error ได้
+| - กำหนดค่า DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD ผ่านไฟล์ .env เท่านั้น
+*/
+
 use Illuminate\Support\Str;
 
 return [
@@ -56,6 +67,7 @@ return [
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
             'prefix_indexes' => true,
+            // ปิด strict mode เพื่อความเข้ากันได้กับ schema และ query เดิมของโปรเจกต์
             'strict' => false,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([

@@ -1,3 +1,4 @@
+{{-- หน้าแสดงรายละเอียดผู้ติดต่อรายบุคคล (Contacts CRUD - Show) พร้อมปุ่มกลับหน้ารายการ --}}
 @extends('frontend.layouts.default') 
 
 @section('content')

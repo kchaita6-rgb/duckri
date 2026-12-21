@@ -1,6 +1,8 @@
+{{-- หน้าชำระเงินและยืนยันคำสั่งซื้อ (Checkout) — กรอกข้อมูลที่อยู่จัดส่ง/ออกใบกำกับภาษี และส่งคำสั่งซื้อไปที่ confirm_order --}}
 @extends('frontend.layouts.default')
 @section('content')
 
+{{-- ส่วน Hero Banner และ Breadcrumb --}}
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/images//bg_6.jpg');">
 	<div class="container">
 		<div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -12,6 +14,7 @@
 	</div>
 </div>
 
+{{-- ฟอร์มข้อมูลที่อยู่จัดส่ง/ออกใบกำกับภาษีและปุ่มยืนยันคำสั่งซื้อ --}}
 <section class="ftco-section pt-4">
 
 

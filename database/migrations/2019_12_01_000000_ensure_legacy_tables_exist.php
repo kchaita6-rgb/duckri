@@ -1,5 +1,15 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: ตรวจสอบและสร้างตารางเดิม (Legacy) ของ DuckRiders ให้ครบ
+|--------------------------------------------------------------------------
+| ทำให้สามารถรันเทสต์บน SQLite เปล่าได้ และทำงานร่วมกับ MySQL Production เดิมได้อย่างปลอดภัย
+| ครอบคลุม users (คอลัมน์เสริม), product*, solution*, link_program, blog, purchase_order,
+| relate_order_product, quatation (สะกดตามชื่อเดิมในระบบ), address และ contacts
+| ข้อควรระวัง: เมธอด down() จงใจปล่อยว่างเพื่อป้องกันการลบตารางข้อมูลจริงโดยไม่ตั้งใจ
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

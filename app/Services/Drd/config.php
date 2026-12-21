@@ -1,6 +1,21 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * DRD Config (`app/Services/Drd/config.php`)
+ * กำหนดค่าพื้นฐานของโมดูล DRD Project Management / ERP (timezone, ค่าเชื่อมต่อ DB, ค่าคงที่และป้ายภาษาไทย)
+ *
+ * การทำงานสำคัญ:
+ * - อ่านค่าเชื่อมต่อ MySQL จาก Laravel `config()` ก่อน หากไม่มีจะ fallback ไป `env()` และค่า default
+ * - กำหนดรายการสถานะ, role, กลุ่มสต๊อก, สถานะ BOM และสถานะใบขอซื้ออะไหล่ใน `DRD_CONFIG`
+ * - กำหนดป้ายแสดงผลภาษาไทยคู่กันใน `DRD_LABELS`
+ *
+ * ข้อควรระวัง:
+ * - มี fallback DB credential ในโค้ดสำหรับการรันแบบ standalone นอก Laravel
+ *   ใน production ควรตั้งค่าผ่าน `.env` / Laravel config เสมอและไม่ commit รหัสผ่านจริงเพิ่ม
+ * - หากเพิ่ม role หรือ status ใหม่ใน `DRD_CONFIG` ต้องอัปเดตให้ตรงกับ `App\Support\BackendRole` และหน้า SPA
+ */
+
 date_default_timezone_set('Asia/Bangkok');
 
 // Database credentials (reads from Laravel config/env when available, falls back to production MySQL)
@@ -30,23 +45,28 @@ if (!defined('DRD_DEFAULT_ADMIN_EMAIL')) {
     define('DRD_DEFAULT_ADMIN_EMAIL', 'admin@duckriders.local');
 }
 
+// ค่าคงที่ตัวเลือกหลักของระบบ DRD (Role, สถานะโครงการ/งาน, ประเภทธุรกรรมสต๊อก, กลุ่ม/หมวดสินค้า, BOM และ PR/PO อะไหล่)
 const DRD_CONFIG = [
     'APP_NAME' => 'DRD Project Management',
     'TIMEZONE' => 'Asia/Bangkok',
     'VERSION'  => '0.2.0-erp',
     'POSITIONS' => [
+        'ผู้บริหาร / ผู้ดูแลระบบ',
+        'ผู้จัดการโครงการ',
         'โฟร์แมน / หัวหน้าช่าง',
         'ช่างเทคนิค',
         'วิศวกรเครื่องกล',
         'วิศวกรไฟฟ้า',
         'โปรแกรมเมอร์ PLC / HMI',
+        'โปรแกรมเมอร์ระบบเว็บ / IT',
         'ประกอบและเดินสาย',
         'QC / Testing',
         'เจ้าหน้าที่คลังชิ้นงาน/Product',
         'ผู้ประสานงานโครงการ',
+        'ฝ่ายขาย / แอดมินเพจ',
         'อื่น ๆ',
     ],
-    'ROLES' => ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STAFF', 'STORE'],
+    'ROLES' => ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE', 'STAFF'],
     'PROJECT_STATUS' => ['PLANNING', 'ACTIVE', 'ON_HOLD', 'DELIVERED', 'COMPLETED', 'CANCELLED'],
     'TASK_STATUS' => [
         'NOT_STARTED',
@@ -87,6 +107,7 @@ const DRD_CONFIG = [
     'SPARE_PART_ORDER_TYPES' => ['REQUISITION', 'SUPPLIER_PO'],
 ];
 
+// ป้ายแสดงผลภาษาไทยของสถานะและตัวเลือกทั้งหมดในระบบ DRD สำหรับส่งให้ UI / รายงาน
 const DRD_LABELS = [
     'PROJECT_STATUS' => [
         'PLANNING'  => 'วางแผน',

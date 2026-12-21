@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับข้อมูลสเปกสินค้าและหน้าผลิตภัณฑ์ TOYO Robotics
+ * ครอบคลุมข้อความส่วนกลาง (common) และซีรีส์ CGTH, CHG2, ETB, ETH, GTH และ Rod Type
+ */
 
 return [
     'common' => [

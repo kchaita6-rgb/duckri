@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/add_product.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มสินค้าใหม่ (ชื่อ, จำนวนต่อหน่วย, ประเภท/หมวดหมู่/แบรนด์, รุ่น, ราคา, รายละเอียด, สถานะ)
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/product_insert, AJAX POST /backend/get_category (ดึงหมวดหมู่ตามประเภทสินค้า)
+  หมายเหตุ: ต้องสร้างสินค้าให้ได้ ID ก่อนจึงจะอัปโหลดรูปสินค้าและสเปคได้
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -36,6 +43,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มเพิ่มสินค้าใหม่ พร้อมลิงก์ทางลัดไปจัดการประเภท/หมวดหมู่/แบรนด์ --}}
           <form action="/backend/product_insert" method="post" enctype="multipart/form-data" >
             @csrf
             
@@ -161,6 +169,7 @@
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+{{-- สคริปต์ AJAX type_change() โหลดรายการหมวดหมู่ตามประเภทสินค้าที่เลือกผ่าน /backend/get_category --}}
 <script>
   
   function type_change(id) {

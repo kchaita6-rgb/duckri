@@ -1,3 +1,10 @@
+{{--
+  ไฟล์: resources/views/backend/system/add_article.blade.php
+  หน้าที่: หน้าสร้างบทความใหม่ด้วย Canvas Editor (โหมด create) รองรับภาษาไทย/อังกฤษ
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs, backend.system._canvas_editor
+  Route ที่ส่งฟอร์ม: POST /backend/store_article
+--}}
 @extends('backend.layouts.dashboard')
 @section('content')
 

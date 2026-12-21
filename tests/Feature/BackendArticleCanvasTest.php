@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/**
+ * ทดสอบระบบสร้าง/แก้ไขบทความแบบ Canvas Studio ฝั่งหลังบ้าน
+ * ครอบคลุมการอัปโหลดสื่อ (รูปภาพ/วิดีโอ/กันไฟล์อันตราย), รองรับสองภาษา (ไทย/อังกฤษ),
+ * การแปลงบทความเก่า (Legacy Summernote) และการคง HTML เดิมในโหมด HTML
+ */
 class BackendArticleCanvasTest extends TestCase
 {
     use RefreshDatabase;
@@ -24,6 +29,7 @@ class BackendArticleCanvasTest extends TestCase
      */
     protected $createdBlogIds = [];
 
+    /** ล้างไฟล์สื่อและโฟลเดอร์บทความที่สร้างขึ้นระหว่างรันเทสต์ */
     protected function tearDown(): void
     {
         foreach ($this->createdFiles as $path) {
@@ -40,6 +46,7 @@ class BackendArticleCanvasTest extends TestCase
         parent::tearDown();
     }
 
+    /** สร้างบัญชีแอดมินจำลองสำหรับทดสอบฝั่งหลังบ้าน */
     protected function createAdmin(int $userType = 4): users
     {
         return users::create([
@@ -58,6 +65,7 @@ class BackendArticleCanvasTest extends TestCase
         ]);
     }
 
+    /** สร้างข้อมูล session ล็อกอินหลังบ้านของแอดมิน */
     protected function backendSession(users $admin): array
     {
         return [
@@ -69,6 +77,7 @@ class BackendArticleCanvasTest extends TestCase
         ];
     }
 
+    /** ทดสอบว่าหน้าเพิ่มบทความแสดง Canvas Studio เครื่องมือแทรกสื่อ และ checkbox รองรับภาษาอังกฤษครบถ้วน */
     public function test_add_article_page_renders_canvas_studio_and_english_checkbox(): void
     {
         $admin = $this->createAdmin(4);
@@ -87,6 +96,7 @@ class BackendArticleCanvasTest extends TestCase
             ->assertSee('คัดลอกโครงสร้าง Canvas จากภาษาไทย');
     }
 
+    /** ทดสอบ endpoint อัปโหลดสื่อ: รับรูป PNG/วิดีโอ MP4 ได้ และปฏิเสธไฟล์ปลอมแปลงที่เป็นสคริปต์ PHP (422) */
     public function test_media_upload_endpoint_accepts_images_and_videos_and_rejects_dangerous_files(): void
     {
         $admin = $this->createAdmin(4);
@@ -128,6 +138,7 @@ class BackendArticleCanvasTest extends TestCase
         $badRes->assertStatus(422)->assertJson(['ok' => false]);
     }
 
+    /** ทดสอบบันทึกบทความที่ปิดโหมดภาษาอังกฤษ: ต้องล้างฟิลด์ *_en เป็น null และเก็บ canvas_json ไทยพร้อมภาพปก */
     public function test_store_article_without_english_clears_english_fields_and_saves_canvas_json(): void
     {
         $admin = $this->createAdmin(4);
@@ -171,6 +182,7 @@ class BackendArticleCanvasTest extends TestCase
         $this->assertFileExists(public_path('backend/img/blogs/blog_' . $article->id . '/' . $article->img));
     }
 
+    /** ทดสอบบันทึกบทความสองภาษา: validate ฟิลด์อังกฤษเมื่อเปิดใช้งาน และแสดงผลถูกภาษาบนหน้าบ้านตาม locale */
     public function test_store_article_with_english_enabled_validates_and_persists_both_canvases_for_frontend(): void
     {
         $admin = $this->createAdmin(8);
@@ -226,6 +238,7 @@ class BackendArticleCanvasTest extends TestCase
             ->assertSee('English Canvas Solution');
     }
 
+    /** ทดสอบเปิดแก้บทความเก่าแบบ Summernote แล้วอัปเกรดเป็น Canvas สองภาษาพร้อมเปลี่ยนสถานะการเผยแพร่ */
     public function test_edit_article_hydrates_legacy_and_canvas_articles_and_updates_status(): void
     {
         $admin = $this->createAdmin(4);
@@ -272,5 +285,47 @@ class BackendArticleCanvasTest extends TestCase
         $this->assertSame(1, (int) $legacy->enable_en);
         $this->assertSame($newCanvasTh, $legacy->canvas_json);
         $this->assertSame($newCanvasEn, $legacy->canvas_json_en);
+    }
+
+    /** ทดสอบแก้บทความ SQL/HTML ในโหมด HTML: ต้องคงโครงสร้าง HTML เดิมไว้และให้ canvas_json เป็น null ไม่ถูกห่อด้วย drd-canvas-* */
+    public function test_edit_sql_or_html_article_in_html_mode_preserves_raw_html_and_null_canvas_json(): void
+    {
+        $admin = $this->createAdmin(4);
+        $session = $this->backendSession($admin);
+
+        $rawHtml = '<div class="blog-knowledge-article"><h3>1. Concept Design 3D</h3><p>SQL seeded content</p></div>';
+        $sqlArticle = blog::create([
+            'title' => 'SQL Seeded Article',
+            'description' => 'SQL SEO description',
+            'content' => $rawHtml,
+            'canvas_json' => null,
+            'status' => 1,
+            'img' => '',
+        ]);
+        $this->createdBlogIds[] = $sqlArticle->id;
+
+        $editRes = $this->withSession($session)->get('/backend/edit_article/' . $sqlArticle->id);
+        $editRes->assertStatus(200)
+            ->assertSee('name="editor_mode" id="editorModeInput" value="html"', false)
+            ->assertSee('SQL seeded content');
+
+        $updRes = $this->withSession($session)->post('/backend/update_article', [
+            'id' => $sqlArticle->id,
+            'editor_mode' => 'html',
+            'title' => 'SQL Seeded Article Updated',
+            'description' => 'SQL SEO description updated',
+            'content' => $rawHtml,
+            'canvas_json' => '',
+            'status' => '0',
+        ]);
+        $updRes->assertRedirect('/backend/list_article');
+
+        $sqlArticle->refresh();
+        $this->assertSame('SQL Seeded Article Updated', $sqlArticle->title);
+        $this->assertSame(0, (int) $sqlArticle->status);
+        $this->assertSame($rawHtml, $sqlArticle->content);
+        $this->assertNull($sqlArticle->canvas_json);
+        $this->assertStringNotContainsString('drd-canvas-text', $sqlArticle->content);
+        $this->assertStringNotContainsString('drd-canvas-render', $sqlArticle->content);
     }
 }

@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับข้อความแจ้งเตือนการตรวจสอบฟอร์ม (Validation Rules) ของ Laravel
+ * ใช้แสดงข้อความ error เมื่อข้อมูลจากผู้ใช้ไม่ผ่านกฎ เช่น required, email, max, numeric ฯลฯ
+ */
 
 return [
 

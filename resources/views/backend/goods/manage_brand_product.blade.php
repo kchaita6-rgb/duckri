@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/manage_brand_product.blade.php
+  หน้าที่: หน้าจัดการรายการแบรนด์สินค้า (แสดงตารางแบรนด์ทั้งหมด ลบ/แก้ไข และฟอร์มเพิ่มแบรนด์ใหม่)
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.goods._tabs
+  Route ที่เกี่ยวข้อง: POST /backend/brand_update, /backend/edit_brand_product/{id}, /backend/delete_brand_product/{id}
+  ตัวแปรที่รับเข้ามา: $items
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -47,6 +55,7 @@
             @endif
 
             <div class="col-6">
+              {{-- ตารางรายการแบรนด์สินค้า (DataTable #tablejs_link) --}}
               <table id="tablejs_link" class="table table-sm table-striped table-hover table-bordered">
                 <thead>
                   <tr>
@@ -75,6 +84,7 @@
             </div>            
             <!-- /.card-body -->
             <!-- form start -->
+            {{-- ฟอร์มเพิ่มแบรนด์สินค้าใหม่ --}}
             <form action="/backend/brand_update" method="post" enctype="multipart/form-data" >
               @csrf
               <div class="form-group col-4">

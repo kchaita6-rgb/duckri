@@ -1,3 +1,4 @@
+{{-- หน้าศูนย์ดาวน์โหลดเอกสารของสมาชิก (Downloads Portal) — แสดงไฟล์เอกสาร/คู่มือที่ดาวน์โหลดได้ (รองรับ Desktop และ Mobile Portrait ผ่าน partial mobile_portrait_portal) --}}
 @extends('frontend.layouts.default')
 @section('content')
 <style>

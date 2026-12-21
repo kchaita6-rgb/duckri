@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/edit_brand_product.blade.php
+  หน้าที่: หน้าแก้ไขชื่อแบรนด์สินค้า
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/brand_update_name
+  ตัวแปรที่รับเข้ามา: $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -70,6 +77,7 @@
             </div>            
             <!-- /.card-body -->
             <!-- form start -->
+            {{-- ฟอร์มแก้ไขชื่อแบรนด์สินค้า --}}
             <form action="/backend/brand_update_name" method="post">
               @csrf
               <input type="hidden" value="{{ $item->id }}" name="id">

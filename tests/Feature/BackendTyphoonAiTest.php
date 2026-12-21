@@ -13,10 +13,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
+/**
+ * ทดสอบระบบผู้ช่วย Typhoon AI ฝั่งหลังบ้าน (/backend/ai-assistant)
+ * ครอบคลุมการบังคับล็อกอิน, การไม่ปล่อย API key หลุดไปยัง HTML/error response,
+ * การปิดบังข้อมูลส่วนบุคคล (PDPA masking) ก่อนส่งให้ API และการจัดการเมื่อ upstream ล่ม
+ */
 class BackendTyphoonAiTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างบัญชีพนักงานจำลองสำหรับทดสอบฟีเจอร์ Typhoon AI */
     protected function createStaff(int $userType = 4): users
     {
         return users::create([
@@ -35,6 +41,7 @@ class BackendTyphoonAiTest extends TestCase
         ]);
     }
 
+    /** คืนค่า session ล็อกอินหลังบ้าน */
     protected function backendSession(users $user): array
     {
         return [
@@ -46,6 +53,7 @@ class BackendTyphoonAiTest extends TestCase
         ];
     }
 
+    /** ทดสอบว่า endpoint ทั้งหมดของ Typhoon AI ต้องล็อกอินหลังบ้านก่อนจึงเรียกใช้ได้ */
     public function test_typhoon_routes_require_backend_authentication(): void
     {
         $this->get('/backend/ai-assistant')->assertRedirect('/backend-login');
@@ -55,6 +63,7 @@ class BackendTyphoonAiTest extends TestCase
         $this->post('/backend/ai-assistant/chat', ['message' => 'test'])->assertRedirect('/backend-login');
     }
 
+    /** ทดสอบหน้า AI Assistant และปุ่มร่างหมายเหตุส่วนกลางแสดงผลครบโดยไม่ปล่อย API key หลุดในหน้าเว็บ */
     public function test_ai_assistant_and_global_draft_button_render_without_leaking_api_key(): void
     {
         Config::set('services.typhoon.api_key', 'sk-secret-unit-test-token-do-not-leak');
@@ -81,6 +90,7 @@ class BackendTyphoonAiTest extends TestCase
             ->assertSee('⚡ ร่างหมายเหตุด้วย Typhoon AI');
     }
 
+    /** ทดสอบ Daily Briefing และ Draft Note: ยืนยันว่าอีเมล/เบอร์โทร/ที่อยู่ถูกตัดออกตาม PDPA และมีบันทึก AuditLog */
     public function test_daily_briefing_and_draft_note_mask_pii_and_log_audit(): void
     {
         Config::set('services.typhoon.api_key', 'sk-fake-typhoon-key');
@@ -161,6 +171,7 @@ class BackendTyphoonAiTest extends TestCase
         ]);
     }
 
+    /** ทดสอบฟีเจอร์เขียนบทความ (copywriter), แชต และการคืนสถานะ 502 แบบไม่หลุด API key เมื่อ upstream error */
     public function test_copywriter_chat_and_upstream_error_handling(): void
     {
         Config::set('services.typhoon.api_key', 'sk-fake-typhoon-key');

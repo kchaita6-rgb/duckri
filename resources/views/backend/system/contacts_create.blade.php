@@ -1,3 +1,10 @@
+{{--
+  ไฟล์: resources/views/backend/system/contacts_create.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มข้อมูลผู้ติดต่อ B2B ใหม่
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่ส่งฟอร์ม: POST route('contacts.store')
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'เพิ่มข้อมูลติดต่อ (Contacts) — DuckRiders')
@@ -27,6 +34,7 @@
 
   <div class="card">
     <div class="card-body">
+      {{-- ฟอร์มกรอกชื่อ อีเมล และเบอร์โทรผู้ติดต่อใหม่ --}}
       <form action="{{ route('contacts.store') }}" method="POST">
         @csrf
         <div class="row">

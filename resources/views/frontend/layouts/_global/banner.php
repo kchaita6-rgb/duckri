@@ -1,4 +1,5 @@
 <?php
+/* แบนเนอร์สไลด์หลักหน้าแรก (Hero Carousel) — กำหนดรายการสไลด์ทั้ง 4 ภาพจากไฟล์ภาษา home.banner_slides พร้อมสไตล์และ JS เริ่มต้นสไลด์ */
 $trSlides = __('home.banner_slides');
 $slides = [
     [
@@ -66,8 +67,9 @@ $slides = [
 .dr-hero-slide {
     position: relative;
     width: 100%;
-    min-height: 440px;
-    max-height: 540px;
+    height: 520.38px;
+    min-height: 520.38px;
+    max-height: 520.38px;
     display: flex;
     align-items: center;
 }
@@ -155,6 +157,7 @@ $slides = [
 }
 @media (max-width: 767.98px) {
     .dr-hero-slide {
+        height: auto;
         min-height: 360px;
         max-height: none;
     }
@@ -191,7 +194,7 @@ $slides = [
                     <a href="<?php echo htmlspecialchars($s['link']); ?>"<?php echo ($s['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="dr-hero-bg" aria-label="<?php echo htmlspecialchars($s['alt']); ?>">
                         <picture>
                             <source srcset="<?php echo $s['img']; ?>" type="image/webp">
-                            <img src="<?php echo $s['fallback']; ?>" alt="<?php echo htmlspecialchars($s['alt']); ?>" style="object-position: <?php echo htmlspecialchars($s['img_pos'] ?? 'center'); ?>;">
+                            <img src="<?php echo $s['fallback']; ?>" alt="<?php echo htmlspecialchars($s['alt']); ?>" <?php echo $idx === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'; ?> decoding="async" style="object-position: <?php echo htmlspecialchars($s['img_pos'] ?? 'center'); ?>;">
                         </picture>
                     </a>
                     <div class="dr-hero-scrim"></div>

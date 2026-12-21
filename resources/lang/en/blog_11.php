@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับบทความกรณีศึกษา ID 11: ชุดฝึกเขียนโปรแกรม PLC รุ่น MELSEC iQ-R Series
+ * โครงการสำหรับ MITSUBISHI FA Training ครอบคลุมทั้งหลักสูตร Basic และ Advanced Analog/Digital I/O
+ */
 
 return [
     'title' => 'MELSEC iQ-R Series PLC Programming Training Kit',

@@ -4,13 +4,20 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
+/**
+ * คลาสพื้นฐานสำหรับ Feature Tests ทั้งหมดของโปรเจกต์ DuckRiders
+ * แยกโฟลเดอร์ public_path ชั่วคราวในแต่ละเทสต์เพื่อไม่ให้ไปยุ่งกับไฟล์อัปโหลดจริงในเครื่อง
+ */
 abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
 
-    /** @var string|null Isolated public path so tests never touch real uploaded assets. */
+    /** @var string|null โฟลเดอร์ public ชั่วคราวที่แยกเฉพาะเทสต์นั้น ๆ เพื่อป้องกันการแตะไฟล์จริง */
     protected $isolatedPublicPath;
 
+    /**
+     * สร้างโฟลเดอร์ public/backend/img ชั่วคราวและผูกเข้ากับ service container
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -20,6 +27,9 @@ abstract class TestCase extends BaseTestCase
         $this->app->instance('path.public', $this->isolatedPublicPath);
     }
 
+    /**
+     * ลบโฟลเดอร์ public ชั่วคราวทิ้งหลังรันเทสต์จบ เพื่อไม่ให้เหลือไฟล์ขยะค้างใน temp
+     */
     protected function tearDown(): void
     {
         $path = $this->isolatedPublicPath;

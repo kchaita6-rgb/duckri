@@ -1,3 +1,7 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/_global/js_form_and_date.blade.php
+  หน้าที่: Partial โหลดสคริปต์ Select2, Moment.js, InputMask, DateRangePicker และ Tempusdominus Bootstrap 4
+--}}
 
     <!-- Select2 -->
     <script src="{{ asset('backend/plugins/select2/js/select2.full.min.js')  }}"></script>

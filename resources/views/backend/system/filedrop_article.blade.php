@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/system/filedrop_article.blade.php
+  หน้าที่: หน้าอัปโหลดรูปภาพบทความหลายไฟล์แบบลากวางด้วย DropzoneJS
+  Layout: backend.layouts.dashboard
+  Route ที่อัปโหลด: POST /backend/article_upload_img (แนบ params id และ CSRF _token)
+  ตัวแปรที่รับเข้ามา: $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -132,6 +139,7 @@
 
    
 
+{{-- สคริปต์ตั้งค่า DropzoneJS ส่งไฟล์ไปยัง /backend/article_upload_img พร้อม CSRF token --}}
 <script>
   
   var product_id = "<?php echo $item->id; ?>";

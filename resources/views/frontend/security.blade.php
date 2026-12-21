@@ -1,3 +1,4 @@
+{{-- หน้าตั้งค่าความปลอดภัยบัญชีสมาชิก (Security Settings) — เช่น การเปลี่ยนรหัสผ่าน (รองรับ Mobile Portrait ผ่าน partial mobile_portrait_portal) --}}
 @extends('frontend.layouts.default')
 @section('content')
 <style>

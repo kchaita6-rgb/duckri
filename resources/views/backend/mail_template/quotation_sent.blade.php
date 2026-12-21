@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/mail_template/quotation_sent.blade.php
+  หน้าที่: เทมเพลตอีเมล HTML แจ้งลูกค้าเมื่อจัดทำและส่งใบเสนอราคา (แนบไฟล์ PDF)
+  ตัวแปรที่รับเข้ามา: $details (quote_number, customer_name, company, total_amount, admin_note, is_registered_member)
+  หมายเหตุ: หากลูกค้าเป็นสมาชิก ($is_registered_member) จะแสดงปุ่มลิงก์ไปหน้า /purchase_history
+--}}
 <!DOCTYPE html>
 <html lang="th">
 <head>

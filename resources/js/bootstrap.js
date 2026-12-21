@@ -1,19 +1,19 @@
+// โหลด Lodash สำหรับฟังก์ชันช่วยจัดการข้อมูล (array/object/utility) ผ่าน window._
 window._ = require('lodash');
 
 /**
- * We'll load the axios HTTP library which allows us to easily issue requests
- * to our Laravel back-end. This library automatically handles sending the
- * CSRF token as a header based on the value of the "XSRF" token cookie.
+ * โหลดไลบรารี axios สำหรับยิง HTTP request ไปยังฝั่ง Laravel back-end
+ * โดยจะแนบ CSRF token ให้อัตโนมัติจากค่าในคุกกี้ XSRF-TOKEN
  */
 
 window.axios = require('axios');
 
+// ระบุ header เริ่มต้นให้ Laravel รู้ว่าเป็นคำขอแบบ AJAX (XMLHttpRequest)
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allows your team to easily build robust real-time web applications.
+ * ส่วนตั้งค่า Laravel Echo และ Pusher สำหรับงานเรียลไทม์ (broadcasting)
+ * ปัจจุบันปิดคอมเมนต์ไว้ หากต้องการใช้งาน event แบบเรียลไทม์สามารถเปิดใช้งานได้ที่นี่
  */
 
 // import Echo from 'laravel-echo';

@@ -41,6 +41,18 @@
   <url><loc>https://www.duckriders.co.th/product/52</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/53</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/54</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <!-- Highlight Products: SHIROTA Air Tools -->
+  <url>
+    <loc>https://www.duckriders.co.th/products?type=19</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url><loc>https://www.duckriders.co.th/product/55</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/56</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/57</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/58</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/59</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url>
     <loc>https://www.duckriders.co.th/products</loc>
     <lastmod>2026-10-19</lastmod>
@@ -80,13 +92,16 @@
   <!-- Blog Articles -->
   <url><loc>https://www.duckriders.co.th/blog/1</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/2</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>https://www.duckriders.co.th/blog/9</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/fujimac_drd</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/10</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/11</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/12</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/13</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/15</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.duckriders.co.th/blog/16</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/17</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/18</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/blog/19</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <!-- Catalog Products -->
   <url><loc>https://www.duckriders.co.th/product/39</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://www.duckriders.co.th/product/38</loc><changefreq>monthly</changefreq><priority>0.70</priority></url>

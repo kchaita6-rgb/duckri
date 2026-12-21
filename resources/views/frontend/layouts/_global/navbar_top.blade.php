@@ -1,3 +1,4 @@
+{{-- แถบด้านบนสุด (Top Bar) — ลิงก์โซเชียลมีเดีย ปุ่มสลับภาษา TH/EN ปุ่มเข้าสู่ระบบ และระบบกระดิ่งแจ้งเตือนสมาชิก (AJAX/sendBeacon) --}}
 <style>
 
 @media (min-width:1200px) and (max-width:1399px){
@@ -144,7 +145,7 @@
 						</div>
 					</li>
 					@if(false == $isLogin)
-					<li class="menu-item"><a href="javascript:void(0);" data-toggle="modal" data-target="#loginModal" class="f1_color"><span class="icon icon-user"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.login') }}</span></a></li>
+					<li class="menu-item"><button type="button" data-toggle="modal" data-target="#loginModal" class="f1_color bg-transparent border-0 p-0" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><span class="icon icon-user" aria-hidden="true"></span> <span class="top-bar-auth-text" style="font-size: 15px;line-height: 1.1;font-weight: 600;letter-spacing: 0.04em;">{{ __('frontend.topbar.login') }}</span></button></li>
 					@else
 					<li class="menu-item mr-2" id="drMemberNotifWrap" style="position:relative;">
 						<button type="button" id="drMemberNotifBtn" aria-haspopup="true" aria-expanded="false" title="การแจ้งเตือน" style="position:relative;background:transparent;border:none;color:#0f172a;padding:4px 8px;cursor:pointer;line-height:1;display:inline-flex;align-items:center;">

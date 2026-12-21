@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับบทความกรณีศึกษา ID 12: RETURN TANK ระบบหมุนเวียนน้ำหล่อเย็นเครื่อง CNC
+ * เนื้อหาการประกอบเครื่อง เดินสายตู้ไฟ และเขียนโปรแกรม PLC Mitsubishi FX3G ควบคุมปั๊มสลับทำงาน
+ */
 
 return [
     'title' => 'RETURN TANK – Automated CNC Coolant Return & Pump Alternation System',

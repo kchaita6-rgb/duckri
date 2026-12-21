@@ -1,3 +1,4 @@
+{{-- หน้าบริการของเรา (Services) — แสดง 4 บริการหลัก 8 ความสามารถทางวิศวกรรม ความไว้วางใจจากลูกค้า ผลงานเด่น และแถบ CTA (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default')
 @section('content')
 <style>
@@ -574,6 +575,7 @@
 </script>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (หน้าบริการ) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpCoreServices = [

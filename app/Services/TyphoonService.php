@@ -10,6 +10,20 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
+/**
+ * Service: TyphoonService
+ * ตัวเชื่อมต่อ AI Assistant ฝั่งหลังบ้านกับ OpenTyphoon API (รูปแบบ OpenAI-compatible `/chat/completions`)
+ *
+ * แก้ปัญหาอะไร:
+ * - เรียกใช้โมเดล Typhoon เพื่อช่วยสรุปงานประจำวัน ร่างข้อความ หรือวิเคราะห์เอกสารคำสั่งซื้อ/ใบเสนอราคา
+ * - จัดเตรียม context ที่ปลอดภัยตาม PDPA (ตัดข้อมูลส่วนบุคคลอย่างอีเมล เบอร์โทร และที่อยู่ออกก่อนส่งให้ AI)
+ * - จัดการปัญหา CA bundle บน Windows/XAMPP ที่มักไม่มี `curl.cainfo` โดยยังคงเปิด TLS verification ไว้
+ *
+ * ข้อควรระวัง:
+ * - ต้องตั้งค่า `TYPHOON_API_KEY` ใน `.env` ก่อนใช้งาน มิฉะนั้น `chat()` จะ throw RuntimeException
+ * - หลีกเลี่ยงการส่งข้อมูลลูกค้าที่มี PII ตรงเข้า `chat()` ให้ใช้ `buildOperationalSnapshot()` /
+ *   `buildMaskedDocumentContext()` เสมอ
+ */
 class TyphoonService
 {
     public const MODEL_FAST = 'typhoon-v2.5-30b-a3b-instruct';
@@ -19,16 +33,25 @@ class TyphoonService
         self::MODEL_DEEP => 'Typhoon v2.5 30B A3B Instruct (โมเดลหลัก · แม่นยำ & รวดเร็ว)',
     ];
 
+    /**
+     * ตรวจสอบว่ามีการตั้งค่า `TYPHOON_API_KEY` ในระบบแล้วหรือไม่
+     */
     public function isConfigured(): bool
     {
         return trim((string) config('services.typhoon.api_key', '')) !== '';
     }
 
+    /**
+     * คืนชื่อโมเดลเริ่มต้นที่ใช้งานจริงจาก config (ผ่านการตรวจ allowlist แล้ว)
+     */
     public function defaultModel(): string
     {
         return $this->resolveModel((string) config('services.typhoon.model', self::MODEL_FAST));
     }
 
+    /**
+     * เลือกโมเดลให้อยู่ใน `ALLOWED_MODELS` เสมอ (หากส่งชื่อแปลกมาจะ fallback กลับไปใช้ค่า config หรือ MODEL_FAST)
+     */
     public function resolveModel(?string $requestedModel): string
     {
         $candidate = trim((string) $requestedModel);
@@ -45,7 +68,8 @@ class TyphoonService
     }
 
     /**
-     * Send a chat completion request to OpenTyphoon (OpenAI-compatible endpoint).
+     * ส่งคำขอ chat completion ไปยัง OpenTyphoon API และคืนค่าข้อความตอบกลับ ชื่อโมเดล และ usage token
+     * แปลงรหัส HTTP ผิดพลาดสำคัญ (401/403, 429) เป็นข้อความภาษาไทยที่เข้าใจง่ายสำหรับแอดมิน
      *
      * @param  array<int, array{role: string, content: string}>  $messages
      * @param  array{model?: string, temperature?: float, max_tokens?: int}  $options
@@ -116,7 +140,8 @@ class TyphoonService
     }
 
     /**
-     * Resolve a local CA bundle path when Windows PHP lacks php.ini curl.cainfo, keeping TLS verification enabled.
+     * ค้นหาไฟล์ CA certificate bundle บนเครื่อง Windows เมื่อ php.ini ไม่ได้ตั้ง `curl.cainfo`/`openssl.cafile`
+     * เพื่อให้เชื่อมต่อ HTTPS ได้โดยไม่ต้องปิด TLS verification (`verify => false`)
      */
     protected function resolveCaBundle(): ?string
     {
@@ -146,7 +171,8 @@ class TyphoonService
     }
 
     /**
-     * Build a PDPA-safe operational snapshot for daily AI briefing.
+     * สร้างภาพรวมสถานะงานประจำวันแบบปลอดภัยต่อ PDPA (ไม่ดึงข้อมูลส่วนบุคคลลูกค้า)
+     * เช่น จำนวนออเดอร์/ใบเสนอราคาค้าง, สต๊อกใกล้หมด, งานที่ติดปัญหา และโครงการที่กำลังทำอยู่
      */
     public function buildOperationalSnapshot(): array
     {
@@ -212,7 +238,10 @@ class TyphoonService
     }
 
     /**
-     * Build PDPA-masked context for a Quotation or Purchase Order (no personal email/phone/address).
+     * สร้างบริบทข้อมูลใบเสนอราคา (`quotation`) หรือคำสั่งซื้อ (`order`) ที่ปิดบัง PII แล้ว
+     * โดยส่งเฉพาะรหัสเอกสาร สถานะ รายการสินค้า และรายละเอียดเชิงเทคนิคที่จำเป็นสำหรับ AI
+     *
+     * ข้อควรระวัง: ในใบเสนอราคาโค้ดส่วนนี้จะอ่านจาก `quote_items` และ `solution_name` ตามคอลัมน์ใน DB
      */
     public function buildMaskedDocumentContext(string $recordType, int $recordId): array
     {
@@ -288,7 +317,7 @@ class TyphoonService
     }
 
     /**
-     * Load recent non-PII summaries for dropdowns in /backend/ai-assistant.
+     * ดึงรายการสรุปล่าสุด (ไม่มี PII) สำหรับนำไปใส่ใน dropdown ของหน้า `/backend/ai-assistant`
      */
     public function recentLists(): array
     {

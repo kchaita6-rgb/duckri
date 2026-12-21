@@ -1,3 +1,4 @@
+{{-- หน้าประวัติการสั่งซื้อและติดตามสถานะใบเสนอราคา/PO (Purchase History & Tracking) — ค้นหาและแสดงสถานะผ่าน partial tracking_status_card --}}
 @extends('frontend.layouts.default')
 @section('content')
 <style>

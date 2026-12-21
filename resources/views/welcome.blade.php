@@ -1,3 +1,4 @@
+{{-- หน้าต้อนรับเริ่มต้นของ Laravel (ปรับแสดงโลโก้ Duck Riders พร้อมลิงก์ไปหน้าเข้าสู่ระบบหลังบ้าน /backend-login) --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>

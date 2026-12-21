@@ -1,3 +1,11 @@
+/**
+ * สคริปต์ UI หลักสำหรับหน้าบ้าน (Frontend) ของเว็บไซต์ Duckriders
+ *
+ * จัดการเอฟเฟกต์และปฏิสัมพันธ์หลักของเทมเพลต เช่น AOS, Parallax, สไลด์หน้าแรก,
+ * Dropdown เมนู, Sticky Navbar, ตัวเลขวิ่ง (Counter), Smooth Scroll และ Popup รูป/วิดีโอ
+ */
+
+ // เริ่มต้นไลบรารี AOS สำหรับแอนิเมชันตอนเลื่อนหน้าจอ
  AOS.init({
  	duration: 800,
  	easing: 'slide'
@@ -7,6 +15,7 @@
 
 	"use strict";
 
+	// ตรวจจับว่าเป็นอุปกรณ์มือถือหรือไม่จาก User-Agent
 	var isMobile = {
 		Android: function() {
 			return navigator.userAgent.match(/Android/i);
@@ -29,6 +38,7 @@
 	};
 
 
+	// เปิดใช้งานเอฟเฟกต์ Parallax พื้นหลังและองค์ประกอบผ่าน Stellar.js
 	$(window).stellar({
     responsive: true,
     parallaxBackgrounds: true,
@@ -39,6 +49,7 @@
   });
 
 
+	// ปรับความสูงของ element คลาส .js-fullheight ให้เท่ากับหน้าจอและอัปเดตเมื่อย่อ/ขยายจอ
 	var fullHeight = function() {
 
 		$('.js-fullheight').css('height', $(window).height());
@@ -49,7 +60,7 @@
 	};
 	fullHeight();
 
-	// loader
+	// ซ่อนตัวหมุนโหลดหน้าเว็บ (#ftco-loader) ทันทีที่สคริปต์ทำงานพร้อม
 	var loader = function() {
 		setTimeout(function() { 
 			if($('#ftco-loader').length > 0) {
@@ -59,9 +70,10 @@
 	};
 	loader();
 
-	// Scrollax
+	// เปิดใช้งาน Scrollax สำหรับเอฟเฟกต์การเลื่อน
    $.Scrollax();
 
+	// ตั้งค่า Carousel ด้วย Owl Carousel สำหรับสไลด์หน้าแรกและรีวิวลูกค้า
 	var carousel = function() {
 		$('.home-slider').owlCarousel({
 	    loop:true,
@@ -110,6 +122,7 @@
 	};
 	carousel();
 
+	// เปิด/ปิดเมนู Dropdown ใน Navbar อัตโนมัติเมื่อเอาเมาส์ชี้ (hover)
 	$('nav .dropdown').hover(function(){
 		var $this = $(this);
 		// 	 timer;
@@ -134,7 +147,8 @@
 	  console.log('show');
 	});
 
-	// scroll
+	// สลับสถานะ Navbar (scrolled / awake / sleep) ตามตำแหน่ง scroll
+	// พร้อมเติม padding-top ให้ body เท่าความสูง Navbar กันเนื้อหากระตุก
 	var scrollWindow = function() {
 		$(window).scroll(function(){
 			var $w = $(this),
@@ -178,6 +192,7 @@
 	scrollWindow();
 
 	
+	// ตัวเลขวิ่ง (Animated Counter) เมื่อเลื่อนมาถึงส่วน #section-counter
 	var counter = function() {
 		
 		$('#section-counter').waypoint( function( direction ) {
@@ -204,6 +219,7 @@
 	}
 	counter();
 
+	// แสดงแอนิเมชัน (fadeIn/Left/Right/Up) ตามลำดับเมื่อเลื่อนหน้าจอมาถึง .ftco-animate
 	var contentWayPoint = function() {
 		var i = 0;
 		$('.ftco-animate').waypoint( function( direction ) {
@@ -241,7 +257,7 @@
 	contentWayPoint();
 
 
-	// navigation
+	// เลื่อนหน้าจอแบบนุ่มนวล (Smooth Scroll) สำหรับลิงก์ภายในหน้า (#anchor) และพับเมนูมือถืออัตโนมัติ
 	var OnePageNav = function() {
 		$(".smoothscroll[href^='#'], #ftco-nav ul li a[href^='#']").on('click', function(e) {
 		 	e.preventDefault();
@@ -266,24 +282,24 @@
 	OnePageNav();
 
 
-	// magnific popup
+	// เปิด Popup ดูรูปภาพแบบ Gallery และ Popup วิดีโอ/แผนที่ด้วย Magnific Popup
 	$('.image-popup').magnificPopup({
     type: 'image',
     closeOnContentClick: true,
     closeBtnInside: false,
     fixedContentPos: true,
-    mainClass: 'mfp-no-margins mfp-with-zoom', // class to remove default margin from left and right side
+    mainClass: 'mfp-no-margins mfp-with-zoom', // ลบ margin ซ้ายขวาเริ่มต้นของ popup
      gallery: {
       enabled: true,
       navigateByImgClick: true,
-      preload: [0,1] // Will preload 0 - before current, and 1 after the current image
+      preload: [0,1] // โหลดรูปล่วงหน้า 0 รูปก่อนหน้า และ 1 รูปถัดไป
     },
     image: {
       verticalFit: true
     },
     zoom: {
       enabled: true,
-      duration: 300 // don't foget to change the duration also in CSS
+      duration: 300 // ถ้าแก้เวลานี้ อย่าลืมแก้ duration ใน CSS ให้ตรงกันด้วย
     }
   });
 
@@ -299,6 +315,7 @@
 
 
 
+	// ปุ่มเลื่อนลง (scroll indicator) พาผู้ใช้ไปยังส่วน .goto-here
 	var goHere = function() {
 
 		$('.mouse-icon').on('click', function(event){

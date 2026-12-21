@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/purchaseorder_view.blade.php
+  หน้าที่: หน้ารายละเอียดคำสั่งซื้อ (Invoice Style) แสดงที่อยู่ผู้ซื้อ-ผู้ขาย รายการสินค้า หลักฐานสลิปโอนเงิน สรุปยอด VAT 7% และฟอร์มอัปเดตสถานะ/เลขพัสดุ/หมายเหตุ
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/purchaseorder_update, /backend/purchaseorder/{id}/quotation-builder, /backend/list_purchaseorder
+  ตัวแปรที่รับเข้ามา: $item, $products
+  หมายเหตุ: ช่อง textarea[name=admin_note] เชื่อมกับ Typhoon AI Drawer (data-ai-record-type="order")
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -23,6 +31,7 @@
 
 <section class="content">
   <div class="container-fluid">
+    {{-- แถบแจ้งเตือนสถานะคำสั่งซื้อปัจจุบัน (0=ใหม่, 1=รอตรวจชำระ, 2=เตรียมสินค้าเสร็จ, 3=จัดส่งแล้ว, 4=ยกเลิก) --}}
     @if($item->status == 0) 
      <div class="alert alert-primary alert-dismissible">  
       <h5><i class="fa-brands fa-shopify"></i> สถานะใบออเดอร์ #OR-{{ sprintf("%05d", $item->id) }}</h5>
@@ -55,11 +64,16 @@
         <div class="invoice p-3 mb-3">
           <!-- title row -->
           <div class="row">
-            <div class="col-12">
-              <h4>
+            <div class="col-12 d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 8px;">
+              <h4 class="mb-0">
                 Duckriders.co.th.
-                <small class="float-right">วันที่: {{ $item->updated_at }} </small>
               </h4>
+              <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                <a href="/backend/purchaseorder/{{ $item->id }}/quotation-builder" class="btn btn-success btn-sm no-print">
+                  <i class="fa-solid fa-object-group mr-1"></i> เปิด Canvas ส่งใบเสนอราคาทางอีเมล
+                </a>
+                <small class="text-muted">วันที่: {{ $item->updated_at }} </small>
+              </div>
             </div>
             <!-- /.col -->
           </div>
@@ -146,7 +160,7 @@
               @endif
 
               <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
-                สลิปแนบเป็นหลังฐานการโอนเงิน
+                สลิปแนบเป็นหลักฐานการโอนเงิน
               </p>
             </div>
             <!-- /.col -->
@@ -180,6 +194,7 @@
           <div class="row">
             <div class="col-6"></div>
             <div class="col-6">
+              {{-- ฟอร์มอัปเดตเลข PO, สถานะออเดอร์, เลขพัสดุ Tracking และหมายเหตุถึงลูกค้า (แสดงบน /purchase_history) --}}
               <form action="/backend/purchaseorder_update" method="post">
                 @csrf
                 <input type="hidden" value="{{ $item->id }}" name="id">
@@ -212,6 +227,9 @@
                       <i class="fa-solid fa-circle-check"></i>
                       บันทึกออเดอร์
                     </button>
+                    <a href="/backend/purchaseorder/{{ $item->id }}/quotation-builder" class="btn btn-primary float-right" style="margin-right: 5px;">
+                      <i class="fa-solid fa-paper-plane mr-1"></i> Canvas ส่งใบเสนอราคาทางอีเมล
+                    </a>
                     <a href="/backend/list_purchaseorder" class="btn btn-danger float-right" style="margin-right: 5px;">
                       <i class="fa-regular fa-rectangle-xmark"></i> ยกเลิก
                     </a>
@@ -228,6 +246,7 @@
   </div><!-- /.container-fluid -->
 </section>
 <!-- /.content -->
+{{-- Modal แสดงภาพหลักฐานการโอนเงิน (สลิป) ขนาดใหญ่ --}}
 <div class="modal fade" id="image_model_1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">

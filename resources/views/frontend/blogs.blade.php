@@ -1,3 +1,4 @@
+{{-- หน้ารวมบทความทั้งหมด (Blog Listing) — รองรับการค้นหา กรองตามปฏิทินวันที่ และจัดเรียงบทความล่าสุดก่อน (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default')
 @section('content')
     <style>
@@ -550,6 +551,7 @@
         }
     </style>
 
+    {{-- ส่วน Hero Banner และ Breadcrumb --}}
     <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
         <div class="container">
             <div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -570,6 +572,7 @@
             : (!empty($availableDatesList[0]) ? $availableDatesList[0] : date('Y-m-d'));
     @endphp
 
+    {{-- ส่วนหลักหน้ารวมบทความ: ช่องค้นหา รายการบทความ และปฏิทินกรองวันที่ --}}
     <section class="ftco-section ftco-degree-bg drd-blogs-section">
         <div class="container">
             <div class="row">
@@ -627,11 +630,12 @@
                             <div class="row align-items-center">
                                 <div class="col-md-4 mb-3 mb-md-0">
                                     @php
+                                        $blogUrlSlug = ((int)$value->id === 9) ? 'fujimac_drd' : $value->id;
                                         $blogThumb = !empty($value->img)
                                             ? $value->img
                                             : ((int)$value->id === 15 ? '01_toyo_gth8-rbg.png' : '');
                                     @endphp
-                                    <a href="/blog/{{ $value->id }}" class="drd-article-thumb-wrap">
+                                    <a href="/blog/{{ $blogUrlSlug }}" class="drd-article-thumb-wrap">
                                         <img class="drd-article-thumb"
                                             src="/backend/img/blogs/blog_{{ $value->id }}/{{ $blogThumb }}"
                                             @if((int)$value->id === 15) style="object-fit: contain; padding: 0.5rem;" @endif
@@ -647,10 +651,10 @@
                                         @endif
                                     </div>
                                     <h2 class="drd-article-title">
-                                        <a href="/blog/{{ $value->id }}">{{ $bTitle }}</a>
+                                        <a href="/blog/{{ $blogUrlSlug }}">{{ $bTitle }}</a>
                                     </h2>
                                     <p class="drd-article-desc">{{ $bDesc }}</p>
-                                    <a href="/blog/{{ $value->id }}" class="drd-read-btn">
+                                    <a href="/blog/{{ $blogUrlSlug }}" class="drd-read-btn">
                                         {{ __('blog_ui.listing.read_more') }} <span aria-hidden="true">&rsaquo;</span>
                                     </a>
                                 </div>
@@ -745,6 +749,7 @@
         </div>
     </section>
 
+    {{-- สคริปต์ปฏิทินกรองบทความตามวันที่และค้นหา --}}
     <script>
         (function () {
             // ----------------------------------------------------------
@@ -920,6 +925,7 @@
     </script>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (รายการบทความ + ค้นหา) --}}
 @section('mobile_portrait_content')
 	{{-- Dark Navy Blog Header Card with Search & Date Filter (Matches Desktop) --}}
 	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 10px;">
@@ -958,24 +964,25 @@
 		@if(!empty($myContent) && count($myContent) > 0)
 			@foreach($myContent as $blogItem)
 				@php
+					$mpBlogUrlSlug = ((int)$blogItem->id === 9) ? 'fujimac_drd' : $blogItem->id;
 					$mpBTitle = dr_t_field($blogItem, 'title');
 					$mpBDesc = dr_t_field($blogItem, 'description');
 				@endphp
 				<article class="dr-mp-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
 					@if(!empty($blogItem->img))
-						<a href="/blog/{{ $blogItem->id }}" style="display: block; border-radius: 10px; overflow: hidden; background: #f2f4f3; aspect-ratio: 16 / 9;">
+						<a href="/blog/{{ $mpBlogUrlSlug }}" style="display: block; border-radius: 10px; overflow: hidden; background: #f2f4f3; aspect-ratio: 16 / 9;">
 							<img src="/backend/img/blogs/blog_{{ $blogItem->id }}/{{ $blogItem->img }}" alt="{{ $mpBTitle }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 100%; height: 100%; object-fit: contain; padding: 6px;">
 						</a>
 					@endif
 					<span class="dr-mp-mono" style="font-size: 11px; font-weight: 600; color: #005f2e;">{{ date('Y-m-d', strtotime($blogItem->created_at)) }} • DRD BLOG</span>
 					<h2 style="margin: 0; font-size: 15.5px; font-weight: 700; color: #191c1c; line-height: 1.35;">
-						<a href="/blog/{{ $blogItem->id }}" style="color: inherit; text-decoration: none;">{{ $mpBTitle }}</a>
+						<a href="/blog/{{ $mpBlogUrlSlug }}" style="color: inherit; text-decoration: none;">{{ $mpBTitle }}</a>
 					</h2>
 					<p style="margin: 0; font-size: 12.5px; color: #3f493f; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
 						{{ $mpBDesc }}
 					</p>
 					<div style="display: flex; justify-content: flex-end; padding-top: 2px;">
-						<a href="/blog/{{ $blogItem->id }}" class="dr-mp-btn-emerald" style="padding: 6px 14px; font-size: 12px;">
+						<a href="/blog/{{ $mpBlogUrlSlug }}" class="dr-mp-btn-emerald" style="padding: 6px 14px; font-size: 12px;">
 							<span>{{ __('blog_ui.listing.mp_read_btn') }}</span>
 							<span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">arrow_forward</span>
 						</a>

@@ -1,13 +1,14 @@
+{{-- Partial ชุดสไตล์ CSS กลางสำหรับหน้าบทความทุกเรื่อง (โครงสร้าง Hero, เนื้อหา, ตาราง, การ์ด, แกลเลอรี และ Lightbox) --}}
 <style>
   .drd-article-page {
     --drd-navy: #0D2240;
     --drd-navy-deep: #09182E;
     --drd-green: #65B32E;
-    --drd-green-dark: #0D9444;
+    --drd-green-dark: #065F2C;
     --drd-surface: #F4F7FA;
     --drd-border: #E2E8F0;
     --drd-ink: #1E293B;
-    --drd-muted: #64748B;
+    --drd-muted: #475569;
     color: var(--drd-ink);
     background-color: #FFFFFF;
   }

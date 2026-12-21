@@ -1,6 +1,8 @@
 /* ==========================================================================
-   DuckRiders Responsive Overrides (Mobile < 768px & Tablet 768px-991.98px)
-   Strictly scoped below 992px so Desktop (>= 992px) remains unchanged.
+   DuckRiders Responsive Overrides (มือถือ < 768px และแท็บเล็ต 768px-991.98px)
+   จำกัดขอบเขตเฉพาะหน้าจอกว้างต่ำกว่า 992px เพื่อไม่ให้กระทบหน้า Desktop (>= 992px)
+   เน้นแก้ขนาดพื้นที่กด (touch target >= 44px), ตารางไม่ล้นจอ, ตะกร้าสินค้าแบบการ์ดบนมือถือ
+   และแถบปุ่มติดต่อด้านล่างจอ (sticky call / LINE / ขอใบเสนอราคา)
    ========================================================================== */
 
 @media (max-width: 991.98px) {

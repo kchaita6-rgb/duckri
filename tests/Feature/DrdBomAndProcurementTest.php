@@ -14,10 +14,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/**
+ * ทดสอบระบบสูตรอะไหล่ (BOM) และการสั่งซื้อเติมสต๊อกอัตโนมัติใน DRD API
+ * ครอบคลุมการจองอะไหล่ตอนสร้างโครงการ, ตัดสต๊อกเมื่อเริ่มทำงาน, คืนยอดจองเมื่อยกเลิก,
+ * แปลง PO เป็นโครงการ และสร้าง/รับเข้าใบขอซื้ออะไหล่อัตโนมัติเมื่อสต๊อกต่ำกว่าจุดสั่งซื้อ
+ */
 class DrdBomAndProcurementTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างตาราง drd_* ที่จำเป็นใน SQLite สำหรับทดสอบวงจร BOM และสต๊อก */
     protected function ensureDrdSchemaForTest(): void
     {
         if (!Schema::hasTable('drd_users')) {
@@ -190,6 +196,7 @@ class DrdBomAndProcurementTest extends TestCase
         }
     }
 
+    /** เตรียม schema พร้อมสร้างผู้ใช้แอดมินทั้งฝั่ง Laravel และ drd_users */
     protected function actingAsBackendAdmin(): array
     {
         $this->ensureDrdSchemaForTest();
@@ -229,11 +236,13 @@ class DrdBomAndProcurementTest extends TestCase
         ];
     }
 
+    /** Helper ยิง POST JSON เข้า /backend/api ตาม action ที่ระบุ */
     protected function drdApi(array $session, string $action, array $payload = [])
     {
         return $this->withSession($session)->postJson('/backend/api?action=' . urlencode($action), $payload);
     }
 
+    /** ทดสอบวงจร BOM อัตโนมัติ: สร้างโครงการ PLANNING -> จอง, ยกเลิก -> คืนจอง, เปิดเป็น ACTIVE -> ตัดสต๊อกจริง */
     public function test_bom_auto_reserve_on_create_and_auto_deduct_on_active_and_release_on_cancel(): void
     {
         $session = $this->actingAsBackendAdmin();
@@ -348,6 +357,7 @@ class DrdBomAndProcurementTest extends TestCase
         $this->assertEquals(2, $txCount);
     }
 
+    /** ทดสอบแปลง PO เป็นโครงการ, เบิกทั้งชุดตาม BOM, ออกใบขอซื้ออัตโนมัติเมื่อของใกล้หมด (กันซ้ำ) และรับของเข้าสต๊อก */
     public function test_convert_to_project_and_issue_bom_and_auto_replenishment_receive(): void
     {
         $session = $this->actingAsBackendAdmin();

@@ -1,5 +1,15 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มระบบ BOM, การจองสต็อก และใบสั่งซื้อ/เบิกอะไหล่ (DRD)
+|--------------------------------------------------------------------------
+| - ขยาย drd_stock_items (reservedQuantity, reorderQty, defaultSupplier, unitCost)
+| - ขยาย drd_projects (bomTargetType, bomTargetId, bomAutoDeduct, bomStatus)
+| - สร้างตาราง drd_bom_items, drd_stock_reservations, drd_spare_part_orders
+|   และ drd_spare_part_order_items (ใช้ UUID char(36) เป็น Primary Key)
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

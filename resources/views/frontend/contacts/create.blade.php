@@ -1,3 +1,4 @@
+{{-- หน้าฟอร์มเพิ่มข้อมูลผู้ติดต่อใหม่ (Contacts CRUD - Create) — ส่งข้อมูลไป ContactController@store --}}
 @extends('frontend.layouts.default') 
 
 @section('content')

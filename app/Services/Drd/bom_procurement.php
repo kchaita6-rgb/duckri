@@ -1,6 +1,25 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * DRD BOM & Procurement Service (`app/Services/Drd/bom_procurement.php`)
+ * จัดการสูตรการใช้อะไหล่ (BOM), การจอง/เบิกหักสต๊อกตามโครงการ (`drd_stock_reservations`),
+ * และการสร้าง/รับเข้าใบขอเบิก-สั่งซื้ออะไหล่ (`drd_spare_part_orders`, `drd_spare_part_order_items`)
+ *
+ * แก้ปัญหาอะไร:
+ * - เชื่อมโครงการผลิตเครื่องจักร/สินค้าเข้ากับสต๊อกอะไหล่จริงใน `drd_stock_items`
+ * - คำนวณยอดจอง (`reservedQuantity`) และยอดพร้อมใช้ (`quantityOnHand - reservedQuantity`) เพื่อกันจองซ้ำเกินของที่มี
+ * - สร้างใบขอสั่งซื้อเติมสต๊อกอัตโนมัติ (auto replenishment) เมื่อสต๊อกต่ำกว่าขั้นต่ำหรืออะไหล่ไม่พอตาม BOM
+ * - เมื่อรับอะไหล่เข้าคลัง จะเติมยอดจองให้โครงการที่รออยู่ตามลำดับก่อน-หลัง (FIFO) ให้อัตโนมัติ
+ *
+ * ข้อควรระวัง:
+ * - ควรเรียกฟังก์ชันตัดสต๊อก/จอง/รับเข้าภายใต้ DB transaction เสมอ เพราะมีการใช้ `FOR UPDATE` ป้องกัน race condition
+ * - ฟังก์ชัน `ensureBomAndProcurementSchema()` จะทำงานครั้งเดียวต่อ request และข้าม DDL ทันทีหากไม่ใช่ MySQL หรือไม่มีสิทธิ์
+ */
+
+/**
+ * ตรวจสอบและสร้างตาราง/คอลัมน์เสริมของระบบ BOM และจัดซื้ออะไหล่อัตโนมัติบน MySQL (รันครั้งเดียวต่อ request)
+ */
 function ensureBomAndProcurementSchema(PDO $pdo): void
 {
     static $checked = false;
@@ -121,6 +140,9 @@ function ensureBomAndProcurementSchema(PDO $pdo): void
     }
 }
 
+/**
+ * ดึงรายการสูตร BOM ทั้งหมดพร้อมยอดสต๊อกคงเหลือ ยอดจอง และยอดพร้อมใช้ (จำกัดเฉพาะ ADMIN, PM, TEAM_LEADER, STORE)
+ */
 function getBomItems(PDO $pdo, array $user): array
 {
     if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true)) {
@@ -156,6 +178,9 @@ function getBomItems(PDO $pdo, array $user): array
     }, $rows);
 }
 
+/**
+ * ดึงรายการจองอะไหล่ของโครงการทั้งหมดสำหรับแสดงสถานะการจัดสรรอะไหล่ (จำกัดเฉพาะ ADMIN, PM, TEAM_LEADER, STORE)
+ */
 function getProjectReservations(PDO $pdo, array $user): array
 {
     if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true)) {
@@ -190,6 +215,9 @@ function getProjectReservations(PDO $pdo, array $user): array
     }, $rows);
 }
 
+/**
+ * ดึงใบขอเบิก/ใบสั่งซื้ออะไหล่ล่าสุด 100 รายการ พร้อมรายการอะไหล่ย่อยและชื่อโครงการ (จำกัดเฉพาะ ADMIN, PM, STORE)
+ */
 function getSparePartOrders(PDO $pdo, array $user): array
 {
     if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true)) {
@@ -244,6 +272,9 @@ function getSparePartOrders(PDO $pdo, array $user): array
     }
 }
 
+/**
+ * เพิ่มหรืออัปเดตจำนวนอะไหล่ต่อหน่วยในสูตร BOM ของ `SOLUTION` หรือ `PRODUCT` (upsert ตาม targetType + targetId + stockItemId)
+ */
 function saveBomItemRecord(PDO $pdo, array $actor, array $payload): array
 {
     validateRequired($payload, ['targetType', 'targetId', 'stockItemId', 'qtyPerUnit']);
@@ -293,6 +324,9 @@ function saveBomItemRecord(PDO $pdo, array $actor, array $payload): array
     return $saved;
 }
 
+/**
+ * ลบรายการอะไหล่ออกจากสูตร BOM และบันทึก Activity Log
+ */
 function deleteBomItemRecord(PDO $pdo, array $actor, string $id): void
 {
     $stmt = $pdo->prepare('SELECT * FROM drd_bom_items WHERE id = ?');
@@ -305,6 +339,9 @@ function deleteBomItemRecord(PDO $pdo, array $actor, string $id): void
     logActivity($pdo, $actor['email'], 'BOM_ITEM', $id, 'DELETE', 'ลบรายการออกจากสูตร BOM', $existing, null);
 }
 
+/**
+ * แยกค่า `bomTargetType` และ `bomTargetId` จาก payload (รองรับทั้งรูปแบบแยกฟิลด์และรวมแบบ `SOLUTION:12`)
+ */
 function parseBomTargetFromPayload(array $payload): array
 {
     $targetType = strtoupper(trim((string)($payload['bomTargetType'] ?? '')));
@@ -322,6 +359,9 @@ function parseBomTargetFromPayload(array $payload): array
     return [$targetType, $targetId];
 }
 
+/**
+ * สร้างเลขที่ใบสั่งซื้ออะไหล่ถัดไปรูปแบบ `SPR-YYYY-0001` โดยวนเช็กกันเลขซ้ำ
+ */
 function generateNextSparePartPoNumber(PDO $pdo): string
 {
     $year = date('Y');
@@ -344,6 +384,9 @@ function generateNextSparePartPoNumber(PDO $pdo): string
     return $candidate;
 }
 
+/**
+ * ส่งการแจ้งเตือนสต๊อกต่ำ/ใบขอซื้ออะไหล่ไปยังผู้ใช้ระดับ ADMIN และ STORE ทุกคนที่เปิดใช้งานอยู่
+ */
 function notifyLowStockAndReplenishment(PDO $pdo, string $type, string $title, string $message, string $entityType, string $entityId): void
 {
     $admins = $pdo->query("SELECT email FROM drd_users WHERE isActive = 1 AND role IN ('ADMIN', 'STORE') AND email <> ''")->fetchAll();
@@ -352,6 +395,9 @@ function notifyLowStockAndReplenishment(PDO $pdo, string $type, string $title, s
     }
 }
 
+/**
+ * สร้างใบขอเบิก/สั่งซื้ออะไหล่พร้อมรายการย่อย (`drd_spare_part_orders` + `drd_spare_part_order_items`) และบันทึก Activity Log
+ */
 function createReplenishmentOrderForItems(
     PDO $pdo,
     array $actor,
@@ -423,6 +469,9 @@ function createReplenishmentOrderForItems(
     return $created;
 }
 
+/**
+ * เช็กว่าอะไหล่ชิ้นนี้มีใบสั่งเติมสต๊อกที่ยังเปิดค้างและรับของยังไม่ครบอยู่หรือไม่ (กันระบบสร้างใบสั่งซื้อซ้ำซ้อน)
+ */
 function hasOpenReplenishmentForStockItem(PDO $pdo, string $stockItemId): bool
 {
     $stmt = $pdo->prepare(
@@ -437,6 +486,10 @@ function hasOpenReplenishmentForStockItem(PDO $pdo, string $stockItemId): bool
     return (int)$stmt->fetchColumn() > 0;
 }
 
+/**
+ * คำนวณจำนวนแนะนำสำหรับการสั่งเติมสต๊อก (ใช้ `reorderQty` ถ้ากำหนดไว้ มิฉะนั้นคำนวณจาก 2 เท่าของขั้นต่ำลบยอดพร้อมใช้)
+ * และปัดขึ้นเป็นจำนวนเต็ม
+ */
 function computeReplenishmentQty(array $stockItem, float $shortageQty = 0.0): float
 {
     $qtyOnHand = (float)($stockItem['quantityOnHand'] ?? 0);
@@ -454,6 +507,9 @@ function computeReplenishmentQty(array $stockItem, float $shortageQty = 0.0): fl
     return ceil($suggested);
 }
 
+/**
+ * ตรวจสอบว่าควรสร้างใบขอสั่งเติมอะไหล่อัตโนมัติหรือไม่ (สต๊อก <= ขั้นต่ำ หรือมีของขาดตาม BOM และยังไม่มีใบสั่งค้างอยู่)
+ */
 function checkAndAutoCreateReplenishmentOrder(
     PDO $pdo,
     array $stockItem,
@@ -512,6 +568,9 @@ function checkAndAutoCreateReplenishmentOrder(
     return $order;
 }
 
+/**
+ * กวาดรายการอะไหล่ที่ต่ำกว่าเกณฑ์ขั้นต่ำทั้งหมด จัดกลุ่มตามซัพพลายเออร์ แล้วสร้างใบสั่งซื้อ (`SUPPLIER_PO`) อัตโนมัติ
+ */
 function generateLowStockPurchaseOrders(PDO $pdo, array $actor): array
 {
     $rows = $pdo->query(
@@ -564,6 +623,10 @@ function generateLowStockPurchaseOrders(PDO $pdo, array $actor): array
     return $createdOrders;
 }
 
+/**
+ * คำนวณสถานะภาพรวมของ BOM ในโครงการ (`NONE`, `PENDING`, `PARTIAL_RESERVED`, `RESERVED`, `PARTIAL_ISSUED`, `ISSUED`)
+ * จากรายการจองทั้งหมดที่ไม่ถูกยกเลิก
+ */
 function calculateProjectBomStatus(array $reservations): string
 {
     if (!$reservations) {
@@ -613,6 +676,12 @@ function calculateProjectBomStatus(array $reservations): string
     return 'PENDING';
 }
 
+/**
+ * จัดสรรอะไหล่ตาม BOM ให้กับโครงการ รองรับ 3 โหมด:
+ * - `RESERVE`: จองอะไหล่จากยอดว่าง (free stock) และสร้างใบขอซื้ออัตโนมัติสำหรับส่วนที่ขาด
+ * - `ISSUE`: ตัดสต๊อกจริง (`quantityOnHand`) และปลดยอดจองที่ใช้ไป (ถ้า `$allowPartial = false` จะ throw ทันทีเมื่อของไม่พอครบชุด)
+ * - `RELEASE`: คืนยอดจองทั้งหมด (เช่น กรณียกเลิกโครงการ)
+ */
 function syncProjectBomAllocation(
     PDO $pdo,
     array $actor,
@@ -898,6 +967,9 @@ function syncProjectBomAllocation(
     ];
 }
 
+/**
+ * สร้างใบขอเบิก/สั่งซื้ออะไหล่แบบกำหนดเองโดยเจ้าหน้าที่ (`triggerSource = 'MANUAL'`)
+ */
 function saveManualSparePartOrder(PDO $pdo, array $actor, array $payload): array
 {
     $items = $payload['items'] ?? [];
@@ -994,6 +1066,9 @@ function saveManualSparePartOrder(PDO $pdo, array $actor, array $payload): array
     return $created;
 }
 
+/**
+ * อัปเดตสถานะใบสั่งซื้ออะไหล่ (ห้ามตั้งเป็น `RECEIVED` / `PARTIAL_RECEIVED` ตรงๆ ต้องผ่าน `receiveSparePartOrderRecord()` เพื่อปรับยอดสต๊อกจริง)
+ */
 function updateSparePartOrderStatusRecord(PDO $pdo, array $actor, array $payload): array
 {
     validateRequired($payload, ['id', 'status']);
@@ -1030,6 +1105,9 @@ function updateSparePartOrderStatusRecord(PDO $pdo, array $actor, array $payload
     return $after;
 }
 
+/**
+ * หลังรับอะไหล่เข้าคลัง จะไล่จัดสรร/จองยอดว่างที่เพิ่มขึ้นมาให้กับโครงการที่รอค้างอยู่ (`PENDING`/`PARTIAL`) ตามลำดับเวลา (FIFO)
+ */
 function topUpWaitingReservationsForStockItem(PDO $pdo, string $stockItemId): void
 {
     $forUpdate = forUpdateClause($pdo);
@@ -1088,6 +1166,11 @@ function topUpWaitingReservationsForStockItem(PDO $pdo, string $stockItemId): vo
     }
 }
 
+/**
+ * รับอะไหล่เข้าคลังตามใบสั่งซื้อ (รองรับทั้งรับครบและรับบางส่วน):
+ * เพิ่มยอด `quantityOnHand`, บันทึก transaction ชนิด `RECEIVE`, เรียก `topUpWaitingReservationsForStockItem()`
+ * และอัปเดตสถานะใบสั่งซื้อเป็น `PARTIAL_RECEIVED` หรือ `RECEIVED`
+ */
 function receiveSparePartOrderRecord(PDO $pdo, array $actor, array $payload): array
 {
     validateRequired($payload, ['id']);

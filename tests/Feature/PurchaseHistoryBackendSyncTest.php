@@ -14,10 +14,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/**
+ * ทดสอบการซิงก์สถานะคำสั่งซื้อ (PO) และใบเสนอราคา (QT) จากหลังบ้านมาแสดงผลหน้า /purchase_history
+ * ครอบคลุมการค้นหาแบบไม่สนตัวพิมพ์เล็ก/ใหญ่, การปิดบัง PII สำหรับลูกค้าทั่วไป (guest),
+ * รหัส #OR-/#PO- alias และการแสดงความคืบหน้าโครงการ DRD ที่เชื่อมอยู่สำหรับสมาชิก
+ */
 class PurchaseHistoryBackendSyncTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างผู้ใช้จำลองตาม user_type (1 = ลูกค้า, 4 = แอดมิน) */
     protected function createUser(int $userType = 1): users
     {
         return users::create([
@@ -36,6 +42,7 @@ class PurchaseHistoryBackendSyncTest extends TestCase
         ]);
     }
 
+    /** ทดสอบอัปเดตสถานะ เลขพัสดุ และหมายเหตุจากหลังบ้าน แล้วค้นหาในฐานะ guest (ไม่สนพิมพ์เล็ก-ใหญ่, ซ่อนอีเมล, รองรับ #OR-, กรณีไม่พบ) */
     public function test_backend_quotation_and_order_updates_reflect_on_purchase_history_lookup(): void
     {
         $admin = $this->createUser(4);
@@ -158,6 +165,7 @@ class PurchaseHistoryBackendSyncTest extends TestCase
             ->assertSee('ไม่พบข้อมูลเลขที่');
     }
 
+    /** ทดสอบสมาชิกที่ล็อกอินแล้วเห็นออเดอร์ ใบเสนอราคา และความคืบหน้าโครงการ drd_projects ที่ผูกกันครบถ้วน */
     public function test_logged_in_member_sees_own_orders_quotations_and_linked_drd_project(): void
     {
         $member = $this->createUser(1);

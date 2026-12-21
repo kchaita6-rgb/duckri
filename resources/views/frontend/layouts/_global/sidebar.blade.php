@@ -1,3 +1,4 @@
+{{-- Sidebar เมนูหลังบ้านตัวอย่างจากเทมเพลต AdminLTE 3 (ไฟล์ legacy ที่เก็บไว้ใน frontend/layouts/_global) --}}
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->

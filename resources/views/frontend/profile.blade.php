@@ -1,3 +1,4 @@
+{{-- หน้าโปรไฟล์สมาชิก (Customer Profile) — แสดง/จัดการข้อมูลส่วนตัวของลูกค้าที่เข้าสู่ระบบ (รองรับ Mobile Portrait ผ่าน partial mobile_portrait_portal) --}}
 @extends('frontend.layouts.default')
 @section('content')
 <style>

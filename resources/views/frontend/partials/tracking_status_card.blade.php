@@ -1,3 +1,4 @@
+{{-- Partial การ์ดแสดงสถานะใบเสนอราคา (QT) / ใบสั่งซื้อ (PO) พร้อมป้ายสีตามโทนสถานะ (warning/info/primary/success/danger) --}}
 @php
 	$tTone = $item['status_tone'] ?? 'info';
 	$toneStyles = [

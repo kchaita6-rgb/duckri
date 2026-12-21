@@ -1,0 +1,20 @@
+# Duck Riders Development Co., Ltd. (duckriders.co.th)
+
+> Industrial automation engineering, custom machine design, robotics integration, and authorized distributor of TOYO Robotics linear actuators and FujiMAC air blowers in Thailand.
+
+## Core Offerings
+- [Homepage](https://www.duckriders.co.th/): Company overview, featured automation solutions, best-selling products, and engineering articles.
+- [Products Catalog](https://www.duckriders.co.th/products): Full catalog of industrial automation equipment.
+- [TOYO Robotics](https://www.duckriders.co.th/products?type=toyo_robotics): High-precision linear actuators, ball screw modules, electric cylinders, and grippers.
+- [FujiMAC](https://www.duckriders.co.th/products?type=fujimac): Japanese diaphragm air pumps and blowers for wastewater treatment and industrial applications.
+- [SHIROTA](https://www.duckriders.co.th/products?type=19): 100% Made-in-Japan air impact wrenches (TSW-416P, TSW-418P, TSW-624P) and pneumatic ratchet wrenches (TSR-320, TSR-480).
+- [Automation Solutions](https://www.duckriders.co.th/solutions): Custom factory automation, conveyor systems, leak test overhaul, and machine building.
+- [Engineering Services](https://www.duckriders.co.th/service): Installation, maintenance, and overhaul services.
+- [Technical Blogs](https://www.duckriders.co.th/blogs): Case studies and engineering guides.
+- [Request a Quote](https://www.duckriders.co.th/request-quote): Online quotation request form.
+- [Contact Us](https://www.duckriders.co.th/contact): Direct contact information and factory location.
+
+## Contact
+- Email: center@duckriders.co.th
+- Phone: +66 2 103 4404
+- Facebook: https://web.facebook.com/DuckRiders

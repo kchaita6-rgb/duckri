@@ -1,3 +1,4 @@
+{{-- หน้าแจ้งไม่พบหน้าเว็บ (HTTP 404 Error) พร้อมปุ่มกลับหน้าแรกและไปหน้าสินค้า --}}
 @extends('frontend.layouts.default') 
 @section('content')
 

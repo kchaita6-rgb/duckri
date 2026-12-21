@@ -1,5 +1,14 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มคอลัมน์ Blog Canvas Builder และขยาย content เป็น LONGTEXT
+|--------------------------------------------------------------------------
+| เพิ่ม enable_en, canvas_json และ canvas_json_en ในตาราง blog
+| และขยาย content / content_en เป็น LONGTEXT เฉพาะ MySQL เพื่อรองรับบทความยาว/HTML ละเอียด
+| ข้อควรระวัง: บน SQLite จะข้ามคำสั่ง ALTER TABLE MODIFY เพื่อไม่ให้ syntax error
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;

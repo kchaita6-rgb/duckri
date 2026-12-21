@@ -1,3 +1,4 @@
+{{-- Partial กลางสำหรับหน้า Portal สมาชิกในมุมมอง Mobile Portrait (รองรับโหมด tracking / profile / downloads / security) --}}
 {{-- Shared Mobile Portrait B2B Customer Portal & Quote/Order Tracking (Strictly visible only in Mobile Portrait) --}}
 @php
 	$mpPortalMode = $portalMode ?? 'tracking';

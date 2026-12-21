@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/edit_category_product.blade.php
+  หน้าที่: หน้าแก้ไขชื่อหมวดหมู่สินค้าและกลุ่มประเภทสินค้าที่สังกัด
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/category_update_name
+  ตัวแปรที่รับเข้ามา: $item, $product_type
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -70,6 +77,7 @@
             </div>            
             <!-- /.card-body -->
             <!-- form start -->
+            {{-- ฟอร์มแก้ไขชื่อหมวดหมู่และเลือกประเภทสินค้าแม่ --}}
             <form action="/backend/category_update_name" method="post">
               @csrf
               <input type="hidden" value="{{ $item->id }}" name="id">

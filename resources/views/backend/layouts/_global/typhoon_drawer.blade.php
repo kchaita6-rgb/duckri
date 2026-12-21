@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/_global/typhoon_drawer.blade.php
+  หน้าที่: Partial ปุ่มลอย (FAB) และหน้าต่างเลื่อน (Drawer) ผู้ช่วยร่างหมายเหตุด้วย Typhoon AI ใช้ได้ทุกหน้าหลังบ้านยกเว้นหน้า /backend/ai-assistant*
+  API ที่เรียก: POST /backend/ai-assistant/draft-note (แนบ X-CSRF-TOKEN จาก meta csrf-token)
+  การทำงาน: แทรกปุ่มช่วยร่างอัตโนมัติเหนือช่อง textarea (ยกเว้นช่องที่มี class .dr-no-ai) และติดตาม DOM ใหม่ด้วย MutationObserver
+--}}
 @if(!request()->is('backend/ai-assistant*'))
 <style>
   .dr-ai-inline-wrap {
@@ -195,10 +201,12 @@
   }
 </style>
 
+{{-- ปุ่มลอยมุมขวาล่างสำหรับเปิดหน้าต่างผู้ช่วยร่างหมายเหตุ Typhoon AI --}}
 <button type="button" id="drTyphoonFab" class="dr-ai-fab" title="เปิดผู้ช่วยร่างหมายเหตุด้วย Typhoon AI">
   <span>⚡ ร่างหมายเหตุด้วย Typhoon AI</span>
 </button>
 
+{{-- หน้าต่าง Drawer ผู้ช่วย Typhoon AI (เลือกโมเดล, โทนข้อความ, Preset, ช่องแสดงผล และปุ่มคัดลอก/แทรกลงช่องเดิม) --}}
 <div id="drTyphoonDrawerBackdrop" class="dr-ai-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drTyphoonDrawerTitle" hidden>
   <div class="dr-ai-drawer">
     <div class="dr-ai-drawer-head">
@@ -265,6 +273,7 @@
   </div>
 </div>
 
+{{-- สคริปต์ควบคุมการเปิด/ปิด Drawer, เรียก API /backend/ai-assistant/draft-note และแทรกปุ่มช่วยร่างใน textarea --}}
 <script>
   (function () {
     var backdrop = document.getElementById('drTyphoonDrawerBackdrop');

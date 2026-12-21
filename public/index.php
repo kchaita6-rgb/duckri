@@ -1,54 +1,21 @@
 <?php
 
 /**
- * Laravel - A PHP Framework For Web Artisans
+ * จุดเริ่มต้นหลัก (Front Controller) ของแอปพลิเคชัน Laravel Duckriders
  *
- * @package  Laravel
- * @author   Taylor Otwell <taylor@laravel.com>
+ * ทุก HTTP request ที่ไม่ตรงกับไฟล์ static ใน public/ จะถูกส่งเข้ามาที่ไฟล์นี้
+ * เพื่อโหลด Composer autoloader, บูต Laravel Container และส่งให้ HTTP Kernel จัดการต่อ
  */
 
 define('LARAVEL_START', microtime(true));
 
-/*
-|--------------------------------------------------------------------------
-| Register The Auto Loader
-|--------------------------------------------------------------------------
-|
-| Composer provides a convenient, automatically generated class loader for
-| our application. We just need to utilize it! We'll simply require it
-| into the script here so that we don't have to worry about manual
-| loading any of our classes later on. It feels great to relax.
-|
-*/
-
+// 1) โหลดตัวโหลดคลาสอัตโนมัติ (Autoloader) ของ Composer
 require __DIR__.'/../vendor/autoload.php';
 
-/*
-|--------------------------------------------------------------------------
-| Turn On The Lights
-|--------------------------------------------------------------------------
-|
-| We need to illuminate PHP development, so let us turn on the lights.
-| This bootstraps the framework and gets it ready for use, then it
-| will load up this application so that we can run it and send
-| the responses back to the browser and delight our users.
-|
-*/
-
+// 2) สร้างและตั้งค่าอินสแตนซ์แอปพลิเคชัน Laravel
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
-/*
-|--------------------------------------------------------------------------
-| Run The Application
-|--------------------------------------------------------------------------
-|
-| Once we have the application, we can handle the incoming request
-| through the kernel, and send the associated response back to
-| the client's browser allowing them to enjoy the creative
-| and wonderful application we have prepared for them.
-|
-*/
-
+// 3) ส่ง request เข้าสู่ HTTP Kernel แล้วคืน response กลับให้ผู้ใช้
 $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $response = $kernel->handle(
@@ -57,4 +24,5 @@ $response = $kernel->handle(
 
 $response->send();
 
+// 4) รันขั้นตอนเก็บกวาด/งานเบื้องหลังหลังจากส่งข้อมูลให้เบราว์เซอร์เสร็จแล้ว
 $kernel->terminate($request, $response);

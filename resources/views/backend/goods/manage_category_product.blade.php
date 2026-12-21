@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/manage_category_product.blade.php
+  หน้าที่: หน้าจัดการหมวดหมู่สินค้า (แสดงตารางหมวดหมู่พร้อมกลุ่มประเภทสินค้า ลบ/แก้ไข และฟอร์มเพิ่มหมวดหมู่ใหม่)
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.goods._tabs
+  Route ที่เกี่ยวข้อง: POST /backend/category_update, /backend/edit_category_product/{id}, /backend/delete_category_product/{id}
+  ตัวแปรที่รับเข้ามา: $items, $product_type
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -46,6 +54,7 @@
                 </div>
             @endif
             <div class="col-8">
+              {{-- ตารางรายการหมวดหมู่สินค้า (DataTable #tablejs_link) --}}
               <table id="tablejs_link" class="table table-sm table-striped table-hover table-bordered">
                 <thead>
                   <tr>
@@ -76,6 +85,7 @@
             </div>            
             <!-- /.card-body -->
             <!-- form start -->
+            {{-- ฟอร์มเพิ่มหมวดหมู่สินค้าใหม่พร้อมระบุประเภทสินค้าแม่ --}}
             <form action="/backend/category_update" method="post" enctype="multipart/form-data" >
               @csrf
               <div class="form-group col-6">

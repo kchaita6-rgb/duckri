@@ -1,3 +1,10 @@
+{{--
+  ไฟล์: resources/views/backend/drd/scripts.blade.php
+  หน้าที่: สคริปต์ SPA หลักของระบบปฏิบัติการ DRD (/backend/dashboard) ครอบคลุมมุมมอง dashboard, projects (Kanban), tasks (Gantt/List), stock, sales, kpi และ admin
+  API Endpoint: POST /backend/api?action=<ชื่อaction> (แนบ X-CSRF-TOKEN จาก meta csrf-token)
+  การทำงานหลัก: initializeApp() -> loadApplication() ('getBootstrapData') -> renderNavigation() / renderView() พร้อมจัดการ Modal, Toast และ Global Search
+  ถูกเรียกใช้ใน: backend/drd/dashboard.blade.php ผ่าน @push('scripts')
+--}}
 <script>
   const initialParams = new URLSearchParams(window.location.search);
   const initialView = initialParams.get('view');
@@ -16,7 +23,9 @@
     salesTab: 'quotations',
     salesSearch: '',
     taskListLimit: 30,
-    kpiReport: null
+    kpiReport: null,
+    activeProjectDetailId: null,
+    projectAiDraft: null
   };
 
   document.addEventListener('DOMContentLoaded', initializeApp);
@@ -30,6 +39,8 @@
     document.getElementById('content').addEventListener('input', onContentInput);
     document.getElementById('content').addEventListener('change', onContentChange);
     document.getElementById('modalRoot').addEventListener('click', onModalClick);
+    document.getElementById('modalRoot').addEventListener('input', onModalInput);
+    document.getElementById('modalRoot').addEventListener('change', onModalChange);
     initGlobalSearch();
     loadApplication();
   }
@@ -44,7 +55,7 @@
       if (uRole) uRole.textContent = roleLabel(data.user.role);
       if (uInit) uInit.textContent = (data.user.fullName || data.user.email || 'D').charAt(0).toUpperCase();
       renderNavigation(); renderView();
-      if (pendingAutoOpenProject && state.view === 'projects' && ['ADMIN', 'PROJECT_MANAGER'].includes(data.user.role)) {
+      if (pendingAutoOpenProject && state.view === 'projects' && ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'].includes(data.user.role)) {
         const fromQtId = pendingProjectFromQtId;
         pendingAutoOpenProject = false;
         pendingProjectFromQtId = '';
@@ -52,6 +63,13 @@
           window.history.replaceState({}, document.title, '/backend/dashboard?view=projects');
         }
         openProjectModal({ fromQtId: fromQtId });
+      } else if (state.activeProjectDetailId) {
+        const stillExists = (data.projects || []).some(function(p) { return p.id === state.activeProjectDetailId; });
+        if (stillExists) {
+          openProjectDetailModal(state.activeProjectDetailId);
+        } else {
+          state.activeProjectDetailId = null;
+        }
       }
     }).catch(showFatalError);
   }
@@ -91,6 +109,7 @@
   function allowedViewsForRole(role) {
     const map = {
       ADMIN: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi', 'admin'],
+      PROGRAMMER: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi', 'admin'],
       PROJECT_MANAGER: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi'],
       TEAM_LEADER: ['dashboard', 'projects', 'tasks', 'kpi'],
       STORE: ['dashboard', 'stock', 'sales'],
@@ -172,14 +191,15 @@
     }
   }
 
+  {{-- ส่วนแสดงผลหน้า Dashboard ภาพรวม --}}
   function renderDashboard() {
     const dashboard = state.data.dashboard;
     const s = dashboard.summary;
     const role = state.data.user.role;
-    const canCreateProject = ['ADMIN', 'PROJECT_MANAGER'].includes(role);
-    const isLeader = ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
-    const canSeeStock = ['ADMIN', 'PROJECT_MANAGER', 'STORE'].includes(role);
-    const canSeeSales = ['ADMIN', 'PROJECT_MANAGER', 'STORE'].includes(role);
+    const canCreateProject = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'].includes(role);
+    const isLeader = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
+    const canSeeStock = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'].includes(role);
+    const canSeeSales = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'].includes(role);
     const projects = state.data.projects || [];
     const tasks = state.data.myTasks || [];
     const quotations = state.data.quotations || [];
@@ -434,10 +454,11 @@
     if (activeKpiButton) closeKpiPopover();
   });
 
+  {{-- ส่วนแสดงผลหน้า Projects (Kanban / รายการโปรเจกต์) --}}
   function renderProjects() {
     const role = state.data.user.role;
-    const canCreate = ['ADMIN', 'PROJECT_MANAGER'].includes(role);
-    const canAddTask = ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
+    const canCreate = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'].includes(role);
+    const canAddTask = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
     const projects = filterProjects(state.data.projects, state.projectSearch);
     const mode = state.projectViewMode || 'table';
 
@@ -464,14 +485,21 @@
               '<div class="kanban-meta"><span>' + esc(p.customerName || '-') + '</span>' + healthPill(p.health) + '</div>' +
               '<h4>' + esc(p.name) + '</h4>' +
               progressBar(p.progress) +
-              '<div class="kanban-meta"><span>' + esc(p.projectManagerName || '-') + '</span><span class="' + dueClass(p) + '">' + formatDate(p.dueDate) + '</span></div>' +
+              (p.isHandedOver && p.handoverToName ? '<div class="pd-handover-pill">🔁 ส่งต่อ: ' + esc(p.handoverToName) + ' (KPI ' + number(p.handoverKpiSplit ?? 70) + '%)</div>' : '') +
+              '<div class="kanban-meta"><span>' + esc(p.assigneeUserName || p.projectManagerName || '-') + '</span><span class="' + dueClass(p) + '">' + formatDate(p.dueDate) + '</span></div>' +
             '</div>';
           }).join('') : '<div class="empty">ไม่มีโครงการ</div>') +
         '</div>';
       }).join('') + '</div>';
     } else {
-      bodyHtml = '<div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>โครงการ</th><th>ลูกค้า</th><th>ผู้ดูแล</th><th>เริ่ม</th><th>กำหนดส่ง</th><th>วันที่ส่งให้ลูกค้า</th><th>สถานะ</th><th>ความคืบหน้า</th><th>Health</th><th></th></tr></thead><tbody>' +
-        (projects.length ? projects.map(function(p) { return '<tr><td><button type="button" class="link-btn" data-action="project-detail" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button><br><small class="muted">' + esc(p.drawingNo || p.source || '-') + '</small></td><td>' + esc(p.customerName) + '</td><td>' + esc(p.projectManagerName || '-') + '</td><td>' + formatDate(p.startDate) + '</td><td class="' + dueClass(p) + '">' + dueDisplay(p) + '</td><td>' + formatDate(p.deliveryDate) + '</td><td>' + statusPill(p.status) + '</td><td>' + progressBar(p.progress) + '</td><td>' + healthPill(p.health) + '</td><td><div class="row-actions"><button class="button secondary small" data-action="project-detail" data-id="' + esc(p.id) + '">รายละเอียด</button>' + (canCreate ? '<button class="button small" data-action="update-project" data-id="' + esc(p.id) + '">อัปเดต</button>' : '') + '</div></td></tr>'; }).join('') : emptyRow(10, state.projectSearch ? 'ไม่พบโครงการตามคำค้นหา' : 'ยังไม่มีโครงการ')) +
+      bodyHtml = '<div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>โครงการ</th><th>ลูกค้า</th><th>ผู้ดูแล / ผู้รับ / ส่งต่อ</th><th>เริ่ม</th><th>กำหนดส่ง</th><th>วันที่ส่งให้ลูกค้า</th><th>สถานะ</th><th>ความคืบหน้า</th><th>Health</th><th></th></tr></thead><tbody>' +
+        (projects.length ? projects.map(function(p) {
+          const ownerInfo = '<div><strong>' + esc(p.projectManagerName || '-') + '</strong>' +
+            (p.assigneeUserName && p.assigneeUserName !== p.projectManagerName ? '<br><small class="muted">ผู้รับ: ' + esc(p.assigneeUserName) + '</small>' : '') +
+            (p.isHandedOver && p.handoverToName ? '<br><span class="pd-handover-pill" style="margin-top:3px;">🔁 ส่งต่อ: ' + esc(p.handoverToName) + '</span>' : '') +
+            '</div>';
+          return '<tr><td><button type="button" class="link-btn" data-action="project-detail" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button><br><small class="muted">' + esc(p.drawingNo || p.source || '-') + '</small></td><td>' + esc(p.customerName) + '</td><td>' + ownerInfo + '</td><td>' + formatDate(p.startDate) + '</td><td class="' + dueClass(p) + '">' + dueDisplay(p) + '</td><td>' + formatDate(p.deliveryDate) + '</td><td>' + statusPill(p.status) + '</td><td>' + progressBar(p.progress) + '</td><td>' + healthPill(p.health) + '</td><td><div class="row-actions"><button class="button secondary small" data-action="project-detail" data-id="' + esc(p.id) + '">รายละเอียด</button>' + (canCreate ? '<button class="button small" data-action="update-project" data-id="' + esc(p.id) + '">อัปเดต</button>' : '') + '</div></td></tr>';
+        }).join('') : emptyRow(10, state.projectSearch ? 'ไม่พบโครงการตามคำค้นหา' : 'ยังไม่มีโครงการ')) +
         '</tbody></table></div></div>';
     }
 
@@ -517,13 +545,14 @@
       '</div></div></div>';
   }
 
+  {{-- ส่วนแสดงผลหน้า Tasks (Gantt Chart / รายการงาน) --}}
   function renderTasks() {
     const filteredTasks = filterTasks(state.data.myTasks, state.taskSearch);
     const visibleTasks = filteredTasks.slice(0, state.taskListLimit);
     const hasMore = visibleTasks.length < filteredTasks.length;
     const blockers = (state.data.dashboard && state.data.dashboard.blockedTasks) || [];
     const role = state.data.user.role;
-    const canAddTask = ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
+    const canAddTask = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
 
     const blockerPanel = '<div class="panel"><div class="panel-header"><h3>ปัญหา &amp; Blocker เร่งด่วน</h3><span class="dr-pill dr-pill-danger">' + blockers.length + ' รายการ</span></div><div class="panel-body">' +
       (blockers.length ? blockers.map(function(b) {
@@ -543,8 +572,9 @@
       '</div>';
   }
 
+  {{-- ส่วนแสดงผลหน้าคลังสต๊อก อะไหล่ สูตร BOM และใบสั่งซื้ออะไหล่ --}}
   function renderStock() {
-    const canManage = ['ADMIN','STORE','PROJECT_MANAGER'].includes(state.data.user.role);
+    const canManage = ['ADMIN','PROGRAMMER','STORE','PROJECT_MANAGER'].includes(state.data.user.role);
     const allItems = state.data.stockItems || [];
     const bomItems = state.data.bomItems || [];
     const spoList = state.data.sparePartOrders || [];
@@ -736,13 +766,14 @@
       '</tbody></table></div></div>';
   }
 
+  {{-- ส่วนแสดงผลหน้ายอดขาย (ใบเสนอราคา & คำสั่งซื้อ) --}}
   function renderSales() {
     const tab = state.salesTab || 'quotations';
     const quotations = state.data.quotations || [];
     const orders = state.data.purchaseOrders || [];
     const qStatusLabels = (state.data.labels && state.data.labels.QUOTATION_STATUS) || {0:'รอดำเนินการ',1:'เสร็จสิ้น',2:'ยกเลิก'};
     const oStatusLabels = (state.data.labels && state.data.labels.ORDER_STATUS) || {0:'ออเดอร์ใหม่',1:'ชำระเงินแล้ว',2:'เตรียมสินค้า',3:'จัดส่งแล้ว',4:'ยกเลิก'};
-    const canConvert = ['ADMIN', 'PROJECT_MANAGER'].includes(state.data.user.role);
+    const canConvert = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'].includes(state.data.user.role);
     const q = String(state.salesSearch || '').trim().toLocaleLowerCase();
 
     const tabBar = '<div class="tab-bar">' +
@@ -763,7 +794,7 @@
           const projCell = row.linkedProjectId
             ? '<button type="button" class="link-btn" data-action="project-detail" data-id="' + esc(row.linkedProjectId) + '">' + esc(row.linkedProjectName) + '</button>'
             : (canConvert ? '<button class="button small" data-action="convert-to-project" data-source="QUOTATION" data-id="' + row.id + '">→ แปลงเป็น Project</button>' : '<span class="muted">ยังไม่สร้าง</span>');
-          return '<tr><td><strong>' + esc(qtCode) + '</strong><br><small class="muted">#' + row.id + '</small></td><td>' + formatDate(row.created_at) + '</td><td><strong>' + esc(row.company || row.name) + '</strong><br><small class="muted">' + esc(row.name) + ' · ' + esc(row.phone || row.email) + '</small></td><td><span class="status">' + esc(row.quote_type || 'solution') + '</span><br><small class="muted">' + esc(row.solutionName || '-') + '</small></td><td style="max-width:260px">' + esc(String(row.detail || '-').slice(0, 90)) + (row.admin_note ? '<br><small class="muted">หมายเหตุแอดมิน: ' + esc(row.admin_note) + '</small>' : '') + '</td><td><span class="status ' + stClass + '">' + esc(qStatusLabels[row.status] || row.status) + '</span></td><td>' + projCell + '</td><td><button class="button outline small" data-action="edit-quotation-status" data-id="' + row.id + '">อัปเดตสถานะ</button></td></tr>';
+          return '<tr><td><strong>' + esc(qtCode) + '</strong><br><small class="muted">#' + row.id + '</small></td><td>' + formatDate(row.created_at) + '</td><td><strong>' + esc(row.company || row.name) + '</strong><br><small class="muted">' + esc(row.name) + ' · ' + esc(row.phone || row.email) + '</small></td><td><span class="status">' + esc(row.quote_type || 'solution') + '</span><br><small class="muted">' + esc(row.solutionName || '-') + '</small></td><td style="max-width:260px">' + esc(String(row.detail || '-').slice(0, 90)) + (row.admin_note ? '<br><small class="muted">หมายเหตุแอดมิน: ' + esc(row.admin_note) + '</small>' : '') + '</td><td><span class="status ' + stClass + '">' + esc(qStatusLabels[row.status] || row.status) + '</span></td><td>' + projCell + '</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/backend/view_quatation/' + row.id + '" class="button outline small">ดูรายละเอียด</a><a href="/backend/quotation-builder/' + row.id + '" class="button small">Canvas ส่งอีเมล</a><button class="button outline small" data-action="edit-quotation-status" data-id="' + row.id + '">อัปเดตสถานะ</button></div></td></tr>';
         }).join('') : emptyRow(8, 'ไม่พบใบเสนอราคา')) +
         '</tbody></table></div></div>';
     } else {
@@ -779,7 +810,7 @@
           const projCell = row.linkedProjectId
             ? '<button type="button" class="link-btn" data-action="project-detail" data-id="' + esc(row.linkedProjectId) + '">' + esc(row.linkedProjectName) + '</button>'
             : (canConvert ? '<button class="button small" data-action="convert-to-project" data-source="PURCHASE_ORDER" data-id="' + row.id + '">→ แปลงเป็น Project</button>' : '<span class="muted">ยังไม่สร้าง</span>');
-          return '<tr><td><strong>' + esc(poCode) + '</strong><br><small class="muted">' + esc(row.tracking_number ? ('Track: ' + row.tracking_number) : ('#' + row.id)) + '</small></td><td>' + formatDate(row.created_at) + '</td><td><strong>' + esc(row.first_name + ' ' + row.last_name) + '</strong><br><small class="muted">' + esc(row.phone || row.email) + '</small></td><td>' + itemSummary + (row.admin_note ? '<br><small class="muted">หมายเหตุ: ' + esc(row.admin_note) + '</small>' : '') + '</td><td><strong>' + number(row.total_cost) + '</strong></td><td><span class="status ' + stClass + '">' + esc(oStatusLabels[row.status] || row.status) + '</span></td><td>' + projCell + '</td><td><button class="button outline small" data-action="edit-order-status" data-id="' + row.id + '">อัปเดตออเดอร์</button></td></tr>';
+          return '<tr><td><strong>' + esc(poCode) + '</strong><br><small class="muted">' + esc(row.tracking_number ? ('Track: ' + row.tracking_number) : ('#' + row.id)) + '</small></td><td>' + formatDate(row.created_at) + '</td><td><strong>' + esc(row.first_name + ' ' + row.last_name) + '</strong><br><small class="muted">' + esc(row.phone || row.email) + '</small></td><td>' + itemSummary + (row.admin_note ? '<br><small class="muted">หมายเหตุ: ' + esc(row.admin_note) + '</small>' : '') + '</td><td><strong>' + number(row.total_cost) + '</strong></td><td><span class="status ' + stClass + '">' + esc(oStatusLabels[row.status] || row.status) + '</span></td><td>' + projCell + '</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/backend/purchaseorder_view/' + row.id + '" class="button outline small">ดูออเดอร์</a><a href="/backend/purchaseorder/' + row.id + '/quotation-builder" class="button small">Canvas ส่งอีเมล</a><button class="button outline small" data-action="edit-order-status" data-id="' + row.id + '">อัปเดตออเดอร์</button></div></td></tr>';
         }).join('') : emptyRow(8, 'ไม่พบใบสั่งซื้อ')) +
         '</tbody></table></div></div>';
     }
@@ -790,6 +821,7 @@
       tableHtml;
   }
 
+  {{-- ส่วนแสดงผลหน้ารายงาน KPI --}}
   function renderKpi() {
     return '<div class="page-actions"><div><h2>KPI &amp; การประเมินประสิทธิภาพทีมวิศวกรรม</h2><p>ติดตามตัวชี้วัดรายบุคคล น้ำหนักการประเมินตามบทบาท และ Drill-down กลับไปยังงานต้นทาง</p></div><button class="button" data-action="load-kpi">↻ คำนวณ KPI ล่าสุด</button></div>' +
       renderDrdSubTabs('kpi') +
@@ -797,12 +829,13 @@
       '<div id="kpiArea"><div class="panel"><div class="loading">กำลังคำนวณ KPI รอบปัจจุบัน...</div></div></div>';
   }
 
+  {{-- ส่วนแสดงผลหน้าจัดการสิทธิ์และตั้งค่าผู้ปฏิบัติงาน DRD (Admin) --}}
   function renderAdmin() {
     const users = state.data.users;
-    return '<div class="page-actions"><div><h2>ตั้งค่าระบบและรายชื่อผู้ปฏิบัติงาน</h2><p>จัดการผู้ปฏิบัติงาน สิทธิ์การเข้าถึง DRD Project Control และ Audit Trail</p></div><div class="quick-bar"><a href="/backend/audit-logs" class="button secondary">ดูบันทึก Audit Logs</a><button class="button" data-action="open-user">+ เพิ่มผู้ปฏิบัติงาน</button></div></div>' +
+    return '<div class="page-actions"><div><h2>ตั้งค่าระบบและรายชื่อผู้ปฏิบัติงาน</h2><p>จัดการผู้ปฏิบัติงาน สิทธิ์การเข้าถึง DRD Project Control และ Audit Trail</p></div><div class="quick-bar"><a href="/backend/staff" class="button secondary">จัดการบัญชีล็อกอิน (/backend/staff)</a><a href="/backend/audit-logs" class="button secondary">ดูบันทึก Audit Logs</a><button class="button" data-action="open-user">+ เพิ่มผู้ปฏิบัติงาน</button></div></div>' +
       '<div class="grid two-column">' +
-        '<div class="panel"><div class="panel-header"><h3>รายชื่อผู้ปฏิบัติงานและสิทธิ์เข้าถึง</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody>' +
-        (users.length ? users.map(function(user) { return '<tr><td><strong>' + esc(user.fullName) + '</strong></td><td>' + esc(user.email || '-') + '</td><td>' + esc(user.position || '-') + '</td><td><span class="status">' + esc(roleLabel(user.role)) + '</span></td><td>' + (user.isActive === false ? '<span class="status blocked">ปิดใช้งาน</span>' : '<span class="status completed">ใช้งาน</span>') + '</td><td><button class="button small" data-action="edit-user" data-id="' + esc(user.id) + '">แก้ไข</button></td></tr>'; }).join('') : emptyRow(6, 'ยังไม่มีผู้ปฏิบัติงาน')) +
+        '<div class="panel"><div class="panel-header"><h3>รายชื่อผู้ปฏิบัติงานและสิทธิ์เข้าถึง</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>ชื่อ / Username</th><th>อีเมล</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody>' +
+        (users.length ? users.map(function(user) { return '<tr><td><strong>' + esc(user.fullName) + '</strong>' + (user.username ? '<br><small class="muted">@' + esc(user.username) + '</small>' : '') + '</td><td>' + esc(user.email || '-') + '</td><td>' + esc(user.position || '-') + '</td><td><span class="status">' + esc(roleLabel(user.role)) + '</span></td><td>' + (user.isActive === false ? '<span class="status blocked">ปิดใช้งาน</span>' : '<span class="status completed">ใช้งาน</span>') + '</td><td><button class="button small" data-action="edit-user" data-id="' + esc(user.id) + '">แก้ไข</button></td></tr>'; }).join('') : emptyRow(6, 'ยังไม่มีผู้ปฏิบัติงาน')) +
         '</tbody></table></div></div>' +
         '<div class="panel"><div class="panel-header"><h3>สรุปสิทธิ์ผู้ดูแลระบบ (Role Matrix)</h3></div><div class="panel-body">' +
           '<div class="list-row"><div><strong>Master / Admin (Role 4 / ADMIN)</strong><p>เข้าถึงทุกโมดูล อนุมัติใบเสนอราคา จัดการพนักงาน และปิดรอบ KPI</p></div><span class="dr-pill dr-pill-success">Full</span></div>' +
@@ -889,7 +922,7 @@
     if (action === 'refresh') refreshData();
     if (action === 'load-more-tasks') { state.taskListLimit += 30; renderView(); }
     if (action === 'load-kpi') loadKpi();
-    if (action === 'kpi-drilldown') openKpiDrilldownModal(button.dataset.email, button.dataset.name);
+    if (action === 'kpi-drilldown') openKpiDrilldownModal(button.dataset.email, button.dataset.name, button.dataset.userId);
   }
 
   function onContentChange(event) {
@@ -916,29 +949,185 @@
     if (search) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
   }
 
-  function onModalClick(event) {
-    if (event.target.closest('[data-action="close-modal"]')) closeModal();
-    const actBtn = event.target.closest('#modalRoot [data-action]');
-    if (actBtn && actBtn.dataset.action === 'update-task') { closeModal(); openTaskUpdateModal(actBtn.dataset.id); }
-    if (actBtn && actBtn.dataset.action === 'update-project') { closeModal(); openProjectUpdateModal(actBtn.dataset.id); }
-    if (actBtn && actBtn.dataset.action === 'quick-stock-tx-project') {
-      const projId = actBtn.dataset.projectId;
-      closeModal();
-      openStockTransactionModal('', 'ISSUE_PROJECT', projId);
+  function onModalChange(event) {
+    const target = event.target;
+    if (!target) return;
+    if (target.name === 'isHandedOver') {
+      const form = target.closest('form');
+      const wrap = form ? form.querySelector('#handoverFieldsWrap') : document.getElementById('handoverFieldsWrap');
+      if (wrap) {
+        wrap.hidden = target.value !== '1';
+      }
     }
-    if (actBtn && actBtn.dataset.action === 'reserve-project-bom') {
+  }
+
+  function onModalInput(event) {
+    const target = event.target;
+    if (!target) return;
+    if (target.id === 'pdProgressRange') {
+      const num = document.getElementById('pdProgressNum');
+      const livePct = document.getElementById('pdLivePctLabel');
+      if (num) num.value = target.value;
+      if (livePct) livePct.textContent = target.value + '%';
+    } else if (target.id === 'pdProgressNum') {
+      const clamped = Math.max(0, Math.min(100, Number(target.value || 0)));
+      const rng = document.getElementById('pdProgressRange');
+      const livePct = document.getElementById('pdLivePctLabel');
+      if (rng) rng.value = clamped;
+      if (livePct) livePct.textContent = clamped + '%';
+    }
+  }
+
+  function onModalClick(event) {
+    if (event.target.closest('[data-action="close-modal"]')) { closeModal(true); return; }
+    const actBtn = event.target.closest('#modalRoot [data-action]');
+    if (!actBtn) return;
+    const modalAction = actBtn.dataset.action;
+
+    if (modalAction === 'update-task') { closeModal(false); openTaskUpdateModal(actBtn.dataset.id); return; }
+    if (modalAction === 'update-task-from-project') {
+      state.activeProjectDetailId = actBtn.dataset.projectId || state.activeProjectDetailId;
+      closeModal(false);
+      openTaskUpdateModal(actBtn.dataset.id);
+      return;
+    }
+    if (modalAction === 'open-task-for-project') {
+      state.activeProjectDetailId = actBtn.dataset.projectId || state.activeProjectDetailId;
+      closeModal(false);
+      openTaskModal(actBtn.dataset.projectId);
+      return;
+    }
+    if (modalAction === 'update-project') {
+      const keepPid = actBtn.dataset.keepReturn === '1' ? actBtn.dataset.id : null;
+      if (keepPid) state.activeProjectDetailId = keepPid;
+      closeModal(false);
+      openProjectUpdateModal(actBtn.dataset.id);
+      return;
+    }
+    if (modalAction === 'pd-set-progress') {
+      const pct = Math.max(0, Math.min(100, Number(actBtn.dataset.pct || 0)));
+      const rng = document.getElementById('pdProgressRange');
+      const num = document.getElementById('pdProgressNum');
+      const livePct = document.getElementById('pdLivePctLabel');
+      const form = document.querySelector('#modalRoot form[data-form="quickProjectProgress"]');
+      if (rng) rng.value = pct;
+      if (num) num.value = pct;
+      if (livePct) livePct.textContent = pct + '%';
+      if (form && form.elements.status) {
+        if (pct === 100 && ['PLANNING', 'ACTIVE', 'ON_HOLD'].includes(form.elements.status.value)) {
+          form.elements.status.value = 'COMPLETED';
+        } else if (pct > 0 && pct < 100 && form.elements.status.value === 'PLANNING') {
+          form.elements.status.value = 'ACTIVE';
+        }
+      }
+      return;
+    }
+    if (modalAction === 'pd-toggle-inline-task') {
+      const wrap = document.getElementById('pdInlineTaskWrap');
+      if (wrap) {
+        wrap.hidden = !wrap.hidden;
+        if (!wrap.hidden) {
+          const inp = wrap.querySelector('input[name="title"]');
+          if (inp) inp.focus();
+        }
+      }
+      return;
+    }
+    if (modalAction === 'pd-quick-save-task') {
+      const taskId = actBtn.dataset.id;
+      const projectId = actBtn.dataset.projectId;
+      const row = actBtn.closest('tr');
+      if (!row || !taskId) return;
+      const statusEl = row.querySelector('[data-inline-task-status]');
+      const progressEl = row.querySelector('[data-inline-task-progress]');
+      const qtyAddEl = row.querySelector('[data-inline-task-qty-add]');
+      const task = (state.data.myTasks || []).find(function(t) { return t.id === taskId; });
+      if (!task) return;
+      const payload = {
+        id: taskId,
+        status: statusEl ? statusEl.value : task.status,
+        reportedByUserId: task.assigneeId || (state.data.user && state.data.user.id) || '',
+        actualHoursAdded: 0,
+        note: 'อัปเดตด่วนจากหน้าต่างรายละเอียดโครงการ'
+      };
+      if (qtyAddEl) {
+        payload.quantityCompletedAdded = Math.max(0, Number(qtyAddEl.value || 0));
+      } else if (progressEl) {
+        payload.progress = Math.max(0, minMax100(progressEl.value));
+      }
+      actBtn.disabled = true;
+      actBtn.textContent = 'กำลังบันทึก...';
+      state.activeProjectDetailId = projectId || state.activeProjectDetailId;
+      server('updateTaskByAdmin', payload)
+        .then(function() {
+          toast('อัปเดตความคืบหน้า Task เรียบร้อย', 'success');
+          return refreshData();
+        })
+        .catch(function(err) {
+          actBtn.disabled = false;
+          actBtn.textContent = 'บันทึก';
+          toast(err.message, 'error');
+        });
+      return;
+    }
+    if (modalAction === 'pd-ai-run') {
+      const projectId = actBtn.dataset.projectId;
+      const mode = actBtn.dataset.mode || 'project_adjust';
+      const preset = actBtn.dataset.preset || '';
+      const inputEl = document.getElementById('pdAiInstruction');
+      if (preset && inputEl && !inputEl.value.trim()) {
+        inputEl.value = preset;
+      }
+      const instruction = (inputEl ? inputEl.value.trim() : '') || preset;
+      runProjectDetailAiAssist(projectId, mode, instruction, actBtn);
+      return;
+    }
+    if (modalAction === 'pd-ai-apply-adjust') {
+      applyProjectAiAdjustToForm();
+      return;
+    }
+    if (modalAction === 'pd-ai-create-tasks') {
+      createSuggestedTasksFromAi(actBtn.dataset.projectId, actBtn);
+      return;
+    }
+    if (modalAction === 'pd-ai-dismiss') {
+      state.projectAiDraft = null;
+      const prev = document.getElementById('pdAiPreview');
+      if (prev) { prev.innerHTML = ''; prev.hidden = true; }
+      return;
+    }
+    if (modalAction === 'ai-assist-project-update') {
+      runModalAiAssist('project_adjust', '#modalRoot form[data-form="projectUpdate"]', actBtn);
+      return;
+    }
+    if (modalAction === 'ai-assist-task-create') {
+      runModalAiAssist('task_create_assist', '#modalRoot form[data-form="task"]', actBtn);
+      return;
+    }
+    if (modalAction === 'ai-assist-task-update') {
+      runModalAiAssist('task_update_assist', '#modalRoot form[data-form="taskUpdate"]', actBtn);
+      return;
+    }
+    if (modalAction === 'quick-stock-tx-project') {
+      const projId = actBtn.dataset.projectId;
+      closeModal(false);
+      openStockTransactionModal('', 'ISSUE_PROJECT', projId);
+      return;
+    }
+    if (modalAction === 'reserve-project-bom') {
       const projId = actBtn.dataset.projectId;
       actBtn.disabled = true; actBtn.textContent = 'กำลังจอง...';
       server('reserveProjectBom', { projectId: projId })
         .then(function(res){
           const st = (res.allocation && res.allocation.bomStatus) || '';
           toast('จองอะไหล่ตาม BOM แล้ว (' + st + ')', 'success');
-          closeModal();
-          return refreshData().then(function(){ openProjectDetailModal(projId); });
+          state.activeProjectDetailId = projId;
+          return refreshData();
         })
         .catch(function(err){ actBtn.disabled = false; actBtn.textContent = '🔒 จองอะไหล่ตาม BOM'; toast(err.message, 'error'); });
+      return;
     }
-    if (actBtn && actBtn.dataset.action === 'issue-project-bom') {
+    if (modalAction === 'issue-project-bom') {
       const projId = actBtn.dataset.projectId;
       const allowPartial = actBtn.dataset.partial === '1';
       actBtn.disabled = true; actBtn.textContent = 'กำลังเบิก...';
@@ -947,8 +1136,8 @@
           const alloc = res.allocation || {};
           const msg = 'เบิกหักสต๊อกตาม BOM เรียบร้อย (' + (alloc.issuedCount || 0) + ' รายการ)' + ((alloc.autoOrdersCreated && alloc.autoOrdersCreated.length) ? ' · สร้างใบขอซื้อส่วนที่ขาดอัตโนมัติ' : '');
           toast(msg, 'success');
-          closeModal();
-          return refreshData().then(function(){ openProjectDetailModal(projId); });
+          state.activeProjectDetailId = projId;
+          return refreshData();
         })
         .catch(function(err){
           actBtn.disabled = false; actBtn.textContent = '📦 ยืนยันเบิกทั้งชุดตาม BOM';
@@ -956,18 +1145,20 @@
           if (!allowPartial && String(err.message || '').indexOf('อะไหล่ในคลังไม่พอเบิกทั้งชุด') > -1) {
             if (confirm(err.message + '\n\nต้องการเบิกเฉพาะรายการที่มีอยู่และสร้างใบขอซื้อส่วนที่ขาดอัตโนมัติหรือไม่?')) {
               server('issueProjectBom', { projectId: projId, allowPartial: true })
-                .then(function(){ toast('เบิกเท่าที่มีและสร้างใบขอซื้อส่วนที่ขาดแล้ว', 'success'); closeModal(); return refreshData(); })
+                .then(function(){ toast('เบิกเท่าที่มีและสร้างใบขอซื้อส่วนที่ขาดแล้ว', 'success'); state.activeProjectDetailId = projId; return refreshData(); })
                 .catch(function(e2){ toast(e2.message, 'error'); });
             }
           }
         });
+      return;
     }
-    if (actBtn && actBtn.dataset.action === 'goto-procurement-tab') {
-      closeModal();
+    if (modalAction === 'goto-procurement-tab') {
+      closeModal(true);
       state.view = 'stock';
       state.stockTab = 'PROCUREMENT';
       renderNavigation();
       renderView();
+      return;
     }
     if (actBtn && actBtn.dataset.action === 'ai-autofill-project') {
       const form = document.querySelector('#modalRoot form[data-form="project"]');
@@ -1059,7 +1250,15 @@
     const handlers = {
       project: function(){ return server('createProject', payload); },
       projectUpdate: function(){ return server('updateProject', payload); },
+      quickProjectProgress: function(){
+        if (payload.id) state.activeProjectDetailId = payload.id;
+        return server('quickUpdateProjectProgress', payload);
+      },
       task: function(){ return server('createTask', payload); },
+      inlineTaskCreate: function(){
+        if (payload.projectId) state.activeProjectDetailId = payload.projectId;
+        return server('createTask', payload);
+      },
       stockItem: function(){ return server('createStockItem', payload); },
       stockItemUpdate: function(){ return server('updateStockItem', payload); },
       stockTransaction: function(){ return server('recordStockTransaction', payload); },
@@ -1091,8 +1290,17 @@
       user: function(){ return server('saveUser', payload); }
     };
     if (!handlers[action]) return;
-    const submit = submitter || form.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = 'กำลังบันทึก...';
-    handlers[action]().then(function(){ closeModal(); toast('บันทึกข้อมูลเรียบร้อย', 'success'); return refreshData(); }).catch(function(error){ submit.disabled=false; submit.textContent='บันทึก'; toast(error.message, 'error'); });
+    const submit = submitter || form.querySelector('[type="submit"]');
+    const origText = submit ? submit.textContent : 'บันทึก';
+    if (submit) { submit.disabled = true; submit.textContent = 'กำลังบันทึก...'; }
+    handlers[action]().then(function(){
+      closeModal(false);
+      toast('บันทึกข้อมูลเรียบร้อย', 'success');
+      return refreshData();
+    }).catch(function(error){
+      if (submit) { submit.disabled = false; submit.textContent = origText; }
+      toast(error.message, 'error');
+    });
   }
 
   function refreshData() { document.getElementById('content').classList.add('is-loading'); loadApplication(); }
@@ -1111,10 +1319,51 @@
       (prods ? '<optgroup label="สินค้า / อุปกรณ์">' + prods + '</optgroup>' : '');
   }
 
+  function projectHandoverFieldsHtml(project, isFormGrid) {
+    const p = project || {};
+    const users = state.data.users || [];
+    const pmId = p.projectManagerId || (users[0] ? users[0].id : '');
+    const receiverId = p.assigneeUserId || pmId;
+    const isHo = Boolean(p.isHandedOver) ? '1' : '0';
+    const succId = p.handoverToUserId || '';
+    const splitVal = String(p.handoverKpiSplit !== undefined && p.handoverKpiSplit !== null ? p.handoverKpiSplit : 70);
+    const pmOpts = optionList(users, 'id', employeeLabel, pmId);
+    const recOpts = optionList(users, 'id', employeeLabel, receiverId);
+    const succOpts = '<option value="">-- เลือกผู้รับช่วงต่อโครงการ --</option>' + optionList(users, 'id', employeeLabel, succId);
+    const hoOpts = '<option value="0" ' + (isHo === '0' ? 'selected' : '') + '>ไม่ส่งต่อ (ผู้ดูแล/ผู้รับโครงการดูแลเอง)</option><option value="1" ' + (isHo === '1' ? 'selected' : '') + '>ส่งต่อโครงการ (ระบุผู้รับช่วงต่อ + แบ่ง KPI)</option>';
+    const splitOpts = [
+      ['100', '100% — โอน KPI ทั้งหมดให้ผู้รับช่วงต่อ'],
+      ['70', '70% — ผู้รับช่วงต่อ 70% / ผู้ดูแลเดิม 30%'],
+      ['50', '50% — แบ่งครึ่ง 50% / 50%'],
+      ['30', '30% — ผู้รับช่วงต่อช่วยเสริม 30% / ผู้ดูแลเดิม 70%']
+    ].map(function(opt) {
+      return '<option value="' + opt[0] + '" ' + (splitVal === opt[0] ? 'selected' : '') + '>' + esc(opt[1]) + '</option>';
+    }).join('');
+
+    const inner =
+      '<div class="pd-quick-grid">' +
+        '<div class="form-group"><label>ผู้ดูแลโครงการ (PM)</label><select name="projectManagerId" required>' + pmOpts + '</select></div>' +
+        '<div class="form-group"><label>ผู้รับโครงการหลัก</label><select name="assigneeUserId">' + recOpts + '</select></div>' +
+        '<div class="form-group"><label>ส่งต่อโครงการให้ผู้อื่นหรือไม่</label><select name="isHandedOver">' + hoOpts + '</select></div>' +
+      '</div>' +
+      '<div id="handoverFieldsWrap" class="pd-handover-box" style="margin-top:10px;" ' + (isHo === '1' ? '' : 'hidden') + '>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong style="font-size:12.5px;color:#92400E;">🔁 ข้อมูลการส่งต่อ / ผู้รับช่วงต่อโครงการ (มีผลต่อ KPI)</strong>' +
+          '<small class="muted">คะแนนโครงการจะแบ่งตามสัดส่วนที่กำหนดไปยัง Scorecard ของผู้รับช่วงต่อ</small>' +
+        '</div>' +
+        '<div class="pd-quick-grid">' +
+          '<div class="form-group"><label>ผู้รับช่วงต่อโครงการ *</label><select name="handoverToUserId">' + succOpts + '</select></div>' +
+          '<div class="form-group"><label>สัดส่วน KPI ให้ผู้รับช่วงต่อ</label><select name="handoverKpiSplit">' + splitOpts + '</select></div>' +
+          '<div class="form-group"><label>หมายเหตุการส่งต่อ</label><input name="handoverNote" type="text" value="' + esc(p.handoverNote || '') + '" placeholder="เช่น ส่งต่อทีมหน้างานติดตั้ง/ทดสอบ"></div>' +
+        '</div>' +
+      '</div>';
+
+    return isFormGrid ? ('<div class="form-group full">' + inner + '</div>') : inner;
+  }
+
   function openProjectModal(options) {
     const opts = options || {};
     const fromQtId = opts.fromQtId ? String(opts.fromQtId) : '';
-    const employeeOptions = optionList(state.data.users, 'id', employeeLabel);
     const initialStatuses = state.data.projectStatus.filter(function(status) { return status !== 'DELIVERED'; });
     const bomModeOpts = '<option value="">อัตโนมัติตามสถานะ (วางแผน=จอง / กำลังดำเนินการ=หักสต๊อก)</option><option value="RESERVE">จองอะไหล่ตาม BOM ทันที</option><option value="ISSUE">เบิกหักอะไหล่ในคลังทันที</option><option value="NONE">ยังไม่จัดการอะไหล่อัตโนมัติ</option>';
     const aiBar = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:10px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;">' +
@@ -1127,27 +1376,45 @@
     const qtHidden = fromQtId
       ? '<input type="hidden" name="from_qt_id" value="' + esc(fromQtId) + '"><input type="hidden" name="sourceType" value="QUOTATION"><input type="hidden" name="sourceRefId" value="' + esc(fromQtId) + '">'
       : '<input type="hidden" name="from_qt_id" value="">';
-    openModal('สร้างโครงการ', '<form data-form="project">' + qtHidden + aiBar + '<div class="form-grid">' + field('name','ชื่อโครงการ', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('projectType','ประเภทงาน', 'text') + selectField('projectManagerId','ผู้ดูแลโครงการ', employeeOptions) + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+    openModal('สร้างโครงการ', '<form data-form="project">' + qtHidden + aiBar + '<div class="form-grid">' + field('name','ชื่อโครงการ', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('projectType','ประเภทงาน', 'text') + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + projectHandoverFieldsHtml(null, true) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+  }
+
+  function modalAiAssistBarHtml(actionName, title, placeholder) {
+    return '<div class="pd-ai-box" style="margin:14px 20px 0;">' +
+      '<div class="pd-ai-head">' +
+        '<div class="pd-ai-title"><span>✨</span><span>' + esc(title) + '</span></div>' +
+        '<small id="modalAiStatus" class="muted">พิมพ์คำสั่งสั้นๆ แล้วให้ Typhoon AI ช่วยเขียนหรือปรับค่าในฟอร์ม</small>' +
+      '</div>' +
+      '<div class="pd-ai-input-row">' +
+        '<input type="text" id="modalAiInstruction" placeholder="' + esc(placeholder) + '">' +
+        '<button type="button" class="button" data-action="' + esc(actionName) + '">✨ AI ช่วยเขียน/ปรับค่า</button>' +
+      '</div>' +
+    '</div>';
   }
 
   function openProjectUpdateModal(projectId) {
     const project = state.data.projects.find(function(item) { return item.id === projectId; });
     if (!project) return;
+    const projTasks = (state.data.myTasks || []).filter(function(t) { return t.projectId === projectId; });
     const standardStatuses = state.data.projectStatus.filter(function(status) { return status !== 'DELIVERED'; });
     const isDelivered = project.status === 'DELIVERED';
     const statusField = isDelivered
       ? '<input type="hidden" name="status" value="DELIVERED"><div class="form-group"><label>สถานะโครงการ</label><input value="ส่งงานให้ลูกค้าแล้ว" disabled></div>'
       : selectField('status','สถานะโครงการ', enumOptions(standardStatuses, state.data.labels.PROJECT_STATUS, project.status), true);
-    const employeeOptions = optionList(state.data.users, 'id', employeeLabel, project.projectManagerId);
     const curBomTarget = (project.bomTargetType && project.bomTargetId) ? (project.bomTargetType + ':' + project.bomTargetId) : '';
     const autoDeductOpts = '<option value="1" ' + (Number(project.bomAutoDeduct ?? 1) === 1 ? 'selected' : '') + '>เปิดใช้งาน (หักสต๊อกอัตโนมัติเมื่อสถานะเป็น กำลังดำเนินการ)</option><option value="0" ' + (Number(project.bomAutoDeduct ?? 1) === 0 ? 'selected' : '') + '>ปิด (กดเบิกเองภายหลัง)</option>';
     const canDeliver = Number(project.progress || 0) >= 100;
+    const progressField = projTasks.length
+      ? '<div class="form-group"><label>ความคืบหน้าโครงการ (%)</label><input value="' + number(project.progress) + '% (คำนวณจาก Task)" disabled></div>'
+      : '<div class="form-group"><label>ความคืบหน้าโครงการ (%)</label><input name="progress" type="number" min="0" max="100" value="' + number(project.progress || 0) + '"></div>';
     const deliverySection = isDelivered
       ? '<div class="delivery-section full"><h3>ส่งงานให้ลูกค้า</h3><p>ส่งงานให้ลูกค้าแล้วเมื่อ ' + formatDate(project.deliveryDate) + '</p>' + field('deliveryDate','วันที่ส่งให้ลูกค้า', 'date', project.deliveryDate) + '</div>'
-      : '<div class="delivery-section full"><h3>ส่งงานให้ลูกค้า</h3><p>ความคืบหน้า Task ปัจจุบัน: <strong>' + number(project.progress) + '%</strong> ต้องครบ 100% จึงส่งงานได้</p>' + field('deliveryDate','วันที่ส่งให้ลูกค้า', 'date', project.deliveryDate) + (canDeliver ? '<button type="submit" name="markDelivered" value="true" class="button">บันทึกและส่งงานให้ลูกค้า</button>' : '<button type="button" class="button" disabled>ส่งงานให้ลูกค้าได้เมื่อครบ 100%</button>') + '</div>';
-    openModal('อัปเดตโครงการ: ' + esc(project.name), '<form data-form="projectUpdate"><input type="hidden" name="id" value="' + esc(project.id) + '"><div class="form-grid">' +
+      : '<div class="delivery-section full"><h3>ส่งงานให้ลูกค้า</h3><p>ความคืบหน้าปัจจุบัน: <strong>' + number(project.progress) + '%</strong> ต้องครบ 100% จึงส่งงานได้</p>' + field('deliveryDate','วันที่ส่งให้ลูกค้า', 'date', project.deliveryDate) + (canDeliver ? '<button type="submit" name="markDelivered" value="true" class="button">บันทึกและส่งงานให้ลูกค้า</button>' : '<button type="button" class="button" disabled>ส่งงานให้ลูกค้าได้เมื่อครบ 100%</button>') + '</div>';
+    const aiBar = modalAiAssistBarHtml('ai-assist-project-update', 'Typhoon AI ช่วยปรับค่า & เขียนรายละเอียดโครงการ', 'เช่น คืบหน้า 60% หรือ ส่งต่อโครงการให้ช่างสมชายรับช่วงต่อ KPI 70%');
+    openModal('อัปเดตโครงการ: ' + esc(project.name), '<form data-form="projectUpdate"><input type="hidden" name="id" value="' + esc(project.id) + '">' + aiBar + '<div class="form-grid">' +
       field('name','ชื่อโครงการ', 'text', project.name, true) + field('drawingNo','Drawing No.', 'text', project.drawingNo) + field('customerName','ลูกค้า', 'text', project.customerName, true) + field('projectType','ประเภทงาน', 'text', project.projectType) +
-      selectField('projectManagerId','ผู้ดูแลโครงการ', employeeOptions, true) + statusField + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, project.priority), true) + field('source','แหล่งที่มาของงาน', 'text', project.source) +
+      statusField + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, project.priority), true) + progressField + field('source','แหล่งที่มาของงาน', 'text', project.source) +
+      projectHandoverFieldsHtml(project, true) +
       selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml(curBomTarget, true)) + selectField('bomAutoDeduct','หักอะไหล่อัตโนมัติเมื่อ ACTIVE', autoDeductOpts) +
       field('startDate','วันเริ่ม', 'date', project.startDate) + field('dueDate','กำหนดส่ง', 'date', project.dueDate, true) + field('quantity','จำนวนผลิต', 'number', project.quantity) + field('unit','หน่วย', 'text', project.unit || 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number', project.budget) + field('currency','สกุลเงิน', 'text', project.currency || 'THB') +
       field('estimatedHours','ชั่วโมงประมาณการ', 'number', project.estimatedHours) + field('driveFolderUrl','ลิงก์ Google Drive', 'url', project.driveFolderUrl) + textareaValue('description','รายละเอียดงาน', project.description, false, 'full') + deliverySection +
@@ -1161,13 +1428,16 @@
       ? '<div class="form-group"><label>เป้าหมาย</label><input value="' + number(task.targetQuantity) + ' ' + esc(task.unit || 'ชิ้น') + '" disabled></div><div class="form-group"><label>ทำแล้วสะสม</label><input value="' + number(task.completedQuantity) + ' / ' + number(task.targetQuantity) + ' ' + esc(task.unit || 'ชิ้น') + ' (' + number(task.progress) + '%)" disabled></div>' + field('quantityCompletedAdded','จำนวนที่ทำเพิ่มวันนี้', 'number', '0', false) + field('actualHoursAdded','เพิ่มชั่วโมงทำงาน', 'number', '0')
       : field('progress','ความคืบหน้า (%)', 'number', task.progress, true) + field('actualHoursAdded','เพิ่มชั่วโมงทำงาน', 'number', '0');
     const reporterOptions = optionList(state.data.users, 'id', employeeLabel, task.assigneeId);
-    openModal('บันทึกความคืบหน้า: ' + esc(task.title), '<form data-form="taskUpdate"><input type="hidden" name="id" value="' + esc(task.id) + '"><div class="form-grid">' + selectField('reportedByUserId','ผู้ปฏิบัติงานที่แจ้งความคืบหน้า', reporterOptions, true) + selectField('status','สถานะ', enumOptions(state.data.taskStatus, state.data.labels.TASK_STATUS, task.status), true) + productionFields + '<div class="form-group full"><small class="muted">Admin เป็นผู้บันทึกข้อมูลตามที่ผู้ปฏิบัติงานแจ้ง หากงานมีเป้าหมายเป็นจำนวนชิ้น ระบบจะคำนวณ % จากจำนวนที่ทำสะสมให้อัตโนมัติ</small></div>' + textarea('note','รายละเอียดที่ผู้ปฏิบัติงานแจ้ง', false, 'full') + textarea('blockerSummary','หากติดปัญหา โปรดระบุสาเหตุ', false, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+    const aiBar = modalAiAssistBarHtml('ai-assist-task-update', 'Typhoon AI ช่วยเขียนบันทึก & ปรับค่าความคืบหน้า Task', 'เช่น ทำได้ 60% ใช้เวลาไป 3 ชม. หรือ ติดปัญหาสายไฟไม่พอต้องรอเบิก');
+    openModal('บันทึกความคืบหน้า: ' + esc(task.title), '<form data-form="taskUpdate"><input type="hidden" name="id" value="' + esc(task.id) + '">' + aiBar + '<div class="form-grid">' + selectField('reportedByUserId','ผู้ปฏิบัติงานที่แจ้งความคืบหน้า', reporterOptions, true) + selectField('status','สถานะ', enumOptions(state.data.taskStatus, state.data.labels.TASK_STATUS, task.status), true) + productionFields + '<div class="form-group full"><small class="muted">Admin เป็นผู้บันทึกข้อมูลตามที่ผู้ปฏิบัติงานแจ้ง หากงานมีเป้าหมายเป็นจำนวนชิ้น ระบบจะคำนวณ % จากจำนวนที่ทำสะสมให้อัตโนมัติ</small></div>' + textarea('note','รายละเอียดที่ผู้ปฏิบัติงานแจ้ง', false, 'full') + textarea('blockerSummary','หากติดปัญหา โปรดระบุสาเหตุ', false, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
-  function openTaskModal() {
-    const projectOptions = optionList(state.data.projects, 'id', function(project){ return project.name + ' - ' + project.customerName; });
+  function openTaskModal(defaultProjectId) {
+    const projectOptions = optionList(state.data.projects, 'id', function(project){ return project.name + ' - ' + project.customerName; }, defaultProjectId || '');
     const employeeOptions = optionList(state.data.users, 'id', employeeLabel);
-    openModal('เพิ่ม Task', '<form data-form="task"><div class="form-grid">' + selectField('projectId','โครงการ', projectOptions, true) + field('title','ชื่องาน', 'text', '', true) + field('phase','Phase', 'text') + selectField('assigneeId','ผู้รับผิดชอบ', employeeOptions, true) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + field('targetQuantity','เป้าหมายจำนวนผลิต', 'number', '0') + field('unit','หน่วย', 'text', 'ชิ้น') + textarea('description','รายละเอียดงาน', false, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+    const targetProj = defaultProjectId ? (state.data.projects || []).find(function(p){ return p.id === defaultProjectId; }) : null;
+    const aiBar = modalAiAssistBarHtml('ai-assist-task-create', 'Typhoon AI ช่วยออกแบบ & กรอกข้อมูล Task', 'เช่น งานเดินสายไฟตู้คอนโทรลและทดสอบระบบ 2 วัน');
+    openModal('เพิ่ม Task', '<form data-form="task">' + aiBar + '<div class="form-grid">' + selectField('projectId','โครงการ', projectOptions, true) + field('title','ชื่องาน', 'text', '', true) + field('phase','Phase', 'text') + selectField('assigneeId','ผู้รับผิดชอบ', employeeOptions, true) + field('startDate','วันเริ่ม', 'date', targetProj ? targetProj.startDate : '') + field('dueDate','กำหนดส่ง', 'date', targetProj ? targetProj.dueDate : '', true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + field('targetQuantity','เป้าหมายจำนวนผลิต', 'number', '0') + field('unit','หน่วย', 'text', targetProj && targetProj.unit ? targetProj.unit : 'ชิ้น') + textarea('description','รายละเอียดงาน', false, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function openStockItemModal(itemId) {
@@ -1298,10 +1568,11 @@
 
   function roleAccessLabels() {
     return {
-      ADMIN: 'Administrator (สิทธิ์เต็มทุกเมนู)',
+      ADMIN: 'Master Admin (สิทธิ์เต็มทุกเมนู)',
+      PROGRAMMER: 'Programmer (สิทธิ์ระบบ & พัฒนาเต็มรูปแบบ)',
       PROJECT_MANAGER: 'Project Manager (โครงการ, งาน, Stock, KPI)',
       TEAM_LEADER: 'Team Leader (โครงการ, งาน, KPI)',
-      STORE: 'Store Responsible (Dashboard, Stock)',
+      STORE: 'Store Responsible (Dashboard, Stock, ออเดอร์)',
       STAFF: 'Staff / Technician (Dashboard และงานตนเอง)'
     };
   }
@@ -1310,37 +1581,62 @@
     const existing = userId ? (state.data.users || []).find(function(u) { return u.id === userId; }) : null;
     const isEdit = Boolean(existing);
     const title = isEdit ? 'แก้ไขผู้ปฏิบัติงานและสิทธิ์เข้าถึง' : 'เพิ่มผู้ปฏิบัติงาน';
-    const roles = state.data.roles || ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE', 'STAFF'];
+    const roles = state.data.roles || ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE', 'STAFF'];
     const roleOptions = enumOptions(roles, roleAccessLabels(), existing ? existing.role : 'STAFF');
     const posOptions = enumOptions(state.data.positions || [], {}, existing ? existing.position : 'ช่างเทคนิค');
     const activeOptions = '<option value="1" ' + (!existing || existing.isActive !== false ? 'selected' : '') + '>ใช้งาน</option><option value="0" ' + (existing && existing.isActive === false ? 'selected' : '') + '>ปิดใช้งาน</option>';
     const passwordField = '<div class="form-group"><label>' + (isEdit ? 'รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)' : 'รหัสผ่านสำหรับเข้าสู่ระบบ (อย่างน้อย 8 ตัวอักษร)') + '</label><input name="password" type="password" minlength="8" placeholder="' + (isEdit ? 'เว้นว่างหากใช้รหัสผ่านเดิม' : 'อย่างน้อย 8 ตัวอักษร') + '" ' + (isEdit ? '' : 'required') + '></div>';
     openModal(title, '<form data-form="user">' + (isEdit ? '<input type="hidden" name="id" value="' + esc(existing.id) + '">' : '') + '<div class="form-grid">' +
       field('fullName', 'ชื่อ-นามสกุล', 'text', existing ? existing.fullName : '', true) +
+      field('username', 'Username สำหรับล็อกอิน (เว้นว่างได้)', 'text', existing ? (existing.username || '') : '', false) +
       selectField('position', 'ตำแหน่ง', posOptions, true) +
       selectField('role', 'สิทธิ์เข้าถึงระบบ', roleOptions, true) +
       field('departmentName', 'แผนก', 'text', existing ? existing.departmentName : '') +
       field('email', 'อีเมลสำหรับเข้าสู่ระบบ', 'email', existing ? existing.email : '', true) +
       passwordField +
       (isEdit ? selectField('isActive', 'สถานะบัญชี', activeOptions, true) : '<input type="hidden" name="isActive" value="1">') +
-      '<div class="form-group full"><small class="muted">บัญชีที่สร้างจะสามารถเข้าสู่ระบบที่ /backend-login และเข้าถึงเมนูตามสิทธิ์ที่กำหนด</small></div>' +
+      '<div class="form-group full"><small class="muted">บัญชีที่สร้างจะสามารถเข้าสู่ระบบที่ /backend-login ด้วย Username หรือ Email และเข้าถึงเมนูตามสิทธิ์ที่กำหนด</small></div>' +
       '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function openModal(title, body) { document.getElementById('modalRoot').innerHTML = '<div class="modal-backdrop"><div class="modal"><div class="modal-header"><h2>' + title + '</h2><button class="close-button" data-action="close-modal">×</button></div>' + body + '</div></div>'; }
-  function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+  function closeModal(clearProjectCtx) {
+    document.getElementById('modalRoot').innerHTML = '';
+    if (clearProjectCtx !== false) {
+      state.activeProjectDetailId = null;
+      state.projectAiDraft = null;
+    }
+  }
+  function minMax100(val) { const n = Number(val); return Number.isNaN(n) ? 0 : Math.max(0, Math.min(100, Math.round(n))); }
 
-  function openKpiDrilldownModal(email, name) {
+  function openKpiDrilldownModal(email, name, userId) {
     const tasks = (state.data.myTasks || []).filter(function(t) {
       return String(t.assigneeEmail || '').toLowerCase() === String(email || '').toLowerCase();
     });
-    const rows = tasks.length
-      ? '<table class="data-table"><thead><tr><th>งาน</th><th>โครงการ</th><th>กำหนดส่ง</th><th>สถานะ</th><th>คืบหน้า</th></tr></thead><tbody>' +
+    const kpiRow = (state.kpiReport && state.kpiReport.rows || []).find(function(r) {
+      return (userId && r.user && r.user.id === userId) || (r.user && String(r.user.email || '').toLowerCase() === String(email || '').toLowerCase());
+    });
+    const projItems = (kpiRow && kpiRow.projectItems) || [];
+
+    const projTable = projItems.length
+      ? '<h3 style="margin:0 0 8px;font-size:14px;color:var(--navy);">โครงการที่รับผิดชอบ / รับช่วงต่อ (' + projItems.length + ')</h3>' +
+        '<table class="data-table" style="margin-bottom:16px;"><thead><tr><th>โครงการ</th><th>บทบาท / การส่งต่อ</th><th>น้ำหนัก KPI</th><th>กำหนดส่ง</th><th>สถานะ</th><th>%</th></tr></thead><tbody>' +
+        projItems.map(function(p) {
+          return '<tr><td><strong>' + esc(p.name) + '</strong></td><td>' + esc(p.roleLabel || '-') + '</td><td><strong>' + number(p.kpiWeightPct || 0) + '%</strong></td><td>' + formatDate(p.dueDate) + '</td><td>' + statusPill(p.status) + '</td><td>' + number(p.progress) + '%</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '';
+
+    const taskTable = tasks.length
+      ? '<h3 style="margin:0 0 8px;font-size:14px;color:var(--navy);">รายการงาน (Tasks · ' + tasks.length + ')</h3>' +
+        '<table class="data-table"><thead><tr><th>งาน</th><th>โครงการ</th><th>กำหนดส่ง</th><th>สถานะ</th><th>คืบหน้า</th></tr></thead><tbody>' +
         tasks.map(function(t) {
           return '<tr><td><strong>' + esc(t.title) + '</strong></td><td>' + esc(t.projectName || '-') + '</td><td>' + formatDate(t.dueDate) + '</td><td>' + statusPill(t.status) + '</td><td>' + number(t.progress) + '%</td></tr>';
         }).join('') + '</tbody></table>'
-      : '<div class="empty">ไม่พบงานที่ผูกกับผู้ปฏิบัติงานนี้</div>';
-    openModal('งานต้นทาง KPI: ' + esc(name || email), '<div class="table-wrap">' + rows + '</div><div class="modal-footer"><button type="button" class="button" data-action="close-modal">ปิด</button></div>');
+      : '<div class="empty">ไม่พบงาน (Task) ที่ผูกกับผู้ปฏิบัติงานนี้</div>';
+
+    openModal('งานและโครงการต้นทาง KPI: ' + esc(name || email),
+      '<div class="panel-body" style="padding:16px 20px;">' + projTable + taskTable + '</div>' +
+      '<div class="modal-footer"><button type="button" class="button" data-action="close-modal">ปิด</button></div>');
   }
 
   function loadKpi() {
@@ -1348,6 +1644,7 @@
     if (!area) return;
     area.innerHTML = '<div class="panel"><div class="loading">กำลังคำนวณ KPI...</div></div>';
     server('getKpiReport').then(function(report) {
+      state.kpiReport = report;
       const rows = report.rows || [];
       const avg = function(key) {
         if (!rows.length) return 0;
@@ -1355,6 +1652,8 @@
       };
       const totalAssigned = rows.reduce(function(s, r) { return s + Number(r.assignedTasks || 0); }, 0);
       const totalDone = rows.reduce(function(s, r) { return s + Number(r.completedTasks || 0); }, 0);
+      const totalProj = rows.reduce(function(s, r) { return s + Number(r.managedProjects || 0); }, 0);
+      const totalHandover = rows.reduce(function(s, r) { return s + Number(r.handoverInCount || 0); }, 0);
       const avgScore = avg('score');
       const avgOnTime = avg('onTimeRate');
       const avgQual = avg('qualityRate');
@@ -1362,18 +1661,21 @@
 
       const summaryGrid = '<div class="kpi-6-grid">' +
         '<div class="dr-kpi-card"><div><div class="dr-kpi-label">ส่งมอบตรงเวลา (On-Time)</div><div class="dr-kpi-value">' + avgOnTime + '%</div><div class="dr-kpi-sub">จากงานที่ปิดแล้ว ' + number(totalDone) + ' งาน</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">schedule</span></div></div>' +
-        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">อัตราความสำเร็จ (Completion)</div><div class="dr-kpi-value">' + (totalAssigned ? Math.round((totalDone / totalAssigned) * 100) : 0) + '%</div><div class="dr-kpi-sub">' + number(totalDone) + ' / ' + number(totalAssigned) + ' งานทั้งหมด</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">task_alt</span></div></div>' +
+        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">อัตราความสำเร็จ (Completion)</div><div class="dr-kpi-value">' + (totalAssigned ? Math.round((totalDone / totalAssigned) * 100) : 0) + '%</div><div class="dr-kpi-sub">' + number(totalDone) + ' / ' + number(totalAssigned) + ' งาน · ' + number(totalProj) + ' โครงการ</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">task_alt</span></div></div>' +
         '<div class="dr-kpi-card"><div><div class="dr-kpi-label">คุณภาพงาน (First-pass / No Rework)</div><div class="dr-kpi-value">' + avgQual + '%</div><div class="dr-kpi-sub">อ้างอิงสถานะ Rework</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">verified</span></div></div>' +
-        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">วินัยอัปเดตข้อมูลงาน</div><div class="dr-kpi-value">' + avgUpdate + '%</div><div class="dr-kpi-sub">ความครบถ้วนการบันทึกงาน</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">edit_note</span></div></div>' +
-        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">คะแนนรวม KPI เฉลี่ย</div><div class="dr-kpi-value" style="color:var(--green);">' + avgScore + '</div><div class="dr-kpi-sub">ผู้ปฏิบัติงาน ' + number(rows.length) + ' คน</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">leaderboard</span></div></div>' +
-        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">สถานะรอบประเมิน</div><div class="dr-kpi-value" style="font-size:18px;color:var(--green);">เปิดรอบประเมิน</div><div class="dr-kpi-sub">พร้อมตรวจสอบงานต้นทาง</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">lock_open</span></div></div>' +
+        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">วินัยอัปเดตข้อมูลงาน/โครงการ</div><div class="dr-kpi-value">' + avgUpdate + '%</div><div class="dr-kpi-sub">รับช่วงต่อโครงการ ' + number(totalHandover) + ' รายการ</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">edit_note</span></div></div>' +
+        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">คะแนนรวม KPI เฉลี่ย</div><div class="dr-kpi-value" style="color:var(--green);">' + avgScore + '</div><div class="dr-kpi-sub">คำนวณรวม Task + โครงการ/ส่งต่อ</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">leaderboard</span></div></div>' +
+        '<div class="dr-kpi-card"><div><div class="dr-kpi-label">สถานะรอบประเมิน</div><div class="dr-kpi-value" style="font-size:18px;color:var(--green);">เปิดรอบประเมิน</div><div class="dr-kpi-sub">พร้อมตรวจสอบงานและโครงการต้นทาง</div></div><div class="dr-kpi-icon"><span class="material-symbols-outlined">lock_open</span></div></div>' +
       '</div>';
 
-      const tableCard = '<div class="panel"><div class="panel-header"><h3>ตารางคะแนน KPI รายบุคคล (DRD Staff Scorecard)</h3><small>ทั้งหมด ' + rows.length + ' รายการ</small></div><div class="table-wrap"><table class="data-table"><thead><tr><th>พนักงาน</th><th>งานที่รับ</th><th>เสร็จ</th><th>ตรงเวลา</th><th>คุณภาพ</th><th>วินัยอัปเดต</th><th>คะแนน</th><th></th></tr></thead><tbody>' +
+      const tableCard = '<div class="panel"><div class="panel-header"><h3>ตารางคะแนน KPI รายบุคคล (DRD Staff Scorecard)</h3><small>รวมผล Task + ความรับผิดชอบโครงการและสัดส่วนการส่งต่อ · ทั้งหมด ' + rows.length + ' รายการ</small></div><div class="table-wrap"><table class="data-table"><thead><tr><th>พนักงาน</th><th>โครงการ (รับ/ส่งต่อ)</th><th>งานที่รับ / เสร็จ</th><th>ตรงเวลา</th><th>คุณภาพ</th><th>วินัยอัปเดต</th><th>คะแนนโครงการ</th><th>คะแนนรวม</th><th></th></tr></thead><tbody>' +
         (rows.map(function(row) {
           const u = row.user || {};
-          return '<tr><td><strong>' + esc(u.fullName || u.email) + '</strong><br><small class="muted">' + esc(roleLabel(u.role)) + '</small></td><td>' + row.assignedTasks + '</td><td>' + row.completedTasks + '</td><td>' + row.onTimeRate + '%</td><td>' + row.qualityRate + '%</td><td>' + row.updateScore + '%</td><td><span class="kpi-score">' + row.score + '</span></td><td><button type="button" class="button secondary small" data-action="kpi-drilldown" data-email="' + esc(u.email || '') + '" data-name="' + esc(u.fullName || u.email || '') + '">ดูต้นทาง</button></td></tr>';
-        }).join('') || emptyRow(8, 'ยังไม่มีข้อมูล KPI')) +
+          const projSummary = (row.managedProjects || 0) + ' โครงการ' +
+            ((row.handoverInCount || 0) > 0 ? (' <span class="pd-handover-pill">รับต่อ ' + row.handoverInCount + '</span>') : '') +
+            ((row.handoverOutCount || 0) > 0 ? (' <span class="muted">(ส่งต่อ ' + row.handoverOutCount + ')</span>') : '');
+          return '<tr><td><strong>' + esc(u.fullName || u.email) + '</strong><br><small class="muted">' + esc(roleLabel(u.role)) + '</small></td><td>' + projSummary + '</td><td>' + row.assignedTasks + ' / ' + row.completedTasks + '</td><td>' + row.onTimeRate + '%</td><td>' + row.qualityRate + '%</td><td>' + row.updateScore + '%</td><td>' + (row.managedProjects > 0 ? (row.projectScore + '') : '<span class="muted">-</span>') + '</td><td><span class="kpi-score">' + row.score + '</span></td><td><button type="button" class="button secondary small" data-action="kpi-drilldown" data-user-id="' + esc(u.id || '') + '" data-email="' + esc(u.email || '') + '" data-name="' + esc(u.fullName || u.email || '') + '">ดูต้นทาง</button></td></tr>';
+        }).join('') || emptyRow(9, 'ยังไม่มีข้อมูล KPI')) +
         '</tbody></table></div></div>';
 
       area.innerHTML = summaryGrid + tableCard;
@@ -1386,7 +1688,7 @@
   function panel(title, body, meta){return '<section class="panel"><div class="panel-header"><h3>'+title+'</h3>'+meta+'</div><div class="panel-body">'+body+'</div></section>';}
   function listTasks(tasks, emptyText, canUpdate){return tasks.length?tasks.map(function(t){return '<div class="list-row"><span class="list-badge '+(t.status==='BLOCKED'?'badge-red':'badge-amber')+'"></span><div><strong>'+esc(t.title)+'</strong><p>'+esc(t.assigneeName || '')+(t.assigneeName ? ' · ' : '')+esc(t.projectName || '')+' · กำหนด '+formatDate(t.dueDate)+'</p></div>'+(canUpdate?'<button class="button small" data-action="update-task" data-id="'+esc(t.id)+'">อัปเดต</button>':'')+'</div>';}).join(''):'<div class="empty">'+emptyText+'</div>';}
   function renderWorkload(rows){
-    if (!['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(state.data.user.role)) return '';
+    if (!['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(state.data.user.role)) return '';
     const body = rows && rows.length ? rows.map(function(row){
       const tasks = (row.tasks || []).map(function(task){ return '<div class="list-row"><div><strong>'+esc(task.title)+'</strong><p>'+esc(task.projectName || '-')+' · '+statusPill(task.status)+' · '+quantitySummary(task)+'</p></div><button class="button small" data-action="update-task" data-id="'+esc(task.id)+'">อัปเดต</button></div>'; }).join('');
       return '<tr><td><strong>'+esc(row.fullName)+'</strong><br><small class="muted">'+esc(row.position || '-')+'</small></td><td>'+number(row.activeTasks)+'</td><td>'+number(row.runningTasks)+'</td><td>'+number(row.completedQuantity)+' / '+number(row.targetQuantity)+' ชิ้น</td><td><div class="workload-tasks">'+tasks+'</div></td></tr>';
@@ -1409,11 +1711,11 @@
     const rows = [];
     (quotations || []).forEach(function(q) {
       const qtCode = q.quote_number || ('QT-' + String(q.id).padStart(5, '0'));
-      rows.push('<div class="list-row"><div style="display:flex;gap:10px;"><span class="list-badge badge-amber"></span><div><strong><code class="dr-code">' + esc(qtCode) + '</code> · ' + esc(q.company || q.name) + '</strong><p>' + esc(q.solutionName || q.quote_type || 'คำขอใบเสนอราคา') + ' · ' + formatDate(q.created_at) + '</p></div></div><a href="/backend/view_quatation/' + q.id + '" class="button secondary small">ตรวจสอบ</a></div>');
+      rows.push('<div class="list-row"><div style="display:flex;gap:10px;"><span class="list-badge badge-amber"></span><div><strong><code class="dr-code">' + esc(qtCode) + '</code> · ' + esc(q.company || q.name) + '</strong><p>' + esc(q.solutionName || q.quote_type || 'คำขอใบเสนอราคา') + ' · ' + formatDate(q.created_at) + '</p></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/backend/quotation-builder/' + q.id + '" class="button small">Canvas ส่งอีเมล</a><a href="/backend/view_quatation/' + q.id + '" class="button secondary small">ตรวจสอบ</a></div></div>');
     });
     (orders || []).forEach(function(o) {
       const poCode = o.order_number || ('PO-' + String(o.id).padStart(5, '0'));
-      rows.push('<div class="list-row"><div style="display:flex;gap:10px;"><span class="list-badge badge-green"></span><div><strong><code class="dr-code">' + esc(poCode) + '</code> · ' + esc(o.first_name + ' ' + o.last_name) + '</strong><p>ยอด ฿' + number(o.total_cost) + ' · ' + formatDate(o.created_at) + '</p></div></div><a href="/backend/purchaseorder_view/' + o.id + '" class="button secondary small">ดูออเดอร์</a></div>');
+      rows.push('<div class="list-row"><div style="display:flex;gap:10px;"><span class="list-badge badge-green"></span><div><strong><code class="dr-code">' + esc(poCode) + '</code> · ' + esc(o.first_name + ' ' + o.last_name) + '</strong><p>ยอด ฿' + number(o.total_cost) + ' · ' + formatDate(o.created_at) + '</p></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/backend/purchaseorder/' + o.id + '/quotation-builder" class="button small">Canvas ส่งอีเมล</a><a href="/backend/purchaseorder_view/' + o.id + '" class="button secondary small">ดูออเดอร์</a></div></div>');
     });
     return rows.length ? rows.slice(0, 5).join('') : '<div class="empty">ไม่มีใบเสนอราคาหรือออเดอร์รอดำเนินการ</div>';
   }
@@ -1421,20 +1723,117 @@
   function openProjectDetailModal(projectId) {
     const project = (state.data.projects || []).find(function(p) { return p.id === projectId; });
     if (!project) return;
+    state.activeProjectDetailId = projectId;
+    state.projectAiDraft = null;
+
     const tasks = (state.data.myTasks || []).filter(function(t) { return t.projectId === projectId; });
     const reservations = (state.data.projectReservations || []).filter(function(r) { return r.projectId === projectId && r.status !== 'CANCELLED'; });
     const bomTx = (state.data.stockTransactions || []).filter(function(tx) { return tx.projectId === projectId; });
-    const canEdit = ['ADMIN', 'PROJECT_MANAGER'].includes(state.data.user.role);
-    const canStock = ['ADMIN', 'PROJECT_MANAGER', 'STORE'].includes(state.data.user.role);
+    const role = state.data.user.role;
+    const canEdit = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'].includes(role);
+    const canQuickUpdate = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
+    const canAddTask = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(role);
+    const canStock = ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'].includes(role);
     const bomLabels = (state.data.labels && state.data.labels.BOM_STATUS) || {};
     const resLabels = (state.data.labels && state.data.labels.RESERVATION_STATUS) || {};
+    const projStatuses = state.data.projectStatus || ['PLANNING', 'ACTIVE', 'ON_HOLD', 'DELIVERED', 'COMPLETED', 'CANCELLED'];
+    const projEditableStatuses = projStatuses.filter(function(s) { return s !== 'DELIVERED' || project.status === 'DELIVERED'; });
+    const pct = minMax100(project.progress);
+    const employeeOptions = optionList(state.data.users || [], 'id', employeeLabel, project.projectManagerId);
+
+    const quickUpdateCard = canQuickUpdate
+      ? '<div class="pd-card">' +
+          '<div class="pd-card-head">' +
+            '<h3><span>⚡</span><span>อัปเดตความคืบหน้าโครงการจากตรงนี้</span></h3>' +
+            '<small class="muted">' + (tasks.length ? 'โครงการนี้มี ' + tasks.length + ' Task (ค่า % คำนวณจากค่าเฉลี่ย Task อัตโนมัติ)' : 'ยังไม่มี Task สามารถปรับ % ความคืบหน้าโครงการได้โดยตรง') + '</small>' +
+          '</div>' +
+          '<div class="pd-card-body">' +
+            '<form data-form="quickProjectProgress">' +
+              '<input type="hidden" name="id" value="' + esc(project.id) + '">' +
+              '<div class="pd-quick-grid">' +
+                '<div class="form-group"><label>สถานะโครงการ</label><select name="status">' + enumOptions(projEditableStatuses, state.data.labels.PROJECT_STATUS, project.status) + '</select></div>' +
+                '<div class="form-group"><label>ความสำคัญ</label><select name="priority">' + enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, project.priority) + '</select></div>' +
+                '<div class="form-group"><label>กำหนดส่ง</label><input name="dueDate" type="date" value="' + esc(formatDate(project.dueDate) === '-' ? '' : formatDate(project.dueDate)) + '" required></div>' +
+              '</div>' +
+              '<div style="margin-top:12px;">' + projectHandoverFieldsHtml(project, false) + '</div>' +
+              '<div class="form-group" style="margin-top:12px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;"><label style="margin:0;">ความคืบหน้าโครงการ (%)</label><strong id="pdLivePctLabel" style="color:var(--green);font-size:15px;">' + pct + '%</strong></div>' +
+                (tasks.length
+                  ? '<input type="hidden" name="progress" value="' + pct + '"><div class="muted" style="font-size:12px;padding:6px 10px;background:#F8FAF9;border:1px solid var(--line);border-radius:8px;">คำนวณอัตโนมัติจากค่าเฉลี่ยของ Task ด้านล่าง (' + pct + '%) — สามารถปรับ % ของแต่ละ Task ในตารางด้านล่างได้ทันที</div>'
+                  : '<div class="pd-range-wrap"><input id="pdProgressRange" type="range" class="pd-range" min="0" max="100" step="5" value="' + pct + '"><input id="pdProgressNum" name="progress" type="number" min="0" max="100" value="' + pct + '" style="width:80px;"></div>' +
+                    '<div class="pd-pct-chips">' +
+                      [0, 25, 50, 75, 100].map(function(step) {
+                        return '<button type="button" class="pd-pct-chip" data-action="pd-set-progress" data-pct="' + step + '">' + step + '%</button>';
+                      }).join('') +
+                    '</div>') +
+              '</div>' +
+              '<div class="form-group" style="margin-top:10px;"><label>บันทึกความคืบหน้าล่าสุด / หมายเหตุรอบนี้</label><input name="progressNote" type="text" placeholder="เช่น ประกอบโครงสร้างเสร็จ 50%, รออะไหล่เซนเซอร์เข้าพรุ่งนี้"></div>' +
+              '<div class="form-group" style="margin-top:10px;"><label>รายละเอียดขอบเขตงาน</label><textarea name="description" rows="2">' + esc(project.description || '') + '</textarea></div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+                (pct >= 100 && project.status !== 'DELIVERED' ? '<button type="submit" name="status" value="DELIVERED" class="button secondary">📦 บันทึกและส่งมอบลูกค้า</button>' : '') +
+                '<button type="submit" class="button">💾 บันทึกความคืบหน้า</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+        '</div>'
+      : '';
+
+    const aiCopilotBox = canQuickUpdate
+      ? '<div class="pd-ai-box">' +
+          '<div class="pd-ai-head">' +
+            '<div class="pd-ai-title"><span>✨</span><span>Typhoon AI ช่วยเขียน ปรับค่า และวางแผนงาน</span></div>' +
+            '<small id="pdAiStatus" class="muted">พิมพ์สิ่งที่เกิดขึ้นหรือต้องการปรับ แล้วให้ AI ช่วยจัดการ</small>' +
+          '</div>' +
+          '<div class="pd-ai-input-row">' +
+            '<input type="text" id="pdAiInstruction" placeholder="เช่น คืบหน้า 60% กำลังเดินสายไฟ, หรือ แตก Task งานติดตั้งระบบปั๊มลม 4 ขั้นตอน">' +
+            '<button type="button" class="button" data-action="pd-ai-run" data-mode="project_adjust" data-project-id="' + esc(project.id) + '">✨ AI ช่วยปรับค่า &amp; เขียนสรุป</button>' +
+          '</div>' +
+          '<div class="pd-ai-chips">' +
+            '<button type="button" class="pd-ai-chip" data-action="pd-ai-run" data-mode="generate_tasks" data-project-id="' + esc(project.id) + '" data-preset="แตก Task งานวิศวกรรมและส่งมอบให้เหมาะสมกับโครงการนี้">📋 AI แตก Task งานอัตโนมัติ</button>' +
+            '<button type="button" class="pd-ai-chip" data-action="pd-ai-run" data-mode="project_adjust" data-project-id="' + esc(project.id) + '" data-preset="เรียบเรียงรายละเอียดขอบเขตงานภาษาไทยให้อ่านง่าย กระชับ เป็นระบบ">✍️ AI เรียบเรียงรายละเอียดงาน</button>' +
+            '<button type="button" class="pd-ai-chip" data-action="pd-ai-run" data-mode="project_adjust" data-project-id="' + esc(project.id) + '" data-preset="วิเคราะห์สถานะ ความสำคัญ และแนะนำบันทึกความคืบหน้าล่าสุด">🎛️ AI แนะนำการปรับสถานะ/ความสำคัญ</button>' +
+          '</div>' +
+          '<div id="pdAiPreview" class="pd-ai-preview" hidden></div>' +
+        '</div>'
+      : '';
+
+    const inlineTaskFormHtml = canAddTask
+      ? '<div id="pdInlineTaskWrap" class="pd-inline-form" hidden>' +
+          '<form data-form="inlineTaskCreate">' +
+            '<input type="hidden" name="projectId" value="' + esc(project.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>+ เพิ่ม Task ใหม่ในโครงการนี้</strong><button type="button" class="button secondary small" data-action="pd-toggle-inline-task">ซ่อน</button></div>' +
+            '<div class="pd-quick-grid">' +
+              '<div class="form-group"><label>ชื่องาน (Task) *</label><input name="title" type="text" required placeholder="เช่น ประกอบชุดโครงสร้างหลัก"></div>' +
+              '<div class="form-group"><label>Phase</label><input name="phase" type="text" placeholder="Phase 1: เตรียมการ"></div>' +
+              '<div class="form-group"><label>ผู้รับผิดชอบ *</label><select name="assigneeId" required>' + employeeOptions + '</select></div>' +
+              '<div class="form-group"><label>กำหนดส่ง *</label><input name="dueDate" type="date" value="' + esc(formatDate(project.dueDate) === '-' ? '' : formatDate(project.dueDate)) + '" required></div>' +
+              '<div class="form-group"><label>ความสำคัญ</label><select name="priority">' + enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM') + '</select></div>' +
+              '<div class="form-group"><label>ชั่วโมงประมาณการ</label><input name="estimatedHours" type="number" min="0" step="0.5" value="8"></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;"><button type="submit" class="button small">บันทึก Task</button></div>' +
+          '</form>' +
+        '</div>'
+      : '';
 
     const taskHtml = tasks.length
-      ? '<table class="data-table"><thead><tr><th>Task</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>%</th><th></th></tr></thead><tbody>' +
+      ? '<table class="data-table"><thead><tr><th>Task</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>ความคืบหน้า</th><th>จัดการ</th></tr></thead><tbody>' +
         tasks.map(function(t) {
-          return '<tr><td><strong>' + esc(t.title) + '</strong><br><small class="muted">' + esc(t.phase || '-') + '</small></td><td>' + esc(t.assigneeName || '-') + '</td><td>' + statusPill(t.status) + '</td><td>' + number(t.progress) + '%</td><td><button class="button small" data-action="update-task" data-id="' + esc(t.id) + '">อัปเดต</button></td></tr>';
+          const hasTarget = Number(t.targetQuantity || 0) > 0;
+          const progressCtrl = hasTarget
+            ? '<div class="pd-task-inline-ctrl"><span>' + number(t.completedQuantity) + '/' + number(t.targetQuantity) + ' ' + esc(t.unit || 'ชิ้น') + ' (' + number(t.progress) + '%)</span><input type="number" data-inline-task-qty-add min="0" step="1" value="0" title="จำนวนทำเพิ่ม" style="width:62px;"></div>'
+            : '<div class="pd-task-inline-ctrl"><input type="number" data-inline-task-progress min="0" max="100" value="' + number(t.progress) + '" style="width:66px;"><span>%</span></div>';
+          return '<tr>' +
+            '<td><strong>' + esc(t.title) + '</strong><br><small class="muted">' + esc(t.phase || '-') + ' · กำหนด ' + formatDate(t.dueDate) + '</small></td>' +
+            '<td>' + esc(t.assigneeName || '-') + '</td>' +
+            '<td><select data-inline-task-status style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;">' + enumOptions(state.data.taskStatus, state.data.labels.TASK_STATUS, t.status) + '</select></td>' +
+            '<td>' + progressCtrl + '</td>' +
+            '<td><div class="row-actions">' +
+              '<button type="button" class="button small" data-action="pd-quick-save-task" data-id="' + esc(t.id) + '" data-project-id="' + esc(project.id) + '">บันทึก</button>' +
+              '<button type="button" class="button secondary small" data-action="update-task-from-project" data-id="' + esc(t.id) + '" data-project-id="' + esc(project.id) + '">รายละเอียด</button>' +
+            '</div></td>' +
+          '</tr>';
         }).join('') + '</tbody></table>'
-      : '<div class="empty">ยังไม่มี Task ในโครงการนี้</div>';
+      : '<div class="empty">ยังไม่มี Task ในโครงการนี้ — กด "+ เพิ่ม Task" หรือให้ "✨ AI แตก Task งานอัตโนมัติ" ด้านบน</div>';
 
     const bomResHtml = reservations.length
       ? '<table class="data-table"><thead><tr><th>อะไหล่ (BOM)</th><th>ต้องใช้</th><th>จองแล้ว</th><th>เบิกแล้ว</th><th>พร้อมใช้ในคลัง</th><th>สถานะ</th></tr></thead><tbody>' +
@@ -1455,30 +1854,326 @@
     const bomStatusText = bomLabels[project.bomStatus || 'NONE'] || (project.bomStatus || 'NONE');
 
     openModal('โครงการ: ' + esc(project.name),
-      '<div class="panel-body" style="padding:18px 20px">' +
-        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">' +
-          statusPill(project.status) + ' ' + healthPill(project.health) +
-          '<span class="status ' + esc(String(project.bomStatus || 'NONE').toLowerCase()) + '">BOM: ' + esc(bomStatusText) + '</span>' +
-          '<span class="muted">ลูกค้า: <strong>' + esc(project.customerName) + '</strong></span>' +
-          '<span class="muted">ผู้ดูแล: <strong>' + esc(project.projectManagerName || '-') + '</strong></span>' +
-          '<span class="muted">กำหนดส่ง: <strong>' + formatDate(project.dueDate) + '</strong></span>' +
+      '<div class="pd-body">' +
+        '<div class="pd-hero">' +
+          '<div class="pd-badges">' +
+            statusPill(project.status) + ' ' + healthPill(project.health) +
+            '<span class="status ' + esc(String(project.bomStatus || 'NONE').toLowerCase()) + '">BOM: ' + esc(bomStatusText) + '</span>' +
+            '<span class="status">ความสำคัญ: ' + esc(priorityLabel(project.priority)) + '</span>' +
+            (project.drawingNo ? '<span class="status">Drawing: ' + esc(project.drawingNo) + '</span>' : '') +
+          '</div>' +
+          '<div class="pd-meta-grid">' +
+            '<div class="pd-meta-item"><small>ลูกค้า</small><strong>' + esc(project.customerName || '-') + '</strong></div>' +
+            '<div class="pd-meta-item"><small>ผู้ดูแล / ผู้รับโครงการ</small><strong>' + esc(project.projectManagerName || '-') + (project.assigneeUserName && project.assigneeUserName !== project.projectManagerName ? (' · รับ: ' + esc(project.assigneeUserName)) : '') + '</strong></div>' +
+            '<div class="pd-meta-item"><small>กำหนดส่ง</small><div class="' + dueClass(project) + '" style="display:inline-block;padding:1px 6px;border-radius:6px;margin-top:2px;">' + dueDisplay(project) + '</div></div>' +
+            '<div class="pd-meta-item"><small>จำนวนผลิต / ชม.</small><strong>' + number(project.quantity || 0) + ' ' + esc(project.unit || 'ชิ้น') + ' · ' + number(project.estimatedHours || 0) + ' ชม.</strong></div>' +
+          '</div>' +
+          (project.isHandedOver && project.handoverToName
+            ? '<div class="pd-handover-banner"><div><strong>🔁 ส่งต่อโครงการให้: ' + esc(project.handoverToName) + '</strong>' + (project.handoverNote ? (' · ' + esc(project.handoverNote)) : '') + '</div><span>สัดส่วน KPI: <strong>' + number(project.handoverKpiSplit ?? 70) + '%</strong></span></div>'
+            : '') +
+          '<div>' +
+            '<div class="pd-progress-head"><strong>ความคืบหน้าโดยรวมของโครงการ</strong><span class="pd-progress-pct">' + pct + '%</span></div>' +
+            '<div class="progress" style="height:10px;"><span style="width:' + pct + '%"></span></div>' +
+          '</div>' +
+          (project.description ? '<div class="pd-desc-box">' + esc(project.description) + '</div>' : '') +
         '</div>' +
-        progressBar(project.progress) +
-        '<h3 style="margin:18px 0 8px;color:var(--navy)">รายการงาน (Tasks)</h3><div class="table-wrap">' + taskHtml + '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px"><h3 style="margin:0;color:var(--navy)">รายการอะไหล่ตามสูตร BOM &amp; การจอง</h3>' +
-        (canStock ? '<div class="row-actions">' +
-          (hasBomTarget ? '<button type="button" class="button secondary small" data-action="reserve-project-bom" data-project-id="' + esc(project.id) + '">🔒 จองอะไหล่ตาม BOM</button><button type="button" class="button small" data-action="issue-project-bom" data-project-id="' + esc(project.id) + '">📦 ยืนยันเบิกทั้งชุดตาม BOM</button>' : '') +
-          '<button type="button" class="button outline small" data-action="goto-procurement-tab">🛒 ใบขอซื้ออะไหล่</button>' +
-        '</div>' : '') +
-        '</div><div class="table-wrap">' + bomResHtml + '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px"><h3 style="margin:0;color:var(--navy)">ประวัติการเบิกอะไหล่/ชิ้นงานจริง</h3>' +
-        (canStock ? '<button type="button" class="button secondary small" data-action="quick-stock-tx-project" data-project-id="' + esc(project.id) + '">+ เบิกอะไหล่เพิ่ม</button>' : '') +
-        '</div><div class="table-wrap">' + bomHtml + '</div>' +
+        aiCopilotBox +
+        quickUpdateCard +
+        '<div class="pd-card">' +
+          '<div class="pd-card-head">' +
+            '<h3><span>📋</span><span>รายการงาน (Tasks · ' + tasks.length + ')</span></h3>' +
+            (canAddTask ? '<div class="row-actions"><button type="button" class="button small" data-action="pd-toggle-inline-task">+ เพิ่ม Task ด่วน</button><button type="button" class="button secondary small" data-action="open-task-for-project" data-project-id="' + esc(project.id) + '">+ ฟอร์ม Task เต็ม</button></div>' : '') +
+          '</div>' +
+          '<div class="pd-card-body">' +
+            inlineTaskFormHtml +
+            '<div class="table-wrap">' + taskHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pd-card">' +
+          '<div class="pd-card-head">' +
+            '<h3><span>🔩</span><span>รายการอะไหล่ตามสูตร BOM &amp; การจอง</span></h3>' +
+            (canStock ? '<div class="row-actions">' +
+              (hasBomTarget ? '<button type="button" class="button secondary small" data-action="reserve-project-bom" data-project-id="' + esc(project.id) + '">🔒 จองอะไหล่ตาม BOM</button><button type="button" class="button small" data-action="issue-project-bom" data-project-id="' + esc(project.id) + '">📦 ยืนยันเบิกทั้งชุดตาม BOM</button>' : '') +
+              '<button type="button" class="button outline small" data-action="goto-procurement-tab">🛒 ใบขอซื้ออะไหล่</button>' +
+            '</div>' : '') +
+          '</div>' +
+          '<div class="pd-card-body"><div class="table-wrap">' + bomResHtml + '</div></div>' +
+        '</div>' +
+        '<div class="pd-card">' +
+          '<div class="pd-card-head">' +
+            '<h3><span>📦</span><span>ประวัติการเบิกอะไหล่/ชิ้นงานจริง</span></h3>' +
+            (canStock ? '<button type="button" class="button secondary small" data-action="quick-stock-tx-project" data-project-id="' + esc(project.id) + '">+ เบิกอะไหล่เพิ่ม</button>' : '') +
+          '</div>' +
+          '<div class="pd-card-body"><div class="table-wrap">' + bomHtml + '</div></div>' +
+        '</div>' +
+        '<div class="pd-card">' +
+          '<div class="pd-card-head"><h3><span>🕒</span><span>ประวัติการอัปเดตความคืบหน้าล่าสุด</span></h3></div>' +
+          '<div class="pd-card-body" id="pdTimelineArea"><div class="muted" style="font-size:12.5px;">กำลังโหลดประวัติการอัปเดต...</div></div>' +
+        '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
-        (canEdit ? '<button type="button" class="button secondary" data-action="update-project" data-id="' + esc(project.id) + '">แก้ไขโครงการ</button>' : '') +
+        (canEdit ? '<button type="button" class="button secondary" data-action="update-project" data-keep-return="1" data-id="' + esc(project.id) + '">แก้ไขข้อมูลโครงการแบบเต็ม</button>' : '') +
         '<button type="button" class="button" data-action="close-modal">ปิด</button>' +
       '</div>');
+
+    loadProjectTimeline(project.id);
+  }
+
+  function loadProjectTimeline(projectId) {
+    const area = document.getElementById('pdTimelineArea');
+    if (!area) return;
+    server('getProjectUpdates', { projectId: projectId }).then(function(res) {
+      const logs = res.logs || [];
+      const tUpdates = res.taskUpdates || [];
+      if (!logs.length && !tUpdates.length) {
+        area.innerHTML = '<div class="empty" style="padding:12px;">ยังไม่มีประวัติการอัปเดตความคืบหน้า</div>';
+        return;
+      }
+      const items = [];
+      logs.forEach(function(l) {
+        items.push({ ts: l.createdAt || '', title: l.summary || l.action, who: l.actorEmail || '-' });
+      });
+      tUpdates.forEach(function(u) {
+        const msg = 'Task "' + (u.taskTitle || '-') + '" → ' + number(u.progress) + '%' + (u.note ? (' · ' + u.note) : '');
+        items.push({ ts: u.createdAt || '', title: msg, who: u.reportedByName || u.authorEmail || '-' });
+      });
+      items.sort(function(a, b) { return String(b.ts).localeCompare(String(a.ts)); });
+      area.innerHTML = '<div class="pd-timeline-list">' + items.slice(0, 10).map(function(it) {
+        return '<div class="pd-timeline-item"><div><strong>' + esc(it.title) + '</strong><br><span class="muted">โดย ' + esc(it.who) + '</span></div><small>' + formatDateTime(it.ts) + '</small></div>';
+      }).join('') + '</div>';
+    }).catch(function() {
+      if (area) area.innerHTML = '<div class="muted" style="font-size:12px;">ไม่สามารถโหลดประวัติการอัปเดตได้</div>';
+    });
+  }
+
+  function postProjectAssist(payload) {
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    return fetch('/backend/ai-assistant/project-assist', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrfMeta ? csrfMeta.getAttribute('content') : ''
+      },
+      body: JSON.stringify(payload)
+    }).then(function(res) {
+      return res.json().then(function(data) {
+        if (!res.ok || !data.ok) {
+          throw new Error((data && data.message) || 'AI ไม่สามารถประมวลผลได้');
+        }
+        return data;
+      });
+    });
+  }
+
+  function runProjectDetailAiAssist(projectId, mode, instruction, btn) {
+    const project = (state.data.projects || []).find(function(p) { return p.id === projectId; });
+    if (!project) return;
+    const tasks = (state.data.myTasks || []).filter(function(t) { return t.projectId === projectId; });
+    const employees = (state.data.users || []).map(function(u) {
+      return { id: u.id, name: employeeLabel(u), role: u.role };
+    });
+    const statusEl = document.getElementById('pdAiStatus');
+    const previewEl = document.getElementById('pdAiPreview');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'AI กำลังวิเคราะห์...'; }
+    if (statusEl) statusEl.textContent = 'Typhoon AI กำลังวิเคราะห์ข้อมูลโครงการ...';
+
+    postProjectAssist({
+      mode: mode,
+      instruction: instruction || '',
+      project: project,
+      tasks: tasks,
+      employees: employees
+    }).then(function(resp) {
+      state.projectAiDraft = { mode: mode, projectId: projectId, data: resp.data || {}, fallback: Boolean(resp.fallback) };
+      renderProjectAiPreview();
+      if (statusEl) {
+        statusEl.textContent = resp.fallback
+          ? 'วิเคราะห์ข้อมูลเบื้องต้นเรียบร้อย (โหมดสำรอง) — ตรวจสอบก่อนกดนำไปใช้'
+          : '✨ Typhoon AI วิเคราะห์และร่างค่าให้แล้ว — ตรวจสอบก่อนกดนำไปใช้';
+      }
+      if (previewEl) previewEl.hidden = false;
+    }).catch(function(err) {
+      if (statusEl) statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+      toast(err.message, 'error');
+    }).finally(function() {
+      if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+    });
+  }
+
+  function renderProjectAiPreview() {
+    const previewEl = document.getElementById('pdAiPreview');
+    if (!previewEl || !state.projectAiDraft) return;
+    const draft = state.projectAiDraft;
+    const data = draft.data || {};
+    const projLabels = (state.data.labels && state.data.labels.PROJECT_STATUS) || {};
+
+    if (draft.mode === 'generate_tasks') {
+      const tasks = data.tasks || [];
+      previewEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong>📋 แผนงานที่ AI แนะนำ (' + tasks.length + ' Task)</strong>' +
+          '<button type="button" class="button secondary small" data-action="pd-ai-dismiss">ปิด</button>' +
+        '</div>' +
+        '<div class="muted" style="font-size:12.5px;">' + esc(data.summary || '') + '</div>' +
+        '<div style="display:grid;gap:6px;">' +
+          tasks.map(function(t, idx) {
+            return '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;background:#F8FAF9;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px;">' +
+              '<input type="checkbox" class="pd-ai-task-chk" data-idx="' + idx + '" checked style="margin-top:3px;width:auto;">' +
+              '<div><strong>' + esc(t.title) + '</strong> <span class="muted">(' + esc(t.phase || '-') + ' · ' + number(t.estimatedHours || 0) + ' ชม. · กำหนด ' + formatDate(t.dueDate) + ')</span>' +
+              (t.description ? '<br><span class="muted">' + esc(t.description) + '</span>' : '') +
+              '</div></label>';
+          }).join('') +
+        '</div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="button small" data-action="pd-ai-create-tasks" data-project-id="' + esc(draft.projectId) + '">✅ สร้าง Task ที่เลือกเข้าโครงการทันที</button></div>';
+      previewEl.hidden = false;
+      return;
+    }
+
+    const u = data.updates || {};
+    const empMap = {};
+    (state.data.users || []).forEach(function(emp) { empMap[emp.id] = employeeLabel(emp); });
+    const diffs = [];
+    if (u.status) diffs.push(['สถานะ', projLabels[u.status] || u.status]);
+    if (u.progress !== undefined && u.progress !== null) diffs.push(['ความคืบหน้า', number(u.progress) + '%']);
+    if (u.priority) diffs.push(['ความสำคัญ', priorityLabel(u.priority)]);
+    if (u.dueDate) diffs.push(['กำหนดส่ง', formatDate(u.dueDate)]);
+    if (u.projectManagerId) diffs.push(['ผู้ดูแลโครงการ', empMap[u.projectManagerId] || u.projectManagerId]);
+    if (u.assigneeUserId) diffs.push(['ผู้รับโครงการ', empMap[u.assigneeUserId] || u.assigneeUserId]);
+    if (u.isHandedOver !== undefined) diffs.push(['ส่งต่อโครงการ', String(u.isHandedOver) === '1' ? 'ส่งต่อให้ผู้รับช่วงต่อ' : 'ไม่ส่งต่อ']);
+    if (u.handoverToUserId) diffs.push(['ผู้รับช่วงต่อ', empMap[u.handoverToUserId] || u.handoverToUserId]);
+    if (u.handoverKpiSplit !== undefined && u.handoverKpiSplit !== null) diffs.push(['สัดส่วน KPI ส่งต่อ', number(u.handoverKpiSplit) + '%']);
+    if (u.handoverNote) diffs.push(['หมายเหตุส่งต่อ', u.handoverNote]);
+    if (u.progressNote) diffs.push(['บันทึกความคืบหน้า', u.progressNote]);
+    if (u.description) diffs.push(['รายละเอียดงาน', u.description]);
+
+    previewEl.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<strong>✨ ข้อเสนอแนะจาก Typhoon AI</strong>' +
+        '<button type="button" class="button secondary small" data-action="pd-ai-dismiss">ปิด</button>' +
+      '</div>' +
+      '<div class="muted" style="font-size:12.5px;">' + esc(data.summary || '') + '</div>' +
+      '<div class="pd-ai-diff-list">' +
+        (diffs.length ? diffs.map(function(d) {
+          return '<div class="pd-ai-diff-item"><strong>' + esc(d[0]) + '</strong><span>' + esc(d[1]) + '</span></div>';
+        }).join('') : '<div class="muted">ไม่มีค่าที่ต้องเปลี่ยนแปลง</div>') +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" class="button small" data-action="pd-ai-apply-adjust">✨ นำค่าไปใส่ในฟอร์มอัปเดตด้านล่าง</button>' +
+      '</div>';
+    previewEl.hidden = false;
+  }
+
+  function applyProjectAiAdjustToForm() {
+    if (!state.projectAiDraft || !state.projectAiDraft.data) return;
+    const u = state.projectAiDraft.data.updates || {};
+    const form = document.querySelector('#modalRoot form[data-form="quickProjectProgress"]');
+    if (!form) return;
+    if (u.status && form.elements.status) form.elements.status.value = u.status;
+    if (u.priority && form.elements.priority) form.elements.priority.value = u.priority;
+    if (u.dueDate && form.elements.dueDate) form.elements.dueDate.value = u.dueDate;
+    if (u.projectManagerId && form.elements.projectManagerId) form.elements.projectManagerId.value = u.projectManagerId;
+    if (u.assigneeUserId && form.elements.assigneeUserId) form.elements.assigneeUserId.value = u.assigneeUserId;
+    if (u.isHandedOver !== undefined && form.elements.isHandedOver) {
+      form.elements.isHandedOver.value = String(u.isHandedOver) === '1' ? '1' : '0';
+      form.elements.isHandedOver.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (u.handoverToUserId && form.elements.handoverToUserId) form.elements.handoverToUserId.value = u.handoverToUserId;
+    if (u.handoverKpiSplit !== undefined && u.handoverKpiSplit !== null && form.elements.handoverKpiSplit) {
+      form.elements.handoverKpiSplit.value = String(u.handoverKpiSplit);
+    }
+    if (u.handoverNote && form.elements.handoverNote) form.elements.handoverNote.value = u.handoverNote;
+    if (u.progress !== undefined && u.progress !== null && form.elements.progress) {
+      const pct = minMax100(u.progress);
+      form.elements.progress.value = pct;
+      const rng = document.getElementById('pdProgressRange');
+      const livePct = document.getElementById('pdLivePctLabel');
+      if (rng) rng.value = pct;
+      if (livePct) livePct.textContent = pct + '%';
+    }
+    if (u.progressNote && form.elements.progressNote) form.elements.progressNote.value = u.progressNote;
+    if (u.description && form.elements.description) form.elements.description.value = u.description;
+    toast('นำค่าจาก AI ไปใส่ในฟอร์มแล้ว ตรวจสอบและกด "บันทึกความคืบหน้า"', 'success');
+  }
+
+  function createSuggestedTasksFromAi(projectId, btn) {
+    if (!state.projectAiDraft || !state.projectAiDraft.data) return;
+    const allTasks = state.projectAiDraft.data.tasks || [];
+    const selected = [];
+    document.querySelectorAll('#pdAiPreview .pd-ai-task-chk:checked').forEach(function(chk) {
+      const item = allTasks[Number(chk.dataset.idx)];
+      if (item) selected.push(item);
+    });
+    if (!selected.length) {
+      toast('กรุณาเลือก Task อย่างน้อย 1 รายการ', 'error');
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังสร้าง Task...'; }
+    state.activeProjectDetailId = projectId;
+    server('batchCreateTasks', { projectId: projectId, tasks: selected })
+      .then(function(res) {
+        const cnt = (res.tasks && res.tasks.length) || selected.length;
+        toast('สร้าง ' + cnt + ' Task เข้าโครงการเรียบร้อย', 'success');
+        return refreshData();
+      })
+      .catch(function(err) {
+        if (btn) { btn.disabled = false; btn.textContent = '✅ สร้าง Task ที่เลือกเข้าโครงการทันที'; }
+        toast(err.message, 'error');
+      });
+  }
+
+  function runModalAiAssist(mode, formSelector, btn) {
+    const form = document.querySelector(formSelector);
+    if (!form) return;
+    const instrEl = document.getElementById('modalAiInstruction');
+    const statusEl = document.getElementById('modalAiStatus');
+    const instruction = instrEl ? instrEl.value.trim() : '';
+    const employees = (state.data.users || []).map(function(u) {
+      return { id: u.id, name: employeeLabel(u), role: u.role };
+    });
+
+    const idVal = form.elements.id ? form.elements.id.value : '';
+    const projIdVal = form.elements.projectId ? form.elements.projectId.value : idVal;
+    const project = (state.data.projects || []).find(function(p) { return p.id === projIdVal; }) || {};
+    const task = mode === 'task_update_assist'
+      ? ((state.data.myTasks || []).find(function(t) { return t.id === idVal; }) || {})
+      : {};
+    const projTasks = project.id ? (state.data.myTasks || []).filter(function(t) { return t.projectId === project.id; }) : [];
+
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'AI กำลังคิด...'; }
+    if (statusEl) statusEl.textContent = 'Typhoon AI กำลังวิเคราะห์และกรอกค่าให้...';
+
+    postProjectAssist({
+      mode: mode,
+      instruction: instruction,
+      project: project,
+      task: task,
+      tasks: projTasks,
+      employees: employees
+    }).then(function(resp) {
+      const updates = (resp.data && resp.data.updates) || {};
+      Object.keys(updates).forEach(function(k) {
+        const el = form.elements[k];
+        if (!el || updates[k] === null || updates[k] === undefined) return;
+        if (el.disabled) return;
+        el.value = String(updates[k]);
+        if (k === 'isHandedOver') {
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      if (statusEl) {
+        statusEl.textContent = (resp.data && resp.data.summary) || '✨ ปรับค่าและร่างข้อความด้วย AI เรียบร้อย';
+      }
+      toast('AI ช่วยกรอกและปรับค่าให้เรียบร้อย ตรวจสอบก่อนบันทึก', 'success');
+    }).catch(function(err) {
+      if (statusEl) statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+      toast(err.message, 'error');
+    }).finally(function() {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    });
   }
 
   function openQuotationUpdateModal(id) {
@@ -1492,7 +2187,7 @@
       field('quote_number', 'เลขที่ใบเสนอราคา (QT)', 'text', qtCode, false) +
       selectField('status', 'สถานะ', enumOptions(['0','1','2'], labels, String(row.status)), true) +
       textareaValue('admin_note', 'หมายเหตุถึงลูกค้า (แสดงบน /purchase_history)', row.admin_note || '', false, 'full') +
-      '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+      '</div><div class="modal-footer"><a href="/backend/quotation-builder/' + id + '" class="button secondary">เปิด Canvas ส่งใบเสนอราคาทางอีเมล</a><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function openOrderUpdateModal(id) {
@@ -1507,7 +2202,7 @@
       selectField('status', 'สถานะคำสั่งซื้อ', enumOptions(['0','1','2','3','4'], labels, String(row.status)), true) +
       field('tracking_number', 'เลขพัสดุ (Tracking Number)', 'text', row.tracking_number || '') +
       textareaValue('admin_note', 'หมายเหตุถึงลูกค้า (แสดงบน /purchase_history)', row.admin_note || '', false, 'full') +
-      '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+      '</div><div class="modal-footer"><a href="/backend/purchaseorder/' + id + '/quotation-builder" class="button secondary">เปิด Canvas ส่งใบเสนอราคาทางอีเมล</a><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function initGlobalSearch() {
@@ -1603,7 +2298,7 @@
   function formatDateTime(value){if(!value)return '-';return String(value).replace('T',' ').slice(0,16);}
   function quantitySummary(task){const target=Number(task.targetQuantity||0);return target?'<strong>'+number(task.completedQuantity)+' / '+number(target)+' '+esc(task.unit||'ชิ้น')+'</strong>':'<span class="muted">ไม่กำหนดเป้าหมายจำนวน</span>';}
   function number(value){return new Intl.NumberFormat('th-TH').format(Number(value||0));}
-  function roleLabel(role){return {ADMIN:'Administrator',PROJECT_MANAGER:'Project Manager',TEAM_LEADER:'Team Leader / Foreman',STAFF:'Staff / Technician',STORE:'Store Responsible'}[role]||role;}
+  function roleLabel(role){return {ADMIN:'Master Admin',PROGRAMMER:'Programmer',PROJECT_MANAGER:'Project Manager',TEAM_LEADER:'Team Leader / Foreman',STAFF:'Staff / Technician',STORE:'Store Responsible'}[role]||role;}
   function esc(value){return String(value===undefined||value===null?'':value).replace(/[&<>'"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c];});}
   function toast(message,type){const root=document.getElementById('toastRoot');const item=document.createElement('div');item.className='toast '+(type||'');item.textContent=message;root.appendChild(item);setTimeout(function(){item.remove();},4500);}
   function showFatalError(error){document.getElementById('content').innerHTML='<div class="panel"><div class="panel-body"><h2>ยังไม่สามารถเปิดระบบได้</h2><p>'+esc(error.message||String(error))+'</p><p class="muted">กรุณาตรวจสอบว่าได้นำเข้า <code>schema.sql</code> ลงในฐานข้อมูล <code>duckri_db</code> ผ่าน phpMyAdmin และตั้งค่า <code>config.php</code> ถูกต้องแล้ว</p></div></div>';}

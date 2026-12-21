@@ -1,3 +1,7 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มข้อมูลสินค้า (TOYO Robotics)
+-- วัตถุประสงค์: เพิ่ม product_type (18), product_brand (61) และรายการสินค้า Electric Actuator ของ TOYO
+-- =====================================================================
 -- SQL Dump for TOYO Robotics Products in phpMyAdmin
 -- Database: `duckri_db`
 

@@ -5,10 +5,14 @@ namespace App\Exceptions;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
+/**
+ * ตัวจัดการ Exception ส่วนกลางของแอปพลิเคชัน
+ * ควบคุมว่าจะบันทึก Exception ไหนลง Log และแปลง Exception เป็น HTTP Response อย่างไร
+ */
 class Handler extends ExceptionHandler
 {
     /**
-     * A list of the exception types that are not reported.
+     * รายชื่อ Exception ที่ไม่ต้องบันทึกลง Log หรือส่งเข้า Error Reporting
      *
      * @var array
      */
@@ -17,7 +21,8 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * A list of the inputs that are never flashed for validation exceptions.
+     * ฟิลด์ข้อมูลที่ไม่ต้อง flash กลับไปเก็บใน session เมื่อ validation ไม่ผ่าน
+     * (ป้องกันรหัสผ่านหลุดไปแสดงหรือค้างใน session)
      *
      * @var array
      */
@@ -27,7 +32,7 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * Report or log an exception.
+     * บันทึกหรือส่งรายงาน Exception ที่เกิดขึ้น (ปัจจุบันใช้พฤติกรรมเริ่มต้นของ Laravel)
      *
      * @param  \Throwable  $exception
      * @return void
@@ -40,7 +45,7 @@ class Handler extends ExceptionHandler
     }
 
     /**
-     * Render an exception into an HTTP response.
+     * แปลง Exception ให้เป็น HTTP Response เพื่อส่งกลับไปยังผู้ใช้ (เช่น หน้า Error หรือ JSON)
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Throwable  $exception

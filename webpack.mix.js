@@ -2,12 +2,12 @@ const mix = require('laravel-mix');
 
 /*
  |--------------------------------------------------------------------------
- | Mix Asset Management
+ | การตั้งค่า Laravel Mix สำหรับ Build ไฟล์ Frontend Asset
  |--------------------------------------------------------------------------
  |
- | Mix provides a clean, fluent API for defining some Webpack build steps
- | for your Laravel application. By default, we are compiling the Sass
- | file for the application as well as bundling up all the JS files.
+ | ใช้คอมไพล์ซอร์สโค้ด JavaScript และ Sass จากโฟลเดอร์ resources/
+ | ออกไปยังโฟลเดอร์ public/ เพื่อให้เบราว์เซอร์นำไปใช้งานได้
+ | คำสั่งใช้งาน: `npm run dev` (พัฒนา) หรือ `npm run prod` (production)
  |
  */
 

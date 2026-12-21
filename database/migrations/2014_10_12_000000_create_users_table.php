@@ -1,5 +1,13 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: สร้างตาราง users พื้นฐาน
+|--------------------------------------------------------------------------
+| สร้างตารางผู้ใช้งานหลักหากยังไม่มี (เช็ก Schema::hasTable เพื่อไม่ให้ชนฐานข้อมูลเดิม)
+| คอลัมน์เสริมของ DuckRiders จะถูกเพิ่มต่อใน migration 2019_12_01 และ 2026_12_15
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

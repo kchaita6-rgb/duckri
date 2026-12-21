@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับแท็บรายละเอียดบริการครบวงจร 6 ด้านบนหน้าโซลูชัน/บริการ
+ * เก็บหัวข้อแท็บ (tabs) และเนื้อหาแต่ละด้าน (p1–p6) พร้อมข้อความปุ่มกระตุ้นการติดต่อ (CTA)
+ */
 
 return [
     'subtitle_line2' => '6 Complete Engineering Pillars — from 3D CAD concept to turnkey production machines, electrical control systems, and precision machined components tailored to your factory.',

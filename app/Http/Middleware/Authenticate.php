@@ -4,10 +4,13 @@ namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
 
+/**
+ * Middleware ตรวจสอบการเข้าสู่ระบบสำหรับ route ที่ใช้ guard มาตรฐานของ Laravel
+ */
 class Authenticate extends Middleware
 {
     /**
-     * Get the path the user should be redirected to when they are not authenticated.
+     * กำหนด URL ที่จะ redirect ผู้ใช้ไปเมื่อยังไม่ได้ล็อกอิน (ยกเว้น request แบบ JSON/API)
      *
      * @param  \Illuminate\Http\Request  $request
      * @return string|null

@@ -1,5 +1,14 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| การตั้งค่าระบบ Cache (config/cache.php)
+|--------------------------------------------------------------------------
+| กำหนด Cache Store เริ่มต้น (ค่าเริ่มต้น: file เก็บใน storage/framework/cache/data)
+| และตั้งค่า store อื่น ๆ เช่น database, memcached, redis, dynamodb
+| ข้อควรระวัง: หลังแก้ไฟล์ config/route บนเซิร์ฟเวอร์ อย่าลืมรัน config:clear หรือ cache:clear
+*/
+
 use Illuminate\Support\Str;
 
 return [

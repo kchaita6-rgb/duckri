@@ -1,3 +1,4 @@
+{{-- Partial แท็บข้อมูลทางเทคนิคของ TOYO Robotics ซีรีส์ Rod Type Actuator แบ่งตามรุ่นย่อย Y43, Y43D, Y43L, Y50, Y50D, Y50L, Y62, Y62D, Y62L, Y65, Y65D, Y65L --}}
 <div class="toyo-tabs-container mt-4">
     <!-- Top Overview Section as requested -->
     <div class="card mb-4 border-0 shadow-sm bg-light">

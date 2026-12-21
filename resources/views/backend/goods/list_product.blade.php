@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/list_product.blade.php
+  หน้าที่: หน้ารายการสินค้าในคลัง พร้อมฟอร์มกรอง (ประเภท/หมวดหมู่/แบรนด์/สถานะ) และตาราง DataTable
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.goods._tabs
+  Route ที่เกี่ยวข้อง: GET /backend/listproduct, AJAX POST /backend/get_category, /backend/viewproduct/{id}, /backend/editproduct/{id}
+  ตัวแปรที่รับเข้ามา: $items, $product_type, $product_category, $product_brand, $product_type_id, $product_category_id, $product_brand_id, $status
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -34,6 +42,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">
+            {{-- ฟอร์มกรองสินค้าตามประเภท หมวดหมู่ แบรนด์ และสถานะ --}}
             <form action="/backend/listproduct" method="get">
               @csrf
               <div class="row">
@@ -82,6 +91,7 @@
               <hr>
             </form>
 
+            {{-- ตารางรายการสินค้าทั้งหมด (DataTable #tablejs_link พร้อมปุ่ม copy, excel, print, colvis) --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>
@@ -138,6 +148,7 @@
 
 @include('backend.layouts._global.js_table')
 
+{{-- สคริปต์ AJAX โหลดหมวดหมู่ตามประเภทสินค้า (/backend/get_category) และตั้งค่า DataTable --}}
 <script>
   function type_change(id) {
     $.ajax({  

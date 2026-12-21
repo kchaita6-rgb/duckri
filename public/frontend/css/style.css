@@ -1,3 +1,9 @@
+/*
+ * ไฟล์สไตล์หลักของหน้าบ้าน (Frontend) Duckriders
+ * เป็น CSS ที่คอมไพล์จาก Bootstrap v4.2.1 และเทมเพลตตั้งต้น
+ * ข้อแนะนำสำหรับ Dev.: หากต้องการปรับแต่งมือถือ/หน้าจอเล็ก ให้แก้ที่
+ * responsive-overrides.css หรือ mobile-portrait-stitch.css แทนการแก้ไฟล์นี้โดยตรง
+ */
 /*!
  * Bootstrap v4.2.1 (https://getbootstrap.com/)
  * Copyright 2011-2018 The Bootstrap Authors

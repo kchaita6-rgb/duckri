@@ -1,5 +1,15 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: สร้างตารางปฏิบัติการหลังบ้านชุดใหม่
+|--------------------------------------------------------------------------
+| เพิ่ม 3 ตารางหลักสำหรับงานผลิต/คลัง/ตารางเครื่องจักร:
+| - production_queues : คิวการผลิต (สถานะ queued -> in_progress -> qc -> completed)
+| - inventory_stocks  : สต็อกสินค้าและจุดสั่งซื้อขั้นต่ำ (min_qty)
+| - machine_schedules : ตารางเดินเครื่อง ซ่อมบำรุง และสอบเทียบเครื่องจักร
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

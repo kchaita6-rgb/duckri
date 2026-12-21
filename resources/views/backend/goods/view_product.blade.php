@@ -1,4 +1,10 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/view_product.blade.php
+  หน้าที่: หน้ารายละเอียดสินค้า แสดงแกลเลอรีรูปภาพ แบรนด์ ประเภท หมวดหมู่ ราคา(ก่อน/หลังลดและรวม VAT 7%) Description และ Specification
+  Layout: backend.layouts.dashboard
+  ตัวแปรที่รับเข้ามา: $item, $images, $specs
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 <!-- Content Header (Page header) -->
@@ -26,6 +32,7 @@
   <!-- Default box -->
   <div class="card card-solid">
     <div class="card-body">
+      {{-- ส่วนบน: แกลเลอรีรูปสินค้า (คลิกเปิด Modal) และรายละเอียดหลัก/ราคา --}}
       <div class="row">
         <div class="col-12 col-sm-6">
           <h3 class="d-inline-block d-sm-none">{{ $item->name }}</h3>
@@ -91,6 +98,7 @@
 
         </div>
       </div>
+      {{-- ส่วนล่าง: แท็บรายละเอียดสินค้า (HTML จาก Summernote) และแท็บรูป Specification --}}
       <div class="row mt-4">
         <nav class="w-100">
           <div class="nav nav-tabs" id="product-tab" role="tablist">
@@ -120,6 +128,7 @@
 </section>
 <!-- /.content -->
 
+{{-- Modal แสดงรูปภาพสินค้าขนาดใหญ่ --}}
 @foreach($images as $key => $img)
 <div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
@@ -154,6 +163,7 @@
 </div>
 <!-- /.modal -->
 @endforeach
+{{-- Modal แสดงรูปภาพ Specification ขนาดใหญ่ --}}
 @foreach($specs as $key => $img)
 <div class="modal fade" id="image_spec_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">

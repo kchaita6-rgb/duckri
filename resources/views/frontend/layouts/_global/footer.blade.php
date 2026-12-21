@@ -1,3 +1,4 @@
+{{-- Footer หลักของเว็บไซต์ (Desktop) — แสดงข้อมูลบริษัท ลิงก์ Facebook เมนูหลัก นโยบาย ที่อยู่ ช่องทางติดต่อ ปุ่มกลับขึ้นบนสุด และลิขสิทธิ์ --}}
 <style>
   .ftco-footer .dr-fb-channel {
     display: inline-flex;
@@ -82,13 +83,23 @@
       transform: none;
     }
   }
+
+  .ftco-footer .ftco-footer-widget ul li a,
+  .ftco-footer .block-23 ul li,
+  .ftco-footer .block-23 ul li a,
+  .ftco-footer p {
+    color: #334155 !important;
+  }
+  .ftco-footer .ftco-footer-widget ul li a:hover {
+    color: #097033 !important;
+  }
 </style>
 <footer class="ftco-footer bg-light ftco-section">
       <div class="container">
       	<div class="row">
       		<div class="mouse">
-						<a href="#" class="mouse-icon">
-							<div class="mouse-wheel"><span class="ion-ios-arrow-up"></span></div>
+						<a href="#" class="mouse-icon" aria-label="{{ dr_is_en() ? 'Back to top' : 'กลับขึ้นด้านบน' }}">
+							<div class="mouse-wheel"><span class="ion-ios-arrow-up" aria-hidden="true"></span></div>
 						</a>
 					</div>
       	</div>

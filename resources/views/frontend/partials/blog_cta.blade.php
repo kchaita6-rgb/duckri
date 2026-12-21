@@ -1,3 +1,4 @@
+{{-- Partial แบนเนอร์ Call-to-Action (CTA) ท้ายบทความ — แสดงโลโก้ ช่องทางติดต่อ และปุ่มขอใบเสนอราคา/ติดต่อเราพร้อมตัวติดตาม UTM --}}
 <!-- Bottom Dark-Navy CTA Banner -->
 <div class="drd-cta-banner">
   <div class="row align-items-center">

@@ -1,3 +1,4 @@
+{{-- หน้าขอใบเสนอราคา (Request a Quote) — แสดงรายการสินค้า/โซลูชันที่เลือก เพิ่มสินค้าที่ไม่มีราคาเพิ่มได้ พร้อมฟอร์มข้อมูลติดต่อและระบบป้องกันบอท anti_bot_fields --}}
 @extends('frontend.layouts.default')
 @section('title', __('commerce.quote.seo_title'))
 @section('meta_description', __('commerce.quote.seo_description'))
@@ -296,6 +297,7 @@
   }
 </style>
 
+{{-- ส่วน Hero Banner และ Breadcrumb --}}
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
   <div class="container">
     <div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -311,6 +313,7 @@
   </div>
 </div>
 
+{{-- ส่วนหลักขอใบเสนอราคา: คอลัมน์ซ้ายรายการสินค้า/โซลูชัน + คอลัมน์ขวาฟอร์มติดต่อ --}}
 <section class="rq-section">
   <div class="container">
     <nav aria-label="breadcrumb" class="mb-4">
@@ -470,6 +473,7 @@
   </div>
 </section>
 
+{{-- สคริปต์จัดการเพิ่ม/ลบ/ปรับจำนวนรายการสินค้าที่จะขอใบเสนอราคา (Desktop) --}}
 <script>
   (function () {
     var rqI18n = @json(__('commerce.quote'));
@@ -659,6 +663,7 @@
 </script>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (หน้าขอใบเสนอราคา) --}}
 @section('mobile_portrait_content')
 	{{-- Dark Navy Header Card --}}
 	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 6px;">

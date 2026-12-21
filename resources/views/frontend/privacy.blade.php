@@ -1,3 +1,4 @@
+{{-- หน้านโยบายความเป็นส่วนตัว (Privacy Policy / PDPA) --}}
 @extends('frontend.layouts.default') 
 @section('content')
 

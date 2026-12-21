@@ -1,3 +1,4 @@
+{{-- แถบเมนูนำทางหลัก (Main Navbar) — โลโก้ เมนูหน้าเว็บ ตะกร้าสินค้า และปุ่มลัดบนมือถือ (ขอใบเสนอราคา / ตะกร้า / เปิดเมนู) --}}
 <style>
 		.navbar-nav .active a{
 			background-image: linear-gradient(25deg, var(--teal) 0%, var(--dr-primary, #0d9444) 95%);

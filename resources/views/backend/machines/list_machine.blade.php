@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/machines/list_machine.blade.php
+  หน้าที่: หน้ารายการเครื่องจักร/โซลูชันทั้งหมดในรูปแบบ DataTable พร้อมเมนูกดดู/แก้ไข/ลบ
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.goods._tabs
+  Route ที่เกี่ยวข้อง: /backend/viewmachine/{id}, /backend/editmachine/{id}, /backend/machine_delete/{id}
+  ตัวแปรที่รับเข้ามา: $items
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -26,6 +34,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">            
+            {{-- ตารางรายการเครื่องจักร (DataTable #tablejs_link พร้อมปุ่ม copy, excel, print, colvis) --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>

@@ -1,4 +1,13 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/index.blade.php
+  หน้าที่: หน้าหลัก Dashboard หลังบ้าน แสดงภาพรวมรายได้ ยอดออเดอร์ จำนวนสมาชิก กราฟสถิติ สินค้าขายดี และออเดอร์ล่าสุด
+  Layout: backend.layouts.dashboard
+  ตัวแปรหลักที่รับจาก Controller: $totalIncome, $totalOrder, $amountUserPurcharge, $amount_user,
+    $percentage_growth, $monthName, $hot_product, $lastOrder, $order_status_text,
+    ข้อมูลกราฟ: $order_this_month, $order_last_month, $lastSevenDays, $max_order,
+    $arrayQuarterThisYear, $arrayQuarterLastYear, $last4Months
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -23,6 +32,7 @@
 <div class="content">
   <div class="container-fluid">
     <!-- บล็อก -->
+    {{-- บล็อกการ์ดสรุปตัวเลขภาพรวม (KPI Cards): รายได้รวม, ออเดอร์สำเร็จ, สมาชิกที่สั่งซื้อ, ยอดสมัครทั้งหมด --}}
     <div class="row">
       <div class="col-12 col-sm-6 col-md-3">
         <div class="info-box">
@@ -88,8 +98,10 @@
     </div>
 
 
+    {{-- แถวหลักแบ่ง 2 คอลัมน์: ซ้าย=กราฟยอดออเดอร์/สินค้าขายดี, ขวา=กราฟรายได้รวม/ออเดอร์ล่าสุด --}}
     <div class="row">
       <div class="col-lg-6">
+        {{-- กราฟเส้นแสดงจำนวนยอดออเดอร์ 7 วันย้อนหลัง เปรียบเทียบเดือนนี้กับเดือนที่แล้ว --}}
         <!-- กราฟจำนวนยอดออเดอร์-->
         <div class="card">
           <div class="card-header border-0">
@@ -129,6 +141,7 @@
           </div>
         </div>
         <!-- /.card -->
+        {{-- ตารางสินค้าขายดี (ใช้งาน DataTable #tablejs_link เรียงจากยอดขายมากไปน้อย) --}}
         <!-- รายการ product ที่มียอดขายสูงสุด -->
         <div class="card">
           <div class="card-header border-0">
@@ -189,6 +202,7 @@
       </div>
       <!-- /.col-md-6 -->
       <div class="col-lg-6">
+        {{-- กราฟแท่งแสดงรายได้รวม 4 เดือนล่าสุด เปรียบเทียบปีนี้กับปีที่แล้ว --}}
         <!-- รายการยอดขายต่อเดือน -->
         <div class="card">
           <div class="card-header border-0">
@@ -228,6 +242,7 @@
           </div>
         </div>
         <!-- /.card -->
+        {{-- ตารางออเดอร์ล่าสุด พร้อมป้ายสถานะจาก $order_status_text และลิงก์ไปหน้ารายละเอียดคำสั่งซื้อ --}}
         <!-- รายการขายล่าสุด -->
         <div class="card">
           <div class="card-header border-transparent">
@@ -300,6 +315,7 @@
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 @include('backend.layouts._global.js_table')
 
+{{-- สคริปต์สร้างกราฟ Chart.js (sales-chart, visitors-chart) และเปิดใช้งาน DataTable ตารางสินค้าขายดี --}}
 <script>
 
 $(function () {

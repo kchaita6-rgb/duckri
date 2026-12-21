@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/system/audit_logs.blade.php
+  หน้าที่: หน้าตรวจสอบประวัติการใช้งานระบบและความปลอดภัย (Audit Trail, โซนเวลา Asia/Bangkok) พร้อมตัวกรองค้นหา Action/Role/ช่วงวันที่
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่เกี่ยวข้อง: GET /backend/audit-logs
+  ตัวแปรที่รับเข้ามา: $logs (Paginator), $actions, $filters, $auditError
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'บันทึกการใช้งานระบบ (Audit Logs) — DuckRiders')
@@ -32,6 +40,7 @@
     </span>
   </div>
 
+  {{-- ฟอร์มกรองประวัติ Audit Logs ตามคำค้นหา, Action, สิทธิ์ (Role 4/8) และช่วงวันที่ --}}
   <div class="card" style="padding:16px 18px;margin-bottom:16px;">
     <form method="GET" action="/backend/audit-logs" class="row align-items-end">
       <div class="col-md-3 mb-2">
@@ -70,6 +79,7 @@
     </form>
   </div>
 
+  {{-- ตารางแสดงรายการ Audit Trail พร้อมจัดสีป้าย Action และแปลงรายละเอียด JSON ให้อ่านง่าย --}}
   <div class="card">
     <div class="table-responsive">
       <table class="table table-hover mb-0">

@@ -1,5 +1,13 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มเลขพัสดุ เลขที่ใบเสนอราคา และหมายเหตุแอดมิน
+|--------------------------------------------------------------------------
+| - purchase_order : เพิ่ม tracking_number และ admin_note
+| - quatation      : เพิ่ม quote_number และ admin_note
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

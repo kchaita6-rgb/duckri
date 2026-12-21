@@ -1,3 +1,4 @@
+{{-- บทความ #14: Q-Lock Element Pin กับไอเดีย Mobile Cobot Automation — การประยุกต์ใช้หมุดล็อกลมเพื่อเคลื่อนย้ายและยึดตำแหน่งฐานหุ่นยนต์ Cobot อย่างแม่นยำ --}}
 <style>
   .drd-blog14-page .drd-hero {
     overflow: visible;

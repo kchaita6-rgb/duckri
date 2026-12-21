@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/machines/add_machine.blade.php
+  หน้าที่: หน้าฟอร์มเพิ่มข้อมูลเครื่องจักร/โซลูชันใหม่ พร้อมตัวแก้ไขรายละเอียด Summernote
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/machine_insert
+  หมายเหตุ: ต้องสร้างรายการเครื่องจักรให้ได้ ID ก่อน จึงจะอัปโหลดรูปภาพในขั้นตอนถัดไปได้
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -35,6 +42,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มเพิ่มข้อมูลเครื่องจักร (ชื่อ, ราคา, เกี่ยวกับสินค้า, รายละเอียด Summernote, สถานะ) --}}
           <form action="/backend/machine_insert" method="post">
             @csrf            
             <div class="card-body">
@@ -125,6 +133,7 @@
 <!-- Summernote -->
 <script src="{{ asset('backend/plugins/summernote/summernote-bs4.min.js')  }}"></script>
 
+{{-- สคริปต์เปิดใช้งาน Summernote สำหรับช่องรายละเอียดเครื่องจักร --}}
 <script>
   
 

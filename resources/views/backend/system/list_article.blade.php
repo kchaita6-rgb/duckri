@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/system/list_article.blade.php
+  หน้าที่: หน้ารายการบทความและข่าวสารทั้งหมด พร้อมตัวกรองสถานะและตาราง DataTable
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่เกี่ยวข้อง: GET /backend/list_article, /backend/add_article, /backend/edit_article/{id}, /backend/delete_article/{id}
+  ตัวแปรที่รับเข้ามา: $items, $status
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -46,6 +54,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">    
+            {{-- ฟอร์มกรองบทความตามสถานะ (ทั้งหมด/ปกติ/ระงับ) --}}
             <form action="/backend/list_article" method="get">
               @csrf        
               <div class="row">                                                   
@@ -65,6 +74,7 @@
                 <a href="/backend/add_article" class="btn btn-info m-2"><i class="fa-solid fa-folder-plus"></i> เพิ่ม</a>
               </div>  
             </form>
+            {{-- ตารางรายการบทความ (DataTable #tablejs_link) --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>                     

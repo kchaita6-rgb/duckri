@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับหน้าเกี่ยวกับเรา (about), บริการ (service) และโซลูชัน (solutions)
+ * รวมถึงไทม์ไลน์บริษัท ผลงานอ้างอิง (project_showcases) และหมวดความสามารถหลัก (capability_pillars)
+ */
 
 return [
     'about' => [

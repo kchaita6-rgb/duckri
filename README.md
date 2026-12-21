@@ -1,78 +1,73 @@
-<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# Duckriders Web Application (Laravel)
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+ระบบเว็บไซต์หลักและหลังบ้านบริหารจัดการของ **Duck Riders Development Co., Ltd. (DRD)** พัฒนาด้วย **Laravel** (รองรับ PHP 7.4 บนเครื่อง Local)
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ความสามารถหลักของระบบ
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **เว็บไซต์หน้าบ้าน (Frontend — รองรับภาษาไทย/อังกฤษ)**
+   - หน้าแรก, เกี่ยวกับเรา, บริการ, โซลูชัน/ผลงาน (`solutions`), บทความเทคนิค (`blogs`)
+   - แคตตาล็อกสินค้า แยกตามหมวดหมู่/ประเภท/แบรนด์ (`products`)
+   - ระบบตะกร้าสินค้า, ขอใบเสนอราคา (`request_quote`), ประวัติคำสั่งซื้อ และโปรไฟล์สมาชิก
+   - มินิเกมโปรโมตปั๊มลม FujiMAC พร้อมระบบรับของขวัญ/รางวัล (`games`)
+   - รองรับ UI แยกเฉพาะมือถือแนวตั้ง (Stitch Mobile Portrait CSS)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. **ระบบหลังบ้าน (Backend Admin)**
+   - แดชบอร์ดภาพรวม, จัดการพนักงานและสิทธิ์ตามบทบาท (RBAC)
+   - จัดการสินค้า หมวดหมู่ ประเภทสินค้า แบรนด์ และสไตล์ Sidebar
+   - จัดการใบเสนอราคา (Quotation Builder) และใบสั่งซื้อ (Purchase Order) พร้อมแจ้งเตือนอีเมล
+   - จัดการเครื่องจักร/ตารางผลิต และของรางวัลจากมินิเกม
+   - ระบบจัดการโครงการภายใน **DRD Project Management** (Projects, Tasks, Stock, BOM, KPI)
+   - ระบบผู้ช่วย AI (**TyphoonService**) และระบบป้องกันสแปม/บอท (**AntiBotService**)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## โครงสร้างโฟลเดอร์สำคัญ
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```text
+duckriders/
+├── app/               # Logic หลัก (Controllers, Middleware, Models, Services, Mail, Support)
+├── bootstrap/         # จุดประกอบแอปพลิเคชัน Laravel (app.php)
+├── config/            # ไฟล์ตั้งค่าระบบและค่าคงที่ (globalconfig.php, services.php ฯลฯ)
+├── database/          # Migrations, Seeders และ Factories
+├── db/                # ไฟล์ SQL Dump และ Script เพิ่มข้อมูลสินค้า/บทความ
+├── public/            # Web root (index.php, CSS/JS, รูปภาพ, assets)
+├── resources/         # Views (Blade templates), ไฟล์แปลภาษา TH/EN, JS/Sass ต้นฉบับ
+├── routes/            # แผนที่ URL ของเว็บ (web.php, api.php, console.php, channels.php)
+├── tests/             # ชุดทดสอบอัตโนมัติ (PHPUnit Feature & Unit Tests)
+├── server.php         # จำลอง mod_rewrite สำหรับคำสั่ง php artisan serve
+└── webpack.mix.js     # ตั้งค่า Build assets ด้วย Laravel Mix
+```
 
-## Laravel Sponsors
+แต่ละโฟลเดอร์หลักมีไฟล์ `README.md` อธิบายรายละเอียดไว้ภายในแล้ว
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[British Software Development](https://www.britishsoftware.co)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- [UserInsights](https://userinsights.com)
-- [Fragrantica](https://www.fragrantica.com)
-- [SOFTonSOFA](https://softonsofa.com/)
-- [User10](https://user10.com)
-- [Soumettre.fr](https://soumettre.fr/)
-- [CodeBrisk](https://codebrisk.com)
-- [1Forge](https://1forge.com)
-- [TECPRESSO](https://tecpresso.co.jp/)
-- [Runtime Converter](http://runtimeconverter.com/)
-- [WebL'Agence](https://weblagence.com/)
-- [Invoice Ninja](https://www.invoiceninja.com)
-- [iMi digital](https://www.imi-digital.de/)
-- [Earthlink](https://www.earthlink.ro/)
-- [Steadfast Collective](https://steadfastcollective.com/)
-- [We Are The Robots Inc.](https://watr.mx/)
-- [Understand.io](https://www.understand.io/)
-- [Abdel Elrafa](https://abdelelrafa.com)
-- [Hyper Host](https://hyper.host)
-- [Appoly](https://www.appoly.co.uk)
-- [OP.GG](https://op.gg)
+## การรันและตรวจสอบระบบ
 
-## Contributing
+### เปิดเซิร์ฟเวอร์พัฒนา (Local Dev)
+```powershell
+# แนะนำ: รันสคริปต์ ..\run_web.bat จากโฟลเดอร์บน หรือรันเองในโฟลเดอร์นี้:
+C:\php74\php.exe artisan serve --port=8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### รันชุดทดสอบ (PHPUnit)
+```powershell
+vendor\bin\phpunit
+```
 
-## Code of Conduct
+### Build ไฟล์ JS/CSS จาก `resources/`
+```powershell
+npm run dev    # สำหรับพัฒนา
+npm run prod   # สำหรับ production
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## ข้อควรระวังสำหรับ Dev. คนใหม่
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **ห้ามแก้ไฟล์ใน `vendor/`, `public/vendor/`, `public/backend/plugins/` และ `public/phpMyAdmin/`** เพราะเป็นไลบรารีภายนอก
+- **ความเข้ากันได้ของ PHP:** เครื่องรันจริง/Local ใช้ PHP 7.4 หลีกเลี่ยง syntax เฉพาะ PHP 8+ (เช่น named arguments, `match`, union types)
+- **การแก้สไตล์หน้าบ้าน:** ควรแก้ที่ `public/frontend/css/responsive-overrides.css` หรือ `mobile-portrait-stitch.css` แทนการแก้ `style.css` (ซึ่งเป็น Bootstrap ที่คอมไพล์แล้ว)
+- **ความปลอดภัย:** อย่า commit ไฟล์ `.env` หรือ API key จริงขึ้น Git

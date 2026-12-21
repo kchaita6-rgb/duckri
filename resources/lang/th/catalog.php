@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาไทย (TH) สำหรับหน้าแคตตาล็อกสินค้าและหน้ารายละเอียดสินค้า
+ * เก็บข้อความตัวกรอง การค้นหา ป้ายหมวดหมู่ และรายละเอียดสเปกสินค้า (products, product_detail)
+ */
 
 return [
     'products' => [
@@ -46,7 +50,7 @@ return [
         'mp_heading_all' => 'สินค้าทั้งหมด (All Products)',
         'mp_heading_fujimac' => 'FujiMAC - ปั๊มเติมอากาศ',
         'mp_heading_toyo' => 'TOYO Robotics - Electric Actuators',
-        'mp_search_placeholder' => 'ค้นหา FujiMAC 40R, 100R, TOYO GTH, Rod Type...',
+        'mp_search_placeholder' => 'ค้นหา FujiMAC 40R, 100R, TOYO GTH, SHIROTA TSW...',
         'mp_all_chip' => 'ทั้งหมด (:count)',
         'mp_thai_stock' => 'สต็อกไทย',
         'mp_ship_short' => 'ส่ง 1-2 วัน',
@@ -73,6 +77,13 @@ return [
             52 => 'Belt Drive ความเร็วสูง',
             53 => 'Motor Integrated กะทัดรัด',
             54 => 'Electric Parallel Gripper',
+        ],
+        'mp_shirota_specs' => [
+            55 => '450 N-m • Twin Hammer • 1.1 kg',
+            56 => '850 N-m • Twin Hammer • 1.8 kg',
+            57 => '1,650 N-m • Twin Hammer • 3.3 kg',
+            58 => '0–25 N-m • 250 rpm • 0.50 kg',
+            59 => '0–85 N-m • 160 rpm • 1.16 kg',
         ],
     ],
     'product_detail' => [

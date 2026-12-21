@@ -4,10 +4,13 @@ namespace Tests;
 
 use Illuminate\Contracts\Console\Kernel;
 
+/**
+ * Trait สำหรับบูตอินสแตนซ์ของแอปพลิเคชัน Laravel เพื่อใช้ในการรัน PHPUnit
+ */
 trait CreatesApplication
 {
     /**
-     * Creates the application.
+     * สร้างและเตรียมแอปพลิเคชัน Laravel ให้พร้อมสำหรับแต่ละเทสต์เคส
      *
      * @return \Illuminate\Foundation\Application
      */

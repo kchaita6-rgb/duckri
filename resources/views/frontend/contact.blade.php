@@ -1,3 +1,4 @@
+{{-- หน้าติดต่อเรา (Contact Us) — แสดงข้อมูลบริษัท ที่อยู่ แผนที่โรงงาน และช่องทางติดต่อทั้งหมด (โทร, LINE, อีเมล, โซเชียล) (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default')
 @section('content')
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">

@@ -4,18 +4,21 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\View;
-use App\Services\NewBackend\NavBadgeService;
 
+/**
+ * Service Provider หลักของแอปพลิเคชัน
+ * ใช้โหลดไฟล์ helper ส่วนกลางและตั้งค่าพื้นฐานก่อนเริ่มประมวลผล request
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * ลงทะเบียน Service หรือโหลดไฟล์เสริมที่ต้องใช้ทั่วทั้งแอป
      *
      * @return void
      */
     public function register()
     {
+        // โหลด helper จัดการสองภาษา (th/en) ตั้งแต่ช่วง boot เพื่อให้ Blade และ Controller เรียกใช้ฟังก์ชัน dr_* ได้ทันที
         $helperPath = app_path('Support/LocaleHelper.php');
         if (file_exists($helperPath)) {
             require_once $helperPath;
@@ -23,34 +26,15 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * ตั้งค่าที่จำเป็นหลังจาก Service ทั้งหมดถูกลงทะเบียนแล้ว
      *
      * @return void
      */
     public function boot()
     {
+        // บน production บังคับให้สร้าง URL เป็น https เสมอ เพื่อป้องกันปัญหา Mixed Content เมื่อรันหลัง Reverse Proxy
         if (app()->environment('production')) {
             URL::forceScheme('https');
         }
-
-        View::composer('new-backend.*', function ($view) {
-            if ($view->getName() === 'new-backend.login') {
-                return;
-            }
-
-            $data = $view->getData();
-            if (array_key_exists('navBadges', $data) && array_key_exists('adminUser', $data)) {
-                return;
-            }
-
-            $shared = app(NavBadgeService::class)->getSharedData();
-
-            if (!array_key_exists('navBadges', $data)) {
-                $view->with('navBadges', $shared['navBadges']);
-            }
-            if (!array_key_exists('adminUser', $data)) {
-                $view->with('adminUser', $shared['adminUser']);
-            }
-        });
     }
 }

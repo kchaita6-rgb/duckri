@@ -1,3 +1,10 @@
+{{--
+  ไฟล์: resources/views/backend/drd/dashboard.blade.php
+  หน้าที่: หน้าโฮสต์สำหรับระบบ SPA ปฏิบัติการ DuckRiders (DRD Executive & Operations) เช่น ภาพรวม โปรเจกต์ งาน สต๊อก ยอดขาย KPI และ Admin
+  Layout: backend.layouts.dashboard
+  Partial ที่โหลด: backend.drd.styles (CSS) และ backend.drd.scripts (JS SPA ทั้งหมด)
+  หมายเหตุ: ตั้งค่า window.__DRD_SPA_SEARCH__ = true เพื่อปิด handler Ctrl+K ซ้ำซ้อนจาก layout หลัก
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'ภาพรวมระบบ (Executive & Operations) — DuckRiders')

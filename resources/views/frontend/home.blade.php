@@ -1,6 +1,8 @@
+{{-- หน้าแรกของเว็บไซต์ (Home Page) — รวมส่วนแนะนำบริษัท 4 เสาหลัก โซลูชัน เกม FujiMAC สินค้าขายดี บทความ ไฮไลต์ เหตุผลที่ลูกค้าเลือก และโซเชียล (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default')
 @section('content')
 
+{{-- ส่วนที่ 1: แนะนำบริษัท Duck Riders และ 4 เสาหลักธุรกิจ --}}
 <section class="ftco-section ftco-no-pb pt-4">
 	<div class="container">
 		<div class="row">
@@ -8,14 +10,17 @@
 				<h2 class="f1_color" style="font-size: clamp(1.25rem, 2.2vw, 1.85rem); font-weight: 700;">{{ __('home.intro.company') }}</h2>
 				<h3 class="h4 font-weight-bold text-dark">{{ __('home.intro.subtitle') }}</h3>
 				<div class="dot-1"><i></i></div>
-				<p class="font_8 f2_color">{{ __('home.intro.tagline') }}</p>
-				<p class="font_8">{{ __('home.intro.description') }}</p>
+				<p class="font_8 f2_color" style="font-weight: 600;">{{ __('home.intro.tagline') }}</p>
+				<p class="font_8" style="max-width: 68ch; margin: 0 auto; line-height: 1.7; color: #334155;">{{ __('home.intro.description') }}</p>
 			</div>
 
 			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:120px" src="/frontend/p1.png" alt="Professional">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/p1.png') }}" type="image/webp">
+							<img class="p-3" style="width:120px" width="120" height="120" loading="lazy" decoding="async" src="/frontend/p1.png" alt="Professional">
+						</picture>
 					</div>
 					<div class="media-body">
 						<h3 class="heading">{{ __('home.pillars.p1_title') }}</h3>
@@ -26,7 +31,10 @@
 			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:120px" src="/frontend/p2.png" alt="Finished On Time">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/p2.png') }}" type="image/webp">
+							<img class="p-3" style="width:120px" width="120" height="120" loading="lazy" decoding="async" src="/frontend/p2.png" alt="Finished On Time">
+						</picture>
 					</div>
 					<div class="media-body">
 						<h3 class="heading">{{ __('home.pillars.p2_title') }}</h3>
@@ -37,7 +45,10 @@
 			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:120px" src="/frontend/p3.png" alt="Superior Quality">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/p3.png') }}" type="image/webp">
+							<img class="p-3" style="width:120px" width="120" height="120" loading="lazy" decoding="async" src="/frontend/p3.png" alt="Superior Quality">
+						</picture>
 					</div>
 					<div class="media-body">
 						<h3 class="heading">{{ __('home.pillars.p3_title') }}</h3>
@@ -48,7 +59,10 @@
 			<div class="col-lg-3 ftco-services text-center">
 				<div class="media block-6 services">
 					<div class="icon d-flex justify-content-center align-items-center mb-4">
-						<img class="p-3" style="width:156px" src="/frontend/p4.jpg" alt="Best Service">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/p4.jpg') }}" type="image/webp">
+							<img class="p-3" style="width:156px" width="156" height="120" loading="lazy" decoding="async" src="/frontend/p4.jpg" alt="Best Service">
+						</picture>
 					</div>
 					<div class="media-body">
 						<h3 class="heading">{{ __('home.pillars.p4_title') }}</h3>
@@ -61,6 +75,7 @@
 	</div>
 </section>
 
+{{-- ส่วนที่ 2: โซลูชันและบริการวิศวกรรม (Solutions) --}}
 <section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4 p-3">
 	<div class="container pt-5 p-2">
 		<div class="col-md-12 heading-section text-center ftco-animate mb-4">
@@ -73,15 +88,21 @@
 				<div class="mySlides animate-fading">
 					<div class="row animate-fading align-items-center">
 						<div class="col-md-4 col-lg-3 text-center">
-							<img class="p-3 img-fluid" style="max-height: 250px; object-fit: contain;"
-								src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img }}"
-								alt="{{ dr_t_field($value, 'name') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							@php $solImg = '/backend/img/solutions/solution_' . $value->id . '/' . $value->img; @endphp
+							<picture>
+								<source srcset="{{ dr_webp_url($solImg) }}" type="image/webp">
+								<img class="p-3 img-fluid" style="max-height: 250px; object-fit: contain;"
+									loading="lazy" decoding="async"
+									src="{{ $solImg }}"
+									alt="{{ dr_t_field($value, 'name') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							</picture>
 						</div>
 						<div class="col-md-8 col-lg-9">
 							<div class="py-3 py-md-4">
 								<h2 class="mb-3">{{ dr_t_field($value, 'name') }}</h2>
 								<p class="text-secondary" style="line-height: 1.6;">{{ dr_t_field($value, 'about') }}</p>
 								<p><a href="/solution/{{ $value->id }}"
+										aria-label="{{ __('home.solutions.quote_btn') }} - {{ dr_t_field($value, 'name') }}"
 										class="btn btn-dr-primary px-4 py-2 shadow-sm">{{ __('home.solutions.quote_btn') }} <i class="ion-ios-arrow-forward ml-1"></i></a></p>
 							</div>
 						</div>
@@ -95,13 +116,19 @@
 								<h2 class="mb-3">{{ dr_t_field($value, 'name') }}</h2>
 								<p class="text-secondary" style="line-height: 1.6;">{{ dr_t_field($value, 'about') }}</p>
 								<p><a href="/solution/{{ $value->id }}"
+										aria-label="{{ __('home.solutions.quote_btn') }} - {{ dr_t_field($value, 'name') }}"
 										class="btn btn-dr-primary px-4 py-2 shadow-sm">{{ __('home.solutions.quote_btn') }} <i class="ion-ios-arrow-forward ml-1"></i></a></p>
 							</div>
 						</div>
 						<div class="col-md-4 col-lg-3 text-center order-1 order-md-2">
-							<img class="p-3 img-fluid" style="max-height: 250px; object-fit: contain;"
-								src="/backend/img/solutions/solution_{{ $value->id }}/{{ $value->img }}"
-								alt="{{ dr_t_field($value, 'name') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							@php $solImg2 = '/backend/img/solutions/solution_' . $value->id . '/' . $value->img; @endphp
+							<picture>
+								<source srcset="{{ dr_webp_url($solImg2) }}" type="image/webp">
+								<img class="p-3 img-fluid" style="max-height: 250px; object-fit: contain;"
+									loading="lazy" decoding="async"
+									src="{{ $solImg2 }}"
+									alt="{{ dr_t_field($value, 'name') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							</picture>
 						</div>
 					</div>
 				</div>
@@ -165,6 +192,10 @@
 </section>
 --}}
 
+{{-- ส่วนที่ 3: โซนมินิเกม FujiMAC Interactive Challenge --}}
+@include('frontend.partials.home_game_showcase')
+
+{{-- ส่วนที่ 4: สินค้าขายดี (Best Seller Products) --}}
 <section class="ftco-section bg-light py-4">
 	<div class="container">
 		<div class="row justify-content-center mb-3 pb-2">
@@ -187,9 +218,14 @@
 					<div class="product-card-wrap dr-product-card w-100 {{ $isNoPriceItem && $isToyoItem ? 'justify-content-start' : '' }}">
 						<a target="_blank" href="/product/{{ $itemId }}" class="product-link-area">
 							<div class="product-img-box">
-								<img class="img-fluid"
-									src="/backend/img/products/product_{{ $itemId }}/product_image_{{ $itemId }}/{{ $item['img'] }}"
-									alt="{{ $itemName }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+								@php $prodImg = '/backend/img/products/product_' . $itemId . '/product_image_' . $itemId . '/' . $item['img']; @endphp
+								<picture>
+									<source srcset="{{ dr_webp_url($prodImg) }}" type="image/webp">
+									<img class="img-fluid"
+										loading="lazy" decoding="async"
+										src="{{ $prodImg }}"
+										alt="{{ $itemName }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+								</picture>
 							</div>
 							<div class="text-center mb-1">
 								@if($isFujimacItem)
@@ -207,7 +243,7 @@
 							<div class="product-price-section text-center">
 								@if($isNoPriceItem)
 									<span class="badge badge-warning px-3 py-2"
-										style="font-size: 0.85rem; background-color: #ffa45c; color: #fff; border-radius: 20px; font-weight: 500;">{{ __('home.bestseller.ship_badge') }}</span>
+										style="font-size: 0.85rem; background-color: #b45309; color: #fff; border-radius: 20px; font-weight: 500;">{{ __('home.bestseller.ship_badge') }}</span>
 								@else
 									@if($origPrice != $salePrice)
 										<p class="mb-0 text-center"><span class="mr-2 price-dc">{{ $item['original_price'] }} {{ __('frontend.common.thb') }}</span>
@@ -248,9 +284,11 @@
 	</div>
 </section>
 
+{{-- ส่วนที่ 5: แบนเนอร์ริบบิ้นชวนติดตาม Facebook --}}
 @section('fb_ad_inline', true)
 	@include('frontend.partials.facebook_ribbon_ad')
 
+	{{-- ส่วนที่ 6: บทความและข่าวสารล่าสุด (Blogs) --}}
 	<section class="ftco-section bg-light py-4">
 		<div class="container">
 			<div class="row justify-content-center mb-3 pb-3">
@@ -263,16 +301,22 @@
 				<div class="col-lg-12 ftco-animate">
 					<div class="row">
 						@foreach($blogs as $key => $value)
+							@php $blogUrlSlug = ((int)$value->id === 9) ? 'fujimac_drd' : $value->id; @endphp
 							<div class="col-md-12 blog-item-row mb-4 pb-4">
 								<div class="row align-items-center w-100 mx-0">
 									<div class="col-md-4 col-lg-3 text-center mb-3 mb-md-0">
-										<a href="/blog/{{ $value->id }}" class="d-inline-block blog-img-wrap">
+										<a href="/blog/{{ $blogUrlSlug }}" class="d-inline-block blog-img-wrap">
 											@if(!empty($value->img))
-												<img src="/backend/img/blogs/blog_{{ $value->id }}/{{ $value->img }}"
-													alt="{{ dr_t_field($value, 'title') }}" class="img-fluid blog-thumb"
-													onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+												@php $blogImg = '/backend/img/blogs/blog_' . $value->id . '/' . $value->img; @endphp
+												<picture>
+													<source srcset="{{ dr_webp_url($blogImg) }}" type="image/webp">
+													<img src="{{ $blogImg }}"
+														loading="lazy" decoding="async"
+														alt="{{ dr_t_field($value, 'title') }}" class="img-fluid blog-thumb"
+														onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+												</picture>
 											@else
-												<img src="/frontend/img/p12.png" alt="{{ dr_t_field($value, 'title') }}"
+												<img src="/frontend/img/p12.png" width="411" height="148" loading="lazy" decoding="async" alt="{{ dr_t_field($value, 'title') }}"
 													class="img-fluid blog-thumb">
 											@endif
 										</a>
@@ -280,17 +324,17 @@
 									<div class="col-md-8 col-lg-9">
 										<div class="text d-block pl-md-4">
 											<div class="meta mb-2">
-												<span class="f_stylt1" style="color: #888; font-size: 0.9rem;">{{ __('home.blogs.date_prefix') }}
+												<span class="f_stylt1" style="color: #475569; font-size: 0.9rem;">{{ __('home.blogs.date_prefix') }}
 													{{ $value->created_at }}</span>
 											</div>
 											<h2 class="heading f_stylt2 blog-title mb-2">
-												<a href="/blog/{{ $value->id }}"
+												<a href="/blog/{{ $blogUrlSlug }}"
 													style="color: #212529; text-decoration: none;">{{ dr_t_field($value, 'title') }}</a>
 											</h2>
 											<p class="blog-desc mb-3"
 												style="color: #555; line-height: 1.65; font-size: 0.95rem;">
 												{{ dr_t_field($value, 'description') }}</p>
-											<p class="mb-0"><a href="/blog/{{ $value->id }}"
+											<p class="mb-0"><a href="/blog/{{ $blogUrlSlug }}"
 													class="btn btn-primary py-2 px-3 btn-readmore">{{ __('home.blogs.read_more') }}</a></p>
 										</div>
 									</div>
@@ -303,6 +347,7 @@
 		</div>
 	</section>
 
+	{{-- ส่วนที่ 7: ไฮไลต์อุตสาหกรรมและการใช้งาน (Highlight Products) --}}
 	<section class="ftco-section py-5">
 		<div class="container">
 			<div class="row justify-content-center mb-3 pb-3">
@@ -316,7 +361,10 @@
 
 				<div class="col-md-6 heading-section text-center ftco-animate mb-4">
 					<div class="highlight-img-container mb-3">
-						<img class="img-fluid" src="/frontend/img/hl1.png" alt="{{ __('home.highlight.industries_title') }}">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/img/hl1.png') }}" type="image/webp">
+							<img class="img-fluid" loading="lazy" decoding="async" src="/frontend/img/hl1.png" alt="{{ __('home.highlight.industries_title') }}">
+						</picture>
 					</div>
 					<h3 class="mb-2" style="font-size: 1.3rem; font-weight: 600;">{{ __('home.highlight.industries_title') }}</h3>
 					<p class="text-muted">{{ __('home.highlight.industries_desc') }}</p>
@@ -324,7 +372,10 @@
 
 				<div class="col-md-6 heading-section text-center ftco-animate mb-4">
 					<div class="highlight-img-container mb-3">
-						<img class="img-fluid" src="/frontend/img/hl2.png" alt="{{ __('home.highlight.apps_title') }}">
+						<picture>
+							<source srcset="{{ dr_webp_url('/frontend/img/hl2.png') }}" type="image/webp">
+							<img class="img-fluid" loading="lazy" decoding="async" src="/frontend/img/hl2.png" alt="{{ __('home.highlight.apps_title') }}">
+						</picture>
 					</div>
 					<h3 class="mb-2" style="font-size: 1.3rem; font-weight: 600;">{{ __('home.highlight.apps_title') }}</h3>
 					<p class="text-muted">{{ __('home.highlight.apps_desc') }}</p>
@@ -333,6 +384,7 @@
 		</div>
 	</section>
 
+	{{-- ส่วนที่ 8: เหตุผลที่โรงงานเลือก Duck Riders และตัวเลขความเชื่อมั่น --}}
 	<section class="ftco-section bg-light py-5" id="section-counter">
 		<div class="container">
 			<div class="row justify-content-center mb-4">
@@ -381,6 +433,7 @@
 		</div>
 	</section>
 
+	{{-- ส่วนที่ 9: แถบชวนติดตามโซเชียลมีเดีย --}}
 	<section class="ftco-section-parallax">
 		<div class="parallax-img d-flex align-items-center">
 			<div class="container">
@@ -414,6 +467,7 @@
 		</div>
 	</section>
 
+	{{-- สไตล์ CSS เฉพาะหน้าแรก --}}
 	<style>
 		.color-main {
 			color: #ffa45c;
@@ -481,8 +535,8 @@
 			display: inline-block;
 			font-size: 0.72rem;
 			font-weight: 600;
-			color: var(--dr-primary, #0d9444);
-			background: rgba(13, 148, 68, 0.08);
+			color: #005f2e;
+			background: rgba(13, 148, 68, 0.1);
 			padding: 2px 10px;
 			border-radius: 999px;
 		}
@@ -748,6 +802,7 @@
 		}
 	</style>
 
+	{{-- สคริปต์ควบคุมสไลเดอร์ในหน้าแรก --}}
 	<script>
 		var slideIndex = 1;
 		showDivs(slideIndex);
@@ -784,6 +839,7 @@
 
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (หน้าแรก) --}}
 @section('mobile_portrait_content')
 	{{-- 1. Dark Navy Industrial Hero Banner Carousel --}}
 	@php
@@ -849,8 +905,11 @@
 	@endphp
 	<section aria-label="{{ __('home.mp.hero_aria') }}" class="dr-mp-hero" id="drMpHomeHero">
 		@foreach($mpHeroSlides as $sIdx => $slide)
-			<div class="dr-mp-hero-slide {{ $sIdx === 0 ? 'is-active' : '' }}" data-slide-index="{{ $sIdx }}">
-				<img src="{{ $slide['img'] }}" onerror="this.onerror=null; this.src='{{ $slide['fallback'] }}';" alt="{{ $slide['alt'] }}" class="dr-mp-hero-bg" style="object-position: {{ $slide['pos'] }};">
+			<div id="drMpHeroSlide{{ $sIdx }}" class="dr-mp-hero-slide {{ $sIdx === 0 ? 'is-active' : '' }}" data-slide-index="{{ $sIdx }}">
+				<picture>
+					<source srcset="{{ $slide['img'] }}" type="image/webp">
+					<img src="{{ $slide['fallback'] }}" onerror="this.onerror=null; this.src='{{ $slide['fallback'] }}';" alt="{{ $slide['alt'] }}" class="dr-mp-hero-bg" {{ $sIdx === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"' }} decoding="async" style="object-position: {{ $slide['pos'] }};">
+				</picture>
 				<div class="dr-mp-hero-scrim"></div>
 				<div class="dr-mp-hero-content">
 					<span class="dr-mp-badge-emerald">{{ $slide['badge'] }}</span>
@@ -870,7 +929,7 @@
 		@endforeach
 		<div class="dr-mp-hero-dots" role="tablist" aria-label="{{ __('home.mp.dots_aria') }}">
 			@foreach($mpHeroSlides as $sIdx => $slide)
-				<button type="button" class="dr-mp-hero-dot {{ $sIdx === 0 ? 'is-active' : '' }}" data-dot-index="{{ $sIdx }}" aria-label="{{ __('home.mp.slide_label', ['num' => $sIdx + 1]) }}"></button>
+				<button type="button" role="tab" aria-selected="{{ $sIdx === 0 ? 'true' : 'false' }}" aria-controls="drMpHeroSlide{{ $sIdx }}" class="dr-mp-hero-dot {{ $sIdx === 0 ? 'is-active' : '' }}" data-dot-index="{{ $sIdx }}" aria-label="{{ __('home.mp.slide_label', ['num' => $sIdx + 1]) }}"></button>
 			@endforeach
 		</div>
 	</section>
@@ -936,7 +995,7 @@
 	{{-- 4. Full Desktop Intro Paragraph & 4 Core Pillars --}}
 	<section aria-label="{{ __('home.intro.subtitle') }}" class="dr-mp-card" style="display: flex; flex-direction: column; gap: 10px;">
 		<div style="text-align: center;">
-			<p style="margin: 0; font-size: 11px; font-weight: 700; color: #e8611a; line-height: 1.4;">
+			<p style="margin: 0; font-size: 11px; font-weight: 700; color: #c2410c; line-height: 1.4;">
 				{{ __('home.intro.tagline') }}
 			</p>
 			<p style="margin: 6px 0 0; font-size: 12px; color: #3f493f; line-height: 1.55; text-align: left;">
@@ -987,7 +1046,11 @@
 				@foreach($solutions as $sol)
 					<article class="dr-mp-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
 						<div style="display: flex; align-items: center; gap: 10px;">
-							<img src="/backend/img/solutions/solution_{{ $sol->id }}/{{ $sol->img }}" alt="{{ dr_t_field($sol, 'name') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 78px; height: 64px; border-radius: 8px; object-fit: contain; background: #f2f4f3; flex-shrink: 0; padding: 4px;">
+							@php $mpSolImg = '/backend/img/solutions/solution_' . $sol->id . '/' . $sol->img; @endphp
+							<picture>
+								<source srcset="{{ dr_webp_url($mpSolImg) }}" type="image/webp">
+								<img src="{{ $mpSolImg }}" alt="{{ dr_t_field($sol, 'name') }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 78px; height: 64px; border-radius: 8px; object-fit: contain; background: #f2f4f3; flex-shrink: 0; padding: 4px;">
+							</picture>
 							<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;">
 								<span class="dr-mp-mono" style="font-size: 10px; font-weight: 600; color: #005f2e;">CUSTOM AUTOMATION</span>
 								<h3 style="margin: 0; font-size: 14.5px; font-weight: 700; color: #191c1c; line-height: 1.3;">{{ dr_t_field($sol, 'name') }}</h3>
@@ -997,7 +1060,7 @@
 							<p style="margin: 0; font-size: 12px; color: #3f493f; line-height: 1.5;">{{ dr_t_field($sol, 'about') }}</p>
 						@endif
 						<div style="display: flex; justify-content: flex-end;">
-							<a href="/solution/{{ $sol->id }}" class="dr-mp-btn-orange" style="padding: 7px 14px; font-size: 12px;">
+							<a href="/solution/{{ $sol->id }}" aria-label="{{ __('home.solutions.quote_btn') }} - {{ dr_t_field($sol, 'name') }}" class="dr-mp-btn-orange" style="padding: 7px 14px; font-size: 12px;">
 								<span>{{ __('home.solutions.quote_btn') }}</span>
 								<span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">arrow_forward</span>
 							</a>
@@ -1029,7 +1092,11 @@
 				<article class="dr-mp-product-card">
 					<a href="/product/{{ $mpItemId }}" style="text-decoration: none; display: flex; flex-direction: column; gap: 5px;">
 						<div class="dr-mp-product-media">
-							<img src="/backend/img/products/product_{{ $mpItemId }}/product_image_{{ $mpItemId }}/{{ $item['img'] ?? '' }}" alt="{{ $mpItemName }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							@php $mpProdImg = '/backend/img/products/product_' . $mpItemId . '/product_image_' . $mpItemId . '/' . ($item['img'] ?? ''); @endphp
+							<picture>
+								<source srcset="{{ dr_webp_url($mpProdImg) }}" type="image/webp">
+								<img src="{{ $mpProdImg }}" alt="{{ $mpItemName }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+							</picture>
 							<span class="dr-mp-ship-badge">{{ $mpIsToyo ? 'Actuator' : ($mpIsFujimac ? __('home.mp.ship_1_2') : __('home.mp.in_stock')) }}</span>
 						</div>
 						<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #005f2e;">
@@ -1065,7 +1132,7 @@
 				<span style="font-size: 11px; color: #3f493f; line-height: 1.3;">{{ __('home.mp.fb_card_sub') }}</span>
 			</div>
 		</div>
-		<a href="https://www.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" style="flex-shrink: 0; padding: 7px 12px; border-radius: 9999px; background: #1877f2; color: #ffffff; font-size: 11.5px; font-weight: 600; text-decoration: none; white-space: nowrap;">{{ __('home.mp.fb_card_btn') }}</a>
+		<a href="https://www.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" style="flex-shrink: 0; padding: 7px 12px; border-radius: 9999px; background: #1558b0; color: #ffffff; font-size: 11.5px; font-weight: 600; text-decoration: none; white-space: nowrap;">{{ __('home.mp.fb_card_btn') }}</a>
 	</section>
 
 	{{-- 6. Blogs --}}
@@ -1077,25 +1144,30 @@
 			</div>
 			<div style="display: flex; flex-direction: column; gap: 8px;">
 				@foreach($blogs as $b)
+					@php $mpBlogUrlSlug = ((int)$b->id === 9) ? 'fujimac_drd' : $b->id; @endphp
 					<article class="dr-mp-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
 						<div style="display: flex; gap: 10px; align-items: flex-start;">
-							<a href="/blog/{{ $b->id }}" style="flex-shrink: 0;">
+							<a href="/blog/{{ $mpBlogUrlSlug }}" style="flex-shrink: 0;">
 								@if(!empty($b->img))
-									<img src="/backend/img/blogs/blog_{{ $b->id }}/{{ $b->img }}" alt="{{ dr_t_field($b, 'title') }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: #f2f4f3; padding: 4px;">
+									@php $mpBlogImg = '/backend/img/blogs/blog_' . $b->id . '/' . $b->img; @endphp
+									<picture>
+										<source srcset="{{ dr_webp_url($mpBlogImg) }}" type="image/webp">
+										<img src="{{ $mpBlogImg }}" alt="{{ dr_t_field($b, 'title') }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: #f2f4f3; padding: 4px;">
+									</picture>
 								@else
-									<img src="/frontend/img/p12.png" alt="{{ dr_t_field($b, 'title') }}" style="width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: #f2f4f3; padding: 4px;">
+									<img src="/frontend/img/p12.png" alt="{{ dr_t_field($b, 'title') }}" loading="lazy" decoding="async" style="width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: #f2f4f3; padding: 4px;">
 								@endif
 							</a>
 							<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;">
 								<span class="dr-mp-mono" style="font-size: 10.5px; color: #005f2e;">{{ $b->created_at }}</span>
 								<h3 style="margin: 0; font-size: 14px; font-weight: 700; color: #191c1c; line-height: 1.35;">
-									<a href="/blog/{{ $b->id }}" style="color: inherit; text-decoration: none;">{{ dr_t_field($b, 'title') }}</a>
+									<a href="/blog/{{ $mpBlogUrlSlug }}" style="color: inherit; text-decoration: none;">{{ dr_t_field($b, 'title') }}</a>
 								</h3>
 							</div>
 						</div>
 						<p style="margin: 0; font-size: 12px; color: #3f493f; line-height: 1.5;">{{ dr_t_field($b, 'description') }}</p>
 						<div style="display: flex; justify-content: flex-end;">
-							<a href="/blog/{{ $b->id }}" class="dr-mp-btn-orange" style="padding: 6px 14px; font-size: 12px;">{{ __('home.blogs.read_more') }}</a>
+							<a href="/blog/{{ $mpBlogUrlSlug }}" class="dr-mp-btn-orange" style="padding: 6px 14px; font-size: 12px;">{{ __('home.blogs.read_more') }}</a>
 						</div>
 					</article>
 				@endforeach
@@ -1119,12 +1191,18 @@
 
 		<div class="dr-mp-grid-2">
 			<div class="dr-mp-card-low" style="padding: 10px; border-radius: 12px; text-align: center; display: flex; flex-direction: column; gap: 6px;">
-				<img src="/frontend/img/hl1.png" alt="{{ __('home.highlight.industries_title') }}" style="width: 100%; height: 110px; object-fit: contain;">
+				<picture>
+					<source srcset="{{ dr_webp_url('/frontend/img/hl1.png') }}" type="image/webp">
+					<img src="/frontend/img/hl1.png" alt="{{ __('home.highlight.industries_title') }}" loading="lazy" decoding="async" style="width: 100%; height: 110px; object-fit: contain;">
+				</picture>
 				<h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #191c1c;">{{ __('home.highlight.industries_title') }}</h3>
 				<p style="margin: 0; font-size: 11.5px; color: #3f493f;">{{ __('home.highlight.industries_desc') }}</p>
 			</div>
 			<div class="dr-mp-card-low" style="padding: 10px; border-radius: 12px; text-align: center; display: flex; flex-direction: column; gap: 6px;">
-				<img src="/frontend/img/hl2.png" alt="{{ __('home.highlight.apps_title') }}" style="width: 100%; height: 110px; object-fit: contain;">
+				<picture>
+					<source srcset="{{ dr_webp_url('/frontend/img/hl2.png') }}" type="image/webp">
+					<img src="/frontend/img/hl2.png" alt="{{ __('home.highlight.apps_title') }}" loading="lazy" decoding="async" style="width: 100%; height: 110px; object-fit: contain;">
+				</picture>
 				<h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #191c1c;">{{ __('home.highlight.apps_title') }}</h3>
 				<p style="margin: 0; font-size: 11.5px; color: #3f493f;">{{ __('home.highlight.apps_desc') }}</p>
 			</div>
@@ -1168,7 +1246,7 @@
 	{{-- 9. Follow us on --}}
 	<section id="drMpFollowUs" class="dr-mp-card" style="text-align: center; display: flex; flex-direction: column; gap: 10px;">
 		<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #191c1c;">{{ __('home.follow.heading') }}</h2>
-		<a href="https://www.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-emerald" style="width: 100%; padding: 10px; background: #1877f2;">
+		<a href="https://www.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-emerald" style="width: 100%; padding: 10px; background: #1558b0;">
 			<span>facebook.com/DuckRiders</span>
 		</a>
 		<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1189,7 +1267,11 @@
 			function showSlide(idx) {
 				current = (idx + slides.length) % slides.length;
 				slides.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
-				dots.forEach(function (d, i) { d.classList.toggle('is-active', i === current); });
+				dots.forEach(function (d, i) {
+					var active = i === current;
+					d.classList.toggle('is-active', active);
+					d.setAttribute('aria-selected', active ? 'true' : 'false');
+				});
 			}
 
 			function resetTimer() {

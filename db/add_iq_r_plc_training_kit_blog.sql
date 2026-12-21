@@ -1,3 +1,7 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มบทความ (ชุดฝึกเขียนโปรแกรม PLC รุ่น MELSEC iQ-R Series)
+-- วัตถุประสงค์: เพิ่มบทความแนะนำชุดฝึก MITSUBISHI FA Training ลงตาราง blog
+-- =====================================================================
 -- phpMyAdmin SQL Dump
 -- Database: `duckri_db`
 -- Add Knowledge Blog Article: ชุดฝึกเขียนโปรแกรม PLC รุ่น MELSEC iQ-R Series (MITSUBISHI FA Training)

@@ -1,9 +1,18 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/list_member.blade.php
+  หน้าที่: หน้ารายการจัดการสมาชิกและลูกค้าองค์กร (user_type = 1) พร้อมตัวกรองค้นหา การ์ด KPI และ Modal ดูรายละเอียด
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: GET /backend/member (ค้นหา), /backend/member_add, /backend/member_edit/{id},
+    /backend/member_reset_password/{id}, /backend/member_delete/{id}
+  ตัวแปรที่รับเข้ามา: $users, $phone, $level, $status
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
 @include('backend.layouts._global.css_table')
 
+{{-- คำนวณสถิติ KPI ของสมาชิกประเภทลูกค้า (user_type = 1) จากฐานข้อมูลโดยตรง --}}
 @php
   $memberStatsQuery = \App\Models\users::where('user_type', 1);
   $totalMembers = (clone $memberStatsQuery)->count();
@@ -26,6 +35,7 @@
   </div>
 </div>
 
+{{-- การ์ดสรุป KPI สถานะบัญชีสมาชิก: ทั้งหมด, ยืนยันอีเมลแล้ว, ใช้งานปกติ, ระงับการใช้งาน --}}
 <div class="dr-kpi-row">
   <div class="dr-kpi-card">
     <div>
@@ -73,6 +83,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">
+            {{-- แจ้งเตือนผลลัพธ์การทำงานจาก Session (สำเร็จ/ผิดพลาด) --}}
             @if("" != session()->get('red_status'))
             <div class="alert alert-success alert-dismissable" role="alert">
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -90,6 +101,7 @@
                 <p class="mb-0">{!! session()->get('fail_status') !!}</p>
             </div>
             @enderror 
+            {{-- ฟอร์มค้นหา/กรองสมาชิกตามเบอร์โทร Level และสถานะบัญชี --}}
             <form action="/backend/member" method="get">
               @csrf
               <div class="row">
@@ -126,6 +138,7 @@
                 </a>
               </div>
             </form>
+            {{-- ตารางรายชื่อสมาชิกทั้งหมด (DataTable #tablejs_link) พร้อมเมนู Action: ดู/แก้ไข/รีเซ็ตรหัสผ่าน/ลบ --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>
@@ -194,6 +207,7 @@
   <!-- /.container-fluid -->
 </div>
 <!-- /.content -->
+{{-- Modal แสดงรายละเอียดสมาชิกแบบย่อ (เติมเนื้อหาผ่านฟังก์ชัน JS modal_toggle) --}}
 <div class="modal fade" id="modal-xl">
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
@@ -255,6 +269,7 @@
 
 @include('backend.layouts._global.js_table')
 
+{{-- สคริปต์เปิด Modal แสดงข้อมูลสมาชิกและตั้งค่า DataTable พร้อมปุ่มส่งออก --}}
 <script>
   function modal_toggle(email, name, phone, status, address1, address2) {
     var content = "<dt class='col-sm-4'>E-mail</dt>"

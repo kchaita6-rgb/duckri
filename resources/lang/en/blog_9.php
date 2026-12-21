@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับบทความคู่มือ ID 9: ปั๊มลมไดอะแฟรม FUJIMAC (Made in Japan)
+ * เก็บหัวข้อ บทนำ แท็บข้อมูล และเนื้อหาเชิงเทคนิคที่ใช้แสดงบนหน้า /blog/9 เมื่อเลือกภาษาอังกฤษ
+ */
 
 return [
     'title' => 'FUJIMAC Air Pumps (Made in Japan)',
@@ -126,11 +130,11 @@ return [
     'gallery_title' => 'FUJIMAC Product & Service Training Photo Gallery',
     'gallery_desc' => 'Explore hardware close-ups and hands-on service training scenes by DRD engineers — click any photo to inspect.',
     'gallery' => [
-        ['file' => 'fujimac_40r2_main.png', 'badge' => 'Product', 'title' => 'FUJIMAC 40RII Air Blower', 'cap' => 'FUJIMAC 40RII compact energy-saving linear diaphragm blower', 'desc' => 'Heat-dissipating cast aluminum casing engineered for 24/7 continuous aeration with whisper-quiet 32 dB output.'],
-        ['file' => '01_fujimac_pumps_boxes.jpg', 'badge' => 'Japan', 'title' => 'Genuine Made in Japan FUJIMAC Units', 'cap' => 'Single-chamber and double-chamber FUJIMAC units in Japan packaging', 'desc' => 'Imported directly from Japan across both single and double chamber series for ponds through industrial treatment facilities.'],
-        ['file' => '02_fujimac_training_bench.jpg', 'badge' => 'Training', 'title' => 'Internal Disassembly & Manifold Training', 'cap' => 'DRD engineers practicing internal disassembly and airflow testing', 'desc' => 'Hands-on training covering diaphragm assembly replacement, chamber valve gaskets, and linear electromagnet clearances.'],
-        ['file' => '03_fujimac_instructor_demo.jpg', 'badge' => 'Service', 'title' => 'Diagnostics & Overhaul Instruction', 'cap' => 'Technical instructor demonstrating failure diagnostics and parts servicing', 'desc' => 'Detailed troubleshooting on back-pressure overheating, Auto-stop resets, and genuine kit preventative replacements.'],
-        ['file' => '04_fujimac_aeration_test.jpg', 'badge' => 'Testing', 'title' => 'Live Airflow & Diffuser Output Test', 'cap' => 'Measuring live pressure and fine-bubble diffusion in test tank', 'desc' => 'Post-service bench validation of flow volume and uniform bubble dispersion prior to customer dispatch.'],
+        ['file' => 'fujimac_40r2_main.webp', 'badge' => 'Product', 'title' => 'FUJIMAC 40RII Air Blower', 'cap' => 'FUJIMAC 40RII compact energy-saving linear diaphragm blower', 'desc' => 'Heat-dissipating cast aluminum casing engineered for 24/7 continuous aeration with whisper-quiet 32 dB output.'],
+        ['file' => '01_fujimac_pumps_boxes.webp', 'badge' => 'Japan', 'title' => 'Genuine Made in Japan FUJIMAC Units', 'cap' => 'Single-chamber and double-chamber FUJIMAC units in Japan packaging', 'desc' => 'Imported directly from Japan across both single and double chamber series for ponds through industrial treatment facilities.'],
+        ['file' => '02_fujimac_training_bench.webp', 'badge' => 'Training', 'title' => 'Internal Disassembly & Manifold Training', 'cap' => 'DRD engineers practicing internal disassembly and airflow testing', 'desc' => 'Hands-on training covering diaphragm assembly replacement, chamber valve gaskets, and linear electromagnet clearances.'],
+        ['file' => '03_fujimac_instructor_demo.webp', 'badge' => 'Service', 'title' => 'Diagnostics & Overhaul Instruction', 'cap' => 'Technical instructor demonstrating failure diagnostics and parts servicing', 'desc' => 'Detailed troubleshooting on back-pressure overheating, Auto-stop resets, and genuine kit preventative replacements.'],
+        ['file' => '04_fujimac_aeration_test.webp', 'badge' => 'Testing', 'title' => 'Live Airflow & Diffuser Output Test', 'cap' => 'Measuring live pressure and fine-bubble diffusion in test tank', 'desc' => 'Post-service bench validation of flow volume and uniform bubble dispersion prior to customer dispatch.'],
     ],
     'slat_aria_prefix' => 'View details: ',
     'slat_back_aria' => 'Back to gallery overview',
@@ -143,7 +147,7 @@ return [
     'faq_title' => '8. Frequently Asked Questions (FAQ) — FUJIMAC Diaphragm Blowers',
     'faq_sub' => 'Practical engineering answers for specifying and maintaining <strong>FUJIMAC Air Blowers</strong>.',
     'faqs' => [
-        ['q' => 'What applications are FUJIMAC diaphragm air pumps best suited for?', 'a' => 'FUJIMAC blowers use 100% Made in Japan Electromagnetic Linear Diaphragm technology delivering oil-free clean air at 32–50 dB for 24/7 duty—ideal for koi ponds, aquaculture shrimp/fish farms, residential and industrial wastewater treatment plants, and clean laboratory air supply.'],
+        ['q' => 'What applications are FUJIMAC diaphragm air pumps best suited for?', 'a' => 'FUJIMAC blowers use 100% Made in Japan Electromagnetic Linear Diaphragm technology delivering oil-free clean air at 32–50 dB for 24/7 duty—ideal for koi ponds, residential and industrial wastewater treatment plants, and clean laboratory air supply.'],
         ['q' => 'How should I choose between FUJIMAC 40RⅡ, 60RⅡ, 80RⅡ, and 100RⅡ–300RⅡ?', 'a' => 'Select by required airflow (L/min) and diffuser water depth back-pressure: 40RⅡ (40 L/min, 27 W) suits small koi ponds/home tanks; 60RⅡ–80RⅡ (60–80 L/min, 35–47 W) cover medium ponds and building tanks; 100RⅡ–300RⅡ serve heavy commercial and factory aeration basins.'],
         ['q' => 'How much electricity do FUJIMAC RⅡ blowers save and when should diaphragms be replaced?', 'a' => 'Per official 230V 50Hz benchmarks at fujimacjapan.com, FUJIMAC RⅡ consumes 27–39% less wattage than typical regional pumps (e.g., 47 W vs. 73 W on 80RⅡ). Clean air filters every 3–4 months and replace both diaphragms plus inlet filters annually.'],
         ['q' => 'Where can I buy genuine Made in Japan FUJIMAC blowers and spare diaphragm kits?', 'a' => 'All genuine FUJIMAC models (40RⅡ–300RⅡ) and authentic spare kits (H150K, H154K, H157K diaphragms and H507/H508 filters) are stocked with sizing consultation and repair service by Duck Riders Development Co., Ltd. (DRD) at duckriders.co.th.'],

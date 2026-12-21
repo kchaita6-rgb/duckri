@@ -19,10 +19,14 @@ use App\Models\solution_picture;
 
 use Carbon\Carbon;
 
+/**
+ * Controller ฝั่งหลังบ้านสำหรับจัดการข้อมูลเครื่องจักร/โซลูชัน (ตาราง solution) และรูปภาพประกอบ (solution_picture)
+ */
 class b_machinesController extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    /** แสดงรายการเครื่องจักร/โซลูชันทั้งหมดพร้อมดึงรูปภาพแรก (MIN) มาแสดงเป็น thumbnail */
     public function listmachine(Request $request)
     {
         $data['items'] = solution::select(
@@ -50,10 +54,12 @@ class b_machinesController extends BaseController
         
         return view('backend/machines/list_machine')->with($data);
     }
+    /** แสดงฟอร์มเพิ่มเครื่องจักร/โซลูชันใหม่ */
     public function newmachine(Request $request)
     {
         return view('backend/machines/add_machine');
     }
+    /** แสดงหน้ารายละเอียดเครื่องจักร/โซลูชันพร้อมรูปภาพทั้งหมดตาม id */
     public function viewmachine($id, Request $request)
     {
         $data['item'] = solution::select('solution.id',
@@ -72,6 +78,7 @@ class b_machinesController extends BaseController
         
         return view('backend/machines/view_machine')->with($data);
     }
+    /** แสดงฟอร์มแก้ไขข้อมูลและจัดการรูปภาพของเครื่องจักร/โซลูชันตาม id */
     public function editmachine($id, Request $request)
     {
         $data['item'] = solution::select('solution.id',
@@ -90,6 +97,7 @@ class b_machinesController extends BaseController
         
         return view('backend/machines/edit_machine')->with($data);
     }
+    /** แสดงหน้าอัปโหลดรูปภาพแบบ Dropzone สำหรับเครื่องจักร/โซลูชันตาม id */
     public function add_img_machine($id, Request $request)
     {
       
@@ -99,6 +107,7 @@ class b_machinesController extends BaseController
         $data['title'] = "Image";
         return view('backend/machines/filedrop_machine')->with($data);
     }
+    /** ตรวจสอบความถูกต้องและบันทึกข้อมูลเครื่องจักร/โซลูชันใหม่ลงฐานข้อมูล (รองรับ POST) */
     public function machine_insert(Request $request)
     {
         if ($request->isMethod('post'))
@@ -130,6 +139,7 @@ class b_machinesController extends BaseController
         }  
         return redirect('/backend/listmachine')->with("fail_status","เเก้ไขข้อมูล solution ล้มเหลว");         
     }
+    /** ตรวจสอบความถูกต้องและอัปเดตข้อมูลเครื่องจักร/โซลูชันเดิมตาม id (รองรับ POST) */
     public function machine_update(Request $request)
     {
         if ($request->isMethod('post'))
@@ -167,6 +177,10 @@ class b_machinesController extends BaseController
         }  
         return redirect('/backend/listmachine')->with("fail_status","เเก้ไขข้อมูล solution ล้มเหลว");   
     }
+    /**
+     * รับไฟล์รูปภาพจาก Dropzone บันทึกไว้ใต้ public/backend/img/solutions/solution_{id}
+     * ตั้งชื่อไฟล์ใหม่ด้วย timestamp + uniqid เพื่อป้องกันชื่อไฟล์ซ้ำ แล้วคืนข้อมูลผลลัพธ์เป็น JSON
+     */
     public function machine_upload_img(Request $request)
     {
 
@@ -210,6 +224,7 @@ class b_machinesController extends BaseController
         ]);
         
     }
+    /** ลบรายการรูปภาพเครื่องจักร/โซลูชันออกจากตาราง solution_picture (คงไฟล์จริงบนดิสก์ไว้ตามพฤติกรรมเดิม) */
     public function delete_solution_img(Request $request)
     {
         if(isset($request->id)) {
@@ -228,6 +243,7 @@ class b_machinesController extends BaseController
         
         return redirect('/backend/editmachine/'.$request->product_id)->with("fail_status","ลบ Image Product ผิดพลาด");
     }
+    /** ลบข้อมูลเครื่องจักร/โซลูชันตาม id ออกจากตาราง solution */
     public function machine_delete($id, Request $request)
     {
         if ($request->isMethod('get'))

@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/edit_type_product.blade.php
+  หน้าที่: หน้าแก้ไขประเภทสินค้าและปรับแต่งพื้นหลัง Sidebar หน้าเว็บ (/products) ผ่าน partial _type_style_editor
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/type_update_name
+  ตัวแปรที่รับเข้ามา: $item, $items
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -65,24 +72,14 @@
                 </div>
             @endif 
 
-            <div class="col-6">
-              
-            </div>            
-            <!-- /.card-body -->
-            <!-- form start -->
-            <form action="/backend/type_update_name" method="post">
-              @csrf
-              <input type="hidden" value="{{ $item->id }}" name="id">
-              <div class="form-group col-4">
-                <label>แก้ไขชื่อใหม่ </label>
-                <input type="text" class="form-control" value="{{ $item->name ?? ''}}" name="name" placeholder="เพิ่มประเภทใหม่">
-              </div>
+            {{-- เรียกใช้ตัวแก้ไขชื่อและสไตล์พื้นหลัง Sidebar แบบโหมด edit --}}
+            @include('backend.goods._type_style_editor', [
+              'editorMode' => 'edit',
+              'formAction' => '/backend/type_update_name',
+              'typeItem' => $item,
+              'allTypes' => $items ?? collect([$item]),
+            ])
           </div>
-          <div class="card-footer text-right">
-            <a href="/backend/manage_type_product" class="btn btn-secondary">กลับ</a>
-            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i> บันทึก</button>
-          </div>
-            </form>
         </div>
         <!-- /.card --> 
       </div>

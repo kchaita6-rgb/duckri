@@ -1,3 +1,7 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มบทความ (blog id=15: คู่มือเลือก Electric Actuator TOYO Robotics)
+-- วัตถุประสงค์: เพิ่มบทความเปรียบเทียบซีรีส์ GTH, ETH, Rod Type และ ETB ลงตาราง blog
+-- =====================================================================
 -- Database: `duckri_db`
 -- Add Knowledge Blog Article: TOYO Robotics Electric Actuator Selection Guide
 

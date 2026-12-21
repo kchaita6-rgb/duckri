@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/system/link_program.blade.php
+  หน้าที่: หน้ารายการลิงก์โปรแกรมและทรัพยากรดาวน์โหลดภายในระบบ พร้อมตัวกรองสถานะ/Level และตาราง DataTable
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่เกี่ยวข้อง: GET /backend/link_program, /backend/add_link_program, /backend/edit_link_program/{id}, /backend/delete_link_program/{id}
+  ตัวแปรที่รับเข้ามา: $items, $status, $level
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -47,6 +55,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">    
+            {{-- ฟอร์มกรองลิงก์โปรแกรมตามสถานะและ Level 1-3 --}}
             <form action="/backend/link_program" method="get">
               @csrf        
               <div class="row">                                                   
@@ -75,6 +84,7 @@
                 <a href="/backend/add_link_program" class="btn btn-info m-2"><i class="fa-solid fa-folder-plus"></i> เพิ่ม</a>
               </div>  
             </form>
+            {{-- ตารางรายการลิงก์โปรแกรม (DataTable #tablejs_link) --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>                     

@@ -10,6 +10,20 @@ use App\Models\solution;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Service: OrderTrackingService
+ * ศูนย์กลางค้นหาและจัดรูปแบบข้อมูลติดตามสถานะคำสั่งซื้อ (PO/OR) และใบเสนอราคา (QT)
+ * สำหรับหน้าติดตามสถานะสาธารณะและประวัติคำสั่งซื้อของสมาชิก
+ *
+ * แก้ปัญหาอะไร:
+ * - รวมการค้นหาหลายรูปแบบรหัส (เช่น QT-00012, PO-00034, DRD-QT-2026-0842, เลขพัสดุ, หรือ ID ตัวเลข)
+ * - ผูกสถานะจากระบบเว็บเข้ากับความคืบหน้าโครงการจริงในตาราง `drd_projects` / `drd_tasks`
+ * - ปิดบังชื่อ บริษัท และอีเมลอัตโนมัติ (masking) เมื่อผู้ค้นหาไม่ใช่เจ้าของรายการ เพื่อความปลอดภัยตาม PDPA
+ *
+ * ข้อควรระวัง:
+ * - ตาราง `quatation` สะกดแบบนี้ตามของเดิมในฐานข้อมูล
+ * - ใช้ `Schema::hasColumn` / `Schema::hasTable` หลายจุดเพื่อรองรับ DB เวอร์ชันเก่าที่ยังไม่มีคอลัมน์เสริมหรือตาราง DRD
+ */
 class OrderTrackingService
 {
     public const ORDER_STATUS_META = [
@@ -35,6 +49,9 @@ class OrderTrackingService
         'CANCELLED' => 'ยกเลิก',
     ];
 
+    /**
+     * จัดรูปแบบรหัสคำสั่งซื้อสำหรับแสดงผล (ใช้ order_number ถ้ามี ไม่เช่นนั้นสร้างเป็น PO-00001)
+     */
     public static function formatOrderCode($order): string
     {
         $orderNumber = trim((string) ($order->order_number ?? ''));
@@ -44,6 +61,9 @@ class OrderTrackingService
         return 'PO-' . str_pad((string) $order->id, 5, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * จัดรูปแบบรหัสใบเสนอราคาสำหรับแสดงผล (ใช้ quote_number ถ้ามี ไม่เช่นนั้นสร้างเป็น QT-00001)
+     */
     public static function formatQuotationCode($quotation): string
     {
         $quoteNumber = trim((string) ($quotation->quote_number ?? ''));
@@ -54,7 +74,8 @@ class OrderTrackingService
     }
 
     /**
-     * Search quotations and purchase orders by QT / PO / OR code (or numeric ID).
+     * ค้นหาใบเสนอราคาและคำสั่งซื้อด้วยรหัส QT / PO / OR, เลขพัสดุ หรือ ID ตัวเลข
+     * ผลลัพธ์จะถูกจัดเรียงให้รายการที่รหัสตรงเป๊ะ (exact match) ขึ้นก่อน ตามด้วยรายการที่อัปเดตล่าสุด
      */
     public function searchByCode(string $rawCode, ?int $currentUserId = null): array
     {
@@ -157,7 +178,8 @@ class OrderTrackingService
     }
 
     /**
-     * Load all orders and quotations belonging to a logged-in member.
+     * โหลดประวัติคำสั่งซื้อและใบเสนอราคาทั้งหมดของสมาชิกที่ล็อกอินอยู่
+     * สำหรับใบเสนอราคาจะดึงรายการที่ลูกค้าเคยส่งแบบ Guest (user_id = 0) ด้วยหากอีเมลตรงกัน
      */
     public function getMemberHistory(int $userId, ?string $email = null): array
     {
@@ -188,12 +210,19 @@ class OrderTrackingService
         ];
     }
 
+    /**
+     * ดึงข้อมูลโครงการ DRD ที่เชื่อมโยงกับเอกสารต้นทาง (`PURCHASE_ORDER` หรือ `QUOTATION`)
+     */
     public function getLinkedProjectForRecord(string $sourceType, int $sourceRefId): ?array
     {
         $map = $this->loadLinkedProjects($sourceType, [$sourceRefId]);
         return $map[$sourceRefId] ?? null;
     }
 
+    /**
+     * แปลงรายการคำสั่งซื้อเป็นโครงสร้างมาตรฐานสำหรับ UI พร้อมคำนวณ step ความคืบหน้า 4 ขั้น
+     * และปิดบังข้อมูลส่วนบุคคล (ชื่อ/อีเมล) หากผู้ดูไม่ใช่เจ้าของออเดอร์
+     */
     protected function enrichOrders($orders, ?int $currentUserId = null): array
     {
         if ($orders->isEmpty()) {
@@ -263,6 +292,10 @@ class OrderTrackingService
         return $results;
     }
 
+    /**
+     * แปลงรายการใบเสนอราคาเป็นโครงสร้างมาตรฐานสำหรับ UI
+     * ความคืบหน้า 4 ขั้นจะรวมสถานะใบเสนอราคาเข้ากับสถานะโครงการใน DRD (หากมีการแปลงเป็นโครงการแล้ว)
+     */
     protected function enrichQuotations($quotations, ?int $currentUserId = null): array
     {
         if ($quotations->isEmpty()) {
@@ -385,6 +418,10 @@ class OrderTrackingService
         return $results;
     }
 
+    /**
+     * โหลดรายการสินค้าภายในแต่ละออเดอร์จาก `relate_order_product` join `product` แบบ batch
+     * จัดกลุ่มคืนค่าเป็น `[purchase_order_id => [...items]]`
+     */
     protected function loadOrderItems(array $orderIds): array
     {
         if (empty($orderIds) || !Schema::hasTable('relate_order_product')) {
@@ -418,6 +455,10 @@ class OrderTrackingService
         return $grouped;
     }
 
+    /**
+     * โหลดโครงการ DRD ที่ไม่ถูก archive ซึ่งผูกกับออเดอร์/ใบเสนอราคาต้นทาง
+     * คำนวณเปอร์เซ็นต์ความคืบหน้าจากค่าเฉลี่ยของงานใน `drd_tasks` หากมีงานอยู่จริง
+     */
     protected function loadLinkedProjects(string $sourceType, array $sourceRefIds): array
     {
         if (
@@ -481,6 +522,9 @@ class OrderTrackingService
         }
     }
 
+    /**
+     * ปิดบังชื่อ/นามสกุลหรือชื่อบริษัทสำหรับผู้ดูที่ไม่ใช่เจ้าของ (เช่น "สมชาย" -> "สม***")
+     */
     protected function maskName(string $value): string
     {
         $trimmed = trim($value);
@@ -498,6 +542,9 @@ class OrderTrackingService
         return implode(' ', $masked);
     }
 
+    /**
+     * ปิดบังอีเมลสำหรับผู้ดูที่ไม่ใช่เจ้าของ (เช่น "somchai@mail.com" -> "so***@mail.com")
+     */
     protected function maskEmail(string $email): string
     {
         $trimmed = trim($email);

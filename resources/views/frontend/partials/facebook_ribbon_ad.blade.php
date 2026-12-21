@@ -1,3 +1,4 @@
+{{-- Partial แบนเนอร์ริบบิ้นชวนติดตามเพจ Facebook DuckRiders (มีแอนิเมชันคลี่ออกเมื่อเลื่อนมาเห็น ใช้ 1 จุดต่อหน้า) --}}
 {{-- Facebook Ribbon Ad: Sphere-to-Fabric Unfolding Motion (1 spot per page) --}}
 <style>
   .dr-fb-ribbon-wrap {

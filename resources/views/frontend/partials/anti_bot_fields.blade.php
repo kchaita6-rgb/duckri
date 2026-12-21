@@ -1,3 +1,4 @@
+{{-- Partial ฟิลด์ป้องกันบอทสำหรับฟอร์ม (Honeypot, Timestamp Token และ Cloudflare Turnstile ถ้าเปิดใช้งาน) --}}
 @php
   $antiBotService = app(\App\Services\AntiBotService::class);
   $antiBotTimestampToken = $antiBotService->generateTimestampToken();
@@ -12,11 +13,20 @@
 
 @if($turnstileEnabled && $turnstileSiteKey !== '')
   <div class="dr-turnstile-wrap" style="margin: 8px 0;">
-    <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}"></div>
+    <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-action="{{ $turnstileAction ?? 'request_quote' }}"></div>
   </div>
   @if(!request()->attributes->get('dr_turnstile_script_loaded'))
     @php request()->attributes->set('dr_turnstile_script_loaded', true); @endphp
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+      window.drResetTurnstileWidgets = function () {
+        if (window.turnstile && typeof window.turnstile.reset === 'function') {
+          document.querySelectorAll('.cf-turnstile').forEach(function (el) {
+            try { window.turnstile.reset(el); } catch (e) {}
+          });
+        }
+      };
+    </script>
   @endif
 @endif
 

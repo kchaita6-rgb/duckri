@@ -1,6 +1,8 @@
+{{-- หน้ารายละเอียดโซลูชัน (Solution Detail) — แสดงรายละเอียดเครื่องจักร/โซลูชันที่เลือก พร้อมฟอร์มติดต่อขอข้อมูลและป้องกันบอท anti_bot_fields --}}
 @extends('frontend.layouts.default')
 @section('content')
 
+{{-- ส่วน Hero Banner และ Breadcrumb --}}
 <div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
 	<div class="container">
 		<div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -13,6 +15,7 @@
 </div>
 
 
+{{-- ส่วนรายละเอียดโซลูชันและฟอร์มติดต่อขอข้อมูล --}}
 <section class="ftco-section ftco-choose ftco-no-pb ftco-no-pt my-4">
 	<div class="container pt-5">
 		@if("" != session()->get('error'))
@@ -41,19 +44,29 @@
 			</ol>
 		</nav>
 		@if(!empty($myContent))
+		@php
+			$rawSolPrice = trim((string) ($myContent['price'] ?? ''));
+			$hasSolPrice = ($rawSolPrice !== '' && (!is_numeric($rawSolPrice) || (float) $rawSolPrice > 0));
+			$displaySolPrice = is_numeric($rawSolPrice) ? number_format((float) $rawSolPrice, 0) : $rawSolPrice;
+			$solDescTrimmed = trim(strip_tags((string) ($myContent['description'] ?? '')));
+			$hasSolDescription = ($solDescTrimmed !== '' && $solDescTrimmed !== '-');
+		@endphp
 		<div class="row">
 			<div class="col-md-12 text-center">
 				@if(!empty($myContent['img']))
-				<img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/solutions/solution_{{ $myContent['id'] }}/{{ $myContent['img'] }}" alt="{{ $myContent['name'] }}">
+				<img class="p-3" style="width:100%; max-width:300px;" src="/backend/img/solutions/solution_{{ $myContent['id'] }}/{{ $myContent['img'] }}" alt="{{ $myContent['name'] }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
 				@endif
 			</div>
 			<div class="col-md-12">
 				<div class=" py-3 py-md-5">
 					<h2 class="mb-4">{{ $myContent['name'] }}</h2>
-					
-					<h2 class="mb-4 text-dark">{{ __('solutions_service.solutions.detail_price_label') }} {{ $myContent['price'] }} {{ __('frontend.common.thb') }}</h2>
+					@if($hasSolPrice)
+					<h2 class="mb-4 text-dark">{{ __('solutions_service.solutions.detail_price_label') }} {{ $displaySolPrice }} {{ __('frontend.common.thb') }}</h2>
+					@endif
 					<p>{{ $myContent['about'] }}</p>
+					@if($hasSolDescription)
 					<div><?php echo $myContent['description']; ?></div>
+					@endif
 				</div>
 			</div>
 		</div>
@@ -98,7 +111,7 @@
 				<label for="message">{{ __('solutions_service.solutions.detail_form_detail') }}</label>
 				<textarea name="detail" id="message" cols="30" rows="10" class="form-control" placeholder="{{ __('solutions_service.solutions.detail_form_detail_ph') }}" required></textarea>
 			</div>
-			@include('frontend.partials.anti_bot_fields')
+			@include('frontend.partials.anti_bot_fields', ['turnstileAction' => 'request_solution'])
 			<div class="form-group">
 				<input type="submit" value="{{ __('solutions_service.solutions.detail_form_submit') }}" class="btn py-3 px-4 btn-primary">
 			</div>
@@ -109,6 +122,7 @@
 
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (รายละเอียดโซลูชัน) --}}
 @section('mobile_portrait_content')
 	<div class="dr-mp-subbar">
 		<div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
@@ -131,11 +145,11 @@
 			@endif
 			<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
 				<h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #191c1c;">{{ $myContent['name'] }}</h1>
-				@if(!empty($myContent['price']) && $myContent['price'] > 0)
-					<span class="dr-mp-tabular" style="font-size: 16px; font-weight: 700; color: #005f2e;">{{ __('solutions_service.solutions.detail_price_label') }} {{ number_format($myContent['price'], 0) }} {{ __('frontend.common.thb') }}</span>
+				@if($hasSolPrice)
+					<span class="dr-mp-tabular" style="font-size: 16px; font-weight: 700; color: #005f2e;">{{ __('solutions_service.solutions.detail_price_label') }} {{ $displaySolPrice }} {{ __('frontend.common.thb') }}</span>
 				@endif
 				<p style="margin: 0; font-size: 13px; color: #3f493f; line-height: 1.55;">{{ $myContent['about'] }}</p>
-				@if(!empty($myContent['description']))
+				@if($hasSolDescription)
 					<div class="dr-mp-article-body">{!! $myContent['description'] !!}</div>
 				@endif
 			</div>
@@ -166,7 +180,7 @@
 					<label style="margin: 0; font-size: 12px; font-weight: 600;">{{ __('solutions_service.solutions.detail_form_detail') }} *</label>
 					<textarea name="detail" rows="3" class="dr-mp-input" required placeholder="{{ __('solutions_service.solutions.detail_form_detail_ph') }}"></textarea>
 				</div>
-				@include('frontend.partials.anti_bot_fields')
+				@include('frontend.partials.anti_bot_fields', ['turnstileAction' => 'request_solution'])
 				<button type="submit" class="dr-mp-btn-orange" style="width: 100%; padding: 11px; font-size: 14px;">{{ __('solutions_service.solutions.detail_form_submit') }}</button>
 			</form>
 		</section>

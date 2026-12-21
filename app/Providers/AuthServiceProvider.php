@@ -5,10 +5,14 @@ namespace App\Providers;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * Service Provider สำหรับลงทะเบียน Policy และ Gate ของระบบสิทธิ์ (Authorization)
+ * หมายเหตุ: ฝั่ง /backend ของโปรเจกต์นี้ตรวจสิทธิ์หลักผ่าน CheckMaster, CheckBackendAccess และ BackendRole
+ */
 class AuthServiceProvider extends ServiceProvider
 {
     /**
-     * The policy mappings for the application.
+     * ตารางจับคู่ Model กับ Policy ของแอปพลิเคชัน
      *
      * @var array
      */
@@ -17,7 +21,7 @@ class AuthServiceProvider extends ServiceProvider
     ];
 
     /**
-     * Register any authentication / authorization services.
+     * ลงทะเบียน Policy และบริการด้าน Authentication / Authorization
      *
      * @return void
      */

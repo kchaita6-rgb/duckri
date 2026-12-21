@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาไทย (TH) สำหรับข้อความแจ้งเตือนการตรวจสอบฟอร์ม (Validation Rules) ที่แสดงให้ผู้ใช้เห็น
+ * ครอบคลุมกฎหลักที่ใช้บ่อย (required, email, string, integer, numeric, min, max) และชื่อฟิลด์ (attributes)
+ */
 
 return [
     'required' => 'กรุณากรอกข้อมูล :attribute',

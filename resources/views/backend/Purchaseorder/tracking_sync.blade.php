@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/tracking_sync.blade.php
+  หน้าที่: หน้าซิงก์สถานะคำสั่งซื้อ (PO/OR) และใบเสนอราคา (QT) พร้อมจำลองการแสดงผลที่ลูกค้าเห็นบน /purchase_history แบบเรียลไทม์ (สลับโหมดเจ้าของ/ผู้เยี่ยมชม Mask PII ได้)
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.purchaseorder._tabs, frontend.partials.tracking_status_card
+  Route ที่เกี่ยวข้อง: GET /backend/tracking-sync, POST /backend/purchaseorder_update, POST /backend/update_quotation
+  ตัวแปรที่รับเข้ามา: $code, $previewMode, $recentOrders, $recentQuotes, $activeRecord, $orderStatuses, $quoteStatuses
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'ซิงก์สถานะคำสั่งซื้อ & ใบเสนอราคา (/purchase_history) — DuckRiders')
@@ -83,6 +91,7 @@
             <span class="dr-pill dr-pill-success">LIVE SYNC</span>
           </div>
 
+          {{-- ฟอร์มอัปเดตคำสั่งซื้อหรือใบเสนอราคา (แยกตาม record_type) โดยใช้ Typhoon AI Drawer ช่วยร่าง admin_note ได้ --}}
           @if($activeRecord['record_type'] === 'order')
             <form method="POST" action="/backend/purchaseorder_update">
               @csrf

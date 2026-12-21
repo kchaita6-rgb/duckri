@@ -1,3 +1,4 @@
+{{-- หน้ารายละเอียดบทความ (Blog Detail) — รองรับทั้งบทความออกแบบพิเศษ (blog_9–blog_19 ที่ include จาก partials/) และบทความทั่วไปจากฐานข้อมูล พร้อม SEO Meta และ JSON-LD Schema --}}
 @php
   $blogId = isset($myContent['id']) ? (int)$myContent['id'] : 0;
   $blogTitleLoc = $myContent['title'] ?? __('blog_ui.article.default_title');
@@ -6,17 +7,24 @@
   $blogSeoDesc = !empty($blogDescLoc)
     ? \Illuminate\Support\Str::limit(trim(strip_tags($blogDescLoc)), 160)
     : __('blog_ui.article.default_desc');
-  $blogCanonical = 'https://www.duckriders.co.th/blog/' . $blogId;
+  $blogSlug = ($blogId === 9) ? 'fujimac_drd' : $blogId;
+  $blogCanonical = 'https://www.duckriders.co.th/blog/' . $blogSlug;
   $blogOgImage = 'https://www.duckriders.co.th/frontend/img/bg_title.webp';
 
   if ($blogId === 9) {
     $blogSeoTitle = __('blog_ui.article.blog9_seo_title');
     $blogSeoDesc = __('blog_ui.article.blog9_seo_desc');
-    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.png';
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.webp';
   } elseif ($blogId === 15) {
     $blogSeoTitle = __('blog_ui.article.blog15_seo_title');
     $blogSeoDesc = __('blog_ui.article.blog15_seo_desc');
     $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_15/01_toyo_gth8-rbg.png';
+  } elseif ($blogId === 17) {
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_17/04_fixture_front_3d.jpg';
+  } elseif ($blogId === 18) {
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_18/01_traceability_hero_monitoring.jpg';
+  } elseif ($blogId === 19) {
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_19/01_shirota_cover.jpg';
   } elseif (!empty($myContent['img'])) {
     $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_' . $blogId . '/' . $myContent['img'];
   }
@@ -25,7 +33,11 @@
     ? 'FujiMAC, Diaphragm Air Pump, Air Blower, FujiMAC 40RII, FujiMAC 80RII, ปั๊มลม FujiMAC, Duck Riders'
     : ($blogId === 15
       ? 'TOYO Robotics, TOYO Actuator, Electric Actuator, GTH Series, ETH Series, Rod Type Actuator, Ball Screw Actuator, Duck Riders'
-      : 'Duck Riders, Industrial Automation, Custom Machine Builder, Engineering Blog');
+      : ($blogId === 18
+        ? 'DRD Traceability System, Production Line Monitoring, Production Dashboard, OEE, SCADA, IoT, Data Logging, Duck Riders'
+        : ($blogId === 19
+          ? 'SHIROTA, บล็อกลม, ด้ามฟรีลม, TSW-416P, TSW-418P, TSW-624P, TSR-320, TSR-480, Made in Japan, Twin Hammer, อะไหล่บล็อกลม, Duck Riders'
+          : 'Duck Riders, Industrial Automation, Custom Machine Builder, Engineering Blog')));
 
   $blogSchema = [
     '@context' => 'https://schema.org',
@@ -81,12 +93,16 @@
     ],
   ];
 @endphp
+{{-- ตั้งค่า SEO Meta Tags, Canonical และ JSON-LD Article Schema --}}
 @extends('frontend.layouts.default')
 @section('title', $blogSeoTitle)
 @section('meta_description', $blogSeoDesc)
 @section('meta_keywords', $blogKeywords)
 @section('canonical')
   <link rel="canonical" href="{{ $blogCanonical }}" />
+  @if($blogId === 9)
+    <link rel="preload" as="image" href="/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.webp" fetchpriority="high" />
+  @endif
   <meta property="og:title" content="{{ $blogSeoTitle }}" />
   <meta property="og:description" content="{{ $blogSeoDesc }}" />
   <meta property="og:url" content="{{ $blogCanonical }}" />
@@ -105,7 +121,7 @@
 			? 'ACTUATOR GUIDE'
 			: (in_array($mpHeaderBlogId, [9, 10, 11, 12, 13], true)
 				? 'FUJIMAC GUIDE'
-				: ($mpHeaderBlogId === 14 ? 'AUTOMATION CASE' : 'ENGINEERING GUIDE'));
+				: ($mpHeaderBlogId === 14 ? 'AUTOMATION CASE' : ($mpHeaderBlogId === 18 ? 'SCADA & TRACEABILITY' : ($mpHeaderBlogId === 19 ? 'SHIROTA GUIDE' : 'ENGINEERING GUIDE'))));
 	@endphp
 	<header class="dr-mp-only dr-mp-ctx-header">
 		<div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
@@ -124,6 +140,7 @@
 	</header>
 @endsection
 @section('content')
+{{-- โหลดสไตล์ CSS กลางของหน้าบทความ และเลือก include บทความออกแบบพิเศษตาม blogId --}}
 @include('frontend.partials.blog_styles')
 
 @if($blogId === 9)
@@ -140,6 +157,12 @@
   @include('frontend.partials.blog_15')
 @elseif($blogId === 14)
   @include('frontend.partials.blog_14')
+@elseif($blogId === 17)
+  @include('frontend.partials.blog_17')
+@elseif($blogId === 18)
+  @include('frontend.partials.blog_18')
+@elseif($blogId === 19)
+  @include('frontend.partials.blog_19')
 @else
   @php
     $blogDir = public_path('backend/img/blogs/blog_' . $blogId);
@@ -177,6 +200,7 @@
   @endphp
 
   <div class="drd-article-page">
+    {{-- Fallback สำหรับบทความทั่วไปที่ดึงเนื้อหาจากฐานข้อมูล: ส่วน Hero Banner --}}
     <!-- Hero Banner -->
     <header class="drd-hero">
       <div class="container">
@@ -218,6 +242,7 @@
       </div>
     </header>
 
+    {{-- ส่วนเนื้อหาหลักของบทความทั่วไป + บริการ DRD + CTA ท้ายบทความ --}}
     <!-- Main Content (Single Column) -->
     <section class="drd-main-section">
       <div class="container">
@@ -292,9 +317,11 @@
   @include('frontend.partials.section_timeline', ['sections' => $autoSections])
 @endif
 
+{{-- โหลดสคริปต์และ Modal Lightbox สำหรับขยายรูปภาพ --}}
 @include('frontend.partials.blog_scripts')
 @endsection
 
+{{-- ส่วนหัวบทความเฉพาะมุมมอง Mobile Portrait (ใช้โหมด mp_hybrid) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpBlogId = isset($myContent['id']) ? (int) $myContent['id'] : 0;
@@ -318,7 +345,7 @@
 			? 'TOYO ROBOTICS'
 			: (in_array($mpBlogId, [9, 10, 11, 12, 13], true)
 				? 'FUJIMAC'
-				: ($mpBlogId === 14 ? 'DRD SOLUTIONS' : 'DRD ENGINEERING'));
+				: ($mpBlogId === 14 ? 'DRD SOLUTIONS' : ($mpBlogId === 18 ? 'DRD TRACEABILITY' : ($mpBlogId === 19 ? 'SHIROTA JAPAN' : 'DRD ENGINEERING'))));
 	@endphp
 
 	{{-- Stitch Article Hero Card (Full Desktop Engineering Body follows right below via .dr-desktop-content) --}}

@@ -1,3 +1,4 @@
+{{-- หน้าข้อกำหนดและเงื่อนไขการใช้งานเว็บไซต์ (Terms & Conditions) --}}
 @extends('frontend.layouts.default') 
 @section('content')
 

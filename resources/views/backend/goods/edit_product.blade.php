@@ -1,4 +1,13 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/edit_product.blade.php
+  หน้าที่: หน้าแก้ไขข้อมูลสินค้า รายละเอียดบทความ (Summernote) จัดการรูปสินค้าและรูป Specification
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/product_update, AJAX POST /backend/get_category,
+    GET /backend/add_img_product/{id}, GET /backend/add_img_spec_product/{id},
+    GET /backend/delete_product_img?id=&product_id=
+  ตัวแปรที่รับเข้ามา: $item, $product_type, $product_category, $product_brand, $images, $specs
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -37,6 +46,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มแก้ไขข้อมูลสินค้าหลัก --}}
           <form action="/backend/product_update" method="post">
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
@@ -159,6 +169,7 @@
                 </div>         
               </div>
 
+              {{-- ลิงก์ไปหน้าอัปโหลดรูปสินค้า/รูป Specification และรายการภาพปัจจุบันพร้อมปุ่มลบ --}}
               <a href="/backend/add_img_product/{{ $item->id }}">อัพโหลดรูปสินค้า</a> , 
               <a href="/backend/add_img_spec_product/{{ $item->id }}">อัพโหลดรูป specification</a>
               <hr>
@@ -220,6 +231,7 @@
   <!-- /.container-fluid -->
 </div>
 
+{{-- Modal แสดงรูปภาพสินค้าขนาดใหญ่ --}}
 @foreach($images as $key => $img)
 <div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
@@ -255,6 +267,7 @@
 <!-- /.modal -->
 @endforeach
 
+{{-- Modal แสดงรูปภาพ Specification ขนาดใหญ่ --}}
 @foreach($specs as $key => $img)
 <div class="modal fade" id="spec_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">
@@ -299,6 +312,7 @@
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 <!-- Summernote -->
 <script src="{{ asset('backend/plugins/summernote/summernote-bs4.min.js')  }}"></script>
+{{-- สคริปต์ AJAX เปลี่ยนหมวดหมู่ตามประเภทสินค้า (/backend/get_category) และเปิดใช้งาน Summernote --}}
 <script>
   
   function type_change(id) {

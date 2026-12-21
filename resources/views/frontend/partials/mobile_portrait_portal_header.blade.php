@@ -1,3 +1,4 @@
+{{-- Partial Header แบบมีปุ่มย้อนกลับสำหรับหน้า Portal สมาชิกในมุมมอง Mobile Portrait --}}
 {{-- Mobile Portrait Sticky Contextual Header for Customer B2B Portal --}}
 <header class="dr-mp-only dr-mp-ctx-header">
 	<div style="display: flex; align-items: center; gap: 8px; min-width: 0;">

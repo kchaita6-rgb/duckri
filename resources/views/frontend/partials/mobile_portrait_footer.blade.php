@@ -1,3 +1,4 @@
+{{-- Partial Footer เฉพาะมุมมอง Mobile Portrait — แสดงชื่อบริษัท ที่อยู่ ลิงก์ติดต่อ และลิงก์ข้อกำหนด/นโยบายความเป็นส่วนตัว --}}
 <footer id="drMpContactFooter" class="dr-mp-footer-card">
   <span class="dr-mp-display" style="font-size: 13.5px; font-weight: 700; color: #191c1c;">{{ __('frontend.mobile_footer.company') }}</span>
   <p style="margin: 0; font-size: 12px; color: #3f493f; line-height: 1.45;">

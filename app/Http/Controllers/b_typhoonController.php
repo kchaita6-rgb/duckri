@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\product;
-use App\Services\NewBackend\AuditLogger;
+use App\Services\AuditLogger;
 use App\Services\TyphoonService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
+/**
+ * Controller ผู้ช่วย AI (Typhoon Ops Copilot) ประจำระบบหลังบ้าน /backend
+ * รองรับการสรุปสถานการณ์ประจำวัน, ร่างข้อความ/หมายเหตุถึงลูกค้า, สร้างเนื้อหาบทความ/สเปคสินค้า 2 ภาษา,
+ * แชตถามขั้นตอนการทำงานระบบ และช่วยกรอกข้อมูลโปรเจกต์/แตก Task จากใบเสนอราคา (พร้อม fallback กรณี AI ไม่ตอบ)
+ */
 class b_typhoonController extends BaseController
 {
     /**
@@ -19,11 +24,13 @@ class b_typhoonController extends BaseController
      */
     protected $typhoon;
 
+    /** รับ TyphoonService สำหรับเรียก API และสร้าง snapshot ข้อมูลระบบ */
     public function __construct(TyphoonService $typhoon)
     {
         $this->typhoon = $typhoon;
     }
 
+    /** แสดงหน้าผู้ช่วย AI (/backend/ai-assistant) พร้อมข้อมูล snapshot, รายการโมเดล และเอกสารล่าสุดสำหรับเลือกเป็นบริบท */
     public function index(Request $request)
     {
         $snapshot = $this->typhoon->buildOperationalSnapshot();
@@ -41,6 +48,7 @@ class b_typhoonController extends BaseController
         ]);
     }
 
+    /** สร้างสรุปสถานการณ์ประจำวันเป็นภาษาไทยจาก snapshot ตัวเลขจริงของระบบ (JSON) พร้อมจัดลำดับความสำคัญ */
     public function dailyBriefing(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -72,6 +80,10 @@ class b_typhoonController extends BaseController
         );
     }
 
+    /**
+     * ร่างข้อความหรือหมายเหตุสำหรับช่องกรอกต่างๆ ในระบบหลังบ้าน
+     * ดึงบริบทแบบปิดบังข้อมูลอ่อนไหว (masked) ของ quotation/order ผ่าน TyphoonService
+     */
     public function draftCustomerNote(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -134,6 +146,7 @@ class b_typhoonController extends BaseController
         );
     }
 
+    /** สร้างหรือแปลเนื้อหาการตลาด/เทคนิค (โครงร่างบทความ 2 ภาษา, คำอธิบายสเปคสินค้า, หรือแปลอังกฤษเชิงธุรกิจ B2B) */
     public function generateCopy(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -187,6 +200,7 @@ class b_typhoonController extends BaseController
         );
     }
 
+    /** แชตถาม-ตอบ Typhoon Ops Copilot เกี่ยวกับขั้นตอนการทำงานจริงใน /backend โดยรองรับประวัติสนทนาย้อนหลังสูงสุด 10 รอบ */
     public function chat(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -226,6 +240,10 @@ class b_typhoonController extends BaseController
         );
     }
 
+    /**
+     * วิเคราะห์ใบเสนอราคา (quotation_id) หรือโจทย์อิสระ เพื่อช่วยกรอกฟิลด์สร้างโปรเจกต์ DRD อัตโนมัติในรูปแบบ JSON
+     * หากเรียก AI ไม่สำเร็จแต่มีบริบทใบเสนอราคาหรือคำใบ้อยู่ จะคืนค่าเริ่มต้นจาก buildProjectAutofillDefaults แทน (fallback)
+     */
     public function autofillProject(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -368,6 +386,7 @@ class b_typhoonController extends BaseController
         }
     }
 
+    /** สร้างค่าเริ่มต้นสำหรับฟอร์มโครงการจากข้อมูลใบเสนอราคา/สินค้า เพื่อใช้เป็นทั้ง base value และ fallback เมื่อ AI ล่ม */
     protected function buildProjectAutofillDefaults(?array $qt, array $bomTargets, array $employees, string $hint): array
     {
         $today = date('Y-m-d');
@@ -443,6 +462,7 @@ class b_typhoonController extends BaseController
         ];
     }
 
+    /** แกะ JSON Object ออกจากข้อความตอบกลับของ AI (รองรับทั้งแบบห่อด้วย code block ```json ... ``` และข้อความปน) */
     protected function parseJsonObject(string $raw): array
     {
         $clean = trim($raw);
@@ -455,6 +475,7 @@ class b_typhoonController extends BaseController
         return is_array($decoded) ? $decoded : [];
     }
 
+    /** ตรวจสอบและทำความสะอาดค่าที่ได้จาก AI เทียบกับค่าที่อนุญาต (status, priority, bomTarget, วันที่, ตัวเลข) */
     protected function normalizeProjectAutofillFields(array $ai, array $defaults, array $bomTargets, array $employees): array
     {
         $out = $defaults;
@@ -505,6 +526,536 @@ class b_typhoonController extends BaseController
         return $out;
     }
 
+    /**
+     * ผู้ช่วย AI สำหรับจัดการโครงการและ Task (รองรับ 4 โหมด: project_adjust, generate_tasks, task_update_assist, task_create_assist)
+     * หาก AI ตอบไม่ตรงรูปแบบ JSON หรือเกิดข้อผิดพลาดจะคืนผลลัพธ์จาก fallback helper เพื่อให้หน้างานทำงานต่อได้
+     */
+    public function projectAssist(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'mode' => 'required|string|in:project_adjust,generate_tasks,task_update_assist,task_create_assist',
+            'model' => 'nullable|string|max:64',
+            'instruction' => 'nullable|string|max:1200',
+            'project' => 'nullable|array',
+            'task' => 'nullable|array',
+            'tasks' => 'nullable|array|max:40',
+            'employees' => 'nullable|array|max:80',
+        ]);
+
+        $mode = (string) $validated['mode'];
+        $instruction = trim((string) ($validated['instruction'] ?? ''));
+        $project = is_array($validated['project'] ?? null) ? $validated['project'] : [];
+        $task = is_array($validated['task'] ?? null) ? $validated['task'] : [];
+        $existingTasks = array_slice((array) ($validated['tasks'] ?? []), 0, 30);
+        $employees = array_slice((array) ($validated['employees'] ?? []), 0, 50);
+
+        $systemPrompt = $this->buildProjectAssistSystemPrompt($mode, !empty($existingTasks));
+        $userPayload = [
+            'today' => date('Y-m-d'),
+            'mode' => $mode,
+            'instruction' => $instruction,
+            'project' => $this->sanitizeProjectContextForAi($project),
+            'task' => $task,
+            'existing_tasks' => array_map(static function ($t) {
+                return [
+                    'title' => (string) ($t['title'] ?? ''),
+                    'phase' => (string) ($t['phase'] ?? ''),
+                    'status' => (string) ($t['status'] ?? ''),
+                    'progress' => (int) ($t['progress'] ?? 0),
+                    'assigneeName' => (string) ($t['assigneeName'] ?? ''),
+                ];
+            }, $existingTasks),
+            'employees' => $employees,
+        ];
+
+        $fallbackResult = $this->buildProjectAssistFallback($mode, $project, $task, $existingTasks, $employees, $instruction);
+        $resolvedModel = $this->typhoon->resolveModel($validated['model'] ?? null);
+
+        try {
+            $result = $this->typhoon->chat([
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user', 'content' => json_encode($userPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
+            ], [
+                'model' => $resolvedModel,
+                'temperature' => 0.25,
+                'max_tokens' => 1400,
+            ]);
+
+            $parsed = $this->parseJsonObject((string) ($result['content'] ?? ''));
+            if (empty($parsed)) {
+                return response()->json([
+                    'ok' => true,
+                    'mode' => $mode,
+                    'data' => $fallbackResult,
+                    'fallback' => true,
+                    'warning' => 'AI ตอบกลับไม่ตรงรูปแบบ JSON จึงใช้การวิเคราะห์เบื้องต้นแทน',
+                ]);
+            }
+
+            $normalized = $this->normalizeProjectAssistResponse($mode, $parsed, $fallbackResult, $project, $task, $existingTasks, $employees);
+
+            AuditLogger::log('typhoon_ai_assist', 'drd_project', null, [
+                'mode' => 'project_assist_' . $mode,
+                'model' => $result['model'],
+                'total_tokens' => $result['usage']['total_tokens'] ?? null,
+            ], $request);
+
+            return response()->json([
+                'ok' => true,
+                'mode' => $mode,
+                'data' => $normalized,
+                'model' => $result['model'],
+                'usage' => $result['usage'] ?? null,
+            ]);
+        } catch (Throwable $e) {
+            if ($instruction !== '' || !empty($project) || !empty($task)) {
+                return response()->json([
+                    'ok' => true,
+                    'mode' => $mode,
+                    'data' => $fallbackResult,
+                    'fallback' => true,
+                    'warning' => $e->getMessage(),
+                ]);
+            }
+
+            return response()->json([
+                'ok' => false,
+                'message' => $e->getMessage(),
+            ], 502);
+        }
+    }
+
+    /** ประกอบ System Prompt และโครงสร้าง JSON ที่คาดหวังตามโหมดของ projectAssist */
+    protected function buildProjectAssistSystemPrompt(string $mode, bool $hasTasks): string
+    {
+        $base = 'คุณคือวิศวกรหัวหน้าโครงการ (Senior Engineering PM) ประจำระบบ DuckRiders Industrial Console '
+            . 'จงตอบกลับเป็น JSON Object เพียงก้อนเดียวเท่านั้น (ห้ามมีข้อความหรือ Markdown อื่นนอก JSON) ';
+
+        if ($mode === 'generate_tasks') {
+            return $base
+                . 'สำหรับโหมด generate_tasks ให้แตกแผนงานวิศวกรรม 3-6 Task ที่สมเหตุสมผลและไม่ซ้ำกับ existing_tasks '
+                . 'รูปแบบ JSON: {"summary":"คำอธิบายสั้นภาษาไทย","tasks":[{"title":"ชื่องาน","phase":"Phase ...","assigneeId":"id จาก employees","priority":"LOW|MEDIUM|HIGH|CRITICAL","startDate":"YYYY-MM-DD","dueDate":"YYYY-MM-DD","estimatedHours":8,"targetQuantity":1,"unit":"ชุด","description":"รายละเอียดงาน"}]}.';
+        }
+
+        if ($mode === 'task_update_assist') {
+            return $base
+                . 'สำหรับโหมด task_update_assist ให้ช่วยเขียนบันทึกความคืบหน้างานภาษาไทยที่ชัดเจนเป็นมืออาชีพ และปรับค่าสถานะ/ความคืบหน้า/ชั่วโมงตามคำสั่ง '
+                . 'status เลือกได้เฉพาะ NOT_STARTED, IN_PROGRESS, WAITING_INFORMATION, WAITING_MATERIAL, WAITING_APPROVAL, BLOCKED, UNDER_REVIEW, REWORK, COMPLETED, CANCELLED '
+                . 'รูปแบบ JSON: {"summary":"สรุปสิ่งที่ปรับ","updates":{"status":"...","progress":0,"quantityCompletedAdded":0,"actualHoursAdded":0,"note":"บันทึกความคืบหน้าภาษาไทย","blockerSummary":"ระบุเมื่อ BLOCKED เท่านั้น มิฉะนั้นว่าง"}}.';
+        }
+
+        if ($mode === 'task_create_assist') {
+            return $base
+                . 'สำหรับโหมด task_create_assist ให้ช่วยออกแบบและกรอกข้อมูล Task ใหม่ 1 รายการตามโจทย์ '
+                . 'รูปแบบ JSON: {"summary":"สรุปสิ่งที่ช่วยร่าง","updates":{"title":"ชื่องาน","phase":"Phase ...","assigneeId":"id จาก employees","startDate":"YYYY-MM-DD","dueDate":"YYYY-MM-DD","priority":"LOW|MEDIUM|HIGH|CRITICAL","estimatedHours":8,"targetQuantity":1,"unit":"ชุด","description":"รายละเอียดงานภาษาไทย"}}.';
+        }
+
+        $progressHint = $hasTasks
+            ? 'หมายเหตุ: โครงการนี้มี Task อยู่แล้ว ค่า progress ของโครงการจะคำนวณจากค่าเฉลี่ยของ Task จึงไม่ต้องบังคับแก้ progress ยกเว้นแนะนำใน suggestedTasks '
+            : 'โครงการนี้ยังไม่มี Task สามารถปรับ progress (0-100) ของโครงการได้โดยตรง ';
+
+        return $base
+            . 'สำหรับโหมด project_adjust ให้ช่วยปรับค่าข้อมูลโครงการ เขียนรายละเอียด/บันทึกความคืบหน้า ตั้งค่าผู้ดูแล/ผู้รับ/ผู้รับช่วงต่อ และแนะนำ Task เพิ่มเติม (ถ้าผู้ใช้ขอ) '
+            . $progressHint
+            . 'status เลือกได้เฉพาะ PLANNING, ACTIVE, ON_HOLD, COMPLETED, CANCELLED; priority เลือกได้เฉพาะ LOW, MEDIUM, HIGH, CRITICAL; '
+            . 'projectManagerId, assigneeUserId, handoverToUserId ให้เลือก id จาก employees เท่านั้น; isHandedOver เป็น "0" หรือ "1"; handoverKpiSplit เป็นตัวเลข 0-100. '
+            . 'ใส่เฉพาะฟิลด์ที่ควรเปลี่ยนหรือปรับปรุงใน updates: '
+            . '{"summary":"สรุปคำแนะนำภาษาไทย","updates":{"status":"...","progress":0,"priority":"...","dueDate":"YYYY-MM-DD","estimatedHours":0,"budget":null,"projectManagerId":"","assigneeUserId":"","isHandedOver":"0","handoverToUserId":"","handoverKpiSplit":70,"handoverNote":"","description":"รายละเอียดขอบเขตงานที่ปรับปรุงแล้ว","progressNote":"ข้อความอัปเดตความคืบหน้าสั้นกระชับ"},"suggestedTasks":[]}.';
+    }
+
+    /** คัดกรองเฉพาะฟิลด์ที่จำเป็นและจำกัดความยาว description ก่อนส่งบริบทโครงการออกไปให้ AI */
+    protected function sanitizeProjectContextForAi(array $project): array
+    {
+        return [
+            'id' => (string) ($project['id'] ?? ''),
+            'name' => (string) ($project['name'] ?? ''),
+            'drawingNo' => (string) ($project['drawingNo'] ?? ''),
+            'projectType' => (string) ($project['projectType'] ?? ''),
+            'status' => (string) ($project['status'] ?? 'PLANNING'),
+            'priority' => (string) ($project['priority'] ?? 'MEDIUM'),
+            'progress' => (int) ($project['progress'] ?? 0),
+            'projectManagerId' => (string) ($project['projectManagerId'] ?? ''),
+            'projectManagerName' => (string) ($project['projectManagerName'] ?? ''),
+            'assigneeUserId' => (string) ($project['assigneeUserId'] ?? ''),
+            'assigneeUserName' => (string) ($project['assigneeUserName'] ?? ''),
+            'isHandedOver' => !empty($project['isHandedOver']),
+            'handoverToUserId' => (string) ($project['handoverToUserId'] ?? ''),
+            'handoverToName' => (string) ($project['handoverToName'] ?? ''),
+            'handoverKpiSplit' => (int) ($project['handoverKpiSplit'] ?? 70),
+            'handoverNote' => (string) ($project['handoverNote'] ?? ''),
+            'startDate' => (string) ($project['startDate'] ?? ''),
+            'dueDate' => (string) ($project['dueDate'] ?? ''),
+            'quantity' => $project['quantity'] ?? 1,
+            'unit' => (string) ($project['unit'] ?? 'ชุด'),
+            'estimatedHours' => $project['estimatedHours'] ?? 0,
+            'budget' => $project['budget'] ?? null,
+            'description' => mb_substr((string) ($project['description'] ?? ''), 0, 1200),
+        ];
+    }
+
+    /** สร้างผลลัพธ์สำรองแบบ rule-based / regex (ดึง %, ชั่วโมง, จำนวนชิ้น, คีย์เวิร์ดสถานะ) เมื่อ AI ไม่พร้อมใช้งาน */
+    protected function buildProjectAssistFallback(
+        string $mode,
+        array $project,
+        array $task,
+        array $existingTasks,
+        array $employees,
+        string $instruction
+    ): array {
+        $today = date('Y-m-d');
+        $projStart = !empty($project['startDate']) ? substr((string) $project['startDate'], 0, 10) : $today;
+        $projDue = !empty($project['dueDate']) ? substr((string) $project['dueDate'], 0, 10) : date('Y-m-d', strtotime('+14 days'));
+        $defaultEmpId = !empty($project['projectManagerId'])
+            ? (string) $project['projectManagerId']
+            : (!empty($employees[0]['id']) ? (string) $employees[0]['id'] : '');
+        $projName = trim((string) ($project['name'] ?? 'โครงการวิศวกรรม'));
+        $unit = trim((string) ($project['unit'] ?? 'ชุด')) ?: 'ชุด';
+        $qty = max(1, (int) round((float) ($project['quantity'] ?? 1)));
+
+        if ($mode === 'generate_tasks') {
+            $startTs = strtotime($projStart) ?: time();
+            $endTs = max($startTs + 3 * 86400, strtotime($projDue) ?: ($startTs + 14 * 86400));
+            $span = $endTs - $startTs;
+            $d1 = date('Y-m-d', (int) ($startTs + $span * 0.25));
+            $d2 = date('Y-m-d', (int) ($startTs + $span * 0.6));
+            $d3 = date('Y-m-d', (int) ($startTs + $span * 0.85));
+            $d4 = date('Y-m-d', $endTs);
+
+            return [
+                'summary' => 'ร่างแผนงานมาตรฐาน 4 ขั้นตอนสำหรับ ' . $projName,
+                'tasks' => [
+                    [
+                        'title' => 'ตรวจสเปค แบบ Drawing และยืนยันรายการอะไหล่ (BOM)',
+                        'phase' => 'Phase 1: เตรียมการ',
+                        'assigneeId' => $defaultEmpId,
+                        'priority' => 'HIGH',
+                        'startDate' => $projStart,
+                        'dueDate' => $d1,
+                        'estimatedHours' => 4,
+                        'targetQuantity' => 1,
+                        'unit' => 'ชุด',
+                        'description' => 'ตรวจสอบสเปคเทคนิคและรายการอุปกรณ์ของโครงการ ' . $projName,
+                    ],
+                    [
+                        'title' => 'เบิกอะไหล่และประกอบงานหลัก',
+                        'phase' => 'Phase 2: ผลิต/ประกอบ',
+                        'assigneeId' => $defaultEmpId,
+                        'priority' => 'MEDIUM',
+                        'startDate' => $d1,
+                        'dueDate' => $d2,
+                        'estimatedHours' => max(8, $qty * 6),
+                        'targetQuantity' => $qty,
+                        'unit' => $unit,
+                        'description' => 'ดำเนินการผลิตและประกอบชิ้นงานตาม Drawing',
+                    ],
+                    [
+                        'title' => 'ทดสอบระบบและตรวจรับคุณภาพ (QC / Testing)',
+                        'phase' => 'Phase 3: ทดสอบ/QC',
+                        'assigneeId' => $defaultEmpId,
+                        'priority' => 'HIGH',
+                        'startDate' => $d2,
+                        'dueDate' => $d3,
+                        'estimatedHours' => 6,
+                        'targetQuantity' => $qty,
+                        'unit' => $unit,
+                        'description' => 'ทดสอบการทำงาน ความปลอดภัย และความสมบูรณ์ของชิ้นงานก่อนส่งมอบ',
+                    ],
+                    [
+                        'title' => 'แพ็คสินค้า เตรียมเอกสาร และส่งมอบลูกค้า',
+                        'phase' => 'Phase 4: ส่งมอบ',
+                        'assigneeId' => $defaultEmpId,
+                        'priority' => 'MEDIUM',
+                        'startDate' => $d3,
+                        'dueDate' => $d4,
+                        'estimatedHours' => 4,
+                        'targetQuantity' => $qty,
+                        'unit' => $unit,
+                        'description' => 'จัดเตรียมเอกสารส่งมอบและการจัดส่งตามกำหนด',
+                    ],
+                ],
+            ];
+        }
+
+        if ($mode === 'task_update_assist') {
+            $curProgress = (int) ($task['progress'] ?? 0);
+            $nextProgress = $curProgress;
+            if (preg_match('/(\d{1,3})\s*%/', $instruction, $m)) {
+                $nextProgress = max(0, min(100, (int) $m[1]));
+            }
+            $hoursAdd = 0.0;
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(?:ชม\.|ชั่วโมง|hr|hrs)/iu', $instruction, $m)) {
+                $hoursAdd = max(0.0, (float) $m[1]);
+            }
+            $qtyAdd = 0.0;
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(?:ชิ้น|ตัว|ชุด|เครื่อง)/u', $instruction, $m)) {
+                $qtyAdd = max(0.0, (float) $m[1]);
+            }
+
+            $nextStatus = (string) ($task['status'] ?? 'IN_PROGRESS');
+            $blocker = '';
+            if (mb_strpos($instruction, 'เสร็จ') !== false || $nextProgress >= 100) {
+                $nextStatus = 'COMPLETED';
+                $nextProgress = 100;
+            } elseif (mb_strpos($instruction, 'ติดปัญหา') !== false || mb_strpos($instruction, 'ไม่พอ') !== false || mb_strpos($instruction, 'เสีย') !== false) {
+                $nextStatus = 'BLOCKED';
+                $blocker = $instruction;
+            } elseif (mb_strpos($instruction, 'รออะไหล่') !== false || mb_strpos($instruction, 'รอของ') !== false) {
+                $nextStatus = 'WAITING_MATERIAL';
+            } elseif (mb_strpos($instruction, 'รออนุมัติ') !== false) {
+                $nextStatus = 'WAITING_APPROVAL';
+            } elseif (mb_strpos($instruction, 'ตรวจ') !== false) {
+                $nextStatus = 'UNDER_REVIEW';
+            } elseif ($nextProgress > 0 || $qtyAdd > 0 || $hoursAdd > 0) {
+                $nextStatus = 'IN_PROGRESS';
+            }
+
+            return [
+                'summary' => 'เรียบเรียงบันทึกและปรับค่าตามข้อความที่ระบุ',
+                'updates' => [
+                    'status' => $nextStatus,
+                    'progress' => $nextProgress,
+                    'quantityCompletedAdded' => $qtyAdd,
+                    'actualHoursAdded' => $hoursAdd,
+                    'note' => $instruction !== '' ? ('อัปเดตความคืบหน้า: ' . $instruction) : 'อัปเดตความคืบหน้าการปฏิบัติงานตามแผน',
+                    'blockerSummary' => $blocker,
+                ],
+            ];
+        }
+
+        if ($mode === 'task_create_assist') {
+            $title = $instruction !== '' ? mb_substr($instruction, 0, 120) : ('งานปฏิบัติการ: ' . $projName);
+            return [
+                'summary' => 'ร่างรายละเอียด Task ใหม่จากโจทย์ที่ระบุ',
+                'updates' => [
+                    'title' => $title,
+                    'phase' => 'Phase 2: ดำเนินการ',
+                    'assigneeId' => $defaultEmpId,
+                    'startDate' => $projStart,
+                    'dueDate' => $projDue,
+                    'priority' => 'MEDIUM',
+                    'estimatedHours' => 8,
+                    'targetQuantity' => $qty,
+                    'unit' => $unit,
+                    'description' => $instruction !== '' ? ("ขอบเขตงาน:\n- " . $instruction) : 'ดำเนินการตามแผนงานโครงการ',
+                ],
+            ];
+        }
+
+        // project_adjust
+        $updates = [];
+        $curProgress = (int) ($project['progress'] ?? 0);
+        if (empty($existingTasks) && preg_match('/(\d{1,3})\s*%/', $instruction, $m)) {
+            $pct = max(0, min(100, (int) $m[1]));
+            $updates['progress'] = $pct;
+            if ($pct >= 100) {
+                $updates['status'] = 'COMPLETED';
+            } elseif ($pct > 0 && ($project['status'] ?? 'PLANNING') === 'PLANNING') {
+                $updates['status'] = 'ACTIVE';
+            }
+        }
+        if (mb_strpos($instruction, 'เสร็จ') !== false && empty($updates['status'])) {
+            $updates['status'] = 'COMPLETED';
+            if (empty($existingTasks)) {
+                $updates['progress'] = 100;
+            }
+        } elseif ((mb_strpos($instruction, 'เริ่ม') !== false || mb_strpos($instruction, 'กำลังทำ') !== false || mb_strpos($instruction, 'ดำเนินการ') !== false) && empty($updates['status'])) {
+            $updates['status'] = 'ACTIVE';
+        } elseif (mb_strpos($instruction, 'พัก') !== false) {
+            $updates['status'] = 'ON_HOLD';
+        }
+        if (mb_strpos($instruction, 'ด่วน') !== false || mb_strpos($instruction, 'เร่ง') !== false) {
+            $updates['priority'] = 'CRITICAL';
+        } elseif (mb_strpos($instruction, 'สำคัญ') !== false || mb_strpos($instruction, 'สูง') !== false) {
+            $updates['priority'] = 'HIGH';
+        }
+
+        $curDesc = trim((string) ($project['description'] ?? ''));
+        $noteLine = $instruction !== '' ? $instruction : ('สรุปสถานะโครงการ ' . $projName . ' (ความคืบหน้า ' . ($updates['progress'] ?? $curProgress) . '%)');
+        $updates['progressNote'] = $noteLine;
+        $updates['description'] = $curDesc !== ''
+            ? ($curDesc . "\n\n[อัปเดต " . $today . "] " . $noteLine)
+            : ("ขอบเขตโครงการ: " . $projName . "\n[อัปเดต " . $today . "] " . $noteLine);
+
+        return [
+            'summary' => 'ปรับปรุงค่าและร่างข้อความอัปเดตจากคำสั่งเรียบร้อย',
+            'updates' => $updates,
+            'suggestedTasks' => [],
+        ];
+    }
+
+    /** ตรวจสอบและปรับรูปแบบข้อมูลตอบกลับจาก AI ในแต่ละโหมดของ projectAssist ให้ตรงตามสคีมาของฝั่ง UI */
+    protected function normalizeProjectAssistResponse(
+        string $mode,
+        array $ai,
+        array $fallback,
+        array $project,
+        array $task,
+        array $existingTasks,
+        array $employees
+    ): array {
+        $validEmpIds = array_map(static function ($e) { return (string) ($e['id'] ?? ''); }, $employees);
+        $validPriorities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+        $validProjStatuses = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'];
+        $validTaskStatuses = [
+            'NOT_STARTED', 'IN_PROGRESS', 'WAITING_INFORMATION', 'WAITING_MATERIAL',
+            'WAITING_APPROVAL', 'BLOCKED', 'UNDER_REVIEW', 'REWORK', 'COMPLETED', 'CANCELLED',
+        ];
+
+        $summary = isset($ai['summary']) && is_string($ai['summary']) && trim($ai['summary']) !== ''
+            ? trim($ai['summary'])
+            : ($fallback['summary'] ?? 'ปรับข้อมูลเรียบร้อย');
+
+        if ($mode === 'generate_tasks') {
+            $rawTasks = is_array($ai['tasks'] ?? null) ? $ai['tasks'] : [];
+            $normalizedTasks = $this->normalizeSuggestedTasks($rawTasks, $project, $validEmpIds, $validPriorities);
+            if (empty($normalizedTasks)) {
+                $normalizedTasks = $fallback['tasks'] ?? [];
+            }
+            return [
+                'summary' => $summary,
+                'tasks' => $normalizedTasks,
+            ];
+        }
+
+        $rawUpdates = is_array($ai['updates'] ?? null) ? $ai['updates'] : $ai;
+        $fallbackUpdates = $fallback['updates'] ?? [];
+
+        if ($mode === 'task_update_assist') {
+            $out = [];
+            $out['status'] = (isset($rawUpdates['status']) && in_array($rawUpdates['status'], $validTaskStatuses, true))
+                ? $rawUpdates['status']
+                : ($fallbackUpdates['status'] ?? ($task['status'] ?? 'IN_PROGRESS'));
+            $out['progress'] = (isset($rawUpdates['progress']) && is_numeric($rawUpdates['progress']))
+                ? max(0, min(100, (int) round((float) $rawUpdates['progress'])))
+                : (int) ($fallbackUpdates['progress'] ?? ($task['progress'] ?? 0));
+            $out['quantityCompletedAdded'] = (isset($rawUpdates['quantityCompletedAdded']) && is_numeric($rawUpdates['quantityCompletedAdded']))
+                ? max(0.0, round((float) $rawUpdates['quantityCompletedAdded'], 2))
+                : (float) ($fallbackUpdates['quantityCompletedAdded'] ?? 0);
+            $out['actualHoursAdded'] = (isset($rawUpdates['actualHoursAdded']) && is_numeric($rawUpdates['actualHoursAdded']))
+                ? max(0.0, round((float) $rawUpdates['actualHoursAdded'], 2))
+                : (float) ($fallbackUpdates['actualHoursAdded'] ?? 0);
+            $out['note'] = (isset($rawUpdates['note']) && is_string($rawUpdates['note']) && trim($rawUpdates['note']) !== '')
+                ? trim($rawUpdates['note'])
+                : ($fallbackUpdates['note'] ?? '');
+            $out['blockerSummary'] = ($out['status'] === 'BLOCKED' && isset($rawUpdates['blockerSummary']) && is_string($rawUpdates['blockerSummary']))
+                ? trim($rawUpdates['blockerSummary'])
+                : ($out['status'] === 'BLOCKED' ? ($fallbackUpdates['blockerSummary'] ?? '') : '');
+
+            return ['summary' => $summary, 'updates' => $out];
+        }
+
+        if ($mode === 'task_create_assist') {
+            $normalized = $this->normalizeSuggestedTasks([$rawUpdates], $project, $validEmpIds, $validPriorities);
+            return [
+                'summary' => $summary,
+                'updates' => !empty($normalized[0]) ? $normalized[0] : ($fallbackUpdates),
+            ];
+        }
+
+        // project_adjust
+        $out = [];
+        if (isset($rawUpdates['status']) && in_array($rawUpdates['status'], $validProjStatuses, true)) {
+            $out['status'] = $rawUpdates['status'];
+        }
+        if (empty($existingTasks) && isset($rawUpdates['progress']) && is_numeric($rawUpdates['progress'])) {
+            $out['progress'] = max(0, min(100, (int) round((float) $rawUpdates['progress'])));
+        }
+        if (isset($rawUpdates['priority']) && in_array($rawUpdates['priority'], $validPriorities, true)) {
+            $out['priority'] = $rawUpdates['priority'];
+        }
+        if (isset($rawUpdates['dueDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $rawUpdates['dueDate'])) {
+            $out['dueDate'] = (string) $rawUpdates['dueDate'];
+        }
+        if (isset($rawUpdates['estimatedHours']) && is_numeric($rawUpdates['estimatedHours']) && (float) $rawUpdates['estimatedHours'] > 0) {
+            $out['estimatedHours'] = round((float) $rawUpdates['estimatedHours'], 1);
+        }
+        if (isset($rawUpdates['budget']) && is_numeric($rawUpdates['budget']) && (float) $rawUpdates['budget'] >= 0) {
+            $out['budget'] = round((float) $rawUpdates['budget'], 2);
+        }
+        if (isset($rawUpdates['description']) && is_string($rawUpdates['description']) && trim($rawUpdates['description']) !== '') {
+            $out['description'] = trim($rawUpdates['description']);
+        }
+        if (isset($rawUpdates['progressNote']) && is_string($rawUpdates['progressNote']) && trim($rawUpdates['progressNote']) !== '') {
+            $out['progressNote'] = trim($rawUpdates['progressNote']);
+        }
+        if (isset($rawUpdates['projectManagerId']) && in_array((string) $rawUpdates['projectManagerId'], $validEmpIds, true)) {
+            $out['projectManagerId'] = (string) $rawUpdates['projectManagerId'];
+        }
+        if (isset($rawUpdates['assigneeUserId']) && in_array((string) $rawUpdates['assigneeUserId'], $validEmpIds, true)) {
+            $out['assigneeUserId'] = (string) $rawUpdates['assigneeUserId'];
+        }
+        if (array_key_exists('isHandedOver', $rawUpdates)) {
+            $rawHo = $rawUpdates['isHandedOver'];
+            $out['isHandedOver'] = ($rawHo === true || $rawHo === 1 || $rawHo === '1' || $rawHo === 'true') ? '1' : '0';
+        }
+        if (isset($rawUpdates['handoverToUserId']) && in_array((string) $rawUpdates['handoverToUserId'], $validEmpIds, true)) {
+            $out['handoverToUserId'] = (string) $rawUpdates['handoverToUserId'];
+            if (!isset($out['isHandedOver'])) {
+                $out['isHandedOver'] = '1';
+            }
+        }
+        if (isset($rawUpdates['handoverKpiSplit']) && is_numeric($rawUpdates['handoverKpiSplit'])) {
+            $out['handoverKpiSplit'] = max(0, min(100, (int) round((float) $rawUpdates['handoverKpiSplit'])));
+        }
+        if (isset($rawUpdates['handoverNote']) && is_string($rawUpdates['handoverNote']) && trim($rawUpdates['handoverNote']) !== '') {
+            $out['handoverNote'] = trim($rawUpdates['handoverNote']);
+        }
+        if (empty($out)) {
+            $out = $fallbackUpdates;
+        }
+
+        $suggestedTasks = [];
+        if (!empty($ai['suggestedTasks']) && is_array($ai['suggestedTasks'])) {
+            $suggestedTasks = $this->normalizeSuggestedTasks($ai['suggestedTasks'], $project, $validEmpIds, $validPriorities);
+        }
+
+        return [
+            'summary' => $summary,
+            'updates' => $out,
+            'suggestedTasks' => $suggestedTasks,
+        ];
+    }
+
+    /** ทำความสะอาดรายการ Task ที่ AI เสนอ (จำกัดสูงสุด 8 รายการ, ตรวจ assigneeId/priority/วันที่ให้อยู่ในขอบเขตที่ถูกต้อง) */
+    protected function normalizeSuggestedTasks(array $rawTasks, array $project, array $validEmpIds, array $validPriorities): array
+    {
+        $defaultEmpId = !empty($project['projectManagerId']) && in_array((string) $project['projectManagerId'], $validEmpIds, true)
+            ? (string) $project['projectManagerId']
+            : (!empty($validEmpIds[0]) ? (string) $validEmpIds[0] : '');
+        $projStart = !empty($project['startDate']) ? substr((string) $project['startDate'], 0, 10) : date('Y-m-d');
+        $projDue = !empty($project['dueDate']) ? substr((string) $project['dueDate'], 0, 10) : date('Y-m-d', strtotime('+14 days'));
+        $defaultUnit = !empty($project['unit']) ? (string) $project['unit'] : 'ชุด';
+
+        $out = [];
+        foreach (array_slice($rawTasks, 0, 8) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $title = trim((string) ($item['title'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            $empId = isset($item['assigneeId']) && in_array((string) $item['assigneeId'], $validEmpIds, true)
+                ? (string) $item['assigneeId']
+                : $defaultEmpId;
+            $out[] = [
+                'title' => $title,
+                'phase' => trim((string) ($item['phase'] ?? '')),
+                'assigneeId' => $empId,
+                'priority' => (isset($item['priority']) && in_array($item['priority'], $validPriorities, true)) ? $item['priority'] : 'MEDIUM',
+                'startDate' => (isset($item['startDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $item['startDate'])) ? (string) $item['startDate'] : $projStart,
+                'dueDate' => (isset($item['dueDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $item['dueDate'])) ? (string) $item['dueDate'] : $projDue,
+                'estimatedHours' => (isset($item['estimatedHours']) && is_numeric($item['estimatedHours']) && (float) $item['estimatedHours'] > 0) ? round((float) $item['estimatedHours'], 1) : 4.0,
+                'targetQuantity' => (isset($item['targetQuantity']) && is_numeric($item['targetQuantity']) && (float) $item['targetQuantity'] >= 0) ? round((float) $item['targetQuantity'], 2) : 0,
+                'unit' => (isset($item['unit']) && is_string($item['unit']) && trim($item['unit']) !== '') ? trim($item['unit']) : $defaultUnit,
+                'description' => trim((string) ($item['description'] ?? '')),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** Helper กลางสำหรับเรียก TyphoonService::chat บันทึก Audit Log และคืนผลลัพธ์เป็น JsonResponse (HTTP 502 เมื่อล้มเหลว) */
     protected function runTyphoonTask(
         string $mode,
         ?string $requestedModel,

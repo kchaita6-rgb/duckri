@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/system/contacts.blade.php
+  หน้าที่: หน้ารายการข้อมูลผู้ติดต่อและข้อความติดต่อ B2B พร้อมปุ่มเพิ่ม แก้ไข และลบ
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่เกี่ยวข้อง: /backend/contacts/create, route('contacts.edit'), route('contacts.destroy')
+  ตัวแปรที่รับเข้ามา: $data (Paginator)
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'ข้อความติดต่อ (Contacts) — DuckRiders')
@@ -24,6 +32,7 @@
     </div>
   @endif
 
+  {{-- ตารางรายชื่อผู้ติดต่อ B2B พร้อมปุ่มแก้ไขและฟอร์มลบ (HTTP DELETE) --}}
   <div class="card">
     <div class="table-responsive">
       <table class="table table-hover mb-0">

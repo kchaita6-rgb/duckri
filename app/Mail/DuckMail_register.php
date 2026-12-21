@@ -7,6 +7,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Mailable: DuckMail_register
+ * ใช้สำหรับส่งอีเมลต้อนรับและยืนยันการสมัครสมาชิกใหม่
+ *
+ * เทมเพลตที่ใช้งาน: `resources/views/backend/mail_template/send_register_mail.blade.php`
+ * ตัวแปรที่ส่งเข้า view: `$details` (ข้อมูลสมาชิก/ลิงก์ยืนยันอีเมล) และ `$subject2` (หัวข้ออีเมล)
+ */
 class DuckMail_register extends Mailable
 {
     use Queueable, SerializesModels;
@@ -14,7 +21,7 @@ class DuckMail_register extends Mailable
     public $subject2;
 
     /**
-     * Create a new message instance.
+     * รับข้อมูลการสมัครสมาชิก ($details) และหัวข้ออีเมล ($subject2)
      *
      * @return void
      */
@@ -25,7 +32,7 @@ class DuckMail_register extends Mailable
     }
 
     /**
-     * Build the message.
+     * ประกอบอีเมลยืนยันการสมัครสมาชิกด้วยเทมเพลต send_register_mail
      *
      * @return $this
      */

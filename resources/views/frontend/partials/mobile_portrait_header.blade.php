@@ -1,3 +1,4 @@
+{{-- Partial Header แบบ Sticky ด้านบนเฉพาะมุมมอง Mobile Portrait — โลโก้ ปุ่มค้นหาด่วน สลับภาษา TH/EN ปุ่มโปรไฟล์/ล็อกอิน และปุ่มเปิด Drawer เมนู --}}
 {{-- Mobile Portrait Sticky Top Header & Quick Search (Strictly visible only in Mobile Portrait) --}}
 @php
   $mpCartCount = (int) ($sizeOfCart ?? 0);
@@ -5,7 +6,10 @@
 @endphp
 <header id="drMpHeader" class="dr-mp-only dr-mp-header">
   <a href="/" class="dr-mp-brand" aria-label="{{ __('frontend.mobile_header.home_aria') }}">
-    <img src="/frontend/img/Logo 2-01.png" alt="Duck Riders Development Co., Ltd." style="height: 30px; width: auto; max-width: 148px; object-fit: contain; display: block;">
+    <picture>
+      <source srcset="{{ dr_webp_url('/frontend/img/Logo 2-01.png') }}" type="image/webp">
+      <img src="/frontend/img/Logo 2-01.png" alt="Duck Riders Development Co., Ltd." width="148" height="30" decoding="async" style="height: 30px; width: auto; max-width: 148px; object-fit: contain; display: block;">
+    </picture>
   </a>
 
   <div class="dr-mp-header-actions">

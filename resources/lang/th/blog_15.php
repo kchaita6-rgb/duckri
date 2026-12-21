@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาไทย (TH) สำหรับบทความคู่มือ ID 15: การเลือก TOYO Robotics Electric Actuator
+ * เปรียบเทียบคุณสมบัติระหว่างซีรีส์ GTH, ETH, Rod Type และ ETB เพื่อช่วยวิศวกรเลือกใช้งาน
+ */
 
 return [
     'title' => 'คู่มือเลือก Electric Actuator แบรนด์ TOYO Robotics: GTH vs ETH vs Rod Type vs ETB',

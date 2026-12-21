@@ -4,6 +4,10 @@ namespace App\Http;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
+/**
+ * HTTP Kernel หลักของแอปพลิเคชัน
+ * กำหนดรายการ Middleware ทั้งแบบ Global, แบบกลุ่ม (web/api) และชื่อย่อสำหรับผูกกับ route
+ */
 class Kernel extends HttpKernel
 {
     /**
@@ -13,6 +17,7 @@ class Kernel extends HttpKernel
      *
      * @var array
      */
+    // Middleware ระดับ Global ที่ทำงานกับทุก HTTP request ที่เข้ามา
     protected $middleware = [
         \App\Http\Middleware\TrustProxies::class,
         \Fruitcake\Cors\HandleCors::class,
@@ -27,6 +32,7 @@ class Kernel extends HttpKernel
      *
      * @var array
      */
+    // กลุ่ม Middleware สำหรับ web และ api (ฝั่ง web เพิ่ม SetFrontendLocale เพื่อสลับภาษา th/en อัตโนมัติและข้าม /backend*)
     protected $middlewareGroups = [
         'web' => [
             \App\Http\Middleware\EncryptCookies::class,
@@ -52,6 +58,7 @@ class Kernel extends HttpKernel
      *
      * @var array
      */
+    // ชื่อย่อ Middleware สำหรับผูกกับ route (ของโปรเจกต์เพิ่ม CheckMaster, backend.access และ antibot)
     protected $routeMiddleware = [
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
@@ -64,8 +71,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'CheckMaster' => \App\Http\Middleware\CheckMaster::class,
-        'CheckNewMaster' => \App\Http\Middleware\CheckNewMaster::class,
-        'CheckNewRole' => \App\Http\Middleware\CheckNewRole::class,
+        'backend.access' => \App\Http\Middleware\CheckBackendAccess::class,
         'antibot' => \App\Http\Middleware\VerifyAntiBot::class,
     ];
 }

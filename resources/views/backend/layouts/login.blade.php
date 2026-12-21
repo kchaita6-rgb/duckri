@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/login.blade.php
+  หน้าที่: Layout สำหรับหน้าเข้าสู่ระบบผู้ดูแลหลังบ้าน (ไม่มี Sidebar/Navbar)
+  Section/Stack ที่รองรับ: @yield('content'), @stack('styles'), @stack('scripts')
+--}}
 <!doctype html>
 <html lang="th">
 <head>

@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/_global/industrial_theme.blade.php
+  หน้าที่: Partial รวม CSS Design Tokens (--dr-*) และสไตล์ธีม DuckRiders Industrial Console ทั้งหมด (Shell, Sidebar, Topbar, Cards, KPI, Buttons, Forms, Tables, Responsive)
+  ถูกเรียกใช้ใน: backend.layouts.dashboard
+--}}
 <style>
   :root {
     --dr-canvas: #F8FAF9;
@@ -700,6 +705,22 @@
     background: var(--dr-surface);
     color: var(--dr-emerald);
     border: 1px solid var(--dr-border);
+  }
+  .dr-subtab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    font-family: 'Source Code Pro', monospace;
+    background: #DC2626;
+    color: #FFFFFF;
+    flex-shrink: 0;
   }
 
   .dr-kpi-row {

@@ -1,3 +1,8 @@
+{{--
+  ไฟล์: resources/views/backend/drd/styles.blade.php
+  หน้าที่: Partial รวม CSS ทั้งหมดของระบบ DRD SPA (Grid, Panels, Metrics, Kanban, Gantt Chart, Stock Table, Sales, KPI, Modals และ Toast)
+  ถูกเรียกใช้ใน: backend/drd/dashboard.blade.php ผ่าน @push('styles')
+--}}
 <style>
   :root {
     --navy: #111C15;
@@ -330,18 +335,20 @@
   .nowrap { white-space: nowrap; }
 
   /* Modal & Toast */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 28, 21, .52); display: grid; place-items: center; padding: 20px; z-index: 1060; }
-  .modal { background: #fff; border: 1px solid var(--line); border-radius: 14px; width: min(780px, 100%); max-height: 92vh; overflow: auto; box-shadow: 0 24px 70px rgba(0,0,0,.22); display: block !important; position: static !important; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-  .modal-header h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
-  .close-button { border: 0; background: transparent; font-size: 24px; color: var(--muted); cursor: pointer; line-height: 1; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 28, 21, .54); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 20px; z-index: 1060; }
+  .modal { background: #fff; border: 1px solid var(--line); border-radius: 14px; width: min(860px, 100%); height: auto !important; max-height: 92vh; overflow-x: hidden; overflow-y: auto; box-shadow: 0 24px 70px rgba(0,0,0,.22); display: block !important; position: static !important; }
+  .modal-header { position: sticky; top: 0; z-index: 4; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+  .modal-header h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  .close-button { border: 0; background: #F1F4F2; width: 32px; height: 32px; border-radius: 8px; font-size: 20px; color: var(--muted); cursor: pointer; line-height: 1; display: grid; place-items: center; }
+  .close-button:hover { background: #E2E8E3; color: var(--ink); }
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px 20px; }
   .form-group { display: grid; gap: 5px; margin-bottom: 0; }
   .form-group.full { grid-column: 1 / -1; }
   .form-group label { font-weight: 600; font-size: 12.5px; color: #2F3F34; }
   .form-group input, .form-group select, .form-group textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 13.5px; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0, 95, 46, .09); }
   .form-group textarea { resize: vertical; min-height: 76px; }
-  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); background: #F8FAF9; }
+  .modal-footer { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: flex-end; gap: 8px; padding: 13px 20px; border-top: 1px solid var(--line); background: #F8FAF9; }
   .delivery-section { grid-column: 1 / -1; border: 1px solid #BBF7D0; background: #F0FDF4; border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
   .delivery-section h3 { margin: 0; color: var(--green); font-size: 14.5px; }
   .delivery-section p { margin: 0; color: var(--muted); font-size: 12px; }
@@ -350,12 +357,62 @@
   .toast.error { background: #BA1A1A; }
   .toast.success { background: #005F2E; }
 
+  /* Project Detail Workspace & Typhoon AI Copilot */
+  .pd-body { padding: 18px 20px 22px; background: #F8FAF9; display: grid; gap: 14px; }
+  .pd-hero { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; }
+  .pd-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pd-meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .pd-meta-item { background: #F8FAF9; border: 1px solid #E6ECE7; border-radius: 9px; padding: 8px 11px; }
+  .pd-meta-item small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .pd-meta-item strong { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; word-break: break-word; }
+  .pd-desc-box { background: #F8FAF9; border: 1px dashed var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; color: #2F3F34; white-space: pre-wrap; line-height: 1.5; }
+  .pd-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .pd-progress-head strong { font-size: 13px; color: var(--ink); }
+  .pd-progress-pct { font-size: 20px; font-weight: 800; color: var(--green); font-family: 'Source Code Pro', monospace; }
+
+  .pd-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .pd-card-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; }
+  .pd-card-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .pd-card-body { padding: 14px 16px; }
+
+  .pd-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pd-range-wrap { display: flex; align-items: center; gap: 10px; }
+  .pd-range { flex: 1; accent-color: var(--green); cursor: pointer; }
+  .pd-pct-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .pd-pct-chip { border: 1px solid var(--line); background: #F8FAF9; color: var(--ink); border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .pd-pct-chip:hover { border-color: var(--green); color: var(--green); background: #E5F4EA; }
+
+  .pd-ai-box { background: linear-gradient(135deg, #EFFDF5 0%, #EEF2FF 100%); border: 1px solid #A7F3D0; border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+  .pd-ai-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pd-ai-title { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 800; color: #064E3B; }
+  .pd-ai-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pd-ai-input-row input { flex: 1; min-width: 220px; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 11px; font-size: 13px; background: #fff; }
+  .pd-ai-input-row input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0, 95, 46, .1); }
+  .pd-ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pd-ai-chip { border: 1px solid #A7F3D0; background: #fff; color: #065F46; border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .pd-ai-chip:hover { background: #DCFCE7; border-color: var(--green); }
+  .pd-ai-preview { background: #fff; border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+  .pd-ai-diff-list { display: grid; gap: 6px; font-size: 12.5px; }
+  .pd-ai-diff-item { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 5px 8px; background: #F8FAF9; border-radius: 7px; }
+  .pd-ai-diff-item strong { color: var(--ink); min-width: 110px; }
+
+  .pd-inline-form { background: #F8FAF9; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: grid; gap: 10px; }
+  .pd-task-inline-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pd-task-inline-ctrl select, .pd-task-inline-ctrl input { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-size: 12px; background: #fff; }
+  .pd-timeline-list { display: grid; gap: 8px; }
+  .pd-timeline-item { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: #F8FAF9; border: 1px solid #EEF2EF; font-size: 12.5px; }
+  .pd-timeline-item small { color: var(--muted); white-space: nowrap; }
+  .pd-handover-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+  .pd-handover-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; color: #78350F; }
+  .pd-handover-pill { display: inline-flex; align-items: center; gap: 4px; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
+
   @media (max-width: 1080px) {
     .drd-bento-top, .two-column { grid-template-columns: 1fr; }
     .kpi-6-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pd-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
-    .metrics, .stock-summary-grid, .kpi-6-grid, .form-grid { grid-template-columns: 1fr; }
+    .metrics, .stock-summary-grid, .kpi-6-grid, .form-grid, .pd-quick-grid, .pd-meta-grid { grid-template-columns: 1fr; }
     .form-group.full { grid-column: auto; }
   }
 </style>

@@ -1,3 +1,4 @@
+{{-- บทความ #15: คู่มือเลือก Electric Actuator แบรนด์ TOYO Robotics (GTH vs ETH vs Rod Type vs ETB) — เปรียบเทียบความแตกต่างและแนวทางเลือกใช้งาน --}}
 <style>
   .drd-blog15-page .drd-hero-media {
     background: transparent;

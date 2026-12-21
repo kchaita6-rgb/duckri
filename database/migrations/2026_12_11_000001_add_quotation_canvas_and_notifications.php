@@ -1,5 +1,13 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มระบบ Quotation Builder (Canvas/PDF) และการแจ้งเตือนลูกค้า
+|--------------------------------------------------------------------------
+| - quatation : เพิ่ม canvas_json, pdf_path, total_amount, sent_at
+| - customer_notifications : สร้างตารางเก็บการแจ้งเตือนลูกค้า (เช่น ส่งใบเสนอราคาแล้ว)
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

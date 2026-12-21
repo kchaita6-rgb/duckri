@@ -1,3 +1,4 @@
+{{-- Partial สคริปต์ติดตาม Conversion และเก็บค่า UTM / gclid / fbclid ลง localStorage สำหรับวิเคราะห์แคมเปญ --}}
 <script>
   (function() {
     var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'];

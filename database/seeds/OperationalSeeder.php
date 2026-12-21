@@ -1,5 +1,14 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Seeder: ข้อมูลตัวอย่างฝ่ายปฏิบัติการ (คิวผลิต สต็อก ตารางเครื่องจักร)
+|--------------------------------------------------------------------------
+| ใช้เติมข้อมูลสาธิตให้กับตาราง production_queues, inventory_stocks และ machine_schedules
+| ทำงานแบบ Idempotent (เช็ก count() === 0 ก่อนเติม และใช้ firstOrCreate)
+| ใช้สำหรับเครื่อง Local / Staging / Sandbox ไม่ควรรันทับข้อมูลจริงบน Production
+*/
+
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
 use App\Models\product;

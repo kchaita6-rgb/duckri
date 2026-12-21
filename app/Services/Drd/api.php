@@ -1,6 +1,25 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * DRD API Router & Business Logic (`app/Services/Drd/api.php`)
+ * Endpoint หลักของระบบ DRD Project Management / ERP (projects, tasks, stock, BOM, spare part PO, KPI, notifications)
+ * รองรับการเรียก 2 รูปแบบ:
+ * - ผ่าน Laravel bridge (กำหนดค่าคงที่ `DRD_LARAVEL_BRIDGE` และส่ง `$GLOBALS['drd_action']`, `$GLOBALS['drd_raw_input']`)
+ * - เรียกไฟล์ตรงแบบ standalone JSON API (`?action=...`)
+ *
+ * โครงสร้างภายในไฟล์:
+ * - ส่วนที่ 1 (บรรทัดต้นๆ): ฟังก์ชันช่วยกรองข้อมูลตามสิทธิ์ (visibility), คำนวณ health/workload/KPI,
+ *   ตรวจสอบ schema เสริม (`ensureErpSchema`), โหลดข้อมูลเว็บ (`product`, `solution`, `quatation`, `purchase_order`)
+ * - ส่วนที่ 2 (`switch ($action)`): ตัวจัดการ API actions ทั้งหมด 30+ คำสั่ง
+ *   เช่น getBootstrapData, createProject, updateProject, createTask, recordStockTransaction,
+ *   getKpiReport, convertToProject, saveBomItem, reserveProjectBom, issueProjectBom, receiveSparePartOrder
+ *
+ * ข้อควรระวัง:
+ * - ครอบฟังก์ชันด้วย `if (!function_exists('sanitizeUser'))` เพื่อป้องกัน redeclare เมื่อไฟล์ถูก include ซ้ำใน test/bridge
+ * - ทุกข้อผิดพลาดที่เกิดขึ้นจะ rollback transaction อัตโนมัติ (ถ้าเปิดค้างอยู่) และคืน JSON `{ "error": "..." }` พร้อม status 400
+ */
+
 if (!defined('DRD_LARAVEL_BRIDGE') && !headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
 }
@@ -8,18 +27,26 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/bom_procurement.php';
 
 if (!function_exists('sanitizeUser')) {
+/**
+ * กรองเฉพาะฟิลด์ข้อมูลผู้ใช้ที่ปลอดภัยสำหรับส่งให้ frontend (ไม่ส่งข้อมูลลับ)
+ */
 function sanitizeUser(array $user): array
 {
     return [
         'id'             => $user['id'],
+        'username'       => $user['username'] ?? '',
         'email'          => $user['email'] ?? '',
         'fullName'       => $user['fullName'] ?? '',
+        'position'       => $user['position'] ?? '',
         'role'           => $user['role'] ?? 'STAFF',
         'departmentName' => $user['departmentName'] ?? '',
         'isActive'       => (bool)$user['isActive'],
     ];
 }
 
+/**
+ * ประเมินสุขภาพโครงการ (`GREEN` / `AMBER` / `RED`) จากสถานะงานที่ติดปัญหา วันกำหนดส่ง และการรอวัสดุ/อนุมัติ
+ */
 function projectHealth(array $project, array $tasks): string
 {
     if (in_array($project['status'] ?? '', ['COMPLETED', 'DELIVERED'], true)) {
@@ -50,6 +77,9 @@ function projectHealth(array $project, array $tasks): string
     return 'GREEN';
 }
 
+/**
+ * ปรับชนิดข้อมูลแถวโครงการ คำนวณ progress เฉลี่ยจากงานย่อย และกำหนด flag `canManage` ตาม role
+ */
 function normalizeProjectRow(array $row, array $tasks, string $userRole): array
 {
     $row['isArchived'] = (bool)$row['isArchived'];
@@ -63,6 +93,16 @@ function normalizeProjectRow(array $row, array $tasks, string $userRole): array
     $row['dueDate'] = $row['dueDate'] ?? '';
     $row['deliveryDate'] = $row['deliveryDate'] ?? '';
     $row['budget'] = ($userRole === 'STAFF' || $row['budget'] === null) ? '' : (float)$row['budget'];
+    $row['assigneeUserId'] = (string)($row['assigneeUserId'] ?? ($row['projectManagerId'] ?? ''));
+    $row['assigneeUserName'] = (string)($row['assigneeUserName'] ?? ($row['projectManagerName'] ?? ''));
+    $row['assigneeUserEmail'] = (string)($row['assigneeUserEmail'] ?? ($row['projectManagerEmail'] ?? ''));
+    $row['isHandedOver'] = (bool)($row['isHandedOver'] ?? false);
+    $row['handoverToUserId'] = (string)($row['handoverToUserId'] ?? '');
+    $row['handoverToName'] = (string)($row['handoverToName'] ?? '');
+    $row['handoverToEmail'] = (string)($row['handoverToEmail'] ?? '');
+    $row['handoverNote'] = (string)($row['handoverNote'] ?? '');
+    $row['handedOverAt'] = $row['handedOverAt'] ?? '';
+    $row['handoverKpiSplit'] = isset($row['handoverKpiSplit']) ? max(0, min(100, (int)$row['handoverKpiSplit'])) : 70;
     return $row;
 }
 
@@ -94,10 +134,16 @@ function getVisibleProjects(PDO $pdo, array $user): array
     $result = [];
     foreach ($allProjects as $p) {
         $pTasks = $tasksByProject[$p['id']] ?? [];
-        if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'], true) && ($p['projectManagerEmail'] ?? '') !== ($user['email'] ?? '')) {
+        $userEmail = strtolower((string)($user['email'] ?? ''));
+        $isStakeholder = ($userEmail !== '' && (
+            strtolower((string)($p['projectManagerEmail'] ?? '')) === $userEmail
+            || strtolower((string)($p['assigneeUserEmail'] ?? '')) === $userEmail
+            || ((bool)($p['isHandedOver'] ?? false) && strtolower((string)($p['handoverToEmail'] ?? '')) === $userEmail)
+        ));
+        if (!in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'], true) && !$isStakeholder) {
             $hasAssigned = false;
             foreach ($pTasks as $t) {
-                if (($t['assigneeEmail'] ?? '') === ($user['email'] ?? '')) {
+                if (strtolower((string)($t['assigneeEmail'] ?? '')) === $userEmail) {
                     $hasAssigned = true;
                     break;
                 }
@@ -124,7 +170,7 @@ function getVisibleTasks(PDO $pdo, array $user, array $visibleProjects): array
         if (!isset($projectMap[$t['projectId']])) {
             continue;
         }
-        if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'], true) && ($t['assigneeEmail'] ?? '') !== ($user['email'] ?? '') && ($t['assigneeId'] ?? '') !== ($user['id'] ?? '')) {
+        if (!in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER'], true) && ($t['assigneeEmail'] ?? '') !== ($user['email'] ?? '') && ($t['assigneeId'] ?? '') !== ($user['id'] ?? '')) {
             continue;
         }
         $visible[] = normalizeTaskRow($t, $projectMap[$t['projectId']]);
@@ -195,7 +241,7 @@ function getWorkloadSummary(PDO $pdo, array $tasks): array
 
 function getVisibleStockItems(PDO $pdo, array $user): array
 {
-    if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true)) {
+    if (!in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true)) {
         return [];
     }
     $rows = $pdo->query('SELECT * FROM drd_stock_items WHERE isActive = 1 ORDER BY name ASC')->fetchAll();
@@ -215,13 +261,30 @@ function getVisibleStockItems(PDO $pdo, array $user): array
     }, $rows);
 }
 
+/**
+ * ตรวจสอบและเพิ่มคอลัมน์เสริมของระบบ ERP (ผู้รับมอบหมาย, การส่งมอบงานต่อ/handover KPI split,
+ * group/link กับสินค้าหน้าเว็บ) ทั้งบน MySQL และ SQLite แล้วเรียก `ensureBomAndProcurementSchema()`
+ */
 function ensureErpSchema(PDO $pdo): void
 {
-    static $checked = false;
-    if ($checked) {
+    static $checkedPdos = [];
+    $pdoKey = function_exists('spl_object_id') ? spl_object_id($pdo) : 1;
+    if (isset($checkedPdos[$pdoKey])) {
         return;
     }
-    $checked = true;
+    $checkedPdos[$pdoKey] = true;
+    $projectExtraCols = [
+        'assigneeUserId'    => "VARCHAR(36) NOT NULL DEFAULT ''",
+        'assigneeUserName'  => "VARCHAR(191) NOT NULL DEFAULT ''",
+        'assigneeUserEmail' => "VARCHAR(191) NOT NULL DEFAULT ''",
+        'isHandedOver'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'handoverToUserId'  => "VARCHAR(36) NOT NULL DEFAULT ''",
+        'handoverToName'    => "VARCHAR(191) NOT NULL DEFAULT ''",
+        'handoverToEmail'   => "VARCHAR(191) NOT NULL DEFAULT ''",
+        'handoverNote'      => 'TEXT NULL',
+        'handedOverAt'      => 'DATETIME NULL',
+        'handoverKpiSplit'  => 'INT NOT NULL DEFAULT 70',
+    ];
     if (isMysqlDriver($pdo)) {
         try {
             $stockCols = $pdo->query('SHOW COLUMNS FROM drd_stock_items')->fetchAll(PDO::FETCH_COLUMN);
@@ -241,11 +304,122 @@ function ensureErpSchema(PDO $pdo): void
             if (!in_array('sourceRefId', $projCols, true)) {
                 $pdo->exec('ALTER TABLE drd_projects ADD COLUMN sourceRefId INT NULL AFTER sourceType');
             }
+            foreach ($projectExtraCols as $col => $def) {
+                if (!in_array($col, $projCols, true)) {
+                    $pdo->exec("ALTER TABLE drd_projects ADD COLUMN {$col} {$def}");
+                }
+            }
         } catch (Throwable $e) {
             // Non-fatal if user lacks DDL privilege; migration handles it in production.
         }
+    } else {
+        try {
+            $sqliteCols = $pdo->query('PRAGMA table_info(drd_projects)')->fetchAll();
+            $existingCols = array_map(function ($r) { return $r['name'] ?? ''; }, $sqliteCols);
+            if (!empty($existingCols)) {
+                foreach ($projectExtraCols as $col => $def) {
+                    if (!in_array($col, $existingCols, true)) {
+                        $pdo->exec("ALTER TABLE drd_projects ADD COLUMN {$col} {$def}");
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            // Non-fatal
+        }
     }
     ensureBomAndProcurementSchema($pdo);
+}
+
+function resolveProjectOwnershipAndHandover(PDO $pdo, array $payload, array $fallbackOwner, ?array $existing = null): array
+{
+    $pmId = array_key_exists('projectManagerId', $payload) && trim((string)$payload['projectManagerId']) !== ''
+        ? trim((string)$payload['projectManagerId'])
+        : (string)($existing['projectManagerId'] ?? $fallbackOwner['id']);
+    $pm = findEmployee($pdo, $pmId) ?: ($pmId === ($fallbackOwner['id'] ?? '') ? $fallbackOwner : null);
+    if (!$pm) {
+        throw new RuntimeException('ไม่พบผู้ดูแลโครงการที่เลือก');
+    }
+
+    if (array_key_exists('assigneeUserId', $payload)) {
+        $reqAssigneeId = trim((string)$payload['assigneeUserId']);
+        if ($reqAssigneeId === '') {
+            $receiver = $pm;
+        } else {
+            $receiver = findEmployee($pdo, $reqAssigneeId);
+            if (!$receiver) {
+                throw new RuntimeException('ไม่พบผู้รับโครงการที่เลือก');
+            }
+        }
+    } elseif ($existing && !empty($existing['assigneeUserId'])) {
+        $receiver = findEmployee($pdo, (string)$existing['assigneeUserId']) ?: [
+            'id'       => (string)$existing['assigneeUserId'],
+            'fullName' => (string)($existing['assigneeUserName'] ?? $pm['fullName']),
+            'email'    => (string)($existing['assigneeUserEmail'] ?? $pm['email']),
+        ];
+    } else {
+        $receiver = $pm;
+    }
+
+    if (array_key_exists('isHandedOver', $payload)) {
+        $rawHo = $payload['isHandedOver'];
+        $isHandedOver = ($rawHo === true || $rawHo === 1 || $rawHo === '1' || $rawHo === 'true' || $rawHo === 'YES') ? 1 : 0;
+    } else {
+        $isHandedOver = (int)($existing['isHandedOver'] ?? 0);
+    }
+
+    $handoverToUserId = '';
+    $handoverToName = '';
+    $handoverToEmail = '';
+    $handoverNote = '';
+    $handedOverAt = null;
+    $handoverKpiSplit = isset($existing['handoverKpiSplit']) ? max(0, min(100, (int)$existing['handoverKpiSplit'])) : 70;
+
+    if (array_key_exists('handoverKpiSplit', $payload) && $payload['handoverKpiSplit'] !== '' && $payload['handoverKpiSplit'] !== null) {
+        $handoverKpiSplit = max(0, min(100, (int)$payload['handoverKpiSplit']));
+    }
+
+    $handoverChanged = false;
+    if ($isHandedOver === 1) {
+        $reqSuccId = array_key_exists('handoverToUserId', $payload)
+            ? trim((string)$payload['handoverToUserId'])
+            : trim((string)($existing['handoverToUserId'] ?? ''));
+        if ($reqSuccId === '') {
+            throw new RuntimeException('กรุณาระบุผู้รับช่วงต่อโครงการ');
+        }
+        $successor = findEmployee($pdo, $reqSuccId);
+        if (!$successor) {
+            throw new RuntimeException('ไม่พบผู้รับช่วงต่อโครงการที่เลือก');
+        }
+        $handoverToUserId = (string)$successor['id'];
+        $handoverToName = (string)$successor['fullName'];
+        $handoverToEmail = (string)($successor['email'] ?? '');
+        $handoverNote = array_key_exists('handoverNote', $payload)
+            ? cleanText($payload['handoverNote'])
+            : (string)($existing['handoverNote'] ?? '');
+        $prevHanded = (int)($existing['isHandedOver'] ?? 0) === 1;
+        $prevTarget = (string)($existing['handoverToUserId'] ?? '');
+        $handoverChanged = !$prevHanded || $prevTarget !== $handoverToUserId;
+        $handedOverAt = $handoverChanged
+            ? nowTimestamp()
+            : (!empty($existing['handedOverAt']) ? (string)$existing['handedOverAt'] : nowTimestamp());
+    }
+
+    return [
+        'projectManagerId'    => (string)$pm['id'],
+        'projectManagerName'  => (string)$pm['fullName'],
+        'projectManagerEmail' => (string)($pm['email'] ?? ''),
+        'assigneeUserId'      => (string)$receiver['id'],
+        'assigneeUserName'    => (string)$receiver['fullName'],
+        'assigneeUserEmail'   => (string)($receiver['email'] ?? ''),
+        'isHandedOver'        => $isHandedOver,
+        'handoverToUserId'    => $handoverToUserId,
+        'handoverToName'      => $handoverToName,
+        'handoverToEmail'     => $handoverToEmail,
+        'handoverNote'        => $handoverNote,
+        'handedOverAt'        => $handedOverAt,
+        'handoverKpiSplit'    => $handoverKpiSplit,
+        'handoverChanged'     => $handoverChanged,
+    ];
 }
 
 function getWebCatalog(PDO $pdo): array
@@ -377,7 +551,7 @@ function getWebPurchaseOrders(PDO $pdo, array $projects): array
 
 function getVisibleStockTransactions(PDO $pdo, array $user, ?string $stockItemId = null): array
 {
-    if (!in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true)) {
+    if (!in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true)) {
         return [];
     }
     $sql = "SELECT st.*, COALESCE(si.itemCode, '-') AS itemCode, COALESCE(si.name, 'ไม่พบรายการชิ้นงาน/Product') AS itemName, COALESCE(si.unit, '') AS unit
@@ -398,17 +572,21 @@ function getVisibleStockTransactions(PDO $pdo, array $user, ?string $stockItemId
     }, $stmt->fetchAll());
 }
 
+/**
+ * รวบรวมข้อมูลสรุปหน้า Dashboard ตามสิทธิ์ของผู้ใช้ (โครงการ, งานเกินกำหนด/ติดปัญหา,
+ * สต๊อกใกล้หมดแยกกลุ่ม, ใบเสนอราคา/ออเดอร์รอจัดการ และใบสั่งซื้ออะไหล่ที่ยังไม่ปิด)
+ */
 function getDashboardData(PDO $pdo, array $user, ?array $projects = null, ?array $tasks = null, ?array $stockItems = null, ?array $quotations = null, ?array $purchaseOrders = null): array
 {
     $projects = $projects ?? getVisibleProjects($pdo, $user);
     $tasks = $tasks ?? getVisibleTasks($pdo, $user, $projects);
     $stockItems = $stockItems ?? getVisibleStockItems($pdo, $user);
-    $quotations = $quotations ?? (in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER'], true) ? getWebQuotations($pdo, $projects) : []);
-    $purchaseOrders = $purchaseOrders ?? (in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true) ? getWebPurchaseOrders($pdo, $projects) : []);
+    $quotations = $quotations ?? (in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'], true) ? getWebQuotations($pdo, $projects) : []);
+    $purchaseOrders = $purchaseOrders ?? (in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true) ? getWebPurchaseOrders($pdo, $projects) : []);
 
     $today = date('Y-m-d');
     $notifications = [];
-    if ($user['role'] === 'ADMIN') {
+    if (isDrdAdminRole((string) ($user['role'] ?? ''))) {
         $nStmt = $pdo->prepare('SELECT * FROM drd_notifications WHERE recipientEmail = ? AND isRead = 0 ORDER BY createdAt DESC LIMIT 12');
         $nStmt->execute([$user['email']]);
         $notifications = array_map(function (array $n): array {
@@ -417,7 +595,7 @@ function getDashboardData(PDO $pdo, array $user, ?array $projects = null, ?array
         }, $nStmt->fetchAll());
     }
 
-    $lowStock = !in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true)
+    $lowStock = !in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true)
         ? []
         : array_values(array_filter($stockItems, function ($i) { return $i['isActive'] && $i['quantityOnHand'] <= $i['minimumStock']; }));
     $overdueTasks = array_values(array_filter($tasks, function ($t) use ($today) { return !in_array($t['status'], ['COMPLETED', 'CANCELLED'], true) && $t['dueDate'] !== '' && $t['dueDate'] < $today; }));
@@ -455,7 +633,7 @@ function getDashboardData(PDO $pdo, array $user, ?array $projects = null, ?array
     });
 
     $openSparePartOrders = [];
-    if (in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true)) {
+    if (in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true)) {
         $allSpo = getSparePartOrders($pdo, $user);
         $openSparePartOrders = array_values(array_filter($allSpo, function (array $o): bool {
             return !in_array($o['status'], ['RECEIVED', 'CANCELLED'], true);
@@ -493,6 +671,9 @@ function getDashboardData(PDO $pdo, array $user, ?array $projects = null, ?array
     ];
 }
 
+/**
+ * คำนวณค่า progress เฉลี่ยของโครงการใหม่จากงานทั้งหมดใน `drd_tasks` แล้วอัปเดตกลับลง `drd_projects`
+ */
 function refreshProjectProgress(PDO $pdo, string $projectId): void
 {
     $tStmt = $pdo->prepare('SELECT * FROM drd_tasks WHERE projectId = ?');
@@ -516,6 +697,9 @@ function refreshProjectProgress(PDO $pdo, string $projectId): void
         ->execute([$progress, $health, $projectId]);
 }
 
+/**
+ * คำนวณเปอร์เซ็นต์ KPI อย่างปลอดภัย (คืน 0 หากตัวหารเป็น 0 เพื่อกัน division by zero)
+ */
 function kpiPercentage(int $value, int $total): int
 {
     return $total > 0 ? (int)round(($value / $total) * 100) : 0;
@@ -529,6 +713,7 @@ try {
     $raw = $GLOBALS['drd_raw_input'] ?? file_get_contents('php://input');
     $payload = $raw ? (json_decode($raw, true) ?? []) : [];
 
+    // ตัวกระจายคำสั่งหลัก (API Action Router) รองรับทั้งคำสั่งอ่านข้อมูล CRUD และ action ด้าน BOM/จัดซื้อ/KPI
     switch ($action) {
         case 'getBootstrapData':
             $user = getCurrentUser($pdo);
@@ -536,20 +721,33 @@ try {
             $tasks = getVisibleTasks($pdo, $user, $projects);
             $stockItems = getVisibleStockItems($pdo, $user);
             $stockTx = getVisibleStockTransactions($pdo, $user);
-            $canSeeSales = in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'STORE'], true);
+            $canSeeSales = in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true);
             $catalog = $canSeeSales ? getWebCatalog($pdo) : ['products' => [], 'solutions' => []];
-            $quotations = in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER'], true) ? getWebQuotations($pdo, $projects) : [];
+            $quotations = in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER'], true) ? getWebQuotations($pdo, $projects) : [];
             $purchaseOrders = $canSeeSales ? getWebPurchaseOrders($pdo, $projects) : [];
 
-            if (in_array($user['role'], ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true)) {
+            if (isDrdAdminRole((string) ($user['role'] ?? ''))) {
+                $usersRows = $pdo->query('SELECT * FROM drd_users ORDER BY isActive DESC, fullName ASC')->fetchAll();
+            } elseif (in_array($user['role'], ['PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true)) {
                 $usersRows = $pdo->query('SELECT * FROM drd_users WHERE isActive = 1 ORDER BY fullName ASC')->fetchAll();
             } else {
                 $uStmt = $pdo->prepare('SELECT * FROM drd_users WHERE id = ? OR (email <> \'\' AND LOWER(email) = LOWER(?))');
                 $uStmt->execute([$user['id'], $user['email']]);
                 $usersRows = $uStmt->fetchAll();
             }
-            $users = array_map(function (array $r): array {
+            $loginUsernames = [];
+            try {
+                $lRows = $pdo->query("SELECT LOWER(email) AS email_key, username FROM users WHERE user_type IN (4, 8) AND email <> ''")->fetchAll();
+                foreach ($lRows as $lr) {
+                    $loginUsernames[(string) $lr['email_key']] = (string) ($lr['username'] ?? '');
+                }
+            } catch (Throwable $e) {
+                // Safe fallback
+            }
+            $users = array_map(function (array $r) use ($loginUsernames): array {
                 $r['isActive'] = (bool)$r['isActive'];
+                $emailKey = strtolower(trim((string) ($r['email'] ?? '')));
+                $r['username'] = $loginUsernames[$emailKey] ?? '';
                 return $r;
             }, $usersRows);
 
@@ -618,10 +816,7 @@ try {
             if (($payload['status'] ?? '') === 'DELIVERED') {
                 throw new RuntimeException('โครงการใหม่ยังตั้งเป็นส่งงานให้ลูกค้าไม่ได้');
             }
-            $owner = !empty($payload['projectManagerId']) ? findEmployee($pdo, (string)$payload['projectManagerId']) : $actor;
-            if (!$owner) {
-                throw new RuntimeException('ไม่พบผู้ดูแลโครงการ');
-            }
+            $own = resolveProjectOwnershipAndHandover($pdo, $payload, $actor, null);
 
             $id = uuid4();
             $status = in_array($payload['status'] ?? '', DRD_CONFIG['PROJECT_STATUS'], true) ? $payload['status'] : 'PLANNING';
@@ -636,8 +831,8 @@ try {
 
             $pdo->beginTransaction();
             $stmt = $pdo->prepare(
-                "INSERT INTO drd_projects (id, name, drawingNo, customerId, customerName, projectType, source, sourceType, sourceRefId, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)"
+                "INSERT INTO drd_projects (id, name, drawingNo, customerId, customerName, projectType, source, sourceType, sourceRefId, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName, assigneeUserId, assigneeUserName, assigneeUserEmail, isHandedOver, handoverToUserId, handoverToName, handoverToEmail, handoverNote, handedOverAt, handoverKpiSplit)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
             $stmt->execute([
                 $id,
@@ -654,7 +849,7 @@ try {
                 $bomAutoDeduct,
                 $status,
                 $priority,
-                $owner['email'] ?? '',
+                $own['projectManagerEmail'],
                 cleanDate($payload['startDate'] ?? ''),
                 cleanDate($payload['dueDate']),
                 cleanDate($payload['deliveryDate'] ?? ''),
@@ -665,8 +860,18 @@ try {
                 (float)($payload['estimatedHours'] ?? 0),
                 cleanText($payload['description'] ?? ''),
                 cleanText($payload['driveFolderUrl'] ?? ''),
-                $owner['id'],
-                $owner['fullName'],
+                $own['projectManagerId'],
+                $own['projectManagerName'],
+                $own['assigneeUserId'],
+                $own['assigneeUserName'],
+                $own['assigneeUserEmail'],
+                $own['isHandedOver'],
+                $own['handoverToUserId'],
+                $own['handoverToName'],
+                $own['handoverToEmail'],
+                $own['handoverNote'],
+                $own['handedOverAt'],
+                $own['handoverKpiSplit'],
             ]);
 
             $pStmt = $pdo->prepare('SELECT * FROM drd_projects WHERE id = ?');
@@ -682,11 +887,15 @@ try {
             }
 
             logActivity($pdo, $actor['email'], 'PROJECT', $id, 'CREATE', 'สร้างโครงการ ' . $created['name'], null, $created);
+            if ($own['isHandedOver'] === 1 && $own['handoverToEmail'] !== '') {
+                logActivity($pdo, $actor['email'], 'PROJECT', $id, 'HANDOVER', 'ส่งต่อโครงการให้ ' . $own['handoverToName'] . ' (สัดส่วน KPI ' . $own['handoverKpiSplit'] . '%)');
+                notifyUser($pdo, $own['handoverToEmail'], 'PROJECT_HANDOVER', 'ได้รับส่งต่อโครงการ', $created['name'] . ($own['handoverNote'] !== '' ? (' — ' . $own['handoverNote']) : ''), 'PROJECT', $id);
+            }
             $pdo->commit();
             if ($bomAllocation !== null) {
                 $created['bomAllocation'] = $bomAllocation;
             }
-            echo json_encode($created, JSON_UNESCAPED_UNICODE);
+            echo json_encode(normalizeProjectRow($created, [], $actor['role']), JSON_UNESCAPED_UNICODE);
             break;
 
         case 'updateProject':
@@ -705,22 +914,21 @@ try {
                 throw new RuntimeException('สถานะโครงการไม่ถูกต้อง');
             }
 
-            $managerId = (string)(!empty($payload['projectManagerId']) ? $payload['projectManagerId'] : $project['projectManagerId']);
-            $owner = findEmployee($pdo, $managerId) ?: ($managerId === $actor['id'] ? $actor : null);
-            if (!$owner) {
-                throw new RuntimeException('ไม่พบผู้ดูแลโครงการที่เลือก');
-            }
+            $own = resolveProjectOwnershipAndHandover($pdo, $payload, $actor, $project);
 
             $deliveryDate = cleanDate($payload['deliveryDate'] ?? '');
-            $tStmt = $pdo->prepare('SELECT progress FROM drd_tasks WHERE projectId = ?');
+            $tStmt = $pdo->prepare('SELECT * FROM drd_tasks WHERE projectId = ?');
             $tStmt->execute([$id]);
             $taskRows = $tStmt->fetchAll();
+            $manualProgress = array_key_exists('progress', $payload) && $payload['progress'] !== '' && $payload['progress'] !== null
+                ? max(0, min(100, (int)$payload['progress']))
+                : (int)($project['progress'] ?? 0);
             $calcProgress = $taskRows
                 ? (int)round(array_sum(array_map(function ($t) { return (int)$t['progress']; }, $taskRows)) / count($taskRows))
-                : 0;
+                : $manualProgress;
 
             if ($requestedStatus === 'DELIVERED' && $calcProgress < 100) {
-                throw new RuntimeException('ยังส่งงานให้ลูกค้าไม่ได้ เพราะความคืบหน้า Task ของโครงการยังไม่ครบ 100%');
+                throw new RuntimeException('ยังส่งงานให้ลูกค้าไม่ได้ เพราะความคืบหน้าของโครงการยังไม่ครบ 100%');
             }
             if ($requestedStatus === 'DELIVERED' && !$deliveryDate) {
                 throw new RuntimeException('กรุณาระบุวันที่ส่งให้ลูกค้า');
@@ -728,7 +936,7 @@ try {
 
             $priority = in_array($payload['priority'] ?? '', DRD_CONFIG['PRIORITIES'], true) ? $payload['priority'] : $project['priority'];
             $budget = (!isset($payload['budget']) || $payload['budget'] === '') ? null : (float)$payload['budget'];
-            $closedAt = in_array($requestedStatus, ['COMPLETED', 'CANCELLED'], true) ? date('Y-m-d H:i:s') : $project['closedAt'];
+            $closedAt = in_array($requestedStatus, ['COMPLETED', 'DELIVERED', 'CANCELLED'], true) ? ($project['closedAt'] ?: date('Y-m-d H:i:s')) : null;
 
             $hasBomField = array_key_exists('bomTarget', $payload) || array_key_exists('bomTargetType', $payload);
             if ($hasBomField) {
@@ -741,12 +949,20 @@ try {
                 ? (($payload['bomAutoDeduct'] !== false && $payload['bomAutoDeduct'] !== 'false' && $payload['bomAutoDeduct'] !== 0 && $payload['bomAutoDeduct'] !== '0') ? 1 : 0)
                 : (int)($project['bomAutoDeduct'] ?? 1);
 
+            $nextHealth = projectHealth([
+                'status'  => $requestedStatus,
+                'dueDate' => cleanDate($payload['dueDate']),
+            ], $taskRows);
+
             $pdo->beginTransaction();
             $pdo->prepare(
                 'UPDATE drd_projects
                  SET name = ?, drawingNo = ?, customerId = ?, customerName = ?, projectType = ?, source = ?,
-                     bomTargetType = ?, bomTargetId = ?, bomAutoDeduct = ?, status = ?, priority = ?,
-                     projectManagerEmail = ?, projectManagerId = ?, projectManagerName = ?, startDate = ?, dueDate = ?, deliveryDate = ?,
+                     bomTargetType = ?, bomTargetId = ?, bomAutoDeduct = ?, status = ?, priority = ?, health = ?, progress = ?,
+                     projectManagerEmail = ?, projectManagerId = ?, projectManagerName = ?,
+                     assigneeUserId = ?, assigneeUserName = ?, assigneeUserEmail = ?,
+                     isHandedOver = ?, handoverToUserId = ?, handoverToName = ?, handoverToEmail = ?, handoverNote = ?, handedOverAt = ?, handoverKpiSplit = ?,
+                     startDate = ?, dueDate = ?, deliveryDate = ?,
                      quantity = ?, unit = ?, budget = ?, currency = ?, estimatedHours = ?, description = ?, driveFolderUrl = ?, closedAt = ?
                  WHERE id = ?'
             )->execute([
@@ -761,9 +977,21 @@ try {
                 $bomAutoDeduct,
                 $requestedStatus,
                 $priority,
-                $owner['email'] ?? '',
-                $owner['id'],
-                $owner['fullName'],
+                $nextHealth,
+                $calcProgress,
+                $own['projectManagerEmail'],
+                $own['projectManagerId'],
+                $own['projectManagerName'],
+                $own['assigneeUserId'],
+                $own['assigneeUserName'],
+                $own['assigneeUserEmail'],
+                $own['isHandedOver'],
+                $own['handoverToUserId'],
+                $own['handoverToName'],
+                $own['handoverToEmail'],
+                $own['handoverNote'],
+                $own['handedOverAt'],
+                $own['handoverKpiSplit'],
                 cleanDate($payload['startDate'] ?? ''),
                 cleanDate($payload['dueDate']),
                 $deliveryDate,
@@ -802,11 +1030,18 @@ try {
                 $project,
                 $refreshed
             );
-            $pdo->commit();
-            if ($bomAllocation !== null) {
-                $refreshed['bomAllocation'] = $bomAllocation;
+            if ($own['handoverChanged'] && $own['isHandedOver'] === 1) {
+                logActivity($pdo, $actor['email'], 'PROJECT', $id, 'HANDOVER', 'ส่งต่อโครงการให้ ' . $own['handoverToName'] . ' (สัดส่วน KPI ' . $own['handoverKpiSplit'] . '%)' . ($own['handoverNote'] !== '' ? (' — ' . $own['handoverNote']) : ''));
+                if ($own['handoverToEmail'] !== '') {
+                    notifyUser($pdo, $own['handoverToEmail'], 'PROJECT_HANDOVER', 'ได้รับส่งต่อโครงการ', $refreshed['name'] . ($own['handoverNote'] !== '' ? (' — ' . $own['handoverNote']) : ''), 'PROJECT', $id);
+                }
             }
-            echo json_encode($refreshed, JSON_UNESCAPED_UNICODE);
+            $pdo->commit();
+            $out = normalizeProjectRow($refreshed, $taskRows, $actor['role']);
+            if ($bomAllocation !== null) {
+                $out['bomAllocation'] = $bomAllocation;
+            }
+            echo json_encode($out, JSON_UNESCAPED_UNICODE);
             break;
 
         case 'createTask':
@@ -945,7 +1180,7 @@ try {
                 notifyUser($pdo, $actor['email'], 'TASK_BLOCKED', 'มีงานติดปัญหา', $task['title'] . ': ' . $blockerSummary, 'TASK', $task['id']);
             }
             $pdo->commit();
-            echo json_encode($after, JSON_UNESCAPED_UNICODE);
+            echo json_encode(normalizeTaskRow($after, $project), JSON_UNESCAPED_UNICODE);
             break;
 
         case 'createIssue':
@@ -1187,7 +1422,7 @@ try {
                 $uStmt->execute([$payload['id']]);
                 $existing = $uStmt->fetch() ?: null;
             }
-            $position = in_array($payload['position'], DRD_CONFIG['POSITIONS'], true) ? $payload['position'] : 'อื่น ๆ';
+            $position = cleanText($payload['position'] ?? '') ?: 'อื่น ๆ';
             $role = in_array($payload['role'], DRD_CONFIG['ROLES'], true) ? $payload['role'] : 'STAFF';
             $isActive = (!isset($payload['isActive']) || ($payload['isActive'] !== false && $payload['isActive'] !== 'false' && $payload['isActive'] !== 0 && $payload['isActive'] !== '0')) ? 1 : 0;
 
@@ -1232,18 +1467,76 @@ try {
             }
 
             $fullName = cleanText($payload['fullName']);
+            $nameParts = preg_split('/\s+/', $fullName, 2);
+            $firstname = $nameParts[0] ?? $fullName;
+            $surname = $nameParts[1] ?? '';
+            $departmentName = cleanText($payload['departmentName'] ?? '');
+            $requestedUsername = trim((string)($payload['username'] ?? ''));
+            if ($requestedUsername !== '') {
+                if (preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $requestedUsername) !== 1) {
+                    throw new RuntimeException('Username ต้องยาว 3-50 ตัวอักษร (a-z, 0-9, ., _, -)');
+                }
+                $dupUserStmt = $pdo->prepare("SELECT id FROM users WHERE username <> '' AND LOWER(username) = ? AND id <> ? LIMIT 1");
+                $dupUserStmt->execute([strtolower($requestedUsername), $loginRow ? (int)$loginRow['id'] : 0]);
+                if ($dupUserStmt->fetch()) {
+                    throw new RuntimeException('Username นี้ถูกใช้งานแล้ว');
+                }
+                $loginUsername = $requestedUsername;
+            } elseif ($loginRow && !empty($loginRow['username'])) {
+                $loginUsername = (string)$loginRow['username'];
+            } else {
+                $baseLocal = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', explode('@', $email)[0] ?? 'staff') ?: 'staff');
+                $loginUsername = substr($baseLocal, 0, 40);
+                if (strlen($loginUsername) < 3) {
+                    $loginUsername = 'staff_' . substr(md5($email), 0, 6);
+                }
+            }
+
+            $userType = ($role === 'PROGRAMMER') ? 8 : 4;
+            $nowTs = nowTimestamp();
+            $hasBackendRoleCol = class_exists(\Illuminate\Support\Facades\Schema::class) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'backend_role');
+            $hasPositionCol = class_exists(\Illuminate\Support\Facades\Schema::class) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'position');
+            $hasDeptCol = class_exists(\Illuminate\Support\Facades\Schema::class) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_name');
+
             $pdo->beginTransaction();
             if ($loginRow) {
-                if ($rawPassword !== '') {
-                    $pdo->prepare('UPDATE users SET username = ?, email = ?, password = ?, status = ?, updated_at = NOW() WHERE id = ?')
-                        ->execute([$fullName, $email, password_hash($rawPassword, PASSWORD_BCRYPT), $isActive, $loginRow['id']]);
-                } else {
-                    $pdo->prepare('UPDATE users SET username = ?, email = ?, status = ?, updated_at = NOW() WHERE id = ?')
-                        ->execute([$fullName, $email, $isActive, $loginRow['id']]);
+                $setParts = ['username = ?', 'email = ?', 'firstname = ?', 'surname = ?', 'user_type = ?', 'status = ?', 'updated_at = ?'];
+                $params = [$loginUsername, $email, $firstname, $surname, $userType, $isActive, $nowTs];
+                if ($hasBackendRoleCol) {
+                    $setParts[] = 'backend_role = ?';
+                    $params[] = $role;
                 }
+                if ($hasPositionCol) {
+                    $setParts[] = 'position = ?';
+                    $params[] = $position;
+                }
+                if ($hasDeptCol) {
+                    $setParts[] = 'department_name = ?';
+                    $params[] = $departmentName;
+                }
+                if ($rawPassword !== '') {
+                    $setParts[] = 'password = ?';
+                    $params[] = password_hash($rawPassword, PASSWORD_BCRYPT);
+                }
+                $params[] = $loginRow['id'];
+                $pdo->prepare('UPDATE users SET ' . implode(', ', $setParts) . ' WHERE id = ?')->execute($params);
             } else {
-                $pdo->prepare("INSERT INTO users (username, email, password, phone, level, user_type, status, email_verify, created_at, updated_at) VALUES (?, ?, ?, '', 1, 4, ?, 1, NOW(), NOW())")
-                    ->execute([$fullName, $email, password_hash($rawPassword, PASSWORD_BCRYPT), $isActive]);
+                $cols = ['username', 'email', 'password', 'firstname', 'surname', 'phone', 'level', 'user_type', 'status', 'email_verify', 'created_at', 'updated_at'];
+                $vals = [$loginUsername, $email, password_hash($rawPassword, PASSWORD_BCRYPT), $firstname, $surname, '', 1, $userType, $isActive, 1, $nowTs, $nowTs];
+                if ($hasBackendRoleCol) {
+                    $cols[] = 'backend_role';
+                    $vals[] = $role;
+                }
+                if ($hasPositionCol) {
+                    $cols[] = 'position';
+                    $vals[] = $position;
+                }
+                if ($hasDeptCol) {
+                    $cols[] = 'department_name';
+                    $vals[] = $departmentName;
+                }
+                $placeholders = implode(', ', array_fill(0, count($cols), '?'));
+                $pdo->prepare('INSERT INTO users (' . implode(', ', $cols) . ') VALUES (' . $placeholders . ')')->execute($vals);
             }
 
             if ($existing) {
@@ -1252,7 +1545,7 @@ try {
                         $email,
                         $fullName,
                         cleanText($payload['departmentId'] ?? ''),
-                        cleanText($payload['departmentName'] ?? ''),
+                        $departmentName,
                         $role,
                         $isActive,
                         $position,
@@ -1260,6 +1553,7 @@ try {
                     ]);
                 $uStmt->execute([$existing['id']]);
                 $after = $uStmt->fetch();
+                $after['username'] = $loginUsername;
                 logActivity($pdo, $actor['email'], 'USER', $existing['id'], 'UPDATE', 'แก้ไขผู้ใช้ ' . $after['fullName'] . ' (' . $role . ')', $existing, $after);
                 $pdo->commit();
                 echo json_encode($after, JSON_UNESCAPED_UNICODE);
@@ -1271,7 +1565,7 @@ try {
                         $email,
                         $fullName,
                         cleanText($payload['departmentId'] ?? ''),
-                        cleanText($payload['departmentName'] ?? ''),
+                        $departmentName,
                         $role,
                         $isActive,
                         $position,
@@ -1279,6 +1573,7 @@ try {
                 $uStmt = $pdo->prepare('SELECT * FROM drd_users WHERE id = ?');
                 $uStmt->execute([$id]);
                 $created = $uStmt->fetch();
+                $created['username'] = $loginUsername;
                 logActivity($pdo, $actor['email'], 'USER', $id, 'CREATE', 'เพิ่มผู้ใช้ ' . $created['fullName'] . ' (' . $role . ')', null, $created);
                 $pdo->commit();
                 echo json_encode($created, JSON_UNESCAPED_UNICODE);
@@ -1294,10 +1589,14 @@ try {
             if (!$existing) {
                 throw new RuntimeException('ไม่พบผู้ใช้');
             }
-            if ($existing['email'] !== '' && $existing['email'] === $actor['email']) {
+            if ($existing['email'] !== '' && strtolower($existing['email']) === strtolower((string)$actor['email'])) {
                 throw new RuntimeException('ไม่สามารถปิดใช้งานบัญชีของตนเอง');
             }
             $pdo->prepare('UPDATE drd_users SET isActive = 0 WHERE id = ?')->execute([$userId]);
+            if (!empty($existing['email'])) {
+                $pdo->prepare('UPDATE users SET status = 0, updated_at = ? WHERE LOWER(email) = ? AND user_type IN (4, 8)')
+                    ->execute([nowTimestamp(), strtolower(trim((string)$existing['email']))]);
+            }
             $uStmt->execute([$userId]);
             $after = $uStmt->fetch();
             logActivity($pdo, $actor['email'], 'USER', $userId, 'DEACTIVATE', 'ปิดใช้งานผู้ใช้ ' . $existing['fullName'], $existing, $after);
@@ -1341,15 +1640,137 @@ try {
 
             $users = $pdo->query('SELECT * FROM drd_users WHERE isActive = 1')->fetchAll();
             $tasks = $pdo->query('SELECT * FROM drd_tasks')->fetchAll();
+            $projects = $pdo->query("SELECT * FROM drd_projects WHERE isArchived = 0 AND status <> 'CANCELLED'")->fetchAll();
             $issues = $pdo->query("SELECT ownerEmail, COUNT(*) AS cnt FROM drd_issues WHERE status NOT IN ('RESOLVED', 'CLOSED') GROUP BY ownerEmail")->fetchAll(PDO::FETCH_KEY_PAIR);
 
             $updStmt = $pdo->prepare('SELECT reportedByUserId, COUNT(*) AS cnt FROM drd_task_updates WHERE DATE(createdAt) BETWEEN ? AND ? GROUP BY reportedByUserId');
             $updStmt->execute([$start, $end]);
             $updMap = $updStmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
+            $projUpdMap = [];
+            try {
+                $puStmt = $pdo->prepare("SELECT LOWER(actorEmail) AS email, COUNT(*) AS cnt FROM drd_activity_log WHERE entityType = 'PROJECT' AND action IN ('PROGRESS', 'HANDOVER', 'UPDATE') AND DATE(createdAt) BETWEEN ? AND ? GROUP BY LOWER(actorEmail)");
+                $puStmt->execute([$start, $end]);
+                $projUpdMap = $puStmt->fetchAll(PDO::FETCH_KEY_PAIR);
+            } catch (Throwable $e) {
+                $projUpdMap = [];
+            }
+
             $tasksByAssignee = [];
+            $tasksByProject = [];
             foreach ($tasks as $t) {
                 $tasksByAssignee[$t['assigneeId']][] = $t;
+                $tasksByProject[$t['projectId']][] = $t;
+            }
+
+            $todayStr = date('Y-m-d');
+            $projStatsByUser = [];
+            $handoverOutCounts = [];
+            $handoverInCounts = [];
+
+            foreach ($projects as $rawProj) {
+                $pTasks = $tasksByProject[$rawProj['id']] ?? [];
+                $proj = normalizeProjectRow($rawProj, $pTasks, 'ADMIN');
+
+                $isDone = in_array($proj['status'], ['COMPLETED', 'DELIVERED'], true);
+                $completionPts = $isDone ? 100.0 : (float)max(0, min(100, (int)$proj['progress']));
+                $dueStr = substr((string)($proj['dueDate'] ?? ''), 0, 10);
+                if ($isDone) {
+                    $finishStr = substr((string)($proj['deliveryDate'] ?: ($proj['closedAt'] ?: $todayStr)), 0, 10);
+                    $onTimePts = ($dueStr === '' || $finishStr <= $dueStr) ? 100.0 : 55.0;
+                } elseif ($dueStr !== '' && $dueStr < $todayStr) {
+                    $onTimePts = 30.0;
+                } else {
+                    $onTimePts = $proj['health'] === 'GREEN' ? 95.0 : ($proj['health'] === 'AMBER' ? 75.0 : 50.0);
+                }
+                $healthPts = $proj['health'] === 'GREEN' ? 100.0 : ($proj['health'] === 'AMBER' ? 70.0 : 40.0);
+                $projScoreVal = ($onTimePts * 0.40) + ($completionPts * 0.35) + ($healthPts * 0.25);
+
+                $pmId = (string)($proj['projectManagerId'] ?? '');
+                $recId = (string)($proj['assigneeUserId'] ?: $pmId);
+                $isHo = (bool)($proj['isHandedOver'] ?? false) && !empty($proj['handoverToUserId']);
+                $succId = $isHo ? (string)$proj['handoverToUserId'] : '';
+                $splitPct = $isHo ? max(0, min(100, (int)($proj['handoverKpiSplit'] ?? 70))) : 0;
+
+                $shares = [];
+                $addShare = static function (string $uid, float $weight, string $roleLabel) use (&$shares): void {
+                    if ($uid === '') {
+                        return;
+                    }
+                    if (!isset($shares[$uid])) {
+                        $shares[$uid] = ['weight' => 0.0, 'roles' => []];
+                    }
+                    $shares[$uid]['weight'] += $weight;
+                    if (!in_array($roleLabel, $shares[$uid]['roles'], true)) {
+                        $shares[$uid]['roles'][] = $roleLabel;
+                    }
+                };
+
+                if (!$isHo) {
+                    if ($pmId !== '' && $recId !== '' && $pmId !== $recId) {
+                        $addShare($pmId, 0.40, 'ผู้ดูแลโครงการ');
+                        $addShare($recId, 0.60, 'ผู้รับโครงการ');
+                    } else {
+                        $addShare($recId ?: $pmId, 1.00, 'ผู้ดูแล/ผู้รับโครงการ');
+                    }
+                } else {
+                    $succShare = $splitPct / 100.0;
+                    $origPool = (100 - $splitPct) / 100.0;
+                    $addShare($succId, $succShare, 'ผู้รับช่วงต่อโครงการ');
+                    $handoverInCounts[$succId] = ($handoverInCounts[$succId] ?? 0) + 1;
+
+                    $origOwners = [];
+                    if ($pmId !== '' && $pmId !== $succId) {
+                        $origOwners[] = $pmId;
+                    }
+                    if ($recId !== '' && $recId !== $succId && $recId !== $pmId) {
+                        $origOwners[] = $recId;
+                    }
+                    foreach ($origOwners as $oid) {
+                        $handoverOutCounts[$oid] = ($handoverOutCounts[$oid] ?? 0) + 1;
+                    }
+                    if (count($origOwners) === 2) {
+                        $addShare($origOwners[0], $origPool * 0.40, 'ผู้ดูแล (ส่งต่อให้ ' . $proj['handoverToName'] . ')');
+                        $addShare($origOwners[1], $origPool * 0.60, 'ผู้รับเดิม (ส่งต่อให้ ' . $proj['handoverToName'] . ')');
+                    } elseif (count($origOwners) === 1) {
+                        $addShare($origOwners[0], $origPool, 'ผู้ดูแล/ผู้รับเดิม (ส่งต่อให้ ' . $proj['handoverToName'] . ')');
+                    }
+                }
+
+                foreach ($shares as $uid => $info) {
+                    if (!isset($projStatsByUser[$uid])) {
+                        $projStatsByUser[$uid] = [
+                            'count'          => 0,
+                            'completedCount' => 0,
+                            'weightSum'      => 0.0,
+                            'scoreSum'       => 0.0,
+                            'onTimeSum'      => 0.0,
+                            'completionSum'  => 0.0,
+                            'items'          => [],
+                        ];
+                    }
+                    $w = (float)$info['weight'];
+                    $projStatsByUser[$uid]['count'] += 1;
+                    if ($isDone) {
+                        $projStatsByUser[$uid]['completedCount'] += 1;
+                    }
+                    $projStatsByUser[$uid]['weightSum'] += $w;
+                    $projStatsByUser[$uid]['scoreSum'] += ($projScoreVal * $w);
+                    $projStatsByUser[$uid]['onTimeSum'] += ($onTimePts * $w);
+                    $projStatsByUser[$uid]['completionSum'] += ($completionPts * $w);
+                    $projStatsByUser[$uid]['items'][] = [
+                        'id'               => $proj['id'],
+                        'name'             => $proj['name'],
+                        'status'           => $proj['status'],
+                        'progress'         => (int)$proj['progress'],
+                        'dueDate'          => $proj['dueDate'],
+                        'roleLabel'        => implode(', ', $info['roles']),
+                        'kpiWeightPct'     => (int)round($w * 100),
+                        'isHandedOver'     => $isHo,
+                        'handoverToName'   => $proj['handoverToName'],
+                        'handoverKpiSplit' => $proj['handoverKpiSplit'],
+                    ];
+                }
             }
 
             $rows = [];
@@ -1364,21 +1785,50 @@ try {
                 $completionRate = kpiPercentage($completedCnt, $assignedCnt);
                 $onTimeRate = kpiPercentage(count($onTime), $completedCnt);
                 $qualityRate = $assignedCnt > 0 ? max(0, 100 - kpiPercentage(count($rework), $assignedCnt)) : 0;
-                $updateScore = min(100, (int)($updMap[$person['id']] ?? 0) * 20);
-                $score = (int)round(($onTimeRate * 0.35) + ($completionRate * 0.25) + ($qualityRate * 0.25) + ($updateScore * 0.15));
+
+                $emailKey = strtolower((string)($person['email'] ?? ''));
+                $totalUpdateCount = (int)($updMap[$person['id']] ?? 0) + (int)($projUpdMap[$emailKey] ?? 0);
+                $updateScore = min(100, $totalUpdateCount * 20);
+                $taskScore = (int)round(($onTimeRate * 0.35) + ($completionRate * 0.25) + ($qualityRate * 0.25) + ($updateScore * 0.15));
+
+                $pStat = $projStatsByUser[$person['id']] ?? null;
+                $projWeightSum = $pStat ? (float)$pStat['weightSum'] : 0.0;
+                $projectScore = ($pStat && $projWeightSum > 0.0001)
+                    ? (int)round($pStat['scoreSum'] / $projWeightSum)
+                    : 0;
+                $projOnTimeRate = ($pStat && $projWeightSum > 0.0001)
+                    ? (int)round($pStat['onTimeSum'] / $projWeightSum)
+                    : $onTimeRate;
+
+                if ($assignedCnt > 0 && $projWeightSum > 0.0001) {
+                    $score = (int)round(($taskScore * 0.60) + ($projectScore * 0.40));
+                } elseif ($projWeightSum > 0.0001) {
+                    $score = (int)round(($projectScore * 0.85) + ($updateScore * 0.15));
+                    $onTimeRate = $projOnTimeRate;
+                } else {
+                    $score = $taskScore;
+                }
 
                 $rows[] = [
-                    'user'           => sanitizeUser($person),
-                    'assignedTasks'  => $assignedCnt,
-                    'completedTasks' => $completedCnt,
-                    'onTimeRate'     => $onTimeRate,
-                    'qualityRate'    => $qualityRate,
-                    'updateScore'    => $updateScore,
-                    'openIssues'     => (int)($issues[$person['email']] ?? 0),
-                    'score'          => $score,
+                    'user'              => sanitizeUser($person),
+                    'assignedTasks'     => $assignedCnt,
+                    'completedTasks'    => $completedCnt,
+                    'onTimeRate'        => $onTimeRate,
+                    'qualityRate'       => $qualityRate,
+                    'updateScore'       => $updateScore,
+                    'openIssues'        => (int)($issues[$person['email']] ?? 0),
+                    'taskScore'         => $taskScore,
+                    'projectScore'      => $projectScore,
+                    'managedProjects'   => $pStat ? (int)$pStat['count'] : 0,
+                    'completedProjects' => $pStat ? (int)$pStat['completedCount'] : 0,
+                    'projectWeight'     => round($projWeightSum, 2),
+                    'handoverOutCount'  => (int)($handoverOutCounts[$person['id']] ?? 0),
+                    'handoverInCount'   => (int)($handoverInCounts[$person['id']] ?? 0),
+                    'projectItems'      => $pStat ? $pStat['items'] : [],
+                    'score'             => $score,
                 ];
             }
-            usort($rows, function ($a, $b) { return $b['score'] <=> $a['score']; });
+            usort($rows, function ($a, $b) { return ($b['score'] <=> $a['score']) ?: ($b['managedProjects'] <=> $a['managedProjects']); });
 
             echo json_encode([
                 'periodStart' => $start,
@@ -1760,10 +2210,295 @@ try {
             echo json_encode(['createdCount' => count($orders), 'orders' => $orders], JSON_UNESCAPED_UNICODE);
             break;
 
+        case 'quickUpdateProjectProgress':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER']);
+            validateRequired($payload, ['id']);
+            $id = (string)$payload['id'];
+            $pStmt = $pdo->prepare('SELECT * FROM drd_projects WHERE id = ?');
+            $pStmt->execute([$id]);
+            $project = $pStmt->fetch();
+            if (!$project) {
+                throw new RuntimeException('ไม่พบโครงการ');
+            }
+            if (!canManageProject($actor, $project)) {
+                throw new RuntimeException('คุณไม่มีสิทธิ์อัปเดตโครงการนี้');
+            }
+
+            $requestedStatus = !empty($payload['status']) ? (string)$payload['status'] : (string)$project['status'];
+            if (!in_array($requestedStatus, DRD_CONFIG['PROJECT_STATUS'], true)) {
+                throw new RuntimeException('สถานะโครงการไม่ถูกต้อง');
+            }
+
+            $priority = (!empty($payload['priority']) && in_array($payload['priority'], DRD_CONFIG['PRIORITIES'], true))
+                ? (string)$payload['priority']
+                : (string)$project['priority'];
+            $dueDate = array_key_exists('dueDate', $payload) && trim((string)$payload['dueDate']) !== ''
+                ? cleanDate($payload['dueDate'])
+                : ($project['dueDate'] ?? null);
+            if (!$dueDate) {
+                throw new RuntimeException('รูปแบบกำหนดส่งไม่ถูกต้อง');
+            }
+            $deliveryDate = array_key_exists('deliveryDate', $payload)
+                ? cleanDate($payload['deliveryDate'])
+                : ($project['deliveryDate'] ?? null);
+            if ($requestedStatus === 'DELIVERED' && !$deliveryDate) {
+                $deliveryDate = date('Y-m-d');
+            }
+
+            $tStmt = $pdo->prepare('SELECT * FROM drd_tasks WHERE projectId = ?');
+            $tStmt->execute([$id]);
+            $taskRows = $tStmt->fetchAll();
+
+            $requestedProgress = array_key_exists('progress', $payload) && $payload['progress'] !== '' && $payload['progress'] !== null
+                ? max(0, min(100, (int)$payload['progress']))
+                : (int)($project['progress'] ?? 0);
+            $calcProgress = $taskRows
+                ? (int)round(array_sum(array_map(function ($t) { return (int)$t['progress']; }, $taskRows)) / count($taskRows))
+                : $requestedProgress;
+
+            if ($requestedStatus === 'DELIVERED' && $calcProgress < 100) {
+                throw new RuntimeException('ยังตั้งเป็นส่งงานให้ลูกค้าแล้วไม่ได้ เพราะความคืบหน้ายังไม่ครบ 100%');
+            }
+
+            $description = array_key_exists('description', $payload)
+                ? cleanText($payload['description'])
+                : (string)($project['description'] ?? '');
+            $progressNote = cleanText($payload['progressNote'] ?? '');
+            $estimatedHours = array_key_exists('estimatedHours', $payload) && $payload['estimatedHours'] !== ''
+                ? max(0.0, (float)$payload['estimatedHours'])
+                : (float)($project['estimatedHours'] ?? 0);
+
+            $own = resolveProjectOwnershipAndHandover($pdo, $payload, $actor, $project);
+
+            $nextHealth = projectHealth([
+                'status'  => $requestedStatus,
+                'dueDate' => $dueDate,
+            ], $taskRows);
+            $closedAt = in_array($requestedStatus, ['COMPLETED', 'DELIVERED', 'CANCELLED'], true)
+                ? ($project['closedAt'] ?: date('Y-m-d H:i:s'))
+                : null;
+
+            $pdo->beginTransaction();
+            $pdo->prepare(
+                'UPDATE drd_projects
+                 SET status = ?, priority = ?, health = ?, progress = ?, dueDate = ?, deliveryDate = ?, estimatedHours = ?, description = ?, closedAt = ?,
+                     projectManagerId = ?, projectManagerName = ?, projectManagerEmail = ?,
+                     assigneeUserId = ?, assigneeUserName = ?, assigneeUserEmail = ?,
+                     isHandedOver = ?, handoverToUserId = ?, handoverToName = ?, handoverToEmail = ?, handoverNote = ?, handedOverAt = ?, handoverKpiSplit = ?
+                 WHERE id = ?'
+            )->execute([
+                $requestedStatus,
+                $priority,
+                $nextHealth,
+                $calcProgress,
+                $dueDate,
+                $deliveryDate,
+                $estimatedHours,
+                $description,
+                $closedAt,
+                $own['projectManagerId'],
+                $own['projectManagerName'],
+                $own['projectManagerEmail'],
+                $own['assigneeUserId'],
+                $own['assigneeUserName'],
+                $own['assigneeUserEmail'],
+                $own['isHandedOver'],
+                $own['handoverToUserId'],
+                $own['handoverToName'],
+                $own['handoverToEmail'],
+                $own['handoverNote'],
+                $own['handedOverAt'],
+                $own['handoverKpiSplit'],
+                $id,
+            ]);
+
+            $pStmt->execute([$id]);
+            $refreshed = $pStmt->fetch();
+
+            $bomAllocation = null;
+            $bomAutoDeduct = (int)($refreshed['bomAutoDeduct'] ?? 1);
+            if ($requestedStatus === 'CANCELLED') {
+                $bomAllocation = syncProjectBomAllocation($pdo, $actor, $refreshed, 'RELEASE');
+            } elseif ($bomAutoDeduct === 1 && $requestedStatus === 'ACTIVE' && !empty($refreshed['bomTargetType']) && !empty($refreshed['bomTargetId'])) {
+                $bomAllocation = syncProjectBomAllocation($pdo, $actor, $refreshed, 'ISSUE', [], true);
+            }
+            $pStmt->execute([$id]);
+            $refreshed = $pStmt->fetch();
+
+            $statusLabel = DRD_LABELS['PROJECT_STATUS'][$requestedStatus] ?? $requestedStatus;
+            $logSummary = 'อัปเดตความคืบหน้า ' . $calcProgress . '% (' . $statusLabel . ')';
+            if ($own['isHandedOver'] === 1) {
+                $logSummary .= ' · ส่งต่อให้ ' . $own['handoverToName'] . ' (KPI ' . $own['handoverKpiSplit'] . '%)';
+            }
+            if ($progressNote !== '') {
+                $logSummary .= ' — ' . $progressNote;
+            }
+            logActivity($pdo, $actor['email'], 'PROJECT', $id, 'PROGRESS', $logSummary, $project, $refreshed);
+            if ($own['handoverChanged'] && $own['isHandedOver'] === 1) {
+                logActivity($pdo, $actor['email'], 'PROJECT', $id, 'HANDOVER', 'ส่งต่อโครงการให้ ' . $own['handoverToName'] . ' (สัดส่วน KPI ' . $own['handoverKpiSplit'] . '%)' . ($own['handoverNote'] !== '' ? (' — ' . $own['handoverNote']) : ''));
+                if ($own['handoverToEmail'] !== '') {
+                    notifyUser($pdo, $own['handoverToEmail'], 'PROJECT_HANDOVER', 'ได้รับส่งต่อโครงการ', $refreshed['name'] . ($own['handoverNote'] !== '' ? (' — ' . $own['handoverNote']) : ''), 'PROJECT', $id);
+                }
+            }
+            $pdo->commit();
+
+            $out = normalizeProjectRow($refreshed, $taskRows, $actor['role']);
+            if ($bomAllocation !== null) {
+                $out['bomAllocation'] = $bomAllocation;
+            }
+            echo json_encode($out, JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'batchCreateTasks':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER']);
+            validateRequired($payload, ['projectId']);
+            $projectId = (string)$payload['projectId'];
+            $pStmt = $pdo->prepare('SELECT * FROM drd_projects WHERE id = ?');
+            $pStmt->execute([$projectId]);
+            $project = $pStmt->fetch();
+            if (!$project) {
+                throw new RuntimeException('ไม่พบโครงการ');
+            }
+            if (!canManageProject($actor, $project)) {
+                throw new RuntimeException('คุณไม่มีสิทธิ์เพิ่มงานในโครงการนี้');
+            }
+
+            $items = is_array($payload['tasks'] ?? null) ? array_slice($payload['tasks'], 0, 20) : [];
+            if (!$items) {
+                throw new RuntimeException('กรุณาระบุรายการงานอย่างน้อย 1 รายการ');
+            }
+
+            $pdo->beginTransaction();
+            $createdTasks = [];
+            $insertStmt = $pdo->prepare(
+                "INSERT INTO drd_tasks (id, projectId, title, phase, description, status, priority, assigneeEmail, reviewerEmail, startDate, dueDate, estimatedHours, actualHours, progress, isBlocked, blockerSummary, dependencyTaskId, targetQuantity, completedQuantity, unit, assigneeId, assigneeName)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, '', '', ?, 0, ?, ?, ?)"
+            );
+            $tFetch = $pdo->prepare('SELECT * FROM drd_tasks WHERE id = ?');
+
+            foreach ($items as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $title = cleanText($item['title'] ?? '');
+                if ($title === '') {
+                    continue;
+                }
+                $assigneeId = trim((string)($item['assigneeId'] ?? ''));
+                $assignee = $assigneeId !== '' ? findEmployee($pdo, $assigneeId) : null;
+                if (!$assignee) {
+                    $assignee = findEmployee($pdo, (string)($project['projectManagerId'] ?? '')) ?: $actor;
+                }
+                $dueDate = cleanDate($item['dueDate'] ?? '') ?: ($project['dueDate'] ?: date('Y-m-d', strtotime('+7 days')));
+                $startDate = cleanDate($item['startDate'] ?? '') ?: ($project['startDate'] ?: date('Y-m-d'));
+                $priority = in_array($item['priority'] ?? '', DRD_CONFIG['PRIORITIES'], true) ? $item['priority'] : 'MEDIUM';
+                $status = in_array($item['status'] ?? '', DRD_CONFIG['TASK_STATUS'], true) ? $item['status'] : 'NOT_STARTED';
+                $taskId = uuid4();
+
+                $insertStmt->execute([
+                    $taskId,
+                    $projectId,
+                    $title,
+                    cleanText($item['phase'] ?? ''),
+                    cleanText($item['description'] ?? ''),
+                    $status,
+                    $priority,
+                    $assignee['email'] ?? '',
+                    $actor['email'] ?? '',
+                    $startDate,
+                    $dueDate,
+                    max(0.0, (float)($item['estimatedHours'] ?? 0)),
+                    max(0.0, (float)($item['targetQuantity'] ?? 0)),
+                    cleanText($item['unit'] ?? '') ?: ($project['unit'] ?: 'ชิ้น'),
+                    $assignee['id'],
+                    $assignee['fullName'] ?: ($assignee['email'] ?? ''),
+                ]);
+                $tFetch->execute([$taskId]);
+                $createdTasks[] = normalizeTaskRow($tFetch->fetch(), $project);
+            }
+
+            if (!$createdTasks) {
+                throw new RuntimeException('ไม่มีรายการงานที่ถูกต้องสำหรับบันทึก');
+            }
+
+            refreshProjectProgress($pdo, $projectId);
+            $pStmt->execute([$projectId]);
+            $updatedProject = $pStmt->fetch();
+            $allTaskStmt = $pdo->prepare('SELECT * FROM drd_tasks WHERE projectId = ?');
+            $allTaskStmt->execute([$projectId]);
+            $allProjectTasks = $allTaskStmt->fetchAll();
+
+            logActivity(
+                $pdo,
+                $actor['email'],
+                'PROJECT',
+                $projectId,
+                'BATCH_CREATE_TASKS',
+                'เพิ่ม ' . count($createdTasks) . ' Task เข้าโครงการ ' . $project['name'],
+                null,
+                ['count' => count($createdTasks)]
+            );
+            $pdo->commit();
+
+            echo json_encode([
+                'tasks'   => $createdTasks,
+                'project' => normalizeProjectRow($updatedProject, $allProjectTasks, $actor['role']),
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'getProjectUpdates':
+            $user = getCurrentUser($pdo);
+            validateRequired($payload, ['projectId']);
+            $projectId = (string)$payload['projectId'];
+            $visible = getVisibleProjects($pdo, $user);
+            $found = false;
+            foreach ($visible as $vp) {
+                if ($vp['id'] === $projectId) {
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                throw new RuntimeException('ไม่พบโครงการหรือไม่มีสิทธิ์เข้าถึง');
+            }
+
+            $logStmt = $pdo->prepare(
+                "SELECT id, actorEmail, action, summary, createdAt
+                 FROM drd_activity_log
+                 WHERE entityType = 'PROJECT' AND entityId = ?
+                 ORDER BY createdAt DESC
+                 LIMIT 20"
+            );
+            $logStmt->execute([$projectId]);
+            $logs = $logStmt->fetchAll();
+
+            $taskUpdates = [];
+            try {
+                $tuStmt = $pdo->prepare(
+                    "SELECT tu.id, tu.taskId, t.title AS taskTitle, tu.progress, tu.status, tu.actualHoursAdded, tu.note, tu.quantityCompletedAdded, tu.completedQuantity, tu.reportedByName, tu.authorEmail, tu.createdAt
+                     FROM drd_task_updates tu
+                     INNER JOIN drd_tasks t ON t.id = tu.taskId
+                     WHERE t.projectId = ?
+                     ORDER BY tu.createdAt DESC
+                     LIMIT 20"
+                );
+                $tuStmt->execute([$projectId]);
+                $taskUpdates = $tuStmt->fetchAll();
+            } catch (Throwable $e) {
+                $taskUpdates = [];
+            }
+
+            echo json_encode([
+                'logs'        => $logs,
+                'taskUpdates' => $taskUpdates,
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
         default:
             throw new RuntimeException('Unknown action: ' . $action);
     }
 } catch (Throwable $e) {
+    // หากเกิด error ระหว่าง transaction ให้ rollback ทั้งก้อนเพื่อกันข้อมูลค้างครึ่งทาง
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }

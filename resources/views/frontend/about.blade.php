@@ -1,3 +1,4 @@
+{{-- หน้าเกี่ยวกับบริษัท (About Us) — แสดงข้อมูลบริษัท ค่านิยม D-U-C-K วิสัยทัศน์ ศักยภาพทีมงาน มาตรฐานความปลอดภัย และรายชื่อลูกค้า (รองรับ Desktop และ Mobile Portrait) --}}
 @extends('frontend.layouts.default') 
 @section('content')
 <style>
@@ -58,6 +59,7 @@ font-size: 1.2em;
       </div>
     </div>
 
+    {{-- ส่วนที่ 1: แนะนำบริษัทและค่านิยมองค์กร D-U-C-K --}}
     <section id="about-company" class="section-lg about pb-0">
   <div class="container">
     <div class="row">
@@ -186,6 +188,7 @@ font-size: 1.2em;
   </div>
   </section> -->
 
+{{-- ส่วนที่ 2: วิสัยทัศน์องค์กร --}}
 <section id="about-vision" class="section py-5">
   <div class="container">
     <div class="row align-items-center">
@@ -202,6 +205,7 @@ font-size: 1.2em;
 </section>
 
 {{-- TEAM CAPABILITY & CONTINUOUS UPSKILLING --}}
+{{-- ส่วนที่ 3: ศักยภาพและการพัฒนาทักษะทีมงาน --}}
 <section id="team-capability" class="section py-5 bg-light" style="border-top: 1px solid #e9ecef;">
   <style>
     #team-capability .drd-cap-card {
@@ -362,6 +366,7 @@ font-size: 1.2em;
 </section>
 
 {{-- SAFETY & WORKPLACE STANDARDS --}}
+{{-- ส่วนที่ 4: มาตรฐานความปลอดภัยในการทำงาน --}}
 <section id="safety-standards" class="section py-5">
   <style>
     #safety-standards .drd-safety-box {
@@ -417,6 +422,7 @@ font-size: 1.2em;
   </div>
 </section>
 
+{{-- ส่วนที่ 5: ลูกค้าและองค์กรที่ไว้วางใจ --}}
 <section id="about-clients" class="section py-5 bg-light">
   <style>
     .client-logo-box {
@@ -483,6 +489,7 @@ font-size: 1.2em;
 ])
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (หน้าเกี่ยวกับบริษัท) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpAboutLogos = [

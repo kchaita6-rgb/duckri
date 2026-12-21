@@ -1,5 +1,15 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มคอลัมน์ภาษาอังกฤษ (*_en) ให้ตารางแคตตาล็อกและเนื้อหา
+|--------------------------------------------------------------------------
+| รองรับระบบสลับภาษาหน้าบ้าน (th/en) บนตาราง product, solution, blog,
+| product_type, product_category, product_brand และ link_program
+| หมายเหตุ: หากจะรันไฟล์ db/add_english_catalog_translations.sql หรือ
+| EnglishCatalogTranslationSeeder ต้องรัน migration นี้ให้ผ่านก่อนเสมอ
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

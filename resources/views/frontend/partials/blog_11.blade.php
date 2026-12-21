@@ -1,3 +1,4 @@
+{{-- บทความ #11: ชุดฝึกเขียนโปรแกรม PLC รุ่น MELSEC iQ-R Series — กรณีศึกษาชุดฝึก MITSUBISHI FA Training (Basic Ladder, Analog I/O และ Digital I/O Sink/Source) --}}
 <div class="drd-article-page">
   <!-- Hero Banner -->
   <header class="drd-hero">
@@ -218,6 +219,8 @@
           @endforeach
         </div>
       </div>
+
+      @include('frontend.partials.fujimac_game_banner')
 
       @include('frontend.partials.blog_cta')
 

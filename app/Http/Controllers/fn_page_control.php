@@ -35,10 +35,16 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * Controller หลักฝั่งหน้าเว็บไซต์ลูกค้า (Frontend) ของ DuckRiders
+ * ครอบคลุมหน้าแสดงเนื้อหา (Home, สินค้า, โซลูชัน, บทความ, เกม), ระบบสมาชิก (Login/Register/ลืมรหัสผ่าน/โปรไฟล์),
+ * ตะกร้าสินค้า/สั่งซื้อ/อัปโหลดสลิป, ระบบขอใบเสนอราคาหลายรายการ และติดตามสถานะคำสั่งซื้อ
+ */
 class fn_page_control extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    // แผนที่เมนูหลักฝั่งหน้าบ้าน (ใช้กำหนด pageName, ชื่อไทย/อังกฤษ และลิงก์ให้ทุก View)
     private static $menu = [
             'home' => ['activeBanner' => true, 'pageName'=> 'home',  'name_eng' => 'home',   'name_th' => 'หน้าแรก' , 'link' => '/'],
             'product' => [ 'activeBanner' => false,'pageName'=> 'product',  'name_eng' => 'product',   'name_th' => 'สินค้า' , 'link' => '/product'],
@@ -67,6 +73,7 @@ class fn_page_control extends BaseController
             '404' => [ 'activeBanner' => false,'pageName'=> '404',  'name_eng' => '404',   'name_th' => 'ไม่พบหน้าที่ต้องการ' , 'link' => '/'],
         ];
 
+    // รายการรูปแบนเนอร์หลักสำหรับหน้าแรก
     private static $banner = [
             "/frontend/img/banner_main2.png",
             "/frontend/img/banner_main.jpg",
@@ -76,67 +83,124 @@ class fn_page_control extends BaseController
             "/frontend/img/Banner-05.jpg",
         ];
 
+    /** หน้าแรกของเว็บไซต์ */
     public function home(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้ารายละเอียดสินค้าตาม id */
     public function product(Request $request, $id)
     {
         return self::getView($request, $id);
     }
+    /** หน้ารวมสินค้าทั้งหมด */
     public function products(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้ารายละเอียดเครื่องจักร/โซลูชันตาม id */
     public function solution(Request $request, $id)
     {
         return self::getView($request, $id);
     }
+    /** หน้ารวมเครื่องจักร/โซลูชันทั้งหมด */
     public function solutions(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้าบริการวิศวกรรม */
     public function service(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้าติดต่อเรา */
     public function contact(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้ารวมบทความทั้งหมด */
     public function blogs(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้าอ่านบทความตาม id (หรือ slug 'fujimac_drd') */
     public function blog(Request $request, $id)
     {
         return self::getView($request, $id);
     }
+    /** หน้าเล่นเกม FujiMAC Air Flow (แสดงผ่าน wrapper layout พร้อมข้อมูล SEO) */
+    public function fujimac_air_flow(Request $request)
+    {
+        return view('frontend.games.wrapper', array_merge(self::getWebInformation('games'), [
+            'pageName' => 'game',
+            'gameSlug' => 'fujimac-air-flow',
+            'gameTitle' => 'FujiMAC Air Flow',
+            'seoTitle' => 'FujiMAC Air Flow — เกมต่อสายยางเติมอากาศ | Duck Riders',
+            'seoDesc' => 'ทดลองเล่นเกม 2D Puzzle ต่อสายยางเติมอากาศจากปั๊มลม FujiMAC พร้อมระบบจำลองแรงดันลมแบบเรียลไทม์ 5 ด่าน',
+            'embedUrl' => url('/games/embed/fujimac-air-flow'),
+            'maxWidth' => '960px',
+            'frameBg' => '#eef3f8',
+        ]));
+    }
+    /** หน้าเล่นเกม FujiMAC Match & Pull (แสดงผ่าน wrapper layout พร้อมข้อมูล SEO) */
+    public function fujimac_match_pull(Request $request)
+    {
+        return view('frontend.games.wrapper', array_merge(self::getWebInformation('games'), [
+            'pageName' => 'game',
+            'gameSlug' => 'fujimac-match-pull',
+            'gameTitle' => 'FujiMAC Match & Pull',
+            'seoTitle' => 'FujiMAC Match & Pull — เกมสลับเพชรลากสายลมฟูจิแมค | Duck Riders',
+            'seoDesc' => 'ทดลองเล่นเกม 2D Puzzle สลับเพชรลากสายลมเติมอากาศจากปั๊มลม FujiMAC พร้อมโหมดเทอร์โบ',
+            'embedUrl' => url('/games/embed/fujimac-match-pull'),
+            'maxWidth' => '780px',
+            'frameBg' => '#0f172a',
+        ]));
+    }
+    /** View ตัวเกม FujiMAC Air Flow แบบฝังใน iframe */
+    public function fujimac_air_flow_embed(Request $request)
+    {
+        return view('frontend.games.fujimac_air_flow');
+    }
+    /** View ตัวเกม FujiMAC Match & Pull แบบฝังใน iframe */
+    public function fujimac_match_pull_embed(Request $request)
+    {
+        return view('frontend.games.fujimac_match_pull');
+    }
+    /** หน้าตะกร้าสินค้า */
     public function cart(Request $request, $name = null)
     {
         return self::getView($request, $name);
     }
+    /** หน้าขอใบเสนอราคา (รองรับเลือกสินค้าไม่มีราคาและโซลูชันหลายรายการ) */
     public function request_quote(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้าสรุปรายการและกรอกข้อมูลสั่งซื้อ (Checkout) */
     public function checkout(Request $request, $name = null)
     {
         return self::getView($request, $name);
     }
+    /** หน้าเกี่ยวกับเรา */
     public function about(Request $request, $name = null)
     {
         return self::getView($request, $name);
     }
 
+    /** หน้าโปรไฟล์สมาชิก */
     public function profile(Request $request)
     {
         return self::getView($request, $name = null);
     }
+    /** หน้าตั้งค่าความปลอดภัย/เปลี่ยนรหัสผ่านสมาชิก */
     public function security(Request $request)
     {
         return self::getView($request, null);
     }
+    /**
+     * หน้าประวัติการสั่งซื้อและค้นหาสถานะคำสั่งซื้อ/ใบเสนอราคา
+     * หากเรียกแบบ JSON/AJAX จะคืนข้อมูลค้นหาและประวัติผ่าน OrderTrackingService ทันที
+     */
     public function purchase_history(Request $request)
     {
         if ($request->expectsJson()) {
@@ -161,15 +225,21 @@ class fn_page_control extends BaseController
 
         return self::getView($request, null);
     }
+    /** หน้ารายละเอียดคำสั่งซื้อตาม id */
     public function order_detail(Request $request,$id)
     {
         return self::getView($request, $id);
     }
+    /** หน้าดาวน์โหลดโปรแกรมและเอกสารตามระดับสมาชิก (level) */
     public function downloads(Request $request)
     {
         return self::getView($request, null);
     }
 
+    /**
+     * ดาวน์โหลดไฟล์ PDF ใบเสนอราคาสำหรับสมาชิกที่เป็นเจ้าของเอกสารเท่านั้น
+     * ตรวจสิทธิ์เทียบทั้ง user_id และอีเมลก่อนส่งไฟล์กลับ
+     */
     public function download_quotation_pdf($id, Request $request)
     {
         if (!self::isLogin()) {
@@ -194,6 +264,7 @@ class fn_page_control extends BaseController
         return response()->download($fullPath, $safeName, ['Content-Type' => 'application/pdf']);
     }
 
+    /** ทำเครื่องหมายแจ้งเตือนของสมาชิกเป็นอ่านแล้ว (รองรับระบุ id เดียว หรือ 'all') */
     public function mark_notification_read($id, Request $request)
     {
         if (!self::isLogin()) {
@@ -213,10 +284,12 @@ class fn_page_control extends BaseController
         }
         return response()->json(['ok' => true]);
     }
+    /** หน้าข้อกำหนดและเงื่อนไขการใช้งาน */
     public function terms(Request $request)
     {
         return self::getView($request, null);
     }
+    /** หน้านโยบายความเป็นส่วนตัว */
     public function privacy(Request $request)
     {
         return self::getView($request, null);
@@ -224,6 +297,10 @@ class fn_page_control extends BaseController
 
 
     
+    /**
+     * เข้าสู่ระบบสมาชิกหน้าเว็บ (user_type = 1, status = 1)
+     * รองรับทั้งการอัปเกรดรหัสผ่านจาก SHA-256 เดิมเป็น Bcrypt อัตโนมัติ และคืนผลลัพธ์ได้ทั้ง Redirect และ JSON
+     */
     public function login(Request $request)
     {
         // return redirect("/")->with("login_err","Email หรือ Password ไม่ถูกต้อง");
@@ -240,6 +317,7 @@ class fn_page_control extends BaseController
 
                     $passwordValid = false;
                     if(isset($user)) {
+                        // หากยังเก็บรหัสผ่านแบบ SHA-256 เดิมไว้ จะอัปเกรดเป็น Bcrypt ให้อัตโนมัติทันทีที่ล็อกอินผ่าน
                         if (Hash::check($request->password, $user->password)) {
                             $passwordValid = true;
                             if (Hash::needsRehash($user->password)) {
@@ -303,6 +381,9 @@ class fn_page_control extends BaseController
         return redirect('/');
     }
 
+    /**
+     * สมัครสมาชิกใหม่ (สร้างสถานะ status = 0 รอยืนยันอีเมล และส่งลิงก์ยืนยันผ่าน b_mailController::sendMailRegister)
+     */
     public function register(Request $request)
     {
         if(false == session()->has('logined')) { 
@@ -398,6 +479,10 @@ class fn_page_control extends BaseController
         }
         return redirect("/")->with("register_err","ผิดพลาด");
     }
+    /**
+     * แจ้งลืมรหัสผ่าน: จำกัดการส่งซ้ำทุก 5 นาที (ใช้คอลัมน์ email_verified_at เก็บเวลาส่งล่าสุด)
+     * สุ่มรหัสผ่านใหม่ 8 ตัวอักษร บันทึกแบบ Hash และส่งทางอีเมลให้ผู้ใช้
+     */
     public function forget_password(Request $request)
     {
         if(false == session()->has('logined')) { 
@@ -458,6 +543,7 @@ class fn_page_control extends BaseController
         }
         return redirect("/")->with("forget_err","password ไม่ตรงกัน");
     }
+    /** สุ่ม string ตัวอักษรอังกฤษและตัวเลขตามความยาวที่กำหนด (ใช้สร้างรหัสผ่านใหม่ชั่วคราว) */
     function generateRandomString($length = 10) {
         $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $randomString = '';
@@ -468,6 +554,7 @@ class fn_page_control extends BaseController
     
         return $randomString;
     }
+    /** เพิ่มสินค้าเข้าตะกร้าใน session (รองรับทั้ง AJAX JSON และ POST form ปกติ) */
     public function addToCart(Request $request)
     {
         if(strtolower($request->method()) == 'post'){
@@ -524,6 +611,7 @@ class fn_page_control extends BaseController
         return redirect()->back();
     }
 
+    /** อัปเดตจำนวนสินค้าทั้งหมดในตะกร้าจากฟอร์มหน้า /cart แล้วส่งต่อไปยังหน้า /checkout */
     public function processCart(Request $request)
     {
             if(strtolower($request->method()) == 'post'){
@@ -552,6 +640,7 @@ class fn_page_control extends BaseController
     }
     
 
+    /** ลบสินค้าออกจากตะกร้าใน session ตาม product id แล้วกลับหน้า /cart */
     public function removeToCart(Request $request,$id)
     {
         if(session()->has('cart')){
@@ -564,6 +653,7 @@ class fn_page_control extends BaseController
         session()->put('cart',$cart);
         return redirect('/cart');
     }
+    /** บันทึกข้อมูลชื่อ เบอร์โทร และที่อยู่จัดส่งลงทั้งตาราง address และตาราง users */
     public function save_profile(Request $request)
     {
         $address = address::where('user_id', session()->get('user_id'))->first();
@@ -590,6 +680,7 @@ class fn_page_control extends BaseController
         // return redirect('/profile');
     }
 
+    /** เปลี่ยนรหัสผ่านของสมาชิกที่ล็อกอินอยู่ (หน้า /security) */
     public function update_password(Request $request)
     {
         if(isset($request->password) &&isset($request->confirm_password) ){
@@ -608,6 +699,11 @@ class fn_page_control extends BaseController
         return redirect('/security');
     }
     
+    /**
+     * ยืนยันการสั่งซื้อจากหน้า /checkout:
+     * คำนวณราคาจริงจากตาราง product ฝั่งเซิร์ฟเวอร์ (ไม่เชื่อราคาจาก client), รองรับสร้างบัญชีสมาชิกใหม่พร้อมสั่งซื้อ,
+     * คิด VAT 7%, สร้างเลขที่ PO-00001, บันทึกรายการใน relate_order_product และล้างตะกร้าใน session
+     */
     public function confirm_order(Request $request)
     {
 
@@ -622,6 +718,7 @@ class fn_page_control extends BaseController
             $product_id[] = $item['id'];
         }
 
+        // กำหนดรายการและยอดเงินจริงจาก DB เสมอ (ไม่รับราคาจากฝั่ง client เพื่อป้องกันการแก้ไขราคา)
         $product = product::select('product.id',
         'product.sale_price'  )
         ->whereIn('product.id', $product_id)
@@ -737,6 +834,7 @@ class fn_page_control extends BaseController
         return redirect('/order_detail/'.$order->id)->with("success", __('commerce.messages.quote_sent'));
     }
 
+    /** ยกเลิกคำสั่งซื้อของสมาชิกที่เป็นเจ้าของเท่านั้น (เปลี่ยน status เป็น 4) */
     public function cancel_order(Request $request, $id){
         $purchase_order = purchase_order::where('user_id', session()->get('user_id'))
         ->where('id', $id)
@@ -748,6 +846,7 @@ class fn_page_control extends BaseController
         }
         return redirect('/purchase_history');
     }
+    /** บันทึกคำขอใบเสนอราคาสำหรับโซลูชัน/เครื่องจักรรายการเดียว (quote_type = solution) */
     public function request_solution(Request $request){
         $request->validate([
             'name' => 'required|string|max:255',
@@ -774,6 +873,10 @@ class fn_page_control extends BaseController
         return back()->with("success", __('commerce.messages.quote_sent') . ' (' . $quatation->quote_number . ')');
     }
 
+    /**
+     * รับคำขอใบเสนอราคาหลายรายการ (รองรับทั้งสินค้า โซลูชัน หรือแบบผสม mixed)
+     * ดึงชื่อ/แบรนด์/ประเภทจริงจากฐานข้อมูล, ลบรายการสินค้าที่ขอราคาออกจากตะกร้า และส่งอีเมลแจ้งทีมงานผ่าน RequestQuoteMail
+     */
     public function submit_quote(Request $request)
     {
         $request->validate([
@@ -927,6 +1030,10 @@ class fn_page_control extends BaseController
      * @param bool $hasProducts
      * @return array
      */
+    /**
+     * กำหนดอีเมลผู้รับแจ้งเตือนคำขอใบเสนอราคาตาม environment (production/non-production)
+     * และเพิ่มอีเมลทีมสินค้ากรณีคำขอมีรายการ product รวมอยู่ด้วย
+     */
     private function resolveQuoteRecipients(bool $hasProducts = false): array
     {
         if (!app()->environment('production')) {
@@ -953,6 +1060,7 @@ class fn_page_control extends BaseController
 
     
 
+    /** รับไฟล์อัปโหลดสลิปการโอนเงิน บันทึกไว้ใต้ public/imgs/pay_slip และอัปเดตคอลัมน์ img_pay_slip ของคำสั่งซื้อ */
     public function upload_pay_slip(Request $request){
         try{
             /* check filename */
@@ -1004,12 +1112,14 @@ class fn_page_control extends BaseController
 
 
 
+    /** เมธอดสำหรับทดสอบกำหนด session user_id = 1 */
     public function test_login(Request $request)
     {
         session()->put('user_id','1');
         return redirect('/');
     }
 
+    /** ล้าง session สมาชิกฝั่งหน้าเว็บและ redirect กลับหน้าแรก */
     public function logout(Request $request)
     {
         session()->forget('user_id');
@@ -1026,6 +1136,10 @@ class fn_page_control extends BaseController
     
     
     /* Internal function */
+    /**
+     * ตัวช่วยหลักในการ render view ฝั่งหน้าบ้าน ตามชื่อเมธอดของ route ปัจจุบัน
+     * ผสานข้อมูลเฉพาะหน้า (getMyContent) เข้ากับข้อมูลส่วนกลางของเว็บไซต์ (getWebInformation)
+     */
     public static function getView($request ,$subData= null){  
         $name = $request->route()->getActionMethod();
         // if(isset($request->msg)){
@@ -1050,6 +1164,10 @@ class fn_page_control extends BaseController
 
     }
 
+    /**
+     * รวบรวมข้อมูลส่วนกลางที่ทุกหน้าฝั่งหน้าบ้านต้องใช้ (แบนเนอร์, สถานะล็อกอิน, จำนวนสินค้าในตะกร้า,
+     * เมนู, ค่า ENV และรายการแจ้งเตือนของสมาชิกที่ยังไม่ได้อ่าน)
+     */
     public static function getWebInformation($name=null,$subData='default'){
         $agent_name = 'default';
         if(env('AGENT_NAME')){
@@ -1097,16 +1215,19 @@ class fn_page_control extends BaseController
         return $data;
     }
 
+    /** เก็บข้อความ error ชั่วคราวไว้ใน session ตาม key */
     public static function setError($key, $err){
         session()->put($key,$err);
     }
 
+    /** ดึงข้อความ error จาก session ตาม key แล้วลบทิ้งทันที (flash-style) */
     public static function getError($key){
         $err = session()->get($key);
         session()->forget($key);
         return $err;
     }
 
+    /** คืนรายการเมนูทั้งหมดหรือเฉพาะหน้าที่ระบุ พร้อมกำหนด label ตามภาษาปัจจุบัน (th/en) */
     public static function getMenu($name=null){
         $menu = self::$menu;
         foreach ($menu as $key => &$item) {
@@ -1126,6 +1247,10 @@ class fn_page_control extends BaseController
         
     }
 
+    /**
+     * ดึงข้อมูลเนื้อหาหลักของแต่ละหน้าฝั่งหน้าบ้านแยกตาม $name
+     * รองรับทั้งข้อมูลสองภาษา (dr_t_field) และข้อมูล fallback สำหรับบทความ/สินค้าแนะนำบางรายการกรณีไม่มีข้อมูลใน DB
+     */
     public static function getMyContent($name, $subData = null, $request = null)
     {
         // if ($name == self::$menu['home']['pageName']) { 
@@ -1175,7 +1300,8 @@ class fn_page_control extends BaseController
             }
 
             $bestSellerIds = [40, 47, 49, 51, 53, 54];
-            $bestSellerFallbacks = [
+        // ข้อมูลสินค้าขายดีสำรองกรณีบาง product_id ยังไม่มีข้อมูลหรือรูปภาพในฐานข้อมูล
+        $bestSellerFallbacks = [
                 40 => [
                     'id' => 40,
                     'original_price' => 0,
@@ -1377,7 +1503,8 @@ class fn_page_control extends BaseController
                 $product_id[] = $item['id'];
             }
 
-            $product = product::select('product.id',
+            // กำหนดรายการและยอดเงินจริงจาก DB เสมอ (ไม่รับราคาจากฝั่ง client เพื่อป้องกันการแก้ไขราคา)
+        $product = product::select('product.id',
             'product.sale_price'  )
             ->whereIn('product.id', $product_id)
             ->groupBy('product.id')
@@ -1609,7 +1736,7 @@ class fn_page_control extends BaseController
         }
         
         else if ($name == 'products') {
-            $types = product_type::select('id', 'name', 'name_en')->get();
+            $types = product_type::select('*')->get();
             foreach ($types as $t) {
                 $t->raw_name = $t->name;
                 $t->name = dr_t_field($t, 'name');
@@ -1718,6 +1845,7 @@ class fn_page_control extends BaseController
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
             ->where('solution.status',1)
             ->groupBy('solution.id', 'solution.name', 'solution.name_en', 'solution.about', 'solution.about_en')
+            // แยกคำสั่งเรียงลำดับตาม driver เพื่อให้รันได้ทั้ง MySQL (FIELD) และ SQLite (CASE) สำหรับการทดสอบ
             ->orderByRaw(\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite'
                 ? 'CASE solution.id WHEN 1 THEN 1 WHEN 5 THEN 2 WHEN 2 THEN 3 WHEN 3 THEN 4 WHEN 4 THEN 5 ELSE 99 END, solution.id ASC'
                 : 'FIELD(solution.id, 1, 5, 2, 3, 4), solution.id ASC')
@@ -1749,10 +1877,12 @@ class fn_page_control extends BaseController
         }else if ($name == 'solution') {
             $solDetail = solution::select('solution.id','solution.name','solution.name_en','solution.about','solution.about_en','solution.description','solution.description_en','solution.price','solution_picture.name as img')
             ->leftjoin('solution_picture', 'solution.id', '=' , 'solution_picture.solution_id')
-            ->where('status',1)
+            ->where('solution.status',1)
             ->where('solution.id',$subData)
+            ->orderBy('solution_picture.id', 'asc')
             ->first();
             if ($solDetail) {
+                self::sanitizeSolutionItems([$solDetail]);
                 $solDetail->name = dr_t_field($solDetail, 'name');
                 $solDetail->about = dr_t_field($solDetail, 'about');
                 $solDetail->description = dr_t_field($solDetail, 'description');
@@ -1823,10 +1953,11 @@ class fn_page_control extends BaseController
             $data['filter_date'] =  $filter_date;
             return $data;
         }else if ($name == 'blog') {
-            
+            $lookupId = ($subData === 'fujimac_drd') ? 9 : $subData;
+
             $blogItem = blog::select('*')
             ->where('status',1)
-            ->where('id',$subData)
+            ->where('id',$lookupId)
             ->first();
 
             if ($blogItem) {
@@ -1860,6 +1991,7 @@ class fn_page_control extends BaseController
 
     
 
+    /** แก้คำสะกดผิดและปรับสำนวนข้อความของรายการโซลูชันที่แสดงบนหน้าเว็บให้สละสลวยขึ้น */
     private static function sanitizeSolutionItems($items)
     {
         $replacements = [
@@ -1881,6 +2013,7 @@ class fn_page_control extends BaseController
         return $items;
     }
 
+    /** คืนจำนวนรายการสินค้า (SKU) ที่อยู่ในตะกร้า session ปัจจุบัน */
     public static function getCountCart(){
         $total = 0;
         if(session()->has('cart')){
@@ -1891,6 +2024,7 @@ class fn_page_control extends BaseController
     }
 
 
+    /** ตรวจสอบว่ามี session สมาชิกฝั่งหน้าบ้านล็อกอินอยู่หรือไม่ */
     public static function isLogin(){
         return session()->has('user_id');
     }

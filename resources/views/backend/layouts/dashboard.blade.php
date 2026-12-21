@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/layouts/dashboard.blade.php
+  หน้าที่: Master Layout หลักของระบบหลังบ้าน (Industrial Console Shell) รวม Sidebar, Navbar, พื้นที่เนื้อหา, Footer และ Typhoon AI Drawer
+  Section/Stack ที่รองรับ: @yield('title'), @yield('content'), @stack('styles'), @stack('scripts')
+  Partial ที่โหลด: industrial_theme, sidebar, navbar, footer, typhoon_drawer
+--}}
 <!doctype html>
 <html lang="th">
 <head>
@@ -24,10 +30,12 @@
   <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/brands.css') }}">
   <link rel="stylesheet" href="{{ asset('backend/frontawesome/css/solid.css') }}">
 
+  {{-- โหลด CSS ธีมหลัก Industrial Console และ styles เฉพาะหน้า --}}
   @include('backend.layouts._global.industrial_theme')
   @stack('styles')
 </head>
 <body>
+  {{-- โครงสร้างหลักแบบ Shell: Sidebar ด้านซ้าย + พื้นที่หลักด้านขวา (Navbar, Content, Footer) --}}
   <div class="dr-shell">
     @include('backend.layouts._global.sidebar')
 
@@ -54,6 +62,7 @@
   <script src="{{ asset('backend/dist/js/adminlte.js') }}"></script>
   <script src="{{ asset('backend/plugins/chart.js/Chart.min.js') }}"></script>
 
+  {{-- สคริปต์จัดการเมนูมือถือ, ปรับแต่ง select และระบบค้นหาด่วน Ctrl+K (เรียก /backend/global-search) --}}
   <script>
     (function () {
       document.querySelectorAll('.dr-main select.custom-select').forEach(function (el) {
@@ -134,6 +143,7 @@
       }
     })();
   </script>
+  {{-- โหลดหน้าต่างเลื่อน (Drawer) ผู้ช่วย Typhoon AI ที่ใช้งานได้ทุกหน้าหลังบ้าน --}}
   @include('backend.layouts._global.typhoon_drawer')
   @stack('scripts')
 </body>

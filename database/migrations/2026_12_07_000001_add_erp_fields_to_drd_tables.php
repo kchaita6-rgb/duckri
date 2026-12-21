@@ -1,5 +1,14 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: เพิ่มฟิลด์เชื่อมโยง ERP ให้ตาราง DRD (drd_stock_items, drd_projects)
+|--------------------------------------------------------------------------
+| - drd_stock_items : เพิ่ม itemGroup, webProductId, webSolutionId เพื่อเชื่อมกับสินค้าหน้าเว็บ
+| - drd_projects    : เพิ่ม sourceType, sourceRefId เพื่ออ้างอิงที่มา (เช่นจาก PO หรือ QT)
+| หมายเหตุ: เช็ก hasTable ก่อนเสมอ เพราะตาราง drd_* อาจถูกจัดการจากฐานข้อมูลฝั่ง DRD แยกต่างหาก
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

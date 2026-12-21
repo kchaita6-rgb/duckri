@@ -2,12 +2,12 @@
 
 /*
 |--------------------------------------------------------------------------
-| Create The Application
+| สร้างอินสแตนซ์หลักของแอปพลิเคชัน Laravel (Bootstrap)
 |--------------------------------------------------------------------------
 |
-| The first thing we will do is create a new Laravel application instance
-| which serves as the "glue" for all the components of Laravel, and is
-| the IoC container for the system binding all of the various parts.
+| ไฟล์นี้เป็นศูนย์กลางการประกอบระบบ (IoC Container) ของ Laravel
+| โดยกำหนด root path ของโปรเจกต์ และผูกคลาสสำคัญสำหรับจัดการ Request
+| ทั้งฝั่งเว็บ (HTTP), คำสั่งเทอร์มินัล (Artisan CLI) และตัวจัดการ Error
 |
 */
 
@@ -17,12 +17,13 @@ $app = new Illuminate\Foundation\Application(
 
 /*
 |--------------------------------------------------------------------------
-| Bind Important Interfaces
+| ผูกคลาสหลัก (Kernel & Exception Handler) เข้ากับ Container
 |--------------------------------------------------------------------------
 |
-| Next, we need to bind some important interfaces into the container so
-| we will be able to resolve them when needed. The kernels serve the
-| incoming requests to this application from both the web and CLI.
+| ใช้ singleton เพื่อให้อินสแตนซ์เหล่านี้ถูกสร้างครั้งเดียวต่อหนึ่ง request
+| - Http\Kernel      : จัดการ HTTP request/response และ Middleware
+| - Console\Kernel   : จัดการคำสั่ง Artisan และงานตั้งเวลา (Scheduler)
+| - Exceptions\Handler : ดักจับและแปลง Exception เป็นหน้าจอ/Log ที่เหมาะสม
 |
 */
 
@@ -41,15 +42,5 @@ $app->singleton(
     App\Exceptions\Handler::class
 );
 
-/*
-|--------------------------------------------------------------------------
-| Return The Application
-|--------------------------------------------------------------------------
-|
-| This script returns the application instance. The instance is given to
-| the calling script so we can separate the building of the instances
-| from the actual running of the application and sending responses.
-|
-*/
-
+// ส่งคืนอ็อบเจกต์ $app ให้ public/index.php หรือ artisan นำไปรันต่อ
 return $app;

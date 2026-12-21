@@ -1,3 +1,4 @@
+{{-- บทความ #12: RETURN TANK – ระบบหมุนเวียนน้ำหล่อเย็นสำหรับเครื่อง CNC — งานประกอบ เดินสายไฟ และเขียนโปรแกรม PLC ควบคุมปั๊มคู่ 750W --}}
 <div class="drd-article-page">
   <!-- Hero Banner -->
   <header class="drd-hero">
@@ -237,6 +238,8 @@
           @endforeach
         </div>
       </div>
+
+      @include('frontend.partials.fujimac_game_banner')
 
       @include('frontend.partials.blog_cta')
 

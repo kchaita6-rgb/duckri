@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Exception;
 
 /* My include */
@@ -21,10 +23,15 @@ use App\Models\product_picture;
 
 use Carbon\Carbon;
 
+/**
+ * Controller ฝั่งหลังบ้านสำหรับจัดการสินค้า, รูปภาพ/สเปคสินค้า และข้อมูลหลัก (Type / Category / Brand)
+ * รวมถึง endpoint AJAX ดึงหมวดหมู่ตามประเภทสินค้า และการอัปโหลดรูปภาพสินค้า
+ */
 class b_goodsController extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    /** แสดงรายการสินค้าทั้งหมด พร้อมรองรับกรองตามประเภท, หมวดหมู่, แบรนด์ และสถานะ (status = 2 หมายถึงแสดงทั้งหมด) */
     public function listproduct(Request $request)
     {
         $data['product_type'] = product_type::get();
@@ -63,6 +70,7 @@ class b_goodsController extends BaseController
             $data['product_brand_id'] = $request->product_brand_id;
             $data['items']->where('product.product_brand_id', $request->product_brand_id);
         }
+        // status = 2 คือค่า sentinel ของฟอร์มหลังบ้านที่หมายถึง "แสดงทุกสถานะ"
         if(isset($request->status)) {
             if(2 != ($request->status)) {
                 $data['status'] = $request->status;
@@ -76,6 +84,7 @@ class b_goodsController extends BaseController
 
         return view('backend/goods/list_product')->with($data);
     }
+    /** แสดงฟอร์มเพิ่มสินค้าใหม่พร้อมโหลดตัวเลือก Type / Category / Brand */
     public function newproduct(Request $request)
     {       
         $data = null;
@@ -84,6 +93,7 @@ class b_goodsController extends BaseController
         $data['product_brand'] = product_brand::get();
         return view('backend/goods/add_product')->with($data);
     }
+    /** แสดงหน้ารายละเอียดสินค้า รูปสินค้า (type = 1) และรูปสเปค (type = 2) ตาม id */
     public function viewproduct($id, Request $request)
     {
         $data = array();
@@ -119,6 +129,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/listproduct')->with("fail_status","ไม่พบ Product");
         }
         /* get image */
+        // ฝั่งหน้าบ้านอ้างอิง type = 1 เป็นรูปสินค้าหลัก และ type = 2 เป็นรูปสเปคสินค้า
         $data['images'] = product_picture::where('product_id',$id)
         ->where('type',1)
         ->get();
@@ -129,6 +140,7 @@ class b_goodsController extends BaseController
         
         return view('backend/goods/view_product')->with($data);
     }
+    /** แสดงฟอร์มแก้ไขสินค้า โดยกรองตัวเลือกหมวดหมู่ให้ตรงกับ product_type_id ของสินค้านั้น */
     public function editproduct($id, Request $request)
     {
 
@@ -144,6 +156,7 @@ class b_goodsController extends BaseController
         $data['product_category'] = product_category::where('product_type_id',$data['item']->product_type_id)->get();
 
         /* get image */
+        // ฝั่งหน้าบ้านอ้างอิง type = 1 เป็นรูปสินค้าหลัก และ type = 2 เป็นรูปสเปคสินค้า
         $data['images'] = product_picture::where('product_id',$id)
         ->where('type',1)
         ->get();
@@ -154,6 +167,7 @@ class b_goodsController extends BaseController
       
         return view('backend/goods/edit_product')->with($data);
     }
+    /** แสดงหน้าอัปโหลดรูปภาพสินค้าหลัก (type = product_image) */
     public function add_img_product($id, Request $request)
     {
         $data = null;
@@ -163,6 +177,7 @@ class b_goodsController extends BaseController
         return view('backend/goods/filedrop_product2')->with($data);
         
     }
+    /** แสดงหน้าอัปโหลดรูปภาพสเปคสินค้า (type = product_spec) */
     public function add_img_spec_product($id, Request $request)
     {
         $data = null;
@@ -172,12 +187,14 @@ class b_goodsController extends BaseController
         return view('backend/goods/filedrop_product2')->with($data);
         
     }    
+    /** แสดงหน้าจัดการประเภทสินค้า (product_type) */
     public function manage_type_product(Request $request)
     {
         $data = null;
         $data['items'] = product_type::get();        
         return view('backend/goods/manage_type_product')->with($data);        
     }
+    /** แสดงหน้าจัดการหมวดหมู่สินค้า (product_category) พร้อมชื่อประเภทสินค้าหลัก */
     public function manage_category_product(Request $request)
     {
         $data = null;
@@ -192,12 +209,14 @@ class b_goodsController extends BaseController
 
         return view('backend/goods/manage_category_product')->with($data);        
     }
+    /** แสดงหน้าจัดการแบรนด์สินค้า (product_brand) */
     public function manage_brand_product(Request $request)
     {
         $data = null;
         $data['items'] = product_brand::get();
         return view('backend/goods/manage_brand_product')->with($data);           
     }
+    /** ตรวจสอบความถูกต้องและเพิ่มข้อมูลสินค้าใหม่ลงตาราง product (รองรับ POST) */
     public function product_insert(Request $request)
     {
         if ($request->isMethod('post'))
@@ -243,6 +262,7 @@ class b_goodsController extends BaseController
 
         
     }    
+    /** ตรวจสอบความถูกต้องและอัปเดตข้อมูลสินค้าเดิมตาม id (รองรับ POST) */
     public function product_update(Request $request)
     {        
         if ($request->isMethod('post'))
@@ -292,17 +312,44 @@ class b_goodsController extends BaseController
         }       
     }
     /* Type, Category, Brand */
+    /**
+     * ตรวจสอบว่าตาราง product_type มีคอลัมน์ sidebar_style หรือยัง หากยังไม่มีจะพยายามสร้างเพิ่มให้
+     * เพื่อให้รองรับการกำหนดสไตล์เมนูด้านข้างฝั่งหน้าเว็บโดยไม่ล้มเหลวบนฐานข้อมูลเก่า
+     */
+    private function hasTypeStyleColumn(): bool
+    {
+        if (!Schema::hasTable('product_type')) {
+            return false;
+        }
+        if (!Schema::hasColumn('product_type', 'sidebar_style')) {
+            try {
+                Schema::table('product_type', function (Blueprint $table) {
+                    $table->text('sidebar_style')->nullable();
+                });
+            } catch (Exception $e) {
+                return false;
+            }
+        }
+        return Schema::hasColumn('product_type', 'sidebar_style');
+    }
+
+    /** เพิ่มประเภทสินค้าใหม่พร้อม sanitize ค่า sidebar_style ก่อนบันทึก */
     public function type_update(Request $request)
     {
         if ($request->isMethod('post'))
         {                        
             $validatedData = $request->validate([                                            
-                'name' => 'required|max:64'          
+                'name' => 'required|max:64',
+                'sidebar_style' => 'nullable|string|max:1000',
             ]); 
             
             try{                           
                 $user = new product_type();
                 $user->name = $request->name;
+                if ($this->hasTypeStyleColumn()) {
+                    $cleanStyle = product_type::sanitizeSidebarStyle($request->input('sidebar_style'));
+                    $user->sidebar_style = $cleanStyle !== '' ? $cleanStyle : null;
+                }
                 $user->save();
 
                 return redirect('/backend/manage_type_product')->with("red_status","เพิ่มประเภทสินค้า เรียบร้อย");  
@@ -313,19 +360,25 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** แก้ไขชื่อและค่า sidebar_style ของประเภทสินค้าที่มีอยู่แล้วตาม id */
     public function type_update_name(Request $request)
     {
         if ($request->isMethod('post'))
         {                        
             $validatedData = $request->validate([                                            
                 'id' => 'required',
-                'name' => 'required|max:64'          
+                'name' => 'required|max:64',
+                'sidebar_style' => 'nullable|string|max:1000',
             ]); 
             
             try{                           
                 $user = product_type::where('id',$request->id)->first();
                 if(isset($user)) {
                     $user->name = $request->name;
+                    if ($this->hasTypeStyleColumn() && $request->has('sidebar_style')) {
+                        $cleanStyle = product_type::sanitizeSidebarStyle($request->input('sidebar_style'));
+                        $user->sidebar_style = $cleanStyle !== '' ? $cleanStyle : null;
+                    }
                     $user->update();
                 }else{
                     return redirect('/backend/manage_type_product')->with("fail_status","ไม่พบ type");
@@ -341,6 +394,7 @@ class b_goodsController extends BaseController
         }              
     }
     
+    /** เพิ่มหมวดหมู่สินค้าใหม่ภายใต้ product_type_id ที่เลือก */
     public function category_update(Request $request)
     {
         if ($request->isMethod('post'))
@@ -364,6 +418,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** แก้ไขชื่อและประเภทสินค้าหลักของหมวดหมู่สินค้าตาม id */
     public function category_update_name(Request $request)
     {
         if ($request->isMethod('post'))
@@ -393,6 +448,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** เพิ่มแบรนด์สินค้าใหม่ลงตาราง product_brand */
     public function brand_update(Request $request)
     {
         if ($request->isMethod('post'))
@@ -414,6 +470,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }    
+    /** แก้ไขชื่อแบรนด์สินค้าที่มีอยู่แล้วตาม id */
     public function brand_update_name(Request $request)
     {
         if ($request->isMethod('post'))
@@ -441,18 +498,25 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** แสดงฟอร์มแก้ไขประเภทสินค้าตาม id */
     public function edit_type_product(Request $request)
     {
         $data = null;
         $data['item'] = product_type::where('id',$request->id)->first();  
+        if (!isset($data['item'])) {
+            return redirect('/backend/manage_type_product')->with("fail_status","ไม่พบประเภทสินค้า");
+        }
+        $data['items'] = product_type::get();
         return view('backend/goods/edit_type_product')->with($data);        
     }
+    /** ลบประเภทสินค้า (บล็อกการลบหากยังมีสินค้าใช้งานประเภทนี้อยู่เพื่อรักษาความสมบูรณ์ของข้อมูล) */
     public function delete_type_product(Request $request)
     {
         if ($request->isMethod('get'))
         {                                              
             try{          
                 
+                // เช็กก่อนลบว่ามีสินค้าใดอ้างอิง product_type นี้อยู่หรือไม่ เพื่อไม่ให้เกิดข้อมูลกำพร้า
                 $product = product::select('name')->where('product_type_id',$request->id)->first();
                 if(isset($product)) {
                     $msg = "ไม่สามารถลบได้ เนื่องจากยังมี product ที่ใช้งานประเภทนี้อยู่!!";
@@ -470,6 +534,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_type_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** แสดงฟอร์มแก้ไขหมวดหมู่สินค้าตาม id */
     public function edit_category_product(Request $request)
     {
         $data = null;
@@ -477,6 +542,7 @@ class b_goodsController extends BaseController
         $data['product_type'] = product_type::get();
         return view('backend/goods/edit_category_product')->with($data);        
     }
+    /** ลบหมวดหมู่สินค้า (บล็อกการลบหากยังมีสินค้าใช้งานหมวดหมู่นี้อยู่) */
     public function delete_category_product(Request $request)
     {
         if ($request->isMethod('get'))
@@ -500,12 +566,14 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_category_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }
+    /** แสดงฟอร์มแก้ไขแบรนด์สินค้าตาม id */
     public function edit_brand_product(Request $request)
     {
         $data = null;
         $data['item'] = product_brand::where('id',$request->id)->first();  
         return view('backend/goods/edit_brand_product')->with($data);        
     }
+    /** ลบแบรนด์สินค้า (บล็อกการลบหากยังมีสินค้าใช้งานแบรนด์นี้อยู่) */
     public function delete_brand_product(Request $request)
     {
         if ($request->isMethod('get'))
@@ -529,6 +597,7 @@ class b_goodsController extends BaseController
             return redirect('/backend/manage_brand_product')->with("fail_status","บันทึกไม่สำเร็จ");
         }              
     }   
+    /** Endpoint AJAX (POST) คืนรายการหมวดหมู่สินค้าตาม product_type_id ที่ส่งมา */
     public function get_category(Request $request)
     {
         if ($request->isMethod('post'))
@@ -542,6 +611,10 @@ class b_goodsController extends BaseController
     }    
     
     /* End Type, Category, Brand */    
+    /**
+     * รับไฟล์อัปโหลดรูปสินค้าหรือรูปสเปคจาก Dropzone
+     * แยกโฟลเดอร์ตาม product id และ type (1 = รูปสินค้า, 2 = รูปสเปค, 0 = อื่นๆ) แล้วบันทึกชื่อไฟล์ลง product_picture
+     */
     public function product_upload_img(Request $request)
     {
         try{
@@ -592,6 +665,7 @@ class b_goodsController extends BaseController
         ]);
         
     }
+    /** ลบรายการรูปภาพ/สเปคสินค้าออกจากตาราง product_picture ตาม id */
     public function delete_product_img(Request $request)
     {
         if(isset($request->id)) {
@@ -611,6 +685,7 @@ class b_goodsController extends BaseController
         return redirect('/backend/editproduct/'.$request->product_id)->with("fail_status","ลบ Image Product ผิดพลาด");
     }
     /* Not used : uploader image with count length */
+    /** เมธอดเก่าที่ไม่ได้ใช้งานแล้ว — เก็บไว้เพื่ออ้างอิงวิธีอัปโหลดไฟล์แบบนับจำนวนไฟล์เดิม */
     public function old_product_upload_img(Request $request)
     {
         $local = false;

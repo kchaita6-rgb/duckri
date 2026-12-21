@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/manage_type_product.blade.php
+  หน้าที่: หน้าจัดการประเภทสินค้าและดูตัวอย่างพื้นหลัง Sidebar หน้าเว็บ (/products) พร้อมฟอร์มเพิ่มประเภทใหม่
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.goods._tabs, backend.goods._type_style_editor
+  Route ที่เกี่ยวข้อง: POST /backend/type_update, /backend/edit_type_product/{id}, /backend/delete_type_product/{id}
+  ตัวแปรที่รับเข้ามา: $items
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -46,20 +54,42 @@
                 </div>
             @endif 
 
-            <div class="col-6">
-              <table class="table table-sm table-striped table-hover table-bordered">
+            {{-- ตารางรายการประเภทสินค้าพร้อมตัวอย่างสี/พื้นหลัง Sidebar หน้า /products --}}
+            <div class="table-responsive mb-4">
+              <table class="table table-sm table-striped table-hover table-bordered mb-0">
                 <thead>
                   <tr>
-                    <th style="width: 10px">#</th>                  
-                    <th>ประเภท</th>                    
-                    <th>Action</th>
+                    <th style="width: 48px">#</th>                  
+                    <th>ประเภท</th>
+                    <th>ตัวอย่างพื้นหลัง Sidebar (/products)</th>                    
+                    <th style="width: 160px">Action</th>
                   </tr>
                 </thead>
                 <tbody>              
-                  @foreach($items as $key=>$item)                      
+                  @foreach($items as $key=>$item)
+                  @php
+                    $rowEffectiveStyle = method_exists($item, 'effectiveSidebarStyle')
+                      ? $item->effectiveSidebarStyle()
+                      : trim((string) ($item->sidebar_style ?? ''));
+                  @endphp                      
                   <tr>
                     <td>{{ $key + 1 }}</td>
-                    <td>{{ $item->name }}</td>                    
+                    <td class="font-weight-bold">{{ $item->name }}</td>
+                    <td>
+                      <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                        <span
+                          class="d-inline-flex align-items-center px-2 py-1"
+                          style="border-radius: 6px; font-size: 12px; min-width: 120px; justify-content: space-between; background-color: #bebebe57; color: #1a1a1a; {{ $rowEffectiveStyle }}">
+                          <span>{{ $item->name }}</span>
+                          <span style="background: #f5f5f5; color: #222; border-radius: 4px; padding: 1px 6px; font-size: 10px; margin-left: 8px;">แสดง</span>
+                        </span>
+                        @if($rowEffectiveStyle !== '')
+                          <code class="dr-code text-muted" style="font-size: 11px;">{{ \Illuminate\Support\Str::limit($rowEffectiveStyle, 60) }}</code>
+                        @else
+                          <span class="text-muted" style="font-size: 12px;">ค่าเริ่มต้น (สีเทา)</span>
+                        @endif
+                      </div>
+                    </td>                    
                     <td>
                       <a href="/backend/edit_type_product/{{ $item->id }}" class="text-warning">
                         <i class="fa-solid fa-pen-to-square"></i> Edit
@@ -72,21 +102,20 @@
                   @endforeach
                 </tbody>
               </table>
-            </div>            
-            <!-- /.card-body -->
-            <!-- form start -->
-            <form action="/backend/type_update" method="post">
-              @csrf
-              <div class="form-group col-4">
-                <label>เพิ่ม </label>
-                <input type="text" class="form-control" value="" name="name" placeholder="เพิ่มประเภทใหม่">
-              </div>
+            </div>
+
+            <hr class="my-4">
+            <h5 class="font-weight-bold mb-3">
+              <i class="fa-solid fa-palette mr-1 text-success"></i> เพิ่มประเภทสินค้าใหม่ &amp; ตั้งค่าพื้นหลัง Sidebar
+            </h5>
+
+            {{-- เรียกใช้ตัวแก้ไขประเภทสินค้าและสไตล์พื้นหลัง Sidebar แบบโหมด create --}}
+            @include('backend.goods._type_style_editor', [
+              'editorMode' => 'create',
+              'formAction' => '/backend/type_update',
+              'allTypes' => $items,
+            ])
           </div>
-          <div class="card-footer text-right">
-            <a href="/backend/newproduct" class="btn btn-secondary">กลับ</a>
-            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-square-plus"></i> เพิ่มประเภทใหม่</button>
-          </div>
-            </form>
         </div>
         <!-- /.card --> 
       </div>

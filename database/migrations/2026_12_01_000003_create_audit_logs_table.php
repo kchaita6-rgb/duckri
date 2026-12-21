@@ -1,5 +1,13 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Migration: สร้างตาราง audit_logs
+|--------------------------------------------------------------------------
+| เก็บประวัติการใช้งานสำคัญฝั่งหลังบ้าน (ใครทำอะไร กับข้อมูลไหน IP/User Agent)
+| แสดงผลในหน้า /backend/audit-logs เฉพาะสิทธิ์ ADMIN / PROGRAMMER
+*/
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

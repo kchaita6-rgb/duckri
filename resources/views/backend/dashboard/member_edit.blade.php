@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/member_edit.blade.php
+  หน้าที่: หน้าแก้ไขข้อมูลสมาชิก จัดการที่อยู่จัดส่ง และเปิด/ระงับสถานะบัญชี
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/member_update, GET /backend/member_address/{user_id},
+    GET /backend/member_address_delete/{address_id}
+  ตัวแปรที่รับเข้ามา: $user_id, $item, $address
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -32,6 +40,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มแก้ไขข้อมูลสมาชิก (อีเมลเป็น readonly ไม่ให้แก้) --}}
           <form action="/backend/member_update" method="post">
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
@@ -98,6 +107,7 @@
                 </select>
               </div>  
               <hr>
+              {{-- ส่วนแสดงและจัดการที่อยู่จัดส่งของสมาชิก พร้อมปุ่มเพิ่มและลบที่อยู่ --}}
               <a href="/backend/member_address/{{ $user_id }}" ><i class="fa-solid fa-plus-minus"></i> เพิ่มที่อยู่ใหม่</a>
               <br><br>
               <table>
@@ -161,6 +171,7 @@
 <!-- jQuery -->
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 
+{{-- สคริปต์กรองค่ากรอกเฉพาะตัวเลขสำหรับเบอร์โทรและรหัสไปรษณีย์ --}}
 <script>
   
   // Restricts input for the set of matched elements to the given inputFilter function.

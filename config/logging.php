@@ -1,5 +1,14 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| การตั้งค่าการจัดเก็บ Log (config/logging.php)
+|--------------------------------------------------------------------------
+| ค่าเริ่มต้นคือ stack ที่เขียนลงไฟล์เดียว storage/logs/laravel.log
+| หากต้องการหมุนไฟล์รายวันและเก็บย้อนหลัง 14 วัน ให้ตั้ง LOG_CHANNEL=daily ใน .env
+| ข้อควรระวัง: ตรวจสอบพื้นที่ดิสก์และสิทธิ์เขียนโฟลเดอร์ storage/logs บนเซิร์ฟเวอร์
+*/
+
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;

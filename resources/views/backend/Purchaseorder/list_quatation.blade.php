@@ -1,4 +1,13 @@
 
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/list_quatation.blade.php
+  หน้าที่: หน้ารายการคำขอใบเสนอราคา (Quotations) พร้อมตัวกรองสถานะและเมนูลัดไปหน้า Canvas Editor, ดูรายละเอียด, ซิงก์สถานะ และอัปเดตสถานะ
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.purchaseorder._tabs
+  Route ที่เกี่ยวข้อง: GET /backend/list_quotation, /backend/quotation-builder/{id},
+    /backend/view_quatation/{id}, /backend/tracking-sync, /backend/update_quotation?id=&status=
+  ตัวแปรที่รับเข้ามา: $items, $status
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -42,10 +51,11 @@
         
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">รายการคำรองขอใบสั่งซื้อ</h3>
+            <h3 class="card-title">รายการคำร้องขอใบเสนอราคา</h3>
           </div>
           <!-- /.card-header -->
           <div class="card-body">    
+            {{-- ฟอร์มกรองคำขอใบเสนอราคาตามสถานะ (ทั้งหมด/รอดำเนินการ/เสร็จสิ้น/ยกเลิก) --}}
             <form action="/backend/list_quotation" method="get">
               @csrf      
               <div class="row">                                                   
@@ -65,6 +75,7 @@
                 </button>
               </div>  
             </form>
+            {{-- ตารางรายการใบเสนอราคา (เรียงเลขที่ QT แบบตัวเลขผ่าน data-order) พร้อมรายการสินค้าจาก items_json --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>                     
@@ -75,14 +86,18 @@
                   <th>รายการสินค้า / Solution</th>                                
                   <th style="width: 40px">สถานะ</th>
                   <th>วันที่ขอ</th>
-                  <th>อัพเดตสถานะ</th>
+                  <th>อัปเดตสถานะ</th>
                 </tr>
               </thead>
               <tbody>
                 @foreach($items as $key=>$item)
-                @php $qtCode = $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id)); @endphp
+                @php
+                  $qtCode = $item->quote_number ?: ('QT-' . sprintf('%05d', $item->id));
+                  $qtDigits = preg_replace('/\D+/', '', (string) $qtCode);
+                  $qtSortOrder = $qtDigits !== '' ? (int) $qtDigits : (int) $item->id;
+                @endphp
                 <tr>
-                  <td>
+                  <td data-order="{{ $qtSortOrder }}">
                     <a href="/backend/quotation-builder/{{ $item->id }}" class="font-weight-bold text-success" title="คลิกเพื่อออกใบเสนอราคา (Canvas Editor)">
                       <i class="fa-solid fa-file-pen mr-1"></i>{{ $qtCode }}
                     </a>
@@ -158,6 +173,7 @@
 @include('backend.layouts._global.js_form_and_date')
 
 
+{{-- สคริปต์เปิดใช้งาน DateRangePicker และ DataTable พร้อมกำหนด sort คอลัมน์แรกเป็นตัวเลข --}}
 <script>
 
   $(function () {
@@ -166,7 +182,9 @@
 
     $("#tablejs_link").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
-      "buttons": ["copy", "excel", "print", "colvis"]
+      "buttons": ["copy", "excel", "print", "colvis"],
+      "order": [[0, "desc"]],
+      "columnDefs": [{ "targets": 0, "type": "num" }]
     }).buttons().container().appendTo('#tablejs_link_wrapper .col-md-6:eq(0)');
 
    

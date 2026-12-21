@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/system/edit_link_program.blade.php
+  หน้าที่: หน้าฟอร์มแก้ไขข้อมูลลิงก์โปรแกรม (ชื่อ, URL, Level 1-3 และสถานะ)
+  Layout: backend.layouts.dashboard
+  Route ที่ส่งฟอร์ม: POST /backend/update_link_program
+  ตัวแปรที่รับเข้ามา: $item
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -32,6 +39,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มแก้ไขข้อมูลลิงก์โปรแกรม --}}
           <form action="/backend/update_link_program" method="post">
             @csrf
 

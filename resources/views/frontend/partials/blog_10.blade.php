@@ -1,3 +1,4 @@
+{{-- บทความ #10: BODY MARKING MACHINE – EP.1 — เครื่องพิมพ์รหัส Dot Matrix พร้อม Vision Inspection และระบบ Data Logging เพื่อการตรวจสอบย้อนกลับ --}}
 <style>
   .drd-blog10-page .drd-hero {
     overflow: visible;
@@ -348,6 +349,8 @@
           </div>
         </div>
       </div>
+
+      @include('frontend.partials.fujimac_game_banner')
 
       @include('frontend.partials.blog_cta')
 

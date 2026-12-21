@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาไทย (TH) สำหรับบทความกรณีศึกษา ID 14: Q-Lock Element Pin & Mobile Cobot Automation Concept
+ * แนวคิดการออกแบบจิ๊กจับยึดและระบบหุ่นยนต์ร่วมปฏิบัติงานแบบเคลื่อนที่สำหรับสายการผลิต
+ */
 
 return [
     'title' => 'Q-Lock Element Pin กับไอเดีย Mobile Cobot Automation',

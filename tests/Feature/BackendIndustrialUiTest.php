@@ -15,10 +15,16 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
+/**
+ * ทดสอบหน้าตาและเส้นทางหลักของระบบหลังบ้าน Industrial Console (/backend)
+ * ครอบคลุมหน้า Login, การกันสิทธิ์, หน้าคู่มือ/Sandbox, Tracking Sync, Global Search,
+ * ความทนทานของ Audit Logs (กรณีตารางหาย/schema เก่า) และ badge/การเรียงลำดับใบเสนอราคา
+ */
 class BackendIndustrialUiTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** สร้างบัญชีแอดมินจำลองสำหรับทดสอบ UI หลังบ้าน */
     protected function createAdmin(int $userType = 4): users
     {
         return users::create([
@@ -37,6 +43,7 @@ class BackendIndustrialUiTest extends TestCase
         ]);
     }
 
+    /** คืนค่า array สำหรับจำลอง session ล็อกอินหลังบ้าน */
     protected function backendSession(users $admin): array
     {
         return [
@@ -48,6 +55,7 @@ class BackendIndustrialUiTest extends TestCase
         ];
     }
 
+    /** ทดสอบว่าหน้า /backend-login แสดง UI แบบ split console และข้อมูลเวอร์ชันถูกต้อง */
     public function test_backend_login_renders_split_industrial_console(): void
     {
         $res = $this->get('/backend-login');
@@ -58,6 +66,7 @@ class BackendIndustrialUiTest extends TestCase
             ->assertSee('v4.2');
     }
 
+    /** ทดสอบว่า route หลังบ้านใหม่ทั้งหมดต้องผ่านการล็อกอินก่อน (redirect ไป /backend-login) */
     public function test_new_backend_routes_require_master_authentication(): void
     {
         $this->get('/backend/tracking-sync')->assertRedirect('/backend-login');
@@ -67,6 +76,7 @@ class BackendIndustrialUiTest extends TestCase
         $this->get('/backend/global-search?q=PO')->assertRedirect('/backend-login');
     }
 
+    /** ทดสอบการเรนเดอร์ครบทุกหน้าในระบบหลังบ้าน (Dashboard, Orders, Products, Members, Manual, Sandbox, Tracking Sync, Global Search) */
     public function test_authenticated_admin_can_render_all_unified_backend_pages(): void
     {
         $admin = $this->createAdmin(4);
@@ -191,6 +201,14 @@ class BackendIndustrialUiTest extends TestCase
             ->assertStatus(200)
             ->assertSee('โปรไฟล์พนักงาน');
 
+        $this->withSession($session)->get('/backend/game-gifts')
+            ->assertStatus(200)
+            ->assertSee('แคมเปญเกม FujiMAC')
+            ->assertSee('href="/backend/game-gifts"', false);
+
+        $this->get('/new-backend-login')->assertStatus(404);
+        $this->withSession($session)->get('/new-backend/dashboard')->assertStatus(404);
+
         $manualRes = $this->withSession($session)->get('/backend/manual')
             ->assertStatus(200)
             ->assertSee('คู่มือการใช้งานระบบหลังบ้าน')
@@ -272,6 +290,7 @@ class BackendIndustrialUiTest extends TestCase
             ->assertJsonFragment(['type' => 'คำสั่งซื้อ']);
     }
 
+    /** ทดสอบ Audit Logs กับ edge cases: ตัวกรอง, แบ่งหน้า, แถวข้อมูล JSON/วันที่พัง, ตารางหาย และ schema เก่าที่ขาดคอลัมน์ */
     public function test_backend_audit_logs_handles_filters_pagination_missing_table_and_malformed_rows(): void
     {
         $admin = $this->createAdmin(8);
@@ -342,5 +361,99 @@ class BackendIndustrialUiTest extends TestCase
             ->get('/backend/audit-logs?search=minimal&user_type=8')
             ->assertStatus(200)
             ->assertSee('minimal_schema_event');
+    }
+
+    /** ทดสอบว่าหน้ารายการใบเสนอราคาเรียงรหัส QT จากมากไปน้อยเป็นค่าเริ่มต้น และแสดง badge แจ้งเตือนสีแดงบน subtab ถูกต้อง */
+    public function test_list_quotation_sorts_reference_id_descending_by_default_and_subtabs_show_red_badges(): void
+    {
+        $admin = $this->createAdmin(4);
+        $session = $this->backendSession($admin);
+
+        // Initially no orders or quotations -> no subtab badges rendered
+        $emptyRes = $this->withSession($session)->get('/backend/list_quotation');
+        $emptyRes->assertStatus(200)
+            ->assertDontSee('id="drSubtabPoBadge"', false)
+            ->assertDontSee('id="drSubtabQtBadge"', false)
+            ->assertDontSee('id="drSubtabSyncBadge"', false);
+
+        // Create quotations out of order / increasing IDs
+        quatation::create([
+            'user_id' => 0,
+            'quote_number' => 'QT-00009',
+            'name' => 'Alpha Co',
+            'email' => 'alpha@test.local',
+            'status' => 1,
+        ]);
+        quatation::create([
+            'user_id' => 0,
+            'quote_number' => 'QT-00024',
+            'name' => 'Beta Co',
+            'email' => 'beta@test.local',
+            'status' => 0,
+        ]);
+        quatation::create([
+            'user_id' => 0,
+            'quote_number' => 'QT-00100',
+            'name' => 'Gamma Co',
+            'email' => 'gamma@test.local',
+            'status' => 0,
+        ]);
+
+        // Create 1 new PO (status = 0) and 1 paid PO missing tracking number (status = 1)
+        purchase_order::create([
+            'user_id' => 0,
+            'order_number' => 'PO-00001',
+            'first_name' => 'New',
+            'last_name' => 'Order',
+            'email' => 'new@po.local',
+            'total_cost' => 1000,
+            'status' => 0,
+        ]);
+        purchase_order::create([
+            'user_id' => 0,
+            'order_number' => 'PO-00002',
+            'first_name' => 'Paid',
+            'last_name' => 'NoTrack',
+            'email' => 'paid@po.local',
+            'total_cost' => 2000,
+            'tracking_number' => '',
+            'status' => 1,
+        ]);
+        // Completed order or order with tracking_number should not count toward sync badge
+        purchase_order::create([
+            'user_id' => 0,
+            'order_number' => 'PO-00003',
+            'first_name' => 'Done',
+            'last_name' => 'Synced',
+            'email' => 'done@po.local',
+            'total_cost' => 3000,
+            'tracking_number' => 'TH-12345',
+            'status' => 2,
+        ]);
+
+        $res = $this->withSession($session)->get('/backend/list_quotation');
+        $res->assertStatus(200)
+            ->assertSeeInOrder(['QT-00100', 'QT-00024', 'QT-00009'])
+            ->assertSee('data-order="100"', false)
+            ->assertSee('data-order="24"', false)
+            ->assertSee('data-order="9"', false)
+            ->assertSee('"order": [[0, "desc"]]', false)
+            ->assertSee('"type": "num"', false)
+            ->assertSee('<span class="dr-subtab-badge" id="drSubtabPoBadge" aria-label="รายการใหม่ 1">1</span>', false)
+            ->assertSee('<span class="dr-subtab-badge" id="drSubtabQtBadge" aria-label="รายการใหม่ 2">2</span>', false)
+            ->assertSee('<span class="dr-subtab-badge" id="drSubtabSyncBadge" aria-label="รายการรอซิงก์ 1">1</span>', false);
+
+        // Same subtab badges appear on /backend/list_purchaseorder and /backend/tracking-sync
+        $this->withSession($session)->get('/backend/list_purchaseorder')
+            ->assertStatus(200)
+            ->assertSee('id="drSubtabPoBadge"', false)
+            ->assertSee('id="drSubtabQtBadge"', false)
+            ->assertSee('id="drSubtabSyncBadge"', false);
+
+        $this->withSession($session)->get('/backend/tracking-sync')
+            ->assertStatus(200)
+            ->assertSee('id="drSubtabPoBadge"', false)
+            ->assertSee('id="drSubtabQtBadge"', false)
+            ->assertSee('id="drSubtabSyncBadge"', false);
     }
 }

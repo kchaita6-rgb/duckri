@@ -1,3 +1,4 @@
+{{-- หน้ารวมสินค้าและแคตตาล็อก (Products Catalog) — มี SEO Meta/Schema กรองหมวดหมู่/แบรนด์ ค้นหาสินค้า การ์ดข้อมูลแบรนด์ FujiMAC และ TOYO Robotics และระบบแบ่งหน้า (รองรับ Desktop และ Mobile Portrait) --}}
 @php
 	$selectedType = strtolower(request('type') ?? request('category') ?? request('brand') ?? '');
 	$isFujiMacSelected = ($selectedType === 'fujimac');
@@ -70,6 +71,7 @@
 		],
 	];
 @endphp
+{{-- ตั้งค่า SEO Meta Tags และ JSON-LD Schema สำหรับหน้าแคตตาล็อกสินค้า --}}
 @extends('frontend.layouts.default')
 @section('title', $productsTitle)
 @section('meta_description', $productsDesc)
@@ -605,13 +607,30 @@
 	//Define
 	$typeNmae = [];
 	$typeId = [];
+	$typeStyle = [];
 	$data = [];
 	$product_list = [];
+
+	// Resolve optional DB custom sidebar styles for FujiMAC & TOYO
+	$fujimacDbStyle = '';
+	$toyoDbStyle = '';
+	if (isset($product_type)) {
+		foreach ($product_type as $ptRow) {
+			$ptRawLower = strtolower(trim((string) ($ptRow->raw_name ?? $ptRow->name ?? '')));
+			$ptCleanStyle = \App\Models\product_type::sanitizeSidebarStyle($ptRow->sidebar_style ?? '');
+			if ($ptRawLower === 'fujimac' && $ptCleanStyle !== '') {
+				$fujimacDbStyle = $ptCleanStyle;
+			} elseif (strpos($ptRawLower, 'toyo') !== false && $ptCleanStyle !== '') {
+				$toyoDbStyle = $ptCleanStyle;
+			}
+		}
+	}
 
 	//Menu
 	//Index 0
 	$typeNmae[] = __('catalog.products.all_products');
 	$typeId[] = 'All';
+	$typeStyle[] = '';
 	$data[$index] = [];
 	$product_list[$index] = [];
 	$index++;
@@ -640,6 +659,7 @@
 	$fujimac_index = $index;
 	$typeNmae[] = 'FujiMAC - ' . __('catalog.products.fujimac_sidebar_sub');
 	$typeId[] = 'fujimac';
+	$typeStyle[] = $fujimacDbStyle;
 	$fujimacDefs = [
 		40 => [90, 'FujiMAC 40RⅡ', 'fujimac_40r2_thumb.png', 'เครื่องเติมอากาศ ปั๊มลมระบบไดอะแฟรม FujiMAC 40RⅡ คุณภาพสูง ประหยัดพลังงาน ทนทาน และเสียงเงียบ ผลิตในประเทศญี่ปุ่น'],
 		41 => [91, 'FujiMAC 60RⅡ', 'MAC60RII.png', 'เครื่องเติมอากาศ MAC60RII Production with high quality materials, Made in JAPAN อัตราลม 60L/min แรงดัน 15 Kpa กำลังไฟฟ้า 35 W ระดับเสียง 35 db'],
@@ -659,6 +679,7 @@
 	$toyo_index = $index;
 	$typeNmae[] = 'TOYO Robotics - ' . __('catalog.products.toyo_sidebar_sub');
 	$typeId[] = 'toyo_robotics';
+	$typeStyle[] = $toyoDbStyle;
 	$toyoDefs = [
 		49 => [99, 'GTH Series Ball Screw Actuator', 'GTH8@2x.webp', 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูอุตสาหกรรม TOYO GTH Series ความแม่นยำสูง ±0.005 มม. โครงสร้างแข็งแกร่ง รองรับงานหนัก'],
 		50 => [100, 'ETH Series Ball Screw Actuator', 'ETH.webp', 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูมาตรฐาน TOYO ETH Series โครงสร้างทนทาน สำหรับงานประกอบและวางตำแหน่ง'],
@@ -758,21 +779,43 @@
 		$product_list[$toyo_index][] = $itemObj;
 	}
 
-	$localizedOthers = [];
+	$shirotaProducts = [];
+	$otherNonShirota = [];
 	foreach ($otherProducts as $otherP) {
-		$localizedOthers[] = $localizeProductItem($otherP);
+		$localizedP = $localizeProductItem($otherP);
+		$isShirotaItem = ((int) ($localizedP->product_type_id ?? 0) === 19)
+			|| stripos((string) ($localizedP->product_type_name ?? ''), 'shirota') !== false;
+		if ($isShirotaItem) {
+			$shirotaProducts[] = $localizedP;
+		} else {
+			$otherNonShirota[] = $localizedP;
+		}
 	}
-	$product = array_merge($product_list[$fujimac_index], $product_list[$toyo_index], $localizedOthers);
+	usort($shirotaProducts, function ($a, $b) {
+		return ((int) ($a->id ?? 0)) <=> ((int) ($b->id ?? 0));
+	});
+	$product = array_merge($product_list[$fujimac_index], $product_list[$toyo_index], $shirotaProducts, $otherNonShirota);
 
 	$brands = [];
-	//Other types
+	//Other types (place SHIROTA immediately after TOYO Robotics at position #3)
 	if (isset($product_type)) {
+		$shirotaTypes = [];
+		$remainingTypes = [];
 		foreach ($product_type as $item) {
-			if (strtolower($item->name) == 'fujimac' || stripos($item->name, 'toyo') !== false) {
+			$rawPtName = (string) ($item->raw_name ?? $item->name ?? '');
+			if (strtolower($rawPtName) == 'fujimac' || stripos($rawPtName, 'toyo') !== false) {
 				continue;
 			}
+			if ((int) ($item->id ?? 0) === 19 || stripos($rawPtName, 'shirota') !== false) {
+				$shirotaTypes[] = $item;
+			} else {
+				$remainingTypes[] = $item;
+			}
+		}
+		foreach (array_merge($shirotaTypes, $remainingTypes) as $item) {
 			$typeNmae[] = dr_t_field($item, 'name');
 			$typeId[] = $item->id;
+			$typeStyle[] = \App\Models\product_type::sanitizeSidebarStyle($item->sidebar_style ?? '');
 			$product_list[$index] = [];
 
 			$data[$index] = [];
@@ -803,6 +846,7 @@
 	}
 
 		?>
+	{{-- ส่วน Hero Banner และ Breadcrumb --}}
 	<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
 		<div class="container">
 			<div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -814,6 +858,7 @@
 		</div>
 	</div>
 
+	{{-- ส่วนหลักแคตตาล็อก: Sidebar หมวดหมู่ + ค้นหา + การ์ดแบรนด์ + กริดสินค้า + แบ่งหน้า --}}
 	<section class="ftco-section bg-light pt-4">
 		<div class="container">
 
@@ -852,28 +897,31 @@
 							}
 							$isFujimac = ($typeId[$i] === 'fujimac');
 							$isToyo = ($typeId[$i] === 'toyo_robotics');
+							$customStyle = trim((string) ($typeStyle[$i] ?? ''));
 						@endphp
 						<div class="sidebar-box-2">
 							<h4 id="type_{{ $i }}"
-								class="heading mb-4 {{ $isFujimac ? 'heading-fujimac' : '' }} {{ $isToyo ? 'heading-toyo' : '' }}"
-								@if($isFujimac)
+								class="heading mb-4 {{ ($isFujimac && $customStyle === '') ? 'heading-fujimac' : '' }} {{ ($isToyo && $customStyle === '') ? 'heading-toyo' : '' }}"
+								@if($customStyle !== '')
+									style="{{ $customStyle }}"
+								@elseif($isFujimac)
 									style="background: linear-gradient(90deg, #d8ccff 0%, #d0e4ff 50%, #c4f0fb 100%) !important; color: #1a1a1a;"
 								@elseif($isToyo)
 									style="background: linear-gradient(90deg, #ffe0cc 0%, #ffd0b0 50%, #ffc499 100%) !important; color: #1a1a1a; cursor: pointer;"
 								@endif>
 								<div class="d-flex align-items-center justify-content-between w-100" onclick="type_active({{ $i }}, true, true)" style="cursor: pointer;">
-									<div class="pr-2" style="min-width: 0; flex: 1; @if($isFujimac || $isToyo) color: #1a1a1a; @endif">
+									<div class="pr-2" style="min-width: 0; flex: 1; @if(($isFujimac || $isToyo) && $customStyle === '') color: #1a1a1a; @elseif($customStyle !== '') color: inherit; @endif">
 										@if($isFujimac)
 											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">FUJIMAC
 											</div>
 											<div
-												style="font-size: 0.72rem; color: #333; line-height: 1.25; margin-top: 2px; font-weight: 500;">
+												style="font-size: 0.72rem; line-height: 1.25; margin-top: 2px; font-weight: 500; @if($customStyle !== '') color: inherit; opacity: 0.85; @else color: #333; @endif">
 												{{ __('catalog.products.fujimac_sidebar_sub') }}</div>
 										@elseif($isToyo)
 											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">TOYO ROBOTICS
 											</div>
 											<div
-												style="font-size: 0.72rem; color: #333; line-height: 1.25; margin-top: 2px; font-weight: 500;">
+												style="font-size: 0.72rem; line-height: 1.25; margin-top: 2px; font-weight: 500; @if($customStyle !== '') color: inherit; opacity: 0.85; @else color: #333; @endif">
 												{{ __('catalog.products.toyo_sidebar_sub') }}</div>
 										@else
 											{{ $typeNmae[$i] }}
@@ -921,6 +969,7 @@
 							</div>
 						</div>
 
+						{{-- การ์ดแนะนำแบรนด์ FujiMAC (แสดงเมื่อเลือกหมวด fujimac) --}}
 						<!-- FujiMAC Brand Information Card -->
 						<div id="fujimac_brand_card" class="col-12"
 							style="{{ $isFujiMacSelected ? '' : 'display: none;' }}">
@@ -940,12 +989,13 @@
 								</div>
 								<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
 									<i class="fa fa-book text-success mr-1" aria-hidden="true"></i>
-									<a href="/blog/9" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+									<a href="/blog/fujimac_drd" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 								</div>
 								<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('fujimacInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
 							</div>
 						</div>
 
+						{{-- การ์ดแนะนำแบรนด์ TOYO Robotics (แสดงเมื่อเลือกหมวด toyo_robotics) --}}
 						<!-- TOYO Robotics Brand Information Card -->
 						<div id="toyo_brand_card" class="col-12"
 							style="{{ $isToyoSelected ? '' : 'display: none;' }}">
@@ -985,6 +1035,7 @@
 							</div>
 						</div>
 						<div class="col-md-12">
+							{{-- พื้นที่แสดงรายการสินค้า (อัปเดตผ่าน JS / AJAX ตามตัวกรอง) --}}
 							<div class="row" id="main_products">
 								<div class="col-6 col-sm-6 col-md-6 col-lg-4">
 									<div class="product">
@@ -1016,6 +1067,7 @@
 			</div>
 		</div>
 	</section>
+	{{-- สคริปต์จัดการตัวกรองหมวดหมู่ ค้นหา และแบ่งหน้าสินค้า (Desktop) --}}
 	<script>
 		var DR_PROD_I18N = @json(__('catalog.products'));
 		var typeId = [<?php echo json_encode($typeId); ?>][0];
@@ -1367,17 +1419,10 @@
 	</style>
 @endsection
 
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (แคตตาล็อก 2 คอลัมน์ + ชิปกรอง) --}}
 @section('mobile_portrait_content')
 	@php
 		$mpAllProducts = $product ?? [];
-		$mpInitialCat = 'all';
-		if ($selectedType === 'fujimac') {
-			$mpInitialCat = 'fujimac';
-		} elseif ($selectedType === 'toyo_robotics') {
-			$mpInitialCat = 'toyo_robotics';
-		} elseif (!empty($selectedType)) {
-			$mpInitialCat = $selectedType;
-		}
 		$mpInitialQ = trim((string) request('q', ''));
 		$mpExtraTypes = [];
 		foreach ($mpAllProducts as $mpP) {
@@ -1387,8 +1432,29 @@
 				$mpExtraTypes['type_' . $tid] = $tname ?: ($tid);
 			}
 		}
+		$mpInitialCat = 'all';
+		if ($selectedType === 'fujimac') {
+			$mpInitialCat = 'fujimac';
+		} elseif ($selectedType === 'toyo_robotics') {
+			$mpInitialCat = 'toyo_robotics';
+		} elseif (!empty($selectedType)) {
+			if (isset($mpExtraTypes['type_' . $selectedType])) {
+				$mpInitialCat = 'type_' . $selectedType;
+			} else {
+				foreach ($mpExtraTypes as $extraKey => $extraLabel) {
+					if (strtolower((string) $extraLabel) === $selectedType) {
+						$mpInitialCat = $extraKey;
+						break;
+					}
+				}
+				if ($mpInitialCat === 'all') {
+					$mpInitialCat = $selectedType;
+				}
+			}
+		}
 		$mpFujiSpecs = __('catalog.products.mp_fuji_specs');
 		$mpToyoSpecs = __('catalog.products.mp_toyo_specs');
+		$mpShirotaSpecs = __('catalog.products.mp_shirota_specs');
 	@endphp
 
 	{{-- Dark Navy Catalog Header Card --}}
@@ -1435,7 +1501,7 @@
 					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_4') }}</span>
 				</div>
 				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #becabc;">
-					<a href="/blog/9" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+					<a href="/blog/fujimac_drd" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 				</div>
 			</div>
 		</details>
@@ -1476,9 +1542,10 @@
 				$pSale = (float) ($pItem->sale_price ?? 0);
 				$pIsToyo = ($pId >= 49 && $pId <= 54) || stripos($pName, 'TOYO') !== false || stripos($pTypeName, 'toyo') !== false || stripos($pName, 'GTH') !== false || stripos($pName, 'ETH') !== false || stripos($pName, 'ETB') !== false || stripos($pName, 'CGTH') !== false || stripos($pName, 'CHG2') !== false || stripos($pName, 'Rod Type') !== false;
 				$pIsFujimac = !$pIsToyo && (($pId >= 40 && $pId <= 48) || stripos($pName, 'FujiMAC') !== false || stripos($pTypeName, 'fujimac') !== false);
+				$pIsShirota = !$pIsToyo && !$pIsFujimac && (($pId >= 55 && $pId <= 59) || stripos($pBrandName, 'shirota') !== false || stripos($pTypeName, 'shirota') !== false);
 				$pCatKey = $pIsFujimac ? 'fujimac' : ($pIsToyo ? 'toyo_robotics' : ('type_' . ($pItem->product_type_id ?? 'other')));
 				$pImg = (string) ($pItem->img ?? '');
-				$pSpecLine = $mpFujiSpecs[$pId] ?? ($mpToyoSpecs[$pId] ?? ($pItem->product_category_name ?? $pTypeName));
+				$pSpecLine = $mpFujiSpecs[$pId] ?? ($mpToyoSpecs[$pId] ?? ($mpShirotaSpecs[$pId] ?? ($pItem->product_category_name ?? $pTypeName)));
 				$pDiscountPct = (!$pIsToyo && !$pIsFujimac && $pOrig > $pSale && $pSale > 0) ? round((($pOrig - $pSale) / $pOrig) * 100) : 0;
 			@endphp
 			<article data-cat="{{ $pCatKey }}" class="dr-mp-product-card dr-mp-catalog-card">
@@ -1492,7 +1559,7 @@
 						@endif
 					</div>
 					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #005f2e;">
-						{{ $pIsFujimac ? 'FUJIMAC • JAPAN' : ($pIsToyo ? 'TOYO ROBOTICS' : strtoupper($pBrandName ?: $pTypeName ?: 'INDUSTRIAL')) }}
+						{{ $pIsFujimac ? 'FUJIMAC • JAPAN' : ($pIsToyo ? 'TOYO ROBOTICS' : ($pIsShirota ? 'SHIROTA • JAPAN' : strtoupper($pBrandName ?: $pTypeName ?: 'INDUSTRIAL'))) }}
 					</span>
 					<h2 class="dr-mp-product-title">{{ $pName }}</h2>
 					@if(!$pIsToyo && !$pIsFujimac && $pSale > 0)

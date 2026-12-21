@@ -1,4 +1,11 @@
 
+{{--
+  ไฟล์: resources/views/backend/goods/filedrop_product2.blade.php
+  หน้าที่: หน้าอัปโหลดรูปสินค้าและรูป Specification แบบลากวางด้วย DropzoneJS (ใช้ร่วมกันตามตัวแปร $type)
+  Layout: backend.layouts.dashboard
+  Route ที่อัปโหลด: POST /backend/product_upload_img (แนบ params id, type และ CSRF _token)
+  ตัวแปรที่รับเข้ามา: $item, $title, $type
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -45,6 +52,7 @@
                 </div>
                 <div class="card-body">
                   
+                  {{-- แถบปุ่มควบคุม Dropzone และแถบความคืบหน้ารวม --}}
                   <div id="actions" class="row">
                     <div class="col-lg-6">
                       <div class="btn-group w-100">
@@ -70,6 +78,7 @@
                       </div>
                     </div>
                   </div>
+                  {{-- พื้นที่แสดงรายการตัวอย่างไฟล์ (Preview) ระหว่างอัปโหลด --}}
                   <div class="table table-striped files" id="previews">
                     <div id="template" class="row mt-2">
                       <div class="col-auto">
@@ -131,6 +140,7 @@
 <script src="{{ asset('backend/plugins/jquery/jquery.min.js')  }}"></script>
 @include('backend.layouts._global.js_dropzone')
 
+{{-- สคริปต์ตั้งค่า DropzoneJS ส่งไฟล์และพารามิเตอร์ product_id/type ไปยัง /backend/product_upload_img --}}
 <script>
 
   var product_id = "<?php echo $item->id; ?>";

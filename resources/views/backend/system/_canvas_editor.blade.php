@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/system/_canvas_editor.blade.php
+  หน้าที่: Partial ตัวออกแบบบทความแบบ Canvas Drag & Drop (รองรับ 2 ภาษา ไทย/อังกฤษ, โหมด Canvas/HTML, กล่องข้อความ, รูปภาพ, วิดีโอ, ตาราง และภาพปก)
+  ใช้งานร่วมกับ: add_article.blade.php (mode='create') และ edit_article.blade.php (mode='edit')
+  ตัวแปรที่รับเข้ามา: $mode, $article
+--}}
 @php
   $isEdit = ($mode ?? 'create') === 'edit';
   $articleId = $article->id ?? null;
@@ -24,11 +30,19 @@
   $initialContentEn = old('content_en', $article->content_en ?? '');
   $initialCanvasEn = old('canvas_json_en', $article->canvas_json_en ?? '');
 
+  $hasCanvasData = trim((string) $initialCanvasTh) !== '' || trim((string) $initialCanvasEn) !== '';
+  $hasLegacyHtml = trim((string) $initialContentTh) !== '' || trim((string) $initialContentEn) !== '';
+  $initialEditorMode = old('editor_mode', ($isEdit && !$hasCanvasData && $hasLegacyHtml) ? 'html' : 'canvas');
+  if (!in_array($initialEditorMode, ['canvas', 'html'], true)) {
+    $initialEditorMode = 'canvas';
+  }
+
   $existingCoverUrl = (!empty($articleId) && !empty($article->img))
     ? '/backend/img/blogs/blog_' . $articleId . '/' . $article->img
     : '';
 @endphp
 
+{{-- สไตล์ CSS สำหรับพื้นที่ทำงาน Article Canvas Studio (Toolbar, Inspector, Palette, Preview) --}}
 @push('styles')
 <style>
   .drd-studio-shell {
@@ -904,10 +918,16 @@
         </span>
       </div>
 
-      <label class="drd-en-toggle-pill {{ $initialEnableEn ? 'is-active' : '' }}" id="enableEnPill" for="enableEnCheckbox">
-        <input type="checkbox" id="enableEnCheckbox" name="enable_en" value="1" {{ $initialEnableEn ? 'checked' : '' }}>
-        <span class="drd-en-toggle-text">รองรับภาษาอังกฤษ (Support English)</span>
-      </label>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="drd-tool-btn" id="btnSwitchEditorMode" title="สลับระหว่างโหมด HTML เดิมกับ Canvas Studio">
+          <span class="material-symbols-outlined" style="font-size:15px;">code</span>
+          <span>แปลงเป็น Canvas Editor</span>
+        </button>
+        <label class="drd-en-toggle-pill {{ $initialEnableEn ? 'is-active' : '' }}" id="enableEnPill" for="enableEnCheckbox">
+          <input type="checkbox" id="enableEnCheckbox" name="enable_en" value="1" {{ $initialEnableEn ? 'checked' : '' }}>
+          <span class="drd-en-toggle-text">รองรับภาษาอังกฤษ (Support English)</span>
+        </label>
+      </div>
     </div>
 
     {{-- Language Switcher Bar (Visible when Support English is checked) --}}
@@ -980,8 +1000,33 @@
     </div>
   </div>
 
+  {{-- HTML Mode Panel (for SQL-seeded / legacy HTML articles without canvas_json) --}}
+  <div class="drd-studio-card p-3" id="htmlEditorPanel" style="display:{{ $initialEditorMode === 'html' ? 'block' : 'none' }};">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="font-size:12.5px;color:#0f5132;background:#e5f4ea;border:1px solid #b7dfc5;border-radius:8px;padding:6px 12px;">
+        <strong>โหมด HTML (Raw HTML):</strong> รักษาโครงสร้าง HTML เดิมโดยไม่ห่อด้วย <code>drd-canvas-text</code> หรือตำแหน่งแบบ absolute
+      </div>
+      <button type="button" class="drd-tool-btn" id="btnToggleHtmlPreview">
+        <span class="material-symbols-outlined" style="font-size:15px;">visibility</span>
+        <span>ดูตัวอย่าง (Preview)</span>
+      </button>
+    </div>
+
+    <div id="htmlEditorWrapTh">
+      <label for="htmlEditorTh" style="font-size:12px;font-weight:700;color:var(--st-ink);margin-bottom:4px;">เนื้อหาบทความ HTML (ภาษาไทย)</label>
+      <textarea id="htmlEditorTh" class="form-control" rows="16" style="font-family:var(--st-mono);font-size:12.5px;line-height:1.55;">{{ $initialContentTh }}</textarea>
+    </div>
+
+    <div id="htmlEditorWrapEn" style="display:none;">
+      <label for="htmlEditorEn" style="font-size:12px;font-weight:700;color:var(--st-ink);margin-bottom:4px;">Article HTML Content (English)</label>
+      <textarea id="htmlEditorEn" class="form-control" rows="16" style="font-family:var(--st-mono);font-size:12.5px;line-height:1.55;">{{ $initialContentEn }}</textarea>
+    </div>
+
+    <div id="htmlPreviewBox" style="display:none;margin-top:12px;padding:16px;border:1px solid var(--st-border);border-radius:10px;background:#fff;max-height:520px;overflow:auto;"></div>
+  </div>
+
   {{-- 3-Zone Canva/Word Workbench --}}
-  <div class="drd-workbench">
+  <div class="drd-workbench" id="canvasWorkbench" style="display:{{ $initialEditorMode === 'html' ? 'none' : '' }};">
     {{-- Left Rail: Objects & Layers --}}
     <aside class="drd-rail" aria-label="คลังวัตถุและเลเยอร์">
       <div class="drd-rail-head">
@@ -1119,6 +1164,7 @@
   </div>
 
   {{-- Hidden Form Fields Serialized from Active & Inactive Canvas --}}
+  <input type="hidden" name="editor_mode" id="editorModeInput" value="{{ $initialEditorMode }}">
   <textarea name="content" id="canvasHtmlTh" class="d-none">{{ $initialContentTh }}</textarea>
   <textarea name="canvas_json" id="canvasJsonTh" class="d-none">{{ $initialCanvasTh }}</textarea>
   <textarea name="content_en" id="canvasHtmlEn" class="d-none">{{ $initialContentEn }}</textarea>
@@ -1149,6 +1195,7 @@
   </div>
 </div>
 
+{{-- สคริปต์จัดการ Canvas Editor (เลือก/ย้าย/ปรับขนาด Block, สลับภาษา TH/EN, สลับโหมด Canvas/HTML และ Serialize เป็น JSON ลงฟอร์ม) --}}
 @push('scripts')
 <script>
 (function () {
@@ -1187,6 +1234,16 @@
   var jsonThField = document.getElementById('canvasJsonTh');
   var htmlEnField = document.getElementById('canvasHtmlEn');
   var jsonEnField = document.getElementById('canvasJsonEn');
+  var editorModeInput = document.getElementById('editorModeInput');
+  var btnSwitchEditorMode = document.getElementById('btnSwitchEditorMode');
+  var htmlEditorPanel = document.getElementById('htmlEditorPanel');
+  var canvasWorkbench = document.getElementById('canvasWorkbench');
+  var htmlEditorWrapTh = document.getElementById('htmlEditorWrapTh');
+  var htmlEditorWrapEn = document.getElementById('htmlEditorWrapEn');
+  var htmlEditorTh = document.getElementById('htmlEditorTh');
+  var htmlEditorEn = document.getElementById('htmlEditorEn');
+  var btnToggleHtmlPreview = document.getElementById('btnToggleHtmlPreview');
+  var htmlPreviewBox = document.getElementById('htmlPreviewBox');
 
   var artboardEl = document.getElementById('artboardEl');
   var artboardViewport = document.getElementById('artboardViewport');
@@ -1304,6 +1361,7 @@
   }
 
   // Editor Runtime State
+  var editorMode = (editorModeInput && editorModeInput.value === 'html') ? 'html' : 'canvas';
   var activeLang = 'th';
   var selectedId = null;
   var editingTextId = null;
@@ -1312,8 +1370,8 @@
   var currentZoom = 0.9;
 
   var canvases = {
-    th: hydrateCanvasState(jsonThField.value, htmlThField.value),
-    en: hydrateCanvasState(jsonEnField.value, htmlEnField.value)
+    th: editorMode === 'canvas' ? hydrateCanvasState(jsonThField.value, htmlThField.value) : createEmptyCanvasState(),
+    en: editorMode === 'canvas' ? hydrateCanvasState(jsonEnField.value, htmlEnField.value) : createEmptyCanvasState()
   };
 
   var historyStacks = {
@@ -1658,6 +1716,19 @@
   }
 
   function syncHiddenFields() {
+    if (editorMode === 'html') {
+      htmlThField.value = htmlEditorTh ? htmlEditorTh.value : '';
+      jsonThField.value = '';
+      if (enableEnCheckbox.checked) {
+        htmlEnField.value = htmlEditorEn ? htmlEditorEn.value : '';
+      } else {
+        htmlEnField.value = '';
+      }
+      jsonEnField.value = '';
+      updateStatusDots();
+      return;
+    }
+
     htmlThField.value = serializeStateToHtml(canvases.th);
     jsonThField.value = JSON.stringify(canvases.th);
 
@@ -1672,11 +1743,32 @@
   }
 
   function updateStatusDots() {
-    var thReady = inputTitleTh.value.trim() !== '' && inputDescTh.value.trim() !== '' && canvases.th.objects.length > 0;
+    var hasThBody = editorMode === 'html'
+      ? (htmlEditorTh && htmlEditorTh.value.trim() !== '')
+      : canvases.th.objects.length > 0;
+    var thReady = inputTitleTh.value.trim() !== '' && inputDescTh.value.trim() !== '' && hasThBody;
     langDotTh.className = 'drd-lang-dot ' + (thReady ? 'is-ready' : 'is-warn');
 
-    var enReady = inputTitleEn.value.trim() !== '' && inputDescEn.value.trim() !== '' && canvases.en.objects.length > 0;
+    var hasEnBody = editorMode === 'html'
+      ? (htmlEditorEn && htmlEditorEn.value.trim() !== '')
+      : canvases.en.objects.length > 0;
+    var enReady = inputTitleEn.value.trim() !== '' && inputDescEn.value.trim() !== '' && hasEnBody;
     langDotEn.className = 'drd-lang-dot ' + (enReady ? 'is-ready' : 'is-warn');
+  }
+
+  function applyEditorMode() {
+    if (editorModeInput) editorModeInput.value = editorMode;
+    var isHtml = editorMode === 'html';
+    if (htmlEditorPanel) htmlEditorPanel.style.display = isHtml ? 'block' : 'none';
+    if (canvasWorkbench) canvasWorkbench.style.display = isHtml ? 'none' : '';
+    if (btnCopyThToEn) btnCopyThToEn.style.display = isHtml ? 'none' : '';
+    if (btnSwitchEditorMode) {
+      btnSwitchEditorMode.innerHTML = isHtml
+        ? '<span class="material-symbols-outlined" style="font-size:15px;">dashboard_customize</span><span>แปลงเป็น Canvas Editor</span>'
+        : '<span class="material-symbols-outlined" style="font-size:15px;">code</span><span>สลับเป็นโหมด HTML</span>';
+    }
+    if (htmlEditorWrapTh) htmlEditorWrapTh.style.display = activeLang === 'th' ? '' : 'none';
+    if (htmlEditorWrapEn) htmlEditorWrapEn.style.display = activeLang === 'en' ? '' : 'none';
   }
 
   function applyZoom() {
@@ -2730,6 +2822,11 @@
     });
     metaPanelTh.style.display = activeLang === 'th' ? '' : 'none';
     metaPanelEn.style.display = activeLang === 'en' ? '' : 'none';
+    if (htmlEditorWrapTh) htmlEditorWrapTh.style.display = activeLang === 'th' ? '' : 'none';
+    if (htmlEditorWrapEn) htmlEditorWrapEn.style.display = activeLang === 'en' ? '' : 'none';
+    if (htmlPreviewBox && htmlPreviewBox.style.display !== 'none') {
+      htmlPreviewBox.innerHTML = activeLang === 'en' ? (htmlEditorEn ? htmlEditorEn.value : '') : (htmlEditorTh ? htmlEditorTh.value : '');
+    }
     activeLangHint.innerHTML = activeLang === 'en'
       ? 'กำลังแก้ไข: <strong style="color:var(--st-orange);">English (EN)</strong>'
       : 'กำลังแก้ไข: <strong style="color:var(--st-emerald);">ภาษาไทย (TH)</strong>';
@@ -2781,6 +2878,52 @@
     el.addEventListener('input', updateStatusDots);
   });
 
+  if (htmlEditorTh) {
+    htmlEditorTh.addEventListener('input', syncHiddenFields);
+  }
+  if (htmlEditorEn) {
+    htmlEditorEn.addEventListener('input', syncHiddenFields);
+  }
+
+  if (btnToggleHtmlPreview && htmlPreviewBox) {
+    btnToggleHtmlPreview.addEventListener('click', function () {
+      var show = htmlPreviewBox.style.display === 'none';
+      if (show) {
+        htmlPreviewBox.innerHTML = activeLang === 'en' ? (htmlEditorEn ? htmlEditorEn.value : '') : (htmlEditorTh ? htmlEditorTh.value : '');
+        htmlPreviewBox.style.display = 'block';
+      } else {
+        htmlPreviewBox.style.display = 'none';
+      }
+    });
+  }
+
+  if (btnSwitchEditorMode) {
+    btnSwitchEditorMode.addEventListener('click', function () {
+      if (editorMode === 'html') {
+        if (!window.confirm('ต้องการแปลงเนื้อหา HTML นี้เข้าสู่ Canvas Studio (วางตำแหน่งแบบอิสระ) หรือไม่?')) {
+          return;
+        }
+        canvases.th = hydrateCanvasState('', htmlEditorTh ? htmlEditorTh.value : '');
+        canvases.en = hydrateCanvasState('', htmlEditorEn ? htmlEditorEn.value : '');
+        editorMode = 'canvas';
+        applyEditorMode();
+        renderAll();
+        syncHiddenFields();
+      } else {
+        if ((canvases.th.objects.length > 0 || canvases.en.objects.length > 0) &&
+            !window.confirm('ต้องการสลับเป็นโหมด HTML หรือไม่? (ข้อมูลตำแหน่ง Canvas JSON จะถูกยกเลิกเมื่อบันทึก)')) {
+          return;
+        }
+        syncHiddenFields();
+        if (htmlEditorTh) htmlEditorTh.value = htmlThField.value;
+        if (htmlEditorEn) htmlEditorEn.value = htmlEnField.value;
+        editorMode = 'html';
+        applyEditorMode();
+        syncHiddenFields();
+      }
+    });
+  }
+
   if (coverImageInput) {
     coverImageInput.addEventListener('change', function () {
       if (coverImageInput.files && coverImageInput.files[0]) {
@@ -2823,6 +2966,7 @@
   }
 
   // Boot
+  applyEditorMode();
   updateEnglishToggleState();
   renderAll();
   syncHiddenFields();

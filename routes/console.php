@@ -1,5 +1,13 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| คำสั่ง Artisan แบบ Closure (routes/console.php)
+|--------------------------------------------------------------------------
+| ใช้เพิ่มคำสั่ง CLI เฉพาะกิจแบบสั้น ๆ ที่เรียกผ่าน `php artisan <command>`
+| ปัจจุบันมีเฉพาะคำสั่งตัวอย่าง `inspire` ของ Laravel
+*/
+
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 

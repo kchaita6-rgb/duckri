@@ -1,3 +1,7 @@
+-- =====================================================================
+-- ประเภทไฟล์: Script เพิ่มบทความ (Q-Lock Element Pin กับไอเดีย Mobile Cobot Automation)
+-- วัตถุประสงค์: เพิ่มบทความแนวคิดงาน Automation ร่วมกับหุ่นยนต์ Cobot ลงตาราง blog
+-- =====================================================================
 -- phpMyAdmin SQL Dump
 -- Database: `duckri_db`
 -- Add Knowledge Blog Article: Q-Lock Element Pin กับไอเดีย Mobile Cobot Automation

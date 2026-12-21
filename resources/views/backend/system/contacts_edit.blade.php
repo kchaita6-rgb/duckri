@@ -1,3 +1,11 @@
+{{--
+  ไฟล์: resources/views/backend/system/contacts_edit.blade.php
+  หน้าที่: หน้าฟอร์มแก้ไขข้อมูลผู้ติดต่อ B2B
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.system._tabs
+  Route ที่ส่งฟอร์ม: PUT route('contacts.update', $data->id)
+  ตัวแปรที่รับเข้ามา: $data
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'แก้ไขข้อมูลติดต่อ (Contacts) — DuckRiders')
@@ -27,6 +35,7 @@
 
   <div class="card">
     <div class="card-body">
+      {{-- ฟอร์มแก้ไขชื่อ อีเมล และเบอร์โทรผู้ติดต่อ --}}
       <form action="{{ route('contacts.update', $data->id) }}" method="POST">
         @csrf
         @method('PUT')

@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/view_quatation.blade.php
+  หน้าที่: หน้ารายละเอียดคำขอใบเสนอราคา แสดงข้อมูลผู้ขอ รายการสินค้า/Solution หมายเหตุจากลูกค้า ลิงก์ไฟล์ PDF ที่ส่งแล้ว และฟอร์มอัปเดตสถานะ/เลขที่ QT
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/update_quotation, /backend/quotation-builder/{id}, /backend/list_quotation
+  ตัวแปรที่รับเข้ามา: $item, $quote_items
+  หมายเหตุ: ช่อง admin_note เชื่อมกับ Typhoon AI Drawer (data-ai-record-type="quotation")
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -10,13 +18,13 @@
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
-        <h1 class="m-0">ลายละเอียดใบเสนอราคา</h1>
+        <h1 class="m-0">รายละเอียดใบเสนอราคา</h1>
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
           <li class="breadcrumb-item"><a href="/backend/dashboard">Home</a></li>          
-          <li class="breadcrumb-item"><a href="/backend/list_quotation">Quatation</a></li>
-          <li class="breadcrumb-item active">ลายละเอียดใบเสนอราคา</li>
+          <li class="breadcrumb-item"><a href="/backend/list_quotation">Quotation</a></li>
+          <li class="breadcrumb-item active">รายละเอียดใบเสนอราคา</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -31,10 +39,10 @@
       <div class="col-md-12">
         <div class="card card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title">Quatation View</h3>
+            <h3 class="card-title">Quotation View</h3>
             <div class="ml-auto d-flex" style="gap: 8px;">
               <a href="/backend/quotation-builder/{{ $item->id }}" class="btn btn-success btn-sm">
-                <i class="fa-solid fa-object-group mr-1"></i> เปิดหน้าออกใบเสนอราคา (Canvas Editor)
+                <i class="fa-solid fa-object-group mr-1"></i> เปิดหน้าออกใบเสนอราคา / ส่งอีเมล (Canvas Editor)
               </a>
               @if(!empty($item->pdf_path))
               <a href="{{ asset($item->pdf_path) }}" target="_blank" class="btn btn-outline-primary btn-sm">
@@ -90,6 +98,7 @@
                 <span class="badge bg-danger"> ยกเลิก </span>
                 @endif
               </div><br>
+              {{-- แสดงรายการสินค้าที่ลูกค้าขอ (หากมี $quote_items) มิฉะนั้นแสดง Solution ที่อ้างอิง --}}
               @if(!empty($quote_items) && count($quote_items) > 0)
               <div class="mb-3">
                 <strong class="d-block mb-2">รายการสินค้าที่ขอใบเสนอราคา ({{ count($quote_items) }} รายการ) :</strong>
@@ -118,21 +127,22 @@
               </div>
               @else
               <div class="row">
-                <strong class="mr-2">solution ที่ขอ : </strong>          
-                <p> <a href="/backend/viewmachine/{{ $item->solution_id }}" target="bank">{{ $item->solution_name }}</a> </p>                
+                <strong class="mr-2">Solution ที่ขอ : </strong>          
+                <p> <a href="/backend/viewmachine/{{ $item->solution_id }}" target="_blank">{{ $item->solution_name }}</a> </p>                
               </div>
               @endif
               <div class="row">
-                <strong class="mr-2">อัพเดตล่าสุด : </strong>          
+                <strong class="mr-2">อัปเดตล่าสุด : </strong>          
                 <p> {{ $item->updated_at }}  </p>
               </div>
               <hr>  
               <div class="row">
-                <strong class="mr-2">หมายเหตุจาก ลูกค้า : </strong>          
+                <strong class="mr-2">หมายเหตุจากลูกค้า : </strong>          
                 <p> {{ $item->detail }} </p>
                 
               </div>
               <hr>
+              {{-- ฟอร์มอัปเดตเลขที่ใบเสนอราคา (QT) สถานะ และหมายเหตุถึงลูกค้าบน /purchase_history --}}
               <form action="/backend/update_quotation" method="post" style="max-width: 520px;">
                 @csrf
                 <input type="hidden" name="id" value="{{ $item->id }}">
@@ -152,7 +162,12 @@
                   <label>หมายเหตุถึงลูกค้า (แสดงบน /purchase_history)</label>
                   <textarea class="form-control" name="admin_note" rows="2" data-ai-record-type="quotation" data-ai-record-id="{{ $item->id }}" placeholder="เช่น ส่งใบเสนอราคาทางอีเมลแล้ว">{{ $item->admin_note ?? '' }}</textarea>
                 </div>
-                <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> บันทึกสถานะใบเสนอราคา</button>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                  <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> บันทึกสถานะใบเสนอราคา</button>
+                  <a href="/backend/quotation-builder/{{ $item->id }}" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> เข้าสู่ Canvas ส่งใบเสนอราคาทางอีเมล
+                  </a>
+                </div>
               </form>
             </div>
             <!-- /.card-body -->

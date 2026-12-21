@@ -14,13 +14,19 @@ use Exception;
 /* My include */
 use App\Models\link_program;
 use App\Models\blog;
-use App\Services\NewBackend\AuditLogger;
-use App\Services\NewBackend\UploadHardeningService;
+use App\Services\AuditLogger;
+use App\Services\UploadHardeningService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Controller ฝั่งหลังบ้านสำหรับจัดการตั้งค่าระบบและเครื่องมือสนับสนุน:
+ * - ลิงก์ดาวน์โหลดโปรแกรม/เอกสาร (link_program)
+ * - บทความ/บล็อก 2 ภาษา ทั้งโหมด Canvas และ HTML พร้อมอัปโหลดรูปภาพ/วิดีโออย่างปลอดภัย
+ * - บันทึกการใช้งาน (Audit Logs), คู่มือการใช้งาน (Manual) และ Sandbox แนะนำผู้เรียนใหม่
+ */
 class b_systemSettingController extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
@@ -30,12 +36,14 @@ class b_systemSettingController extends BaseController
      */
     protected $uploadService;
 
+    /** รับ UploadHardeningService สำหรับตรวจและบันทึกไฟล์อัปโหลดอย่างปลอดภัย */
     public function __construct(UploadHardeningService $uploadService = null)
     {
         $this->uploadService = $uploadService ?: app(UploadHardeningService::class);
     }
 
     /* link_program */
+    /** แสดงรายการลิงก์ดาวน์โหลดโปรแกรม พร้อมตัวกรองตามสถานะและระดับสมาชิก (level) */
     public function link_program(Request $request)
     {
         $data = null;
@@ -63,9 +71,11 @@ class b_systemSettingController extends BaseController
        
         return view('backend/system/link_program')->with($data);
     }
+    /** แสดงฟอร์มเพิ่มลิงก์ดาวน์โหลดโปรแกรมใหม่ */
     public function add_link_program(Request $request) {
         return view('backend/system/add_link_program');
     }
+    /** แสดงฟอร์มแก้ไขลิงก์ดาวน์โหลดโปรแกรมตาม id */
     public function edit_link_program($id) {
         try{
             $data['item'] = link_program::where('id',$id)->first();
@@ -79,6 +89,7 @@ class b_systemSettingController extends BaseController
     
         return view('backend/system/edit_link_program')->with($data);
     }    
+    /** ตรวจสอบความถูกต้องและบันทึกลิงก์ดาวน์โหลดโปรแกรมใหม่ลงตาราง link_program */
     public function store_link_program(Request $request)
     {
         if ($request->isMethod('post'))
@@ -109,6 +120,7 @@ class b_systemSettingController extends BaseController
             return redirect('/backend/link_program')->with("fail_status","เพิ่มข้อมูล สินค้า ล้มเหลว");   
         }
     }
+    /** ตรวจสอบความถูกต้องและอัปเดตลิงก์ดาวน์โหลดโปรแกรมเดิมตาม id */
     public function update_link_program(Request $request)
     {
         if ($request->isMethod('post'))
@@ -143,6 +155,7 @@ class b_systemSettingController extends BaseController
             return redirect('/backend/link_program')->with("fail_status","update ข้อมูล ล้มเหลว");   
         }  
     }
+    /** ลบลิงก์ดาวน์โหลดโปรแกรมตาม id */
     public function delete_link_program(Request $request)
     {
         if ($request->isMethod('get'))
@@ -162,6 +175,7 @@ class b_systemSettingController extends BaseController
     }
 
     /* article */
+    /** แสดงรายการบทความทั้งหมด พร้อมรองรับกรองสถานะ (status = 2 แทน status 0 ใน DB) */
     public function list_article(Request $request)
     {
         $data = null;
@@ -183,9 +197,11 @@ class b_systemSettingController extends BaseController
         $data['items'] = $data['items']->get();
         return view('backend/system/list_article')->with($data);
     }
+    /** แสดงฟอร์มสร้างบทความใหม่ */
     public function add_article(Request $request) {
         return view('backend/system/add_article');
     }
+    /** แสดงฟอร์มแก้ไขบทความตาม id */
     public function edit_article($id) {
 
         try{
@@ -200,6 +216,7 @@ class b_systemSettingController extends BaseController
 
         return view('backend/system/edit_article')->with($data);
     }
+    /** แสดงหน้าอัปโหลดรูปภาพหน้าปกบทความตาม id */
     public function add_img_article($id) {
 
         try{
@@ -216,6 +233,10 @@ class b_systemSettingController extends BaseController
         return view('backend/system/filedrop_article')->with($data);;
     }
     
+    /**
+     * บันทึกบทความใหม่ (รองรับทั้งภาษาไทยอย่างเดียวหรือเปิด 2 ภาษา enable_en และโหมด canvas/html)
+     * ดำเนินการภายใน DB::transaction พร้อมอัปโหลดรูปปกผ่าน UploadHardeningService และบันทึก Audit Log
+     */
     public function store_article(Request $request)
     {
         if (!$request->isMethod('post')) {
@@ -228,19 +249,21 @@ class b_systemSettingController extends BaseController
         try {
             $coverFile = $this->resolveCoverUpload($request);
 
-            $item = DB::transaction(function () use ($validatedData, $enableEn, $coverFile, $request) {
+            $isHtmlMode = ($validatedData['editor_mode'] ?? 'canvas') === 'html';
+
+            $item = DB::transaction(function () use ($validatedData, $enableEn, $coverFile, $request, $isHtmlMode) {
                 $item = new blog();
                 $item->title = $validatedData['title'];
                 $item->description = $validatedData['description'];
                 $item->content = $validatedData['content'];
-                $item->canvas_json = $validatedData['canvas_json'] ?? null;
+                $item->canvas_json = $isHtmlMode ? null : ($validatedData['canvas_json'] ?? null);
                 $item->enable_en = $enableEn ? 1 : 0;
 
                 if ($enableEn) {
                     $item->title_en = $validatedData['title_en'];
                     $item->description_en = $validatedData['description_en'];
                     $item->content_en = $validatedData['content_en'];
-                    $item->canvas_json_en = $validatedData['canvas_json_en'] ?? null;
+                    $item->canvas_json_en = $isHtmlMode ? null : ($validatedData['canvas_json_en'] ?? null);
                 } else {
                     $item->title_en = null;
                     $item->description_en = null;
@@ -283,6 +306,10 @@ class b_systemSettingController extends BaseController
         return redirect('/backend/list_article')->with("red_status", "เพิ่ม ข้อมูลเรียบร้อย");
     }
 
+    /**
+     * อัปเดตบทความเดิมตาม id หากมีการอัปโหลดรูปหน้าปกใหม่จะลบรูปเก่าออกหลังบันทึก DB สำเร็จ
+     * และบันทึกการเปลี่ยนแปลงลง Audit Log
+     */
     public function update_article(Request $request)
     {
         if (!$request->isMethod('post')) {
@@ -312,17 +339,19 @@ class b_systemSettingController extends BaseController
                 );
             }
 
+            $isHtmlMode = ($validatedData['editor_mode'] ?? 'canvas') === 'html';
+
             $item->title = $validatedData['title'];
             $item->description = $validatedData['description'];
             $item->content = $validatedData['content'];
-            $item->canvas_json = $validatedData['canvas_json'] ?? null;
+            $item->canvas_json = $isHtmlMode ? null : ($validatedData['canvas_json'] ?? null);
             $item->enable_en = $enableEn ? 1 : 0;
 
             if ($enableEn) {
                 $item->title_en = $validatedData['title_en'];
                 $item->description_en = $validatedData['description_en'];
                 $item->content_en = $validatedData['content_en'];
-                $item->canvas_json_en = $validatedData['canvas_json_en'] ?? null;
+                $item->canvas_json_en = $isHtmlMode ? null : ($validatedData['canvas_json_en'] ?? null);
             } else {
                 $item->title_en = null;
                 $item->description_en = null;
@@ -361,6 +390,9 @@ class b_systemSettingController extends BaseController
 
     /**
      * AJAX media upload endpoint for the Canvas Article Editor (images & MP4/WebM videos).
+     */
+    /**
+     * Endpoint AJAX สำหรับอัปโหลดสื่อ (รูปภาพ jpg/jpeg/png/webp หรือวิดีโอ mp4/webm) จาก Canvas Article Editor
      */
     public function article_upload_media(Request $request)
     {
@@ -414,6 +446,7 @@ class b_systemSettingController extends BaseController
         ]);
     }
 
+    /** ตรวจสอบข้อมูลบทความจากฟอร์ม โดยเพิ่มกฎบังคับฟิลด์ภาษาอังกฤษเมื่อเปิด enable_en = true */
     protected function validateCanvasArticleRequest(Request $request, bool $enableEn): array
     {
         $rules = [
@@ -421,6 +454,7 @@ class b_systemSettingController extends BaseController
             'description' => 'required|string|max:1024',
             'content' => 'required|string',
             'canvas_json' => 'nullable|string',
+            'editor_mode' => 'nullable|in:canvas,html',
             'status' => 'required|integer|in:0,1',
         ];
 
@@ -445,6 +479,7 @@ class b_systemSettingController extends BaseController
         return $request->validate($rules, $messages);
     }
 
+    /** ค้นหาไฟล์รูปหน้าปกจากหลายชื่อฟิลด์ที่เป็นไปได้ (cover_image, image, img, file) เพื่อรองรับฟอร์มเก่าและใหม่ */
     protected function resolveCoverUpload(Request $request)
     {
         foreach (['cover_image', 'image', 'img', 'file'] as $field) {
@@ -459,6 +494,12 @@ class b_systemSettingController extends BaseController
 
     /**
      * Validate and store an uploaded MP4/WebM video file with randomized UUID filename.
+     *
+     * @throws ValidationException
+     */
+    /**
+     * ตรวจสอบความปลอดภัยและบันทึกไฟล์วิดีโอ (.mp4/.webm) โดยตั้งชื่อไฟล์ใหม่เป็น UUID
+     * ตรวจทั้งขนาดไฟล์, นามสกุลซ้อนอันตราย, MIME type, magic bytes (ftyp/EBML), สคริปต์แฝง และ finfo
      *
      * @throws ValidationException
      */
@@ -555,6 +596,7 @@ class b_systemSettingController extends BaseController
 
         return $filename;
     }
+    /** ลบบทความออกจากตาราง blog ตาม id */
     public function delete_article(Request $request)
     {
         if ($request->isMethod('get'))
@@ -572,6 +614,7 @@ class b_systemSettingController extends BaseController
         }   
        
     }
+    /** รับไฟล์รูปหน้าปกบทความจาก Dropzone บันทึกใต้ public/backend/img/blogs/blog_{id} แล้วอัปเดตคอลัมน์ img */
     public function article_upload_img(Request $request)
     {
         try{
@@ -612,6 +655,7 @@ class b_systemSettingController extends BaseController
         ]);
         
     }
+    /** ล้างค่ารูปหน้าปก (img = "") ของบทความตาม id */
     public function delete_article_img(Request $request)
     {
         if(isset($request->id)) {
@@ -634,6 +678,10 @@ class b_systemSettingController extends BaseController
         return redirect('/backend/edit_article/'.$request->id)->with("fail_status","ลบ Image Product ผิดพลาด");
     }
 
+    /**
+     * แสดงหน้าประวัติการใช้งานระบบ (Audit Logs) แบบแบ่งหน้า 25 รายการ พร้อมกรอง action, user_type, คำค้น และช่วงวันที่
+     * เช็กชื่อคอลัมน์ที่มีอยู่จริงก่อน query เพื่อรองรับตารางที่อาจมีโครงสร้างต่างกันในแต่ละ environment
+     */
     public function audit_logs(Request $request)
     {
         $dateFrom = trim((string) $request->query('date_from', ''));
@@ -759,41 +807,42 @@ class b_systemSettingController extends BaseController
     /**
      * Render the detailed /backend operations & administration user manual.
      */
+    /**
+     * แสดงคู่มือการใช้งานและการดูแลระบบ /backend โดยปรับข้อมูลบทบาทให้ตรงกับผู้ใช้ปัจจุบัน
+     */
     public function manual(Request $request)
     {
         $userType = (int) $request->session()->get('backend_user_type', 4);
-        $email = strtolower(trim((string) $request->session()->get('backend_email', '')));
-        $drdRole = 'ADMIN';
-
-        try {
-            if ($email !== '' && \Illuminate\Support\Facades\Schema::hasTable('drd_users')) {
-                $foundRole = \Illuminate\Support\Facades\DB::table('drd_users')
-                    ->whereRaw('LOWER(email) = ?', [$email])
-                    ->where('isActive', 1)
-                    ->value('role');
-                if ($foundRole) {
-                    $drdRole = (string) $foundRole;
-                }
-            }
-        } catch (\Throwable $e) {
-            // Safe fallback when DRD tables are unavailable
-        }
+        $drdRole = \App\Support\BackendRole::currentFromSession();
+        $staffName = (string) ($request->session()->get('backend_display_name')
+            ?: ($request->session()->get('backend_username') ?: 'Admin'));
 
         return view('backend/system/manual', [
             'userType' => $userType,
             'drdRole' => $drdRole,
-            'staffName' => (string) ($request->session()->get('backend_username') ?: 'Admin'),
+            'roleLabel' => \App\Support\BackendRole::shortLabel($drdRole),
+            'staffPosition' => (string) $request->session()->get('backend_position', ''),
+            'staffName' => $staffName,
         ]);
     }
 
     /**
      * Render the zero-DB-impact interactive step-by-step guided sandbox for beginners.
      */
+    /**
+     * แสดงหน้า Sandbox ฝึกใช้งานระบบทีละขั้นตอนสำหรับผู้เริ่มต้น (ไม่แก้ไขข้อมูลจริงในฐานข้อมูล)
+     */
     public function sandbox_guide(Request $request)
     {
+        $backendRole = \App\Support\BackendRole::currentFromSession();
+        $staffName = (string) ($request->session()->get('backend_display_name')
+            ?: ($request->session()->get('backend_username') ?: 'ผู้เรียนใหม่'));
+
         return view('backend/system/sandbox_guide', [
-            'staffName' => (string) ($request->session()->get('backend_username') ?: 'ผู้เรียนใหม่'),
+            'staffName' => $staffName,
             'userType' => (int) $request->session()->get('backend_user_type', 4),
+            'backendRole' => $backendRole,
+            'roleLabel' => \App\Support\BackendRole::shortLabel($backendRole),
         ]);
     }
 }

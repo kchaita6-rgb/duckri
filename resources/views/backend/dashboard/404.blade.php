@@ -1,4 +1,9 @@
 
+{{--
+  ไฟล์: resources/views/backend/dashboard/404.blade.php
+  หน้าที่: หน้าแจ้งเตือนไม่พบหน้าที่ร้องขอ (HTTP 404) สำหรับระบบหลังบ้าน
+  Layout: backend.layouts.error404
+--}}
 @extends('backend.layouts.error404') 
 @section('content')
 
@@ -11,6 +16,7 @@
   </div><!-- /.container-fluid -->
 </div>
 <!-- /.content-header -->
+{{-- เนื้อหาหลักแสดงรหัส 404 และลิงก์กลับหน้าแรก --}}
 <div class="error-page">
   <h2 class="headline text-warning"> 404</h2>
 

@@ -1,3 +1,4 @@
+{{-- หน้าตารางแสดงรายชื่อผู้ติดต่อทั้งหมด (Contacts CRUD - Index) พร้อมปุ่มสร้าง แก้ไข ลบ และแบ่งหน้า --}}
 @extends('frontend.layouts.default') 
 @section('content')
 <div class="col-md-12">

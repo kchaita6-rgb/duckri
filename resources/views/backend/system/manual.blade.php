@@ -1,3 +1,9 @@
+{{--
+  ไฟล์: resources/views/backend/system/manual.blade.php
+  หน้าที่: หน้าคู่มือการใช้งานระบบหลังบ้านฉบับละเอียด (Operations & Admin Manual) ครบ 11 หมวด พร้อมช่องค้นหา ตัวกรองตามบทบาท ปุ่มดาวน์โหลด PDF V2.0 และปุ่มพิมพ์
+  Layout: backend.layouts.dashboard
+  ตัวแปรที่รับเข้ามา: $staffName, $staffPosition, $userType, $drdRole, $roleLabel
+--}}
 @extends('backend.layouts.dashboard')
 
 @section('title', 'คู่มือการใช้งานระบบหลังบ้านโดยละเอียด — DuckRiders Industrial Console')
@@ -836,6 +842,7 @@
 </style>
 @endpush
 
+{{-- ส่วนหัวคู่มือ แถบค้นหา ตัวกรองบทบาท (all/admin/pm/store ฯลฯ) และเนื้อหาคู่มือ 11 หมวด --}}
 @section('content')
   <div class="dr-manual-hero">
     <div class="dr-manual-hero-copy">
@@ -846,11 +853,11 @@
         ซิงก์สถานะ <code class="dr-code">/purchase_history</code> ไปจนถึง Audit Logs ระบบจำลอง Sandbox ผู้ช่วย Typhoon AI และสิทธิ์ผู้ใช้งาน
       </p>
       <div class="dr-manual-meta-strip">
-        <span class="dr-pill dr-pill-success">ผู้ใช้งานปัจจุบัน: {{ $staffName }}</span>
+        <span class="dr-pill dr-pill-success">ผู้ใช้งานปัจจุบัน: {{ $staffName }}@if(!empty($staffPosition)) ({{ $staffPosition }})@endif</span>
         <span class="dr-pill dr-pill-info font-mono-code">
           Laravel Role: {{ $userType === 8 ? '8 (Programmer)' : '4 (Master Admin)' }}
         </span>
-        <span class="dr-pill dr-pill-neutral font-mono-code">DRD Role: {{ $drdRole }}</span>
+        <span class="dr-pill dr-pill-neutral font-mono-code">Unified Role: {{ $drdRole }} ({{ $roleLabel ?? $drdRole }})</span>
         <span class="dr-pill dr-pill-neutral" id="manualVisibleCount">แสดงครบ 11 หมวด</span>
       </div>
     </div>
@@ -888,6 +895,7 @@
       <button type="button" class="dr-role-chip" data-role-filter="admin">Admin / Master</button>
       <button type="button" class="dr-role-chip" data-role-filter="pm">Project Manager / Leader</button>
       <button type="button" class="dr-role-chip" data-role-filter="store">Store / คลังอะไหล่</button>
+      <button type="button" class="dr-role-chip" data-role-filter="staff">Staff / Technician</button>
       <button type="button" class="dr-role-chip" data-role-filter="programmer">Programmer</button>
     </div>
   </div>
@@ -922,13 +930,13 @@
       </div>
 
       {{-- SECTION 01 --}}
-      <section id="sec-auth" class="dr-manual-section" data-roles="all admin pm store programmer">
+      <section id="sec-auth" class="dr-manual-section" data-roles="all admin pm store staff programmer">
         <div class="dr-sec-head">
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">shield_person</span></div>
             <div>
               <h2>01. การเริ่มต้นใช้งาน ความปลอดภัย และแถบนำทางกลาง</h2>
-              <p>วิธีเข้าสู่ระบบหลังบ้าน การค้นหาด่วนด้วยคีย์ลัด Ctrl+K การอ่านการแจ้งเตือน และการเปลี่ยนรหัสผ่านพนักงาน</p>
+              <p>วิธีเข้าสู่ระบบหลังบ้านด้วย Username หรือ Email การควบคุมสิทธิ์ทุกหน้า (Role Access) และโปรไฟล์พนักงาน</p>
             </div>
           </div>
           <a href="/backend/staff_profile" class="dr-btn dr-btn-sm">เปิดหน้าโปรไฟล์พนักงาน</a>
@@ -936,10 +944,10 @@
 
         <h3 class="dr-manual-subhead">การเข้าสู่ระบบและข้อกำหนดความปลอดภัย</h3>
         <ol class="dr-manual-steps">
-          <li><span class="dr-step-num">1</span><div>เปิด URL <code class="dr-code">/backend-login</code> แล้วกรอกอีเมล/ชื่อผู้ใช้และรหัสผ่าน ระบบตรวจสอบผ่าน Middleware <code class="dr-code">CheckMaster</code> โดยอนุญาตเฉพาะบัญชีที่เปิดใช้งาน (<code class="dr-code">status = 1</code>) และมีสิทธิ์ระดับผู้ดูแล (<code class="dr-code">user_type = 4</code> Master Admin หรือ <code class="dr-code">8</code> Programmer)</div></li>
-          <li><span class="dr-step-num">2</span><div>หากกรอกรหัสผ่านผิดติดต่อกัน ระบบจำกัดความถี่ (Rate Limit) ไม่เกิน <strong>5 ครั้งต่อนาที</strong> เพื่อป้องกันการสุ่มรหัสผ่าน</div></li>
-          <li><span class="dr-step-num">3</span><div>เมื่อต้องการเปลี่ยนรหัสผ่านของตนเอง ให้คลิกชื่อผู้ใช้มุมขวาบนเพื่อไปยัง <code class="dr-code">/backend/staff_profile</code> กำหนดรหัสผ่านใหม่ความยาวอย่างน้อย <strong>8 ตัวอักษร</strong> (สามารถกดปุ่ม <strong>Random</strong> เพื่อสุ่มรหัสผ่านที่ปลอดภัยได้) แล้วกดบันทึก</div></li>
-          <li><span class="dr-step-num">4</span><div>ทุกครั้งที่เลิกใช้งานบนเครื่องส่วนกลาง ให้กดปุ่ม <strong>ออกจากระบบ</strong> มุมขวาบน (<code class="dr-code">POST /backend-logout</code>) เพื่อล้าง Session ทันที</div></li>
+          <li><span class="dr-step-num">1</span><div>เปิด URL <code class="dr-code">/backend-login</code> แล้วกรอก <strong>Username หรือ Email</strong> พร้อมรหัสผ่าน ระบบตรวจสอบผ่าน Middleware <code class="dr-code">CheckMaster</code> และ <code class="dr-code">CheckBackendAccess</code> โดยอนุญาตเฉพาะบัญชีที่เปิดใช้งาน (<code class="dr-code">status = 1</code> และไม่ถูกปิดใน <code class="dr-code">drd_users</code>) พร้อมแสดงผลเมนูตามระดับสิทธิ์จริง</div></li>
+          <li><span class="dr-step-num">2</span><div>หากกรอกรหัสผ่านผิดติดต่อกัน ระบบจำกัดความถี่ (Rate Limit) ไม่เกิน <strong>5 ครั้งต่อนาที</strong> และบันทึกประวัติการเข้าสู่ระบบลง <strong>Audit Logs</strong> ทั้งกรณีสำเร็จและไม่สำเร็จ</div></li>
+          <li><span class="dr-step-num">3</span><div>เมื่อต้องการแก้ไขข้อมูลส่วนตัว (ชื่อ-นามสกุล, ตำแหน่ง, แผนก, เบอร์โทร, Username, อีเมล) หรือเปลี่ยนรหัสผ่านของตนเอง ให้คลิกชื่อผู้ใช้มุมขวาบนเพื่อไปยัง <code class="dr-code">/backend/staff_profile</code> กำหนดรหัสผ่านใหม่ความยาวอย่างน้อย <strong>8 ตัวอักษร</strong> (สามารถกดปุ่ม <strong>Random</strong> เพื่อสุ่มรหัสผ่านที่ปลอดภัยได้)</div></li>
+          <li><span class="dr-step-num">4</span><div>ทุกครั้งที่เลิกใช้งานบนเครื่องส่วนกลาง ให้กดปุ่ม <strong>ออกจากระบบ</strong> มุมขวาบน (<code class="dr-code">POST /backend-logout</code>) เพื่อล้าง Session ทันที ทั้งนี้หากเข้าถึง URL ที่นอกเหนือจากระดับสิทธิ์ ระบบจะแสดงหน้าแจ้งเตือน <code class="dr-code">403 Forbidden</code></div></li>
         </ol>
 
         <h3 class="dr-manual-subhead">การค้นหาด่วนทั้งระบบ (Global Search) และการแจ้งเตือน</h3>
@@ -973,13 +981,13 @@
             <span class="dr-figure-zoom-badge"><span class="material-symbols-outlined">zoom_in</span> ขยายภาพ</span>
           </button>
           <figcaption class="dr-figure-caption">
-            <span><strong>ภาพที่ 1:</strong> หน้าจอเข้าสู่ระบบผู้ดูแล (<code class="dr-code">/backend-login</code>) รองรับบัญชี Master Admin (Role 4) และ Programmer (Role 8)</span>
+            <span><strong>ภาพที่ 1:</strong> หน้าจอเข้าสู่ระบบผู้ดูแล (<code class="dr-code">/backend-login</code>) รองรับการล็อกอินด้วย <strong>Username หรือ Email</strong> สำหรับพนักงานและผู้ดูแลทุกบทบาท</span>
           </figcaption>
         </figure>
       </section>
 
       {{-- SECTION 02 --}}
-      <section id="sec-dashboard" class="dr-manual-section" data-roles="all admin pm store">
+      <section id="sec-dashboard" class="dr-manual-section" data-roles="all admin pm store staff programmer">
         <div class="dr-sec-head">
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">dashboard</span></div>
@@ -1042,7 +1050,7 @@
       </section>
 
       {{-- SECTION 03 --}}
-      <section id="sec-projects" class="dr-manual-section" data-roles="all admin pm">
+      <section id="sec-projects" class="dr-manual-section" data-roles="all admin pm staff programmer">
         <div class="dr-sec-head">
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">engineering</span></div>
@@ -1501,11 +1509,12 @@
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">settings</span></div>
             <div>
-              <h2>08. ตั้งค่าระบบ เนื้อหา การสื่อสาร ผู้ปฏิบัติงาน และ Audit Logs</h2>
-              <p>การจัดการบทความ 2 ภาษา ข้อความติดต่อ ลิงก์โปรแกรม ส่งอีเมล ตรวจ Audit Trail และตารางสิทธิ์ Role Matrix</p>
+              <h2>08. ตั้งค่าระบบ ผู้ใช้งานหลังบ้าน เนื้อหา การสื่อสาร และ Audit Logs</h2>
+              <p>การสร้างบัญชี Username/Password กำหนดตำแหน่งและระดับสิทธิ์ ระบบสื่อสาร Audit Trail และ Role Matrix</p>
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="/backend/staff" class="dr-btn dr-btn-sm dr-btn-primary">ผู้ใช้งานหลังบ้าน (/backend/staff)</a>
             <a href="/backend/list_article" class="dr-btn dr-btn-sm">บทความ &amp; คอนแทค</a>
             <a href="/backend/audit-logs" class="dr-btn dr-btn-sm">Audit Logs</a>
             <a href="/backend/dashboard?view=admin" class="dr-btn dr-btn-sm">ผู้ปฏิบัติงาน DRD</a>
@@ -1518,6 +1527,16 @@
               <tr><th>เมนูย่อย</th><th>URL</th><th>รายละเอียดการใช้งานที่สำคัญ</th></tr>
             </thead>
             <tbody>
+              <tr>
+                <td><strong>ผู้ใช้งานระบบหลังบ้าน (Backend Staff)</strong></td>
+                <td><code class="dr-code">/backend/staff</code></td>
+                <td>เพิ่ม/แก้ไขบัญชีพนักงานสำหรับล็อกอิน <code class="dr-code">/backend-login</code> กำหนด <strong>Username, Password</strong> (ขั้นต่ำ 8 ตัวอักษร + ปุ่มสุ่ม), ชื่อ-นามสกุล, ตำแหน่ง, แผนก, เบอร์โทร, อีเมล (หากเว้นว่างจะสร้างอีเมลภายในให้อัตโนมัติ), ระดับสิทธิ์ 6 ระดับ และเปิด/ปิดการใช้งานบัญชี พร้อมซิงก์ข้อมูล 2 ทางกับ <code class="dr-code">drd_users</code> อัตโนมัติ</td>
+              </tr>
+              <tr>
+                <td><strong>โปรไฟล์พนักงาน (Self-Profile)</strong></td>
+                <td><code class="dr-code">/backend/staff_profile</code></td>
+                <td>เข้าได้ทุกบทบาท ใช้ดูระดับสิทธิ์ของตนเอง แก้ไขข้อมูลพื้นฐาน (ชื่อ, ตำแหน่ง, แผนก, เบอร์โทร, Username, อีเมล) และเปลี่ยนรหัสผ่านส่วนตัวโดยไม่สามารถยกระดับสิทธิ์ตนเองได้</td>
+              </tr>
               <tr>
                 <td><strong>บทความ &amp; ข่าวสาร</strong></td>
                 <td><code class="dr-code">/backend/list_article</code></td>
@@ -1541,7 +1560,7 @@
               <tr>
                 <td><strong>บันทึกการใช้งาน (Audit Logs)</strong></td>
                 <td><code class="dr-code">/backend/audit-logs</code></td>
-                <td>ตรวจสอบย้อนหลังทุก Action สำคัญ (Asia/Bangkok) กรองตามคำค้น, Action, Role (4/8), ช่วงวันที่ พร้อมดู Target, JSON Details และ IP Address</td>
+                <td>ตรวจสอบย้อนหลังทุก Action สำคัญ (Asia/Bangkok) รวมทั้งการล็อกอินและสร้าง/แก้ไขผู้ใช้งาน กรองตามคำค้น, Action, Role (4/8), ช่วงวันที่ พร้อมดู Target, JSON Details และ IP Address</td>
               </tr>
             </tbody>
           </table>
@@ -1551,38 +1570,38 @@
         <div class="dr-manual-table-wrap">
           <table class="dr-manual-table">
             <thead>
-              <tr><th>ระดับสิทธิ์ / Role</th><th>ระบบที่ควบคุม</th><th>ขอบเขตการเข้าถึงจริง</th></tr>
+              <tr><th>ระดับสิทธิ์ / Role</th><th>ระบบที่ควบคุม</th><th>ขอบเขตการเข้าถึงจริง (บังคับทั้ง Sidebar และ Route Middleware)</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Master Admin (<code class="dr-code">user_type = 4</code>) / <code class="dr-code">ADMIN</code></strong></td>
-                <td>Laravel &amp; DRD</td>
-                <td>สิทธิ์เต็มทุกโมดูล อนุมัติใบเสนอราคา จัดการพนักงาน ปรับสต๊อก ดู KPI และ Audit Logs</td>
+                <td><strong>Master Admin (<code class="dr-code">ADMIN</code> · <code class="dr-code">user_type = 4</code>)</strong></td>
+                <td>Laravel &amp; DRD (Full)</td>
+                <td>สิทธิ์เต็มทุกโมดูล: จัดการผู้ใช้งานหลังบ้าน (<code class="dr-code">/backend/staff</code>), อนุมัติใบเสนอราคา, คำสั่งซื้อ, สินค้า, สมาชิก, เนื้อหา, สต๊อก, โปรเจกต์, KPI, AI และ Audit Logs</td>
               </tr>
               <tr>
-                <td><strong>Programmer (<code class="dr-code">user_type = 8</code>)</strong></td>
-                <td>Laravel Backend</td>
-                <td>เข้าถึงเมนู <code class="dr-code">/backend</code> ทั้งหมด (บทความ Link Program, Mail, Audit Logs ฯลฯ) และหากมีบัญชี <code class="dr-code">drd_users</code> จะใช้สิทธิ์ตาม Role ที่ผูกไว้</td>
+                <td><strong>Programmer (<code class="dr-code">PROGRAMMER</code> · <code class="dr-code">user_type = 8</code>)</strong></td>
+                <td>Laravel &amp; DRD (Full Dev)</td>
+                <td>เข้าถึงเมนู <code class="dr-code">/backend</code> และ DRD Operations ได้ครบทุกโมดูล (รวมบทความ, Link Program, Mail, ผู้ใช้งานหลังบ้าน, AI และ Audit Logs)</td>
               </tr>
               <tr>
                 <td><strong><code class="dr-code">PROJECT_MANAGER</code></strong></td>
-                <td>DRD Operations</td>
-                <td>สร้าง/แก้ไขโครงการ, มอบหมาย Task, ดู Gantt, แปลง QT/PO เป็น Project, จัดการสต๊อก/BOM/PO และดู KPI</td>
+                <td>Operations, Catalog &amp; Sales</td>
+                <td>เข้าถึง Dashboard, โปรเจกต์/Gantt, Task, KPI, สต๊อก/BOM/PO, คำสั่งซื้อ &amp; ใบเสนอราคา, สินค้า/เครื่องจักร และ Typhoon AI <em>(ไม่เห็นและเข้าไม่ได้: จัดการผู้ใช้งานหลังบ้าน, สมาชิก, บทความ/Mail, Audit Logs)</em></td>
               </tr>
               <tr>
                 <td><strong><code class="dr-code">TEAM_LEADER</code></strong></td>
-                <td>DRD Operations</td>
-                <td>ดูภาพรวม, สร้าง/มอบหมาย/ตรวจรับ Task, ดู Gantt และดู KPI ทีมวิศวกรรม</td>
+                <td>DRD Projects &amp; Tasks</td>
+                <td>ดู Dashboard, โปรเจกต์, สร้าง/มอบหมาย/ตรวจรับ Task, ตาราง Gantt, KPI, คู่มือ, Sandbox และโปรไฟล์ตนเอง</td>
               </tr>
               <tr>
                 <td><strong><code class="dr-code">STORE</code></strong></td>
-                <td>DRD Stock &amp; Sales</td>
-                <td>ดู Dashboard, จัดการสต๊อก รับเข้า-เบิกออก ตั้งสูตร BOM สร้าง/รับเข้าใบขอซื้ออะไหล่ และดูรายการสั่งซื้อหน้าเว็บ</td>
+                <td>Stock, Products &amp; Sales</td>
+                <td>เข้าถึง Dashboard, สต๊อก/BOM/ใบขอซื้อ, สินค้า/เครื่องจักร, คำสั่งซื้อ &amp; ใบเสนอราคา/Tracking Sync, ของแถมเกม FujiMAC, คู่มือ, Sandbox และโปรไฟล์ตนเอง</td>
               </tr>
               <tr>
                 <td><strong><code class="dr-code">STAFF</code></strong></td>
-                <td>DRD Field</td>
-                <td>ดู Dashboard และรายการ Task ที่ตนเองรับผิดชอบ อัปเดตความคืบหน้าและแจ้ง Blocker</td>
+                <td>Field / Technician</td>
+                <td>เข้าถึง Dashboard, รายการงานที่ตนเองรับผิดชอบ (My Tasks), คู่มือ, Sandbox และโปรไฟล์ตนเอง (<code class="dr-code">/backend/staff_profile</code>) — เมนูอื่นถูกซ่อนจาก Sidebar และบล็อกด้วย HTTP <code class="dr-code">403</code></td>
               </tr>
             </tbody>
           </table>
@@ -1600,13 +1619,13 @@
       </section>
 
       {{-- SECTION 09 --}}
-      <section id="sec-sandbox" class="dr-manual-section" data-roles="all admin pm store programmer">
+      <section id="sec-sandbox" class="dr-manual-section" data-roles="all admin pm store staff programmer">
         <div class="dr-sec-head">
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">interactive_space</span></div>
             <div>
               <h2>09. ระบบจำลองการใช้งานทีละขั้นตอน (Sandbox Interactive Guide)</h2>
-              <p>สนามฝึกปฏิบัติงานสำหรับผู้ใช้งานใหม่ 5 หมวดฟีเจอร์ (16 ขั้นตอน) พร้อมโหมด Auto-Demo และ Spotlight Focus โดยไม่กระทบฐานข้อมูลจริง</p>
+              <p>สนามฝึกปฏิบัติงานสำหรับผู้ใช้งานใหม่ 5 หมวดฟีเจอร์ (17 ขั้นตอน) พร้อมโหมด Auto-Demo และ Spotlight Focus โดยไม่กระทบฐานข้อมูลจริง</p>
             </div>
           </div>
           <a href="/backend/sandbox-guide" class="dr-btn dr-btn-sm">เปิดโหมดจำลอง (Sandbox)</a>
@@ -1615,13 +1634,13 @@
         <div class="dr-callout is-tip">
           <span class="material-symbols-outlined">verified_user</span>
           <div>
-            <strong>ปลอดภัยต่อข้อมูลจริง 100%:</strong> ทุกการคลิก การย้ายการ์ด Kanban การตัดสต๊อก หรือการเปลี่ยนสถานะ QT/PO ในหน้า
+            <strong>ปลอดภัยต่อข้อมูลจริง 100%:</strong> ทุกการคลิก การย้ายการ์ด Kanban การตัดสต๊อก การสร้างบัญชีผู้ใช้งานจำลอง หรือการเปลี่ยนสถานะ QT/PO ในหน้า
             <code class="dr-code">/backend/sandbox-guide</code> ทำงานบนหน่วยความจำฝั่งเบราว์เซอร์ (<code class="dr-code">sessionStorage</code>) เท่านั้น
             ไม่มีการส่งคำสั่งเขียนหรือลบไปยังฐานข้อมูลจริง และกดปุ่ม <strong>รีเซ็ตข้อมูลจำลอง</strong> เพื่อเริ่มต้นใหม่ได้ตลอดเวลา
           </div>
         </div>
 
-        <h3 class="dr-manual-subhead">โครงสร้างบทเรียนจำลอง 5 ประเภทฟีเจอร์ (16 ขั้นตอน)</h3>
+        <h3 class="dr-manual-subhead">โครงสร้างบทเรียนจำลอง 5 ประเภทฟีเจอร์ (17 ขั้นตอน)</h3>
         <div class="dr-manual-table-wrap">
           <table class="dr-manual-table">
             <thead>
@@ -1630,28 +1649,28 @@
             <tbody>
               <tr>
                 <td><strong class="font-mono-code">TRACK 01</strong></td>
-                <td><strong>เริ่มต้น &amp; ความปลอดภัย</strong> (3 ขั้น)</td>
-                <td>ทดลองกด <code class="dr-code">Ctrl+K</code> ค้นหาเลขเอกสาร อ่านการแจ้งเตือน Topbar และตรวจโปรไฟล์พนักงาน</td>
+                <td><strong>โปรเจกต์ &amp; งานวิศวกรรม</strong> (4 ขั้น)</td>
+                <td>สร้างโครงการจำลอง สลับบอร์ด Kanban ปลดล็อกงานติดปัญหา (<code class="dr-code">BLOCKED</code>) และเปิดดู KPI ต้นทาง</td>
               </tr>
               <tr>
                 <td><strong class="font-mono-code">TRACK 02</strong></td>
-                <td><strong>โปรเจกต์ &amp; Kanban / Gantt</strong> (3 ขั้น)</td>
-                <td>เปิดโปรเจกต์ ย้ายการ์ดงานจาก Backlogs → Working → Done และดูความคืบหน้า Gantt/KPI</td>
+                <td><strong>สต๊อก อะไหล่ &amp; สูตร BOM</strong> (4 ขั้น)</td>
+                <td>ตรวจรหัส SKU คงเหลือต่ำ จองอะไหล่ตามสูตร BOM สร้างใบขอซื้อ และรับของเข้าคลังจำลอง</td>
               </tr>
               <tr>
                 <td><strong class="font-mono-code">TRACK 03</strong></td>
-                <td><strong>สต๊อก อะไหล่ &amp; BOM</strong> (4 ขั้น)</td>
-                <td>ตรวจรหัส SKU คงเหลือต่ำ ตั้งสูตร BOM และจำลองกดเบิกอะไหล่ทั้งชุดโดยไม่ตัดคลังจริง</td>
+                <td><strong>คำสั่งซื้อ QT/PO &amp; Sync</strong> (4 ขั้น)</td>
+                <td>ออกใบเสนอราคา Canvas แปลง QT เป็น Project อัปเดตเลข Tracking และสลับดูโหมด Guest Mask PII</td>
               </tr>
               <tr>
                 <td><strong class="font-mono-code">TRACK 04</strong></td>
-                <td><strong>คำสั่งซื้อ QT/PO &amp; Sync</strong> (3 ขั้น)</td>
-                <td>ตอบกลับใบเสนอราคา อัปเดตเลข Tracking พัสดุ และสลับดูมุมมองลูกค้า Guest Preview</td>
+                <td><strong>สินค้า หมวดหมู่ &amp; บทความ</strong> (2 ขั้น)</td>
+                <td>เพิ่มสินค้าตามโครงสร้าง Type → Category → Brand และสลับสถานะบทความ 2 ภาษา</td>
               </tr>
               <tr>
                 <td><strong class="font-mono-code">TRACK 05</strong></td>
-                <td><strong>สินค้า บทความ Audit &amp; คู่มือ</strong> (3 ขั้น)</td>
-                <td>จัดการสถานะบทความ/สินค้า ตรวจสอบตาราง Audit Logs ย้อนหลัง และเชื่อมต่อไปยังคู่มือ</td>
+                <td><strong>ผู้ใช้งาน สิทธิ์ &amp; Audit Logs</strong> (4 ขั้น)</td>
+                <td>จำลองสร้างบัญชีพนักงาน (<code class="dr-code">Username / Password / ตำแหน่ง / ระดับสิทธิ์</code>) ทดลองปิด/เปิดสถานะ ทดสอบ <strong>Role Matrix Simulator</strong> ทั้ง 6 บทบาท และตรวจ Audit Logs</td>
               </tr>
             </tbody>
           </table>
@@ -1745,7 +1764,7 @@
       </section>
 
       {{-- SECTION 11 --}}
-      <section id="sec-faq" class="dr-manual-section" data-roles="all admin pm store programmer">
+      <section id="sec-faq" class="dr-manual-section" data-roles="all admin pm store staff programmer">
         <div class="dr-sec-head">
           <div class="dr-sec-title-wrap">
             <div class="dr-sec-icon"><span class="material-symbols-outlined">help_center</span></div>
@@ -1763,17 +1782,17 @@
               <span class="material-symbols-outlined">expand_more</span>
             </summary>
             <div class="dr-faq-answer">
-              ตรวจสอบ 3 จุด: (1) บัญชีต้องมี <code class="dr-code">user_type</code> เป็น <strong>4</strong> หรือ <strong>8</strong> และ <code class="dr-code">status = 1</code>, (2) หากกรอกผิดเกิน 5 ครั้งใน 1 นาที ระบบจะติด Rate Limit ให้รอครบ 1 นาทีแล้วลองใหม่, (3) หากลืมรหัสผ่าน ให้แอดมินระดับ Master ช่วยรีเซ็ตหรือตรวจสอบในฐานข้อมูล
+              ตรวจสอบ 3 จุด: (1) บัญชีต้องมี <code class="dr-code">user_type</code> เป็น <strong>4</strong> หรือ <strong>8</strong>, <code class="dr-code">status = 1</code> และไม่ถูกระงับใน <code class="dr-code">drd_users</code> (สามารถกรอกได้ทั้ง <strong>Username</strong> หรือ <strong>Email</strong>), (2) หากกรอกผิดเกิน 5 ครั้งใน 1 นาที ระบบจะติด Rate Limit ให้รอครบ 1 นาทีแล้วลองใหม่, (3) หากลืมรหัสผ่าน ให้แอดมินเข้าไปตั้งรหัสผ่านใหม่ที่เมนู <code class="dr-code">/backend/staff</code>
             </div>
           </details>
 
           <details class="dr-faq-item">
             <summary>
-              <span>2. ล็อกอิน /backend ได้ แต่เปิดหน้า Dashboard แล้วแจ้งว่า "บัญชีผู้ใช้ไม่มีสิทธิ์เข้าใช้งานระบบ DRD"</span>
+              <span>2. ล็อกอินได้ แต่เปิดบางหน้าแล้วขึ้น "403 ไม่มีสิทธิ์เข้าถึง" หรือไม่เห็นเมนูใน Sidebar</span>
               <span class="material-symbols-outlined">expand_more</span>
             </summary>
             <div class="dr-faq-answer">
-              โมดูล DRD Operations (<code class="dr-code">/backend/dashboard</code>) ตรวจสอบอีเมลใน Session (<code class="dr-code">backend_email</code>) เทียบกับตาราง <code class="dr-code">drd_users</code> โดยต้องมีอีเมลตรงกันและสถานะ <code class="dr-code">isActive = 1</code> ให้ผู้ดูแลระบบเพิ่มรายชื่อผู้ปฏิบัติงานที่ <code class="dr-code">/backend/dashboard?view=admin</code> โดยกรอกอีเมลให้ตรงกับบัญชี <code class="dr-code">/backend</code>
+              ระบบหลังบ้านจำกัดการมองเห็นเมนูและตรวจสอบ Middleware ตามระดับสิทธิ์ (<code class="dr-code">ADMIN</code>, <code class="dr-code">PROGRAMMER</code>, <code class="dr-code">PROJECT_MANAGER</code>, <code class="dr-code">TEAM_LEADER</code>, <code class="dr-code">STORE</code>, <code class="dr-code">STAFF</code>) หากต้องการสิทธิ์เพิ่ม ให้ผู้ดูแลระดับ Master Admin เข้าไปปรับระดับสิทธิ์ของบัญชีได้ที่ <code class="dr-code">/backend/staff</code> (ข้อมูลจะซิงก์ไปยัง <code class="dr-code">drd_users</code> ให้อัตโนมัติ)
             </div>
           </details>
 
@@ -1845,6 +1864,7 @@
   </div>
 @endsection
 
+{{-- สคริปต์ค้นหาหัวข้อในคู่มือ กรองตามบทบาทผู้ใช้ สลับสารบัญ และปุ่มพิมพ์คู่มือ --}}
 @push('scripts')
 <script>
   (function () {

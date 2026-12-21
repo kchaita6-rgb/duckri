@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาอังกฤษ (EN) สำหรับโครงสร้างส่วนกลางของเว็บไซต์ฝั่งหน้าบ้าน (Layout & Navigation)
+ * ครอบคลุม SEO meta, ตัวสลับภาษา, topbar, เมนูหลัก, header/nav มือถือ, quick quote และ footer
+ */
 
 return [
     'seo' => [

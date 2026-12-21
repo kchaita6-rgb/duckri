@@ -1,4 +1,14 @@
 
+{{--
+  ไฟล์: resources/views/backend/purchaseorder/list_purchaseorder.blade.php
+  หน้าที่: หน้ารายการคำสั่งซื้อสินค้า (Purchase Orders) พร้อมการ์ด KPI สถานะ 0-3 ฟอร์มกรองช่วงวันที่/สถานะ/เลขออเดอร์ และตาราง DataTable
+  Layout: backend.layouts.dashboard
+  Partial ที่เรียกใช้: backend.purchaseorder._tabs
+  Route ที่เกี่ยวข้อง: POST /backend/list_purchaseorder (ค้นหา), /backend/purchaseorder_view/{id},
+    /backend/purchaseorder/{id}/quotation-builder, /backend/tracking-sync
+  ตัวแปรที่รับเข้ามา: $items, $order_status_text, $status_neworder, $status_paymentsuccess,
+    $status_preparesuccess, $status_ordersuccess, $daterange, $check0..$check4, $order_number
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -39,6 +49,7 @@
           {!! session()->get('red_fail') !!}
         </div>
         @enderror  
+        {{-- การ์ดสรุป KPI จำนวนคำสั่งซื้อแยกตามสถานะ 0-3 --}}
         <div class="dr-kpi-row">
           <div class="dr-kpi-card">
             <div>
@@ -88,6 +99,7 @@
           </div>
           <!-- /.card-header -->
           <div class="card-body">   
+            {{-- ฟอร์มกรองคำสั่งซื้อตามช่วงวันที่ (DateRangePicker), สถานะ 0-4 และหมายเลขออเดอร์ --}}
             <form action="/backend/list_purchaseorder" method="post">  
               @csrf                    
               <div class="row">                        
@@ -147,6 +159,7 @@
                 </button>
               </div>  
             </form>
+            {{-- ตารางรายการคำสั่งซื้อ (DataTable #tablejs_link เรียงจากหมายเลขออเดอร์ล่าสุด) พร้อมปุ่มดู/เปิด Canvas ส่งเมล/ซิงก์ --}}
             <table id="tablejs_link" class="table table-bordered">
               <thead>
                 <tr>                     
@@ -172,7 +185,8 @@
                   <td>
                     @php $poCode = $item->order_number ?: ('PO-' . sprintf('%05d', $item->id)); @endphp
                     <a href="/backend/purchaseorder_view/{{ $item->id }}" class="dr-btn dr-btn-sm">ดู / อัปเดต</a>
-                    <a href="/backend/tracking-sync?code={{ urlencode($poCode) }}" class="dr-btn dr-btn-sm dr-btn-primary">ซิงก์</a>
+                    <a href="/backend/purchaseorder/{{ $item->id }}/quotation-builder" class="dr-btn dr-btn-sm dr-btn-primary" title="เปิด Canvas ส่งใบเสนอราคาทางอีเมล"><i class="fa-solid fa-object-group mr-1"></i> Canvas ส่งอีเมล</a>
+                    <a href="/backend/tracking-sync?code={{ urlencode($poCode) }}" class="dr-btn dr-btn-sm">ซิงก์</a>
                   </td>
                 </tr>
                 @endforeach                                                       
@@ -198,6 +212,7 @@
 @include('backend.layouts._global.js_form_and_date')
 
 
+{{-- สคริปต์เปิดใช้งาน DateRangePicker (#reservation) และ DataTable พร้อมปุ่ม copy, excel, print, colvis --}}
 <script>
 
   $(function () {

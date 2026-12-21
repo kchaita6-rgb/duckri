@@ -1,7 +1,8 @@
 /* ==========================================================================
    Duck Riders — Mobile Portrait Stitch UI
-   Strictly scoped to Mobile Portrait (@media (max-width: 767.98px) and (orientation: portrait)).
-   Desktop (>= 768px) and Landscape views remain 100% untouched.
+   ชุดสไตล์เฉพาะจอมือถือแนวตั้ง (@media (max-width: 767.98px) and (orientation: portrait))
+   หน้าจอ Desktop (>= 768px) และแนวนอน (Landscape) จะไม่ได้รับผลกระทบ
+   ใช้ระบบคลาสขึ้นต้นด้วย .dr-mp-* และตัวแปรสี --mp-* เพื่อแยกจาก CSS เดิมอย่างชัดเจน
    ========================================================================== */
 
 .dr-mp-only,
@@ -527,7 +528,7 @@
     gap: 6px;
     padding: 9px 14px;
     border-radius: 9999px;
-    background-color: #f97316;
+    background-color: #c2410c;
     color: #ffffff !important;
     border: 0;
     font-size: 12.5px;
@@ -535,6 +536,10 @@
     text-decoration: none !important;
     cursor: pointer;
     white-space: nowrap;
+  }
+  .dr-mp-btn-orange:hover,
+  .dr-mp-btn-orange:focus-visible {
+    background-color: #9a3412;
   }
 
   .dr-mp-btn-emerald {
@@ -592,20 +597,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 6px 0 10px;
+    gap: 10px;
+    padding: 8px 0 12px;
   }
 
   .dr-mp-hero-dot {
+    position: relative;
     width: 10px;
     height: 6px;
     border-radius: 9999px;
     border: 0;
     outline: none;
     padding: 0;
-    background-color: rgba(255, 255, 255, 0.4);
+    background-color: rgba(255, 255, 255, 0.45);
     cursor: pointer;
     transition: width 150ms ease, background-color 150ms ease;
+  }
+
+  .dr-mp-hero-dot::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
   }
 
   .dr-mp-hero-dot:focus-visible {

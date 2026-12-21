@@ -1,4 +1,12 @@
 
+{{--
+  ไฟล์: resources/views/backend/machines/edit_machine.blade.php
+  หน้าที่: หน้าแก้ไขข้อมูลเครื่องจักร/โซลูชัน จัดการรูปภาพ และดูภาพขนาดใหญ่ผ่าน Modal
+  Layout: backend.layouts.dashboard
+  Route ที่เกี่ยวข้อง: POST /backend/machine_update, GET /backend/add_img_machine/{id},
+    GET /backend/delete_solution_img?id=&product_id=
+  ตัวแปรที่รับเข้ามา: $item, $images
+--}}
 @extends('backend.layouts.dashboard') 
 @section('content')
 
@@ -35,6 +43,7 @@
           </div>
           <!-- /.card-header -->
           <!-- form start -->
+          {{-- ฟอร์มแก้ไขข้อมูลเครื่องจักร (ชื่อเครื่องจักรเป็น readonly) --}}
           <form action="/backend/machine_update" method="post" enctype="multipart/form-data" >
             @csrf
             <input type="hidden" name="id" value="{{ $item->id }}">
@@ -112,6 +121,7 @@
                 </div>         
               </div>
 
+              {{-- ส่วนแสดงรูปภาพทั้งหมดของเครื่องจักร พร้อมลิงก์ไปหน้าอัปโหลดและปุ่มลบรูป --}}
               <a href="/backend/add_img_machine/{{ $item->id }}">อัพโหลดรูปสินค้า</a>
               <hr>
               <!-- img -->
@@ -151,6 +161,7 @@
 </div>
 
 <!-- /.modal -->
+{{-- Modal แสดงรูปภาพเครื่องจักรขนาดใหญ่ตามรายการ $images --}}
 @foreach($images as $key => $img)
 <div class="modal fade" id="image_model_{{ $key + 1 }}">
   <div class="modal-dialog modal-lg">

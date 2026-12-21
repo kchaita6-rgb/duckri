@@ -1,4 +1,8 @@
 <?php
+/**
+ * ไฟล์ภาษาไทย (TH) สำหรับบทความกรณีศึกษา ID 10: BODY MARKING MACHINE – EP.1
+ * อธิบายเครื่องตอก/มาร์กชิ้นงานแบบ Dot Matrix พร้อมระบบ Vision Inspection และ Data Logging
+ */
 
 return [
     'title' => 'BODY MARKING MACHINE – EP.1',
