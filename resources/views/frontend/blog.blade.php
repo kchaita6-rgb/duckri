@@ -7,7 +7,7 @@
   $blogSeoDesc = !empty($blogDescLoc)
     ? \Illuminate\Support\Str::limit(trim(strip_tags($blogDescLoc)), 160)
     : __('blog_ui.article.default_desc');
-  $blogSlug = ($blogId === 9) ? 'fujimac_drd' : $blogId;
+  $blogSlug = ($blogId === 9) ? 'fujimac_drd' : (($blogId === 15) ? 'ElectricActuator' : $blogId);
   $blogCanonical = 'https://www.duckriders.co.th/blog/' . $blogSlug;
   $blogOgImage = 'https://www.duckriders.co.th/frontend/img/bg_title.webp';
 
@@ -32,7 +32,7 @@
   $blogKeywords = $blogId === 9
     ? 'FujiMAC, Diaphragm Air Pump, Air Blower, FujiMAC 40RII, FujiMAC 80RII, ปั๊มลม FujiMAC, Duck Riders'
     : ($blogId === 15
-      ? 'TOYO Robotics, TOYO Actuator, Electric Actuator, GTH Series, ETH Series, Rod Type Actuator, Ball Screw Actuator, Duck Riders'
+      ? 'Electric Actuator, กระบอกสูบไฟฟ้า, ลิเนียร์แอคชูเอเตอร์, TOYO Robotics, TOYO Actuator, GTH Series, ETH Series, ETB Series, Rod Type Actuator, CGTH Series, CHG2 Electric Gripper, Ball Screw Actuator, Belt Drive Actuator, แทนกระบอกลม, ระบบอัตโนมัติโรงงาน, Duck Riders'
       : ($blogId === 18
         ? 'DRD Traceability System, Production Line Monitoring, Production Dashboard, OEE, SCADA, IoT, Data Logging, Duck Riders'
         : ($blogId === 19
@@ -52,7 +52,10 @@
         'description' => $blogSeoDesc,
         'image' => [$blogOgImage],
         'datePublished' => !empty($myContent['created_at']) ? date('c', strtotime($myContent['created_at'])) : '2026-12-02T00:00:00+07:00',
-        'dateModified' => $blogId === 9 ? '2026-12-08T14:00:00+07:00' : (!empty($myContent['updated_at']) ? date('c', strtotime($myContent['updated_at'])) : '2026-12-04T00:00:00+07:00'),
+        'dateModified' => $blogId === 9 ? '2026-12-08T14:00:00+07:00' : ($blogId === 15 ? '2026-12-22T13:30:00+07:00' : (!empty($myContent['updated_at']) ? date('c', strtotime($myContent['updated_at'])) : '2026-12-04T00:00:00+07:00')),
+        'inLanguage' => dr_locale() === 'en' ? 'en' : 'th',
+        'keywords' => $blogKeywords,
+        'articleSection' => $blogId === 15 ? 'Electric Actuator Guide' : ($blogId === 9 ? 'FujiMAC Air Pump Guide' : 'Engineering Blog'),
         'author' => [
           '@type' => 'Organization',
           'name' => 'Duck Riders Development Co., Ltd. (DRD)',
@@ -102,13 +105,22 @@
   <link rel="canonical" href="{{ $blogCanonical }}" />
   @if($blogId === 9)
     <link rel="preload" as="image" href="/backend/img/blogs/blog_9/01_fujimac_pumps_boxes-rbg.webp" fetchpriority="high" />
+  @elseif($blogId === 15)
+    <link rel="preload" as="image" href="/backend/img/blogs/blog_15/01_toyo_gth8-rbg.webp" type="image/webp" fetchpriority="high" />
   @endif
   <meta property="og:title" content="{{ $blogSeoTitle }}" />
   <meta property="og:description" content="{{ $blogSeoDesc }}" />
   <meta property="og:url" content="{{ $blogCanonical }}" />
   <meta property="og:image" content="{{ $blogOgImage }}" />
   <meta property="og:type" content="article" />
+  <meta property="og:locale" content="{{ dr_locale() === 'en' ? 'en_US' : 'th_TH' }}" />
   <meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
+  <meta property="article:published_time" content="{{ $blogSchema['@graph'][0]['datePublished'] }}" />
+  <meta property="article:modified_time" content="{{ $blogSchema['@graph'][0]['dateModified'] }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ $blogSeoTitle }}" />
+  <meta name="twitter:description" content="{{ $blogSeoDesc }}" />
+  <meta name="twitter:image" content="{{ $blogOgImage }}" />
 @endsection
 @section('schema')
   <script type="application/ld+json">{!! json_encode($blogSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>

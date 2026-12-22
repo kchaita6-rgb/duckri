@@ -24,6 +24,7 @@ return [
         'fujimac_badge_3' => '✓ บ่อปลาคาร์ฟและบำบัดน้ำเสีย',
         'fujimac_badge_4' => '✓ ทนทาน ใช้งานต่อเนื่อง 24 ชม.',
         'fujimac_blog_link' => 'อ่านบทความคู่มือเปรียบเทียบสเปกและวิธีเปลี่ยนไดอะแฟรม ปั๊มลม FujiMAC ทุกรุ่น',
+        'toyo_blog_link' => 'อ่านคู่มือเลือก Electric Actuator แบรนด์ TOYO Robotics (GTH vs ETH vs Rod Type vs ETB)',
         'read_more_btn' => 'อ่านรายละเอียดเพิ่มเติม',
         'collapse_btn' => 'ย่อรายละเอียด',
         'toyo_card_title' => 'Electric Actuators ยี่ห้อ Toyo robotics',

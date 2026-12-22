@@ -48,8 +48,14 @@
 
         <div class="col-lg-5">
           <div class="drd-hero-media">
-            <img src="/backend/img/blogs/blog_15/01_toyo_gth8-rbg.png"
-                 alt="{{ __('blog_15.hero_alt') }}">
+            <picture>
+              <source srcset="/backend/img/blogs/blog_15/01_toyo_gth8-rbg.webp" type="image/webp">
+              <img src="/backend/img/blogs/blog_15/01_toyo_gth8-rbg.png"
+                   width="900" height="643"
+                   fetchpriority="high"
+                   decoding="async"
+                   alt="{{ __('blog_15.hero_alt') }}">
+            </picture>
             <span class="drd-hero-badge"><i class="fa fa-cogs mr-1"></i> TOYO Robotics</span>
           </div>
         </div>
@@ -174,6 +180,65 @@
         </div>
       </div>
 
+      <!-- Section 5: FAQ + FAQPage JSON-LD -->
+      @php
+        $toyoFaqs15 = __('blog_15.faqs');
+        $toyoFaqSchema15 = [
+          '@context' => 'https://schema.org',
+          '@type' => 'FAQPage',
+          'mainEntity' => array_map(function ($item) {
+            return [
+              '@type' => 'Question',
+              'name' => $item['q'],
+              'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => $item['a'],
+              ],
+            ];
+          }, $toyoFaqs15),
+        ];
+      @endphp
+
+      <div id="sec-faq" class="mt-4 pt-3 border-top">
+        <div class="drd-sec-heading">
+          <span class="drd-sec-bar"></span>
+          <h2>{{ __('blog_15.faq_title') }}</h2>
+        </div>
+        <p class="drd-sec-body mb-3">
+          {{ __('blog_15.faq_sub') }}
+        </p>
+
+        <div class="accordion mb-4" id="blog15FaqAccordion">
+          @foreach($toyoFaqs15 as $fIdx => $faq)
+            <div class="card mb-2 border rounded">
+              <div class="card-header bg-light p-0" id="blog15FaqHead{{ $fIdx }}">
+                <h3 class="mb-0" style="font-size: 0.96rem;">
+                  <button class="btn btn-link btn-block text-left text-dark font-weight-bold py-2 px-3 {{ $fIdx > 0 ? 'collapsed' : '' }}"
+                          type="button"
+                          data-toggle="collapse"
+                          data-target="#blog15FaqCollapse{{ $fIdx }}"
+                          aria-expanded="{{ $fIdx === 0 ? 'true' : 'false' }}"
+                          aria-controls="blog15FaqCollapse{{ $fIdx }}"
+                          style="text-decoration: none; font-size: 0.95rem; white-space: normal;">
+                    <i class="fa fa-question-circle text-warning mr-2" aria-hidden="true"></i>{{ $faq['q'] }}
+                  </button>
+                </h3>
+              </div>
+              <div id="blog15FaqCollapse{{ $fIdx }}"
+                   class="collapse {{ $fIdx === 0 ? 'show' : '' }}"
+                   aria-labelledby="blog15FaqHead{{ $fIdx }}"
+                   data-parent="#blog15FaqAccordion">
+                <div class="card-body py-2 px-3 text-muted" style="font-size: 0.9rem; line-height: 1.65;">
+                  {{ $faq['a'] }}
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+      </div>
+
+      <script type="application/ld+json">{!! json_encode($toyoFaqSchema15, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+
       @include('frontend.partials.blog_cta', ['ctaUrl' => '/products?type=toyo_robotics', 'ctaLabel' => __('blog_15.cta_label')])
     </div>
   </section>
@@ -182,3 +247,22 @@
 @include('frontend.partials.section_timeline', [
   'sections' => __('blog_15.timeline')
 ])
+
+<script>
+  (function() {
+    function fireBlog15View() {
+      if (typeof window.drdTrackEvent === 'function') {
+        window.drdTrackEvent('view_content', {
+          content_type: 'blog',
+          content_id: 'ElectricActuator',
+          content_name: 'TOYO Robotics Electric Actuator Selection Guide'
+        });
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fireBlog15View);
+    } else {
+      fireBlog15View();
+    }
+  })();
+</script>

@@ -49,6 +49,30 @@ return [
         'Motor adapter support for Mitsubishi, Panasonic, Yaskawa, Delta &amp; Omron',
         'Turnkey custom automation machine design &amp; manufacturing',
     ],
+    'faq_title' => '5. Frequently Asked Questions About Electric Actuators (FAQ)',
+    'faq_sub' => 'Common engineering questions when upgrading from pneumatic cylinders to TOYO Robotics Electric Actuators.',
+    'faqs' => [
+        [
+            'q' => 'What is an Electric Actuator and how does it differ from a pneumatic cylinder?',
+            'a' => 'An Electric Actuator converts electric motor rotation into linear motion using a ball screw or belt drive. Unlike pneumatic cylinders that only stop at end strokes and lose energy through air leaks, electric actuators support multi-point positioning (±0.005 to ±0.04 mm repeatability) with programmable speed and force control.',
+        ],
+        [
+            'q' => 'How do I choose between TOYO GTH, ETH, and ETB Series?',
+            'a' => 'Choose GTH Series for high rigidity, heavy moment loads, and ±0.005 mm repeatability; ETH Series for cost-effective general Pick & Place automation; and ETB Series (Belt Drive) for long-stroke transfer at speeds up to 5,000 mm/s.',
+        ],
+        [
+            'q' => 'Which TOYO model can directly replace an existing pneumatic air cylinder?',
+            'a' => 'The TOYO Rod Type Actuator offers a compact piston-rod profile with 50–600 mm strokes and up to 40 kg load capacity, ideal for retrofitting pneumatic cylinders with precise force and position control.',
+        ],
+        [
+            'q' => 'Can TOYO Electric Actuators work with third-party servo motors?',
+            'a' => 'Yes. Motor flanges support leading brands including Mitsubishi, Panasonic, Yaskawa, Delta, and Omron. For tighter footprints and simpler wiring, CGTH Series comes with an integrated motor and driver.',
+        ],
+        [
+            'q' => 'How can I request catalogs, 3D CAD files, or free sizing from DRD?',
+            'a' => 'Share your payload weight, horizontal/vertical mounting orientation, stroke length, and target cycle time with Duck Riders (DRD) via our Quote Request page, phone +66 2 103 4404, or Line: @duckriders for free engineering sizing and official documentation.',
+        ],
+    ],
     'flow_aria' => 'DRD TOYO Robotics Engineering Process',
     'cta_label' => 'Browse All TOYO Robotics Products / Request Quote',
     'timeline' => [
@@ -56,5 +80,6 @@ return [
         ['id' => 'sec-2', 'label' => '2. Series Comparison'],
         ['id' => 'sec-3', 'label' => '3. 4-Step Selection'],
         ['id' => 'sec-4', 'label' => '4. DRD Services'],
+        ['id' => 'sec-faq', 'label' => '5. FAQ'],
     ],
 ];

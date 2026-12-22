@@ -123,9 +123,12 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, null);
     }
-    /** หน้าอ่านบทความตาม id (หรือ slug 'fujimac_drd') */
+    /** หน้าอ่านบทความตาม id (หรือ slug 'fujimac_drd', 'ElectricActuator') */
     public function blog(Request $request, $id)
     {
+        if (is_string($id) && strcasecmp($id, 'ElectricActuator') === 0 && $id !== 'ElectricActuator') {
+            return redirect('/blog/ElectricActuator', 301);
+        }
         return self::getView($request, $id);
     }
     /** หน้าเล่นเกม FujiMAC Air Flow (แสดงผ่าน wrapper layout พร้อมข้อมูล SEO) */
@@ -1953,7 +1956,11 @@ class fn_page_control extends BaseController
             $data['filter_date'] =  $filter_date;
             return $data;
         }else if ($name == 'blog') {
-            $lookupId = ($subData === 'fujimac_drd') ? 9 : $subData;
+            $slugMap = [
+                'fujimac_drd' => 9,
+                'ElectricActuator' => 15,
+            ];
+            $lookupId = $slugMap[$subData] ?? $subData;
 
             $blogItem = blog::select('*')
             ->where('status',1)
@@ -1967,7 +1974,7 @@ class fn_page_control extends BaseController
             }
             $data['myContent'] = $blogItem;
 
-            if (empty($data['myContent']) && (int)$subData === 15) {
+            if (empty($data['myContent']) && (int)$lookupId === 15) {
                 $fb15 = [
                     'id' => 15,
                     'title' => 'คู่มือเลือก Electric Actuator แบรนด์ TOYO Robotics: GTH vs ETH vs Rod Type vs ETB',
@@ -1977,7 +1984,7 @@ class fn_page_control extends BaseController
                     'content' => '',
                     'img' => '01_toyo_gth8-rbg.png',
                     'created_at' => '2026-12-04 10:00:00',
-                    'updated_at' => '2026-12-04 10:00:00',
+                    'updated_at' => '2026-12-22 13:30:00',
                 ];
                 $fb15['title'] = dr_t_field($fb15, 'title');
                 $fb15['description'] = dr_t_field($fb15, 'description');

@@ -10,6 +10,7 @@
 - [SHIROTA](https://www.duckriders.co.th/products?type=19): 100% Made-in-Japan air impact wrenches (TSW-416P, TSW-418P, TSW-624P) and pneumatic ratchet wrenches (TSR-320, TSR-480).
 - [Automation Solutions](https://www.duckriders.co.th/solutions): Custom factory automation, conveyor systems, leak test overhaul, and machine building.
 - [Engineering Services](https://www.duckriders.co.th/service): Installation, maintenance, and overhaul services.
+- [TOYO Robotics Electric Actuator Guide](https://www.duckriders.co.th/blog/ElectricActuator): Engineering comparison and selection guide for TOYO Robotics GTH, ETH, ETB, Rod Type, CGTH actuators and CHG2 electric grippers.
 - [Technical Blogs](https://www.duckriders.co.th/blogs): Case studies and engineering guides.
 - [Request a Quote](https://www.duckriders.co.th/request-quote): Online quotation request form.
 - [Contact Us](https://www.duckriders.co.th/contact): Direct contact information and factory location.

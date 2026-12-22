@@ -24,6 +24,7 @@ return [
         'fujimac_badge_3' => '✓ Koi Ponds & Wastewater',
         'fujimac_badge_4' => '✓ 24/7 Continuous Operation',
         'fujimac_blog_link' => 'Read our FujiMAC Spec Comparison & Diaphragm Replacement Guide',
+        'toyo_blog_link' => 'Read our TOYO Robotics Electric Actuator Selection Guide (GTH vs ETH vs Rod Type vs ETB)',
         'read_more_btn' => 'Read More Details',
         'collapse_btn' => 'Collapse Details',
         'toyo_card_title' => 'TOYO Robotics Electric Actuators',

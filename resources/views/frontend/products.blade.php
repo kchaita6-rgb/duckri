@@ -1779,6 +1779,10 @@
 						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_4') }}</span>
 						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_5') }}</span>
 					</div>
+					<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+						<i class="fa fa-book mr-1" style="color: #e08234;" aria-hidden="true"></i>
+						<a href="/blog/ElectricActuator" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.toyo_blog_link') }}</a>
+					</div>
 					<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('toyoInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
 				</div>
 			</div>
@@ -2393,6 +2397,9 @@
 					<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
 					<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
 				</ul>
+				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #ffd2ad;">
+					<a href="/blog/ElectricActuator" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.toyo_blog_link') }}</a>
+				</div>
 			</div>
 		</details>
 	</section>

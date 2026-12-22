@@ -629,6 +629,13 @@
                                         <a href="/blog/fujimac_drd" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
                                     </div>
                                 </div>
+                            @elseif($isToyo)
+                                <div class="col-md-12 mt-2">
+                                    <div class="p-2 px-3 rounded border" style="background: #fff7ed; border-left: 4px solid #c9681e !important; font-size: 0.92rem;">
+                                        <i class="fa fa-book mr-1" style="color: #c9681e;" aria-hidden="true"></i>
+                                        <a href="/blog/ElectricActuator" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.toyo_blog_link') }}</a>
+                                    </div>
+                                </div>
                             @endif
                         </div>
                     @else
@@ -1055,6 +1062,9 @@
 		@if(!empty($mpToyoHtml))
 			<section aria-label="TOYO Robotics" class="dr-mp-card dr-mp-toyo-wrap dr-mp-article-body">
 				{!! $mpToyoHtml !!}
+				<div style="border-top: 1px dashed #ffd2ad; padding-top: 8px; margin-top: 8px; font-size: 12.5px;">
+					<a href="/blog/ElectricActuator" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.toyo_blog_link') }}</a>
+				</div>
 			</section>
 		@endif
 	@elseif($mpFujiInfo)

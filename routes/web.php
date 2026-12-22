@@ -14,7 +14,7 @@
 |   4. กฎหมาย/PDPA (/terms, /privacy) และ Fallback 404 (แยกหน้าบ้าน/หลังบ้าน)
 |
 | ข้อควรระวัง:
-| - ห้ามลบ route redirect เดิม (เช่น /fujimac, /services, /blog/9) เพื่อรักษาลิงก์และ SEO
+| - ห้ามลบ route redirect เดิม (เช่น /fujimac, /services, /blog/9, /blog/15) เพื่อรักษาลิงก์และ SEO
 | - ทุก route ใหม่ฝั่งหลังบ้านควรอยู่ภายใต้กลุ่ม CheckMaster และระบุ backend.access:<module>
 | - route เก่าบางตัวเปิด match(['get', 'post']) เพื่อรองรับฟอร์มเดิม หากจะปรับเป็น POST อย่างเดียวต้องเช็ก Blade ก่อน
 */
@@ -83,6 +83,7 @@ Route::get('/service', 'fn_page_control@service');
 Route::redirect('/services', '/service', 301);
 Route::get('/blogs', 'fn_page_control@blogs');
 Route::redirect('/blog/9', '/blog/fujimac_drd', 301);
+Route::redirect('/blog/15', '/blog/ElectricActuator', 301);
 Route::get('/blog/{id}', 'fn_page_control@blog');
 // --- 1.3 โซนมินิเกม FujiMAC (หน้าเล่นเต็ม, Embed iframe, และ API แจกของรางวัลพร้อม rate limit) ---
 Route::get('/games/fujimac-air-flow', 'fn_page_control@fujimac_air_flow')->name('games.fujimac_air_flow');

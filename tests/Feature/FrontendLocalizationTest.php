@@ -268,7 +268,7 @@ class FrontendLocalizationTest extends TestCase
             '/blog/12',
             '/blog/13',
             '/blog/14',
-            '/blog/15',
+            '/blog/ElectricActuator',
             '/request-quote',
             '/cart',
             '/terms',
@@ -283,6 +283,56 @@ class FrontendLocalizationTest extends TestCase
                 $this->assertSame(200, $res->getStatusCode(), "Failed route {$url} in locale {$loc}: {$errMsg}");
                 $res->assertSee('<html lang="' . $loc . '">', false);
             }
+        }
+    }
+
+    /** ทดสอบการเปลี่ยนเส้นทาง /blog/15 -> /blog/ElectricActuator (301) และข้อมูล SEO / JSON-LD Schema */
+    public function test_blog_15_redirects_to_electric_actuator_slug_with_seo_metadata(): void
+    {
+        $this->seedGuideBlogs();
+
+        $resOld = $this->get('/blog/15');
+        $resOld->assertStatus(301);
+        $this->assertStringEndsWith('/blog/ElectricActuator', (string) $resOld->headers->get('Location'));
+
+        $resLower = $this->get('/blog/electricactuator');
+        $resLower->assertStatus(301);
+        $this->assertStringEndsWith('/blog/ElectricActuator', (string) $resLower->headers->get('Location'));
+
+        // ทดสอบทั้งกรณีมีข้อมูล blog 15 ใน DB (และกรณีไม่มีข้อมูลใช้ fallback)
+        $b15 = new blog([
+            'title' => 'คู่มือเลือก Electric Actuator แบรนด์ TOYO Robotics',
+            'title_en' => 'TOYO Robotics Electric Actuator Selection Guide',
+            'description' => 'เปรียบเทียบรุ่น GTH vs ETH vs Rod Type vs ETB',
+            'description_en' => 'Compare GTH vs ETH vs Rod Type vs ETB',
+            'content' => '',
+            'img' => '01_toyo_gth8-rbg.png',
+            'status' => 1,
+        ]);
+        $b15->id = 15;
+        $b15->created_at = now()->addMinute();
+        $b15->updated_at = now()->addMinute();
+        $b15->save();
+
+        foreach (['th', 'en'] as $loc) {
+            $res = $this->withSession(['locale' => $loc])->get('/blog/ElectricActuator');
+            $res->assertStatus(200);
+            $res->assertSee('<link rel="canonical" href="https://www.duckriders.co.th/blog/ElectricActuator" />', false);
+            $res->assertSee('<meta property="og:url" content="https://www.duckriders.co.th/blog/ElectricActuator" />', false);
+            $res->assertSee('<meta name="twitter:card" content="summary_large_image" />', false);
+            $res->assertSee('"@type": "BlogPosting"', false);
+            $res->assertSee('"@type": "BreadcrumbList"', false);
+            $res->assertSee('"@type": "FAQPage"', false);
+            $res->assertSee('01_toyo_gth8-rbg.webp', false);
+
+            $listing = $this->withSession(['locale' => $loc])->get('/blogs');
+            $listing->assertStatus(200);
+            $listing->assertSee('/blog/ElectricActuator', false);
+            $listing->assertDontSee('href="/blog/15"', false);
+
+            $products = $this->withSession(['locale' => $loc])->get('/products?type=toyo_robotics');
+            $products->assertStatus(200);
+            $products->assertSee('/blog/ElectricActuator', false);
         }
     }
 }

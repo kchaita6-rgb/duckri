@@ -301,7 +301,7 @@
 				<div class="col-lg-12 ftco-animate">
 					<div class="row">
 						@foreach($blogs as $key => $value)
-							@php $blogUrlSlug = ((int)$value->id === 9) ? 'fujimac_drd' : $value->id; @endphp
+							@php $blogUrlSlug = ((int)$value->id === 9) ? 'fujimac_drd' : (((int)$value->id === 15) ? 'ElectricActuator' : $value->id); @endphp
 							<div class="col-md-12 blog-item-row mb-4 pb-4">
 								<div class="row align-items-center w-100 mx-0">
 									<div class="col-md-4 col-lg-3 text-center mb-3 mb-md-0">
@@ -1144,7 +1144,7 @@
 			</div>
 			<div style="display: flex; flex-direction: column; gap: 8px;">
 				@foreach($blogs as $b)
-					@php $mpBlogUrlSlug = ((int)$b->id === 9) ? 'fujimac_drd' : $b->id; @endphp
+					@php $mpBlogUrlSlug = ((int)$b->id === 9) ? 'fujimac_drd' : (((int)$b->id === 15) ? 'ElectricActuator' : $b->id); @endphp
 					<article class="dr-mp-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
 						<div style="display: flex; gap: 10px; align-items: flex-start;">
 							<a href="/blog/{{ $mpBlogUrlSlug }}" style="flex-shrink: 0;">
