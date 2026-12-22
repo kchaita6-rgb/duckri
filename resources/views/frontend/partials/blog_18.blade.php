@@ -36,7 +36,38 @@
       ];
 @endphp
 
-<div class="drd-article-page">
+<style>
+  /* ภาพในบทความ #18 เป็นสัดส่วน 16:9 (1344x756) ปรับให้เต็มกรอบพอดี ไม่ล้นและไม่ถูกครอป */
+  .drd-blog18-page .drd-hero-media img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    background: #FFFFFF;
+  }
+
+  .drd-blog18-page .drd-gallery-thumb {
+    aspect-ratio: 16 / 9;
+    background: transparent;
+  }
+
+  .drd-blog18-page .drd-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .drd-blog18-page .drd-sec-body .drd-gallery-thumb {
+    border: 1px solid var(--drd-border);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(13, 34, 64, 0.06);
+    background: #FFFFFF;
+    cursor: pointer;
+  }
+</style>
+
+<div class="drd-article-page drd-blog18-page">
   <!-- Hero -->
   <header class="drd-hero">
     <div class="container">
