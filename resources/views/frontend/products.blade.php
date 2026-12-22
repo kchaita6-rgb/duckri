@@ -469,7 +469,7 @@
 	<style>
 		/* =================================================================
 		   Duck Riders /products — Application-First 2-Layer Catalog
-		   ใช้โทนสีส้มตามธีมแบรนด์: Primary Orange #c2410c, Hover #9a3412, Warm #ea580c / #fff7ed
+		   ใช้โทนสีส้มอบอุ่น #ffa45c ตามธีมเว็บไซต์: Primary #ffa45c, Hover #ff9238, Ink #2c1808, Text #c9681e, Soft #fff4eb
 		   ================================================================= */
 		.dr-catalog-section {
 			background: #faf8f6 !important;
@@ -482,7 +482,7 @@
 			font-size: 0.86rem;
 		}
 		.dr-catalog-section .breadcrumb-item a {
-			color: #c2410c;
+			color: #c9681e;
 			font-weight: 500;
 		}
 		.dr-catalog-section .breadcrumb-item.active {
@@ -528,9 +528,9 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
-			background: #c2410c;
-			color: #ffffff !important;
-			border: 1px solid #c2410c;
+			background: #ffa45c;
+			color: #2c1808 !important;
+			border: 1px solid #ffa45c;
 			border-radius: 999px;
 			padding: 8px 16px;
 			font-size: 0.85rem;
@@ -539,8 +539,9 @@
 			transition: background-color 0.18s ease, transform 0.15s ease;
 		}
 		.dr-link-pill-primary:hover {
-			background: #9a3412;
-			border-color: #9a3412;
+			background: #ff9238;
+			border-color: #ff9238;
+			color: #2c1808 !important;
 			transform: translateY(-1px);
 		}
 		.dr-link-pill-ghost {
@@ -559,9 +560,9 @@
 		}
 		.dr-link-pill-ghost:hover,
 		.dr-link-pill-ghost.is-open {
-			border-color: #c2410c;
-			color: #c2410c !important;
-			background: #fff7ed;
+			border-color: #ffa45c;
+			color: #b85a12 !important;
+			background: #fff4eb;
 		}
 
 		.dr-search-wrap {
@@ -573,7 +574,7 @@
 			position: absolute;
 			left: 18px;
 			font-size: 1.2rem;
-			color: #c2410c;
+			color: #e08234;
 			pointer-events: none;
 			line-height: 1;
 		}
@@ -591,8 +592,8 @@
 		.dr-search-input:focus {
 			outline: none;
 			background: #ffffff;
-			border-color: #c2410c;
-			box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.12);
+			border-color: #ffa45c;
+			box-shadow: 0 0 0 4px rgba(255, 164, 92, 0.22);
 		}
 		.dr-search-actions {
 			position: absolute;
@@ -623,15 +624,15 @@
 			padding: 0 18px;
 			border: 0;
 			border-radius: 999px;
-			background: #c2410c;
-			color: #ffffff;
+			background: #ffa45c;
+			color: #2c1808;
 			font-size: 0.88rem;
-			font-weight: 600;
+			font-weight: 700;
 			cursor: pointer;
 			transition: background-color 0.18s ease;
 		}
 		.dr-search-submit:hover {
-			background: #9a3412;
+			background: #ff9238;
 		}
 
 		/* Section Headings with Orange Vertical Accent Bar */
@@ -659,7 +660,7 @@
 			width: 4px;
 			height: 22px;
 			border-radius: 999px;
-			background: #ea580c;
+			background: #ffa45c;
 			flex-shrink: 0;
 		}
 
@@ -690,21 +691,21 @@
 			grid-template-columns: 36% 1fr;
 		}
 		.dr-app-card:hover {
-			border-color: #ea580c;
-			box-shadow: 0 8px 22px rgba(194, 65, 12, 0.11);
+			border-color: #ffa45c;
+			box-shadow: 0 8px 22px rgba(255, 164, 92, 0.22);
 			transform: translateY(-2px);
 		}
 		.dr-app-card.is-active {
-			border-color: #c2410c;
-			background: #fff7ed;
-			box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+			border-color: #ffa45c;
+			background: #fff4eb;
+			box-shadow: 0 0 0 3px rgba(255, 164, 92, 0.25);
 		}
 		.dr-app-card:focus-visible,
 		.dr-pill-btn:focus-visible,
 		.dr-brand-tile:focus-visible,
 		.dr-link-pill-primary:focus-visible,
 		.dr-link-pill-ghost:focus-visible {
-			outline: 2px solid #c2410c;
+			outline: 2px solid #ffa45c;
 			outline-offset: 2px;
 		}
 		.dr-app-card__media {
@@ -761,7 +762,7 @@
 			gap: 3px;
 			font-size: 0.8rem;
 			font-weight: 700;
-			color: #c2410c;
+			color: #c9681e;
 		}
 		.dr-app-card__count {
 			font-size: 0.72rem;
@@ -774,12 +775,12 @@
 			font-variant-numeric: tabular-nums;
 		}
 		.dr-app-card.is-active .dr-app-card__count {
-			background: #ffedd5;
-			color: #9a3412;
+			background: #ffe5cc;
+			color: #7c3f0e;
 		}
 		.dr-app-card__count.is-soon {
-			background: #fff7ed;
-			color: #c2410c;
+			background: #fff4eb;
+			color: #c9681e;
 		}
 
 		/* Featured Products Band */
@@ -811,13 +812,13 @@
 			white-space: nowrap;
 		}
 		.dr-pill-btn:hover {
-			border-color: #ea580c;
-			color: #c2410c;
+			border-color: #ffa45c;
+			color: #b85a12;
 		}
 		.dr-pill-btn.is-active {
-			background: #c2410c;
-			border-color: #c2410c;
-			color: #ffffff;
+			background: #ffa45c;
+			border-color: #ffa45c;
+			color: #2c1808;
 		}
 		.dr-brand-shortcut-link {
 			display: inline-flex;
@@ -834,8 +835,8 @@
 			transition: color 0.16s ease, background-color 0.16s ease;
 		}
 		.dr-brand-shortcut-link:hover {
-			color: #c2410c;
-			background: #fff7ed;
+			color: #b85a12;
+			background: #fff4eb;
 		}
 		.dr-featured-grid {
 			display: grid;
@@ -855,8 +856,8 @@
 			transition: border-color 0.18s ease, box-shadow 0.18s ease;
 		}
 		.dr-featured-card:hover {
-			border-color: #ea580c;
-			box-shadow: 0 8px 20px rgba(194, 65, 12, 0.1);
+			border-color: #ffa45c;
+			box-shadow: 0 8px 20px rgba(255, 164, 92, 0.22);
 		}
 		.dr-featured-card__img {
 			display: flex;
@@ -895,7 +896,7 @@
 			text-decoration: none;
 		}
 		.dr-featured-card__title a:hover {
-			color: #c2410c;
+			color: #c9681e;
 		}
 		.dr-featured-card__desc {
 			font-size: 0.78rem;
@@ -914,8 +915,8 @@
 			width: fit-content;
 			font-size: 0.74rem;
 			font-weight: 600;
-			color: #9a3412;
-			background: #fff7ed;
+			color: #7c3f0e;
+			background: #fff4eb;
 			border-radius: 999px;
 			padding: 3px 10px;
 		}
@@ -927,8 +928,8 @@
 			width: 14px;
 			height: 14px;
 			border-radius: 50%;
-			background: #ea580c;
-			color: #ffffff;
+			background: #ffa45c;
+			color: #2c1808;
 			font-size: 0.65rem;
 			font-weight: 700;
 		}
@@ -940,17 +941,17 @@
 			margin-top: 6px;
 			padding: 7px 14px;
 			border-radius: 999px;
-			border: 1.5px solid #c2410c;
+			border: 1.5px solid #ffa45c;
 			background: #ffffff;
-			color: #c2410c !important;
+			color: #b85a12 !important;
 			font-size: 0.82rem;
 			font-weight: 700;
 			text-decoration: none !important;
 			transition: background-color 0.16s ease, color 0.16s ease;
 		}
 		.dr-featured-outline-btn:hover {
-			background: #c2410c;
-			color: #ffffff !important;
+			background: #ffa45c;
+			color: #2c1808 !important;
 		}
 
 		/* Layer 2: Collapsible Brand & Product Type Drawer (secondary filter) */
@@ -958,7 +959,7 @@
 			display: none;
 			background: #ffffff;
 			border: 1px solid #cbd5e1;
-			border-top: 3px solid #ea580c;
+			border-top: 3px solid #ffa45c;
 			border-radius: 14px;
 			padding: 20px 22px;
 			margin-bottom: 28px;
@@ -1011,14 +1012,14 @@
 			transition: all 0.15s ease;
 		}
 		.dr-brand-tile:hover {
-			border-color: #ea580c;
-			background: #fff7ed;
-			color: #c2410c;
+			border-color: #ffa45c;
+			background: #fff4eb;
+			color: #b85a12;
 		}
 		.dr-brand-tile.is-active {
-			background: #c2410c;
-			border-color: #c2410c;
-			color: #ffffff;
+			background: #ffa45c;
+			border-color: #ffa45c;
+			color: #2c1808;
 		}
 		.dr-brand-tile__cnt {
 			font-size: 0.72rem;
@@ -1028,8 +1029,8 @@
 			font-variant-numeric: tabular-nums;
 		}
 		.dr-brand-tile.is-active .dr-brand-tile__cnt {
-			background: rgba(255, 255, 255, 0.24);
-			color: #ffffff;
+			background: rgba(44, 24, 8, 0.14);
+			color: #2c1808;
 		}
 
 		/* Results Toolbar (Layer 2 Contextual Chips + Sort + Active Filter Tags) */
@@ -1107,9 +1108,9 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
-			background: #fff7ed;
-			color: #9a3412;
-			border: 1px solid #fed7aa;
+			background: #fff4eb;
+			color: #7c3f0e;
+			border: 1px solid #ffd2ad;
 			border-radius: 999px;
 			padding: 4px 10px 4px 12px;
 			font-size: 0.8rem;
@@ -1118,7 +1119,7 @@
 		.dr-active-tag button {
 			border: 0;
 			background: transparent;
-			color: #9a3412;
+			color: #7c3f0e;
 			font-size: 1rem;
 			line-height: 1;
 			padding: 0 2px;
@@ -1127,7 +1128,7 @@
 		.dr-reset-link {
 			border: 0;
 			background: transparent;
-			color: #c2410c;
+			color: #c9681e;
 			font-size: 0.82rem;
 			font-weight: 700;
 			cursor: pointer;
@@ -1156,8 +1157,8 @@
 			transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
 		}
 		#main_products .product:hover {
-			border-color: #ea580c;
-			box-shadow: 0 10px 24px rgba(194, 65, 12, 0.1);
+			border-color: #ffa45c;
+			box-shadow: 0 10px 24px rgba(255, 164, 92, 0.24);
 			transform: translateY(-2px);
 		}
 		#main_products .product .img-prod {
@@ -1181,8 +1182,8 @@
 			position: absolute;
 			top: 12px;
 			left: 12px;
-			background: #c2410c;
-			color: #ffffff;
+			background: #ffa45c;
+			color: #2c1808;
 			border-radius: 999px;
 			padding: 3px 10px;
 			font-size: 0.75rem;
@@ -1209,7 +1210,7 @@
 		#main_products .dr-prod-type-meta {
 			font-size: 0.72rem;
 			font-weight: 700;
-			color: #c2410c;
+			color: #c9681e;
 			margin-bottom: 4px;
 		}
 		#main_products .product .text h3 {
@@ -1228,7 +1229,7 @@
 			text-decoration: none;
 		}
 		#main_products .product .text h3 a:hover {
-			color: #c2410c;
+			color: #c9681e;
 		}
 		#main_products .dr-prod-spec {
 			font-size: 0.79rem;
@@ -1251,7 +1252,7 @@
 			font-variant-numeric: tabular-nums;
 		}
 		#main_products .price-sale {
-			color: #c2410c;
+			color: #c9681e;
 			font-weight: 700;
 			font-size: 1rem;
 		}
@@ -1272,20 +1273,20 @@
 			justify-content: center;
 			gap: 5px;
 			min-height: 38px;
-			background: #c2410c;
-			border: 1px solid #c2410c;
-			color: #ffffff !important;
+			background: #ffa45c;
+			border: 1px solid #ffa45c;
+			color: #2c1808 !important;
 			border-radius: 999px;
 			font-size: 0.82rem;
-			font-weight: 600;
+			font-weight: 700;
 			padding: 6px 12px;
 			cursor: pointer;
 			transition: background-color 0.16s ease, border-color 0.16s ease;
 		}
 		.dr-prod-actions .btn-add-cart:hover {
-			background: #9a3412 !important;
-			border-color: #9a3412 !important;
-			color: #ffffff !important;
+			background: #ff9238 !important;
+			border-color: #ff9238 !important;
+			color: #2c1808 !important;
 			transform: none;
 		}
 		.dr-prod-actions .dr-btn-detail {
@@ -1296,8 +1297,8 @@
 			gap: 4px;
 			min-height: 38px;
 			background: #ffffff;
-			border: 1.5px solid #c2410c;
-			color: #c2410c !important;
+			border: 1.5px solid #ffa45c;
+			color: #b85a12 !important;
 			border-radius: 999px;
 			font-size: 0.82rem;
 			font-weight: 700;
@@ -1306,8 +1307,8 @@
 			transition: background-color 0.16s ease, color 0.16s ease;
 		}
 		.dr-prod-actions .dr-btn-detail:hover {
-			background: #fff7ed;
-			color: #9a3412 !important;
+			background: #fff4eb;
+			color: #7c3f0e !important;
 		}
 		.product .text .bottom-area,
 		.product:hover .text .bottom-area,
@@ -1383,9 +1384,9 @@
 		.fujimac-badge {
 			display: inline-flex;
 			align-items: center;
-			background: #fff7ed;
-			color: #9a3412;
-			border: 1px solid #fed7aa;
+			background: #fff4eb;
+			color: #7c3f0e;
+			border: 1px solid #ffd2ad;
 			border-radius: 999px;
 			padding: 4px 12px;
 			font-size: 0.8rem;
@@ -1395,12 +1396,12 @@
 			display: none;
 		}
 
-		/* Pagination tweaks matching orange theme */
+		/* Pagination tweaks matching #ffa45c theme */
 		.block-27 ul li.active a,
 		.block-27 ul li.active span {
-			background: #c2410c !important;
-			color: #ffffff !important;
-			border-color: #c2410c !important;
+			background: #ffa45c !important;
+			color: #2c1808 !important;
+			border-color: #ffa45c !important;
 		}
 		.block-27 ul li a {
 			color: #0f172a;
@@ -1504,9 +1505,9 @@
 				padding: 6px 14px;
 				font-size: 0.82rem;
 				font-weight: 600;
-				color: #c2410c;
-				background: #fff7ed;
-				border: 1px solid #fed7aa;
+				color: #b85a12;
+				background: #fff4eb;
+				border: 1px solid #ffd2ad;
 				border-radius: 999px;
 				cursor: pointer;
 			}
@@ -1743,8 +1744,8 @@
 						<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_4') }}</span>
 					</div>
 					<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
-						<i class="fa fa-book mr-1" style="color: #c2410c;" aria-hidden="true"></i>
-						<a href="/blog/fujimac_drd" style="color: #c2410c; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+						<i class="fa fa-book mr-1" style="color: #e08234;" aria-hidden="true"></i>
+						<a href="/blog/fujimac_drd" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 					</div>
 					<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('fujimacInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
 				</div>
@@ -2279,9 +2280,9 @@
 			cursor: pointer;
 		}
 		.dr-mp-app-tile.is-active {
-			border-color: #c2410c;
-			background: #fff7ed;
-			box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16);
+			border-color: #ffa45c;
+			background: #fff4eb;
+			box-shadow: 0 0 0 2px rgba(255, 164, 92, 0.28);
 		}
 		.dr-mp-app-tile img {
 			width: 100%;
@@ -2304,20 +2305,22 @@
 		.dr-mp-app-tile__cnt {
 			font-size: 10.5px;
 			font-weight: 600;
-			color: #c2410c;
+			color: #c9681e;
 		}
 		.dr-mp-catalog-orange .dr-mp-chip.is-active {
-			background: #c2410c !important;
-			border-color: #c2410c !important;
-			color: #ffffff !important;
+			background: #ffa45c !important;
+			border-color: #ffa45c !important;
+			color: #2c1808 !important;
 		}
 		.dr-mp-catalog-orange .dr-mp-btn-add {
-			background: #c2410c !important;
-			border-color: #c2410c !important;
+			background: #ffa45c !important;
+			border-color: #ffa45c !important;
+			color: #2c1808 !important;
 		}
 		.dr-mp-catalog-orange .dr-mp-btn-emerald {
-			background: #c2410c !important;
-			border-color: #c2410c !important;
+			background: #ffa45c !important;
+			border-color: #ffa45c !important;
+			color: #2c1808 !important;
 		}
 	</style>
 
@@ -2325,13 +2328,13 @@
 	{{-- Header + Prominent Search Card --}}
 	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 10px;">
 		<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-			<span class="dr-mp-badge-emerald" style="background: rgba(234, 88, 12, 0.24); color: #fed7aa; border-color: rgba(251, 146, 60, 0.45);">{{ __('catalog.products.mp_ready_badge') }}</span>
-			<span id="drMpCatalogCount" class="dr-mp-tabular" style="font-size: 11.5px; font-weight: 600; color: #fdba74;">{{ $totalCatalogCount }}{{ __('catalog.products.mp_count_suffix') }}</span>
+			<span class="dr-mp-badge-emerald" style="background: rgba(255, 164, 92, 0.24); color: #ffe5cc; border-color: rgba(255, 164, 92, 0.55);">{{ __('catalog.products.mp_ready_badge') }}</span>
+			<span id="drMpCatalogCount" class="dr-mp-tabular" style="font-size: 11.5px; font-weight: 600; color: #ffc28e;">{{ $totalCatalogCount }}{{ __('catalog.products.mp_count_suffix') }}</span>
 		</div>
 		<h1 id="drMpCatalogHeading" style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.3;">{{ __('catalog.products.question_heading') }}</h1>
 		<form id="drMpCatalogSearchForm" role="search" style="display: flex; align-items: center; width: 100%; border-radius: 9999px; background: #ffffff; padding: 4px 6px 4px 12px; gap: 6px;">
 			<input id="drMpCatalogSearchInput" type="search" value="{{ $initialSearchQuery }}" aria-label="{{ __('frontend.mobile_header.search_input_aria') }}" placeholder="{{ __('catalog.products.mp_search_placeholder') }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 13px; color: #191c1c; padding: 5px 0;">
-			<button type="submit" aria-label="{{ __('frontend.mobile_header.search_submit_aria') }}" style="width: 32px; height: 32px; border-radius: 9999px; border: 0; background: #c2410c; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
+			<button type="submit" aria-label="{{ __('frontend.mobile_header.search_submit_aria') }}" style="width: 32px; height: 32px; border-radius: 9999px; border: 0; background: #ffa45c; color: #2c1808; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
 				<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">search</span>
 			</button>
 		</form>
@@ -2340,8 +2343,8 @@
 	{{-- Layer 1: Application Cards (2-col compact mobile grid) --}}
 	<section aria-label="{{ __('catalog.products.app_section_heading') }}">
 		<div style="display: flex; align-items: center; justify-content: space-between; margin: 2px 0 8px;">
-			<h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; border-left: 3px solid #ea580c; padding-left: 8px;">{{ __('catalog.products.app_section_heading') }}</h2>
-			<button type="button" id="drMpAllResetTop" style="border: 0; background: transparent; color: #c2410c; font-size: 12px; font-weight: 700; cursor: pointer;">{{ __('catalog.products.featured_all') }} ({{ $totalCatalogCount }})</button>
+			<h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; border-left: 3px solid #ffa45c; padding-left: 8px;">{{ __('catalog.products.app_section_heading') }}</h2>
+			<button type="button" id="drMpAllResetTop" style="border: 0; background: transparent; color: #c9681e; font-size: 12px; font-weight: 700; cursor: pointer;">{{ __('catalog.products.featured_all') }} ({{ $totalCatalogCount }})</button>
 		</div>
 		<div class="dr-mp-app-grid">
 			@foreach($appDefinitions as $appDef)
@@ -2371,8 +2374,8 @@
 			<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #3f493f; line-height: 1.55;">
 				<p style="margin: 0;">{!! __('catalog.products.fujimac_card_p1') !!}</p>
 				<p style="margin: 0;">{!! __('catalog.products.fujimac_card_p2') !!}</p>
-				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #fed7aa;">
-					<a href="/blog/fujimac_drd" style="color: #c2410c; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #ffd2ad;">
+					<a href="/blog/fujimac_drd" style="color: #c9681e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 				</div>
 			</div>
 		</details>
@@ -2405,12 +2408,12 @@
 					<div class="dr-mp-product-media">
 						<img src="/backend/img/products/product_{{ $mpP['id'] }}/product_image_{{ $mpP['id'] }}/{{ $mpP['img'] }}" alt="{{ $mpP['name'] }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
 						@if($pDiscountPct > 0)
-							<span class="dr-mp-ship-badge" style="background: #c2410c; color: #ffffff;">-{{ $pDiscountPct }}%</span>
+							<span class="dr-mp-ship-badge" style="background: #ffa45c; color: #2c1808;">-{{ $pDiscountPct }}%</span>
 						@else
 							<span class="dr-mp-ship-badge">{{ $mpP['is_toyo'] ? __('catalog.products.mp_thai_stock') : ($mpP['is_fujimac'] ? __('catalog.products.mp_ship_short') : ($mpP['sale_price'] > 0 ? __('catalog.products.mp_in_stock') : __('catalog.products.mp_quote_badge'))) }}</span>
 						@endif
 					</div>
-					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #c2410c;">
+					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #c9681e;">
 						{{ $mpP['is_fujimac'] ? 'FUJIMAC • JAPAN' : ($mpP['is_toyo'] ? 'TOYO ROBOTICS' : ($mpP['is_shirota'] ? 'SHIROTA • JAPAN' : strtoupper($mpP['brand_name'] ?: $mpP['type_name']))) }}
 					</span>
 					<h2 class="dr-mp-product-title">{{ $mpP['name'] }}</h2>
@@ -2419,7 +2422,7 @@
 							@if($mpP['original_price'] > $mpP['sale_price'])
 								<span class="dr-mp-tabular" style="font-size: 11px; color: #6f7a6f; text-decoration: line-through;">{{ number_format($mpP['original_price'], 0) }}</span>
 							@endif
-							<span class="dr-mp-tabular" style="font-size: 13px; font-weight: 700; color: #c2410c;">{{ number_format($mpP['sale_price'], 0) }} {{ __('frontend.common.thb') }}</span>
+							<span class="dr-mp-tabular" style="font-size: 13px; font-weight: 700; color: #c9681e;">{{ number_format($mpP['sale_price'], 0) }} {{ __('frontend.common.thb') }}</span>
 						</div>
 					@else
 						<p class="dr-mp-product-spec dr-mp-tabular">{{ $mpP['spec'] }}</p>
