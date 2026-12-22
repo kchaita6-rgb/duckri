@@ -393,6 +393,7 @@
 		'fujimac' => ['label' => 'FujiMAC', 'ids' => [40, 41, 43]],
 		'toyo_robotics' => ['label' => 'TOYO Robotics', 'ids' => [49, 50, 54]],
 		'19' => ['label' => 'SHIROTA', 'ids' => [55, 56, 58]],
+		'13' => ['label' => 'Arduino / IIoT', 'ids' => [7]],
 		'16' => ['label' => 'Maintenance Tools', 'ids' => [19, 20, 13]],
 	];
 	$byIdNorm = [];
@@ -412,6 +413,7 @@
 		19 => dr_is_en() ? 'LED signal tower light for machines' : 'ไฟสัญญาณแจ้งเตือนสถานะเครื่องจักร LED',
 		20 => dr_is_en() ? 'DIN-rail industrial power supply 24V' : 'แหล่งจ่ายไฟสวิตชิ่งอุตสาหกรรม 24VDC',
 		13 => dr_is_en() ? '3-phase earth leakage circuit breaker' : 'เบรกเกอร์กันดูดอุตสาหกรรม 3P 75A',
+		7 => dr_is_en() ? 'ATmega2560 + ESP8266 Wi-Fi IoT board (32Mb Flash, CH340G)' : 'บอร์ด IoT ATmega2560 + ESP8266 Wi-Fi (Flash 32Mb, CH340G)',
 	];
 
 	// ค่าเริ่มต้นของตัวกรองจาก URL
