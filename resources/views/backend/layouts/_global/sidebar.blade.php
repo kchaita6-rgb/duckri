@@ -15,6 +15,7 @@
   $canDashboard = BackendRole::canAccess($currentRole, 'dashboard');
   $canProjects = BackendRole::canAccess($currentRole, 'projects');
   $canTasks = BackendRole::canAccess($currentRole, 'tasks');
+  $canDocuments = BackendRole::canAccess($currentRole, 'documents');
   $canStock = BackendRole::canAccess($currentRole, 'stock');
   $canOrders = BackendRole::canAccess($currentRole, 'orders');
   $canProducts = BackendRole::canAccess($currentRole, 'products');
@@ -58,7 +59,8 @@
   $isDrdPage = request()->is('backend/dashboard');
 
   $isNavDashboard = $isDrdPage && ($reqView === '' || $reqView === 'dashboard');
-  $isNavProjects = $isDrdPage && in_array($reqView, ['projects', 'tasks', 'kpi'], true);
+  $isNavProjects = $isDrdPage && in_array($reqView, ['projects', 'schedule', 'serials', 'tasks', 'kpi'], true);
+  $isNavDocuments = $isDrdPage && $reqView === 'documents';
   $isNavStock = $isDrdPage && $reqView === 'stock';
   $isNavOrders = request()->is('backend/list_purchaseorder*', 'backend/purchaseorder_view*', 'backend/list_quotation*', 'backend/view_quatation*', 'backend/tracking-sync*') || ($isDrdPage && $reqView === 'sales');
   $isNavProducts = request()->is('backend/listproduct*', 'backend/newproduct*', 'backend/viewproduct*', 'backend/editproduct*', 'backend/add_img*product*', 'backend/listmachine*', 'backend/newmachine*', 'backend/viewmachine*', 'backend/editmachine*', 'backend/add_img_machine*', 'backend/manage_*', 'backend/edit_*_product*');
@@ -119,6 +121,14 @@
           @if($lowStockCount > 0)
             <span class="dr-nav-badge is-soft" id="drSidebarLowStockBadge">{{ $lowStockCount }}</span>
           @endif
+        </a>
+      @endif
+      @if($canDocuments)
+        <a href="/backend/dashboard?view=documents" data-drd-view="documents" class="dr-nav-link {{ $isNavDocuments ? 'is-active' : '' }}">
+          <span class="dr-nav-link-main">
+            <span class="material-symbols-outlined">print</span>
+            <span>เอกสาร &amp; ป้ายพิมพ์</span>
+          </span>
         </a>
       @endif
     </div>

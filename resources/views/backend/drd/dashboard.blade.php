@@ -24,5 +24,6 @@
 @endsection
 
 @push('scripts')
+  @include('backend.drd.schedule_module')
   @include('backend.drd.scripts')
 @endpush

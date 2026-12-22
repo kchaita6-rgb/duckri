@@ -108,11 +108,11 @@
 
   function allowedViewsForRole(role) {
     const map = {
-      ADMIN: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi', 'admin'],
-      PROGRAMMER: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi', 'admin'],
-      PROJECT_MANAGER: ['dashboard', 'projects', 'tasks', 'stock', 'sales', 'kpi'],
-      TEAM_LEADER: ['dashboard', 'projects', 'tasks', 'kpi'],
-      STORE: ['dashboard', 'stock', 'sales'],
+      ADMIN: ['dashboard', 'projects', 'schedule', 'serials', 'tasks', 'stock', 'documents', 'sales', 'kpi', 'admin'],
+      PROGRAMMER: ['dashboard', 'projects', 'schedule', 'serials', 'tasks', 'stock', 'documents', 'sales', 'kpi', 'admin'],
+      PROJECT_MANAGER: ['dashboard', 'projects', 'schedule', 'serials', 'tasks', 'stock', 'documents', 'sales', 'kpi'],
+      TEAM_LEADER: ['dashboard', 'projects', 'schedule', 'serials', 'tasks', 'documents', 'kpi'],
+      STORE: ['dashboard', 'stock', 'serials', 'documents', 'sales'],
       STAFF: ['dashboard', 'tasks']
     };
     return map[role] || ['dashboard', 'tasks'];
@@ -130,7 +130,7 @@
     var sbSales = document.getElementById('drSidebarSalesBadge');
     if (sbSales) { sbSales.textContent = salesPending; sbSales.style.display = salesPending > 0 ? '' : 'none'; }
 
-    const activeNavKey = ['projects', 'tasks', 'kpi'].indexOf(state.view) > -1 ? 'projects' : state.view;
+    const activeNavKey = ['projects', 'schedule', 'serials', 'tasks', 'kpi'].indexOf(state.view) > -1 ? 'projects' : state.view;
     document.querySelectorAll('#drSidebarNav a[data-drd-view]').forEach(function(link) {
       link.classList.toggle('is-active', link.dataset.drdView === activeNavKey);
     });
@@ -160,6 +160,8 @@
     const blockedCount = (state.data.dashboard && state.data.dashboard.summary && state.data.dashboard.summary.blockedTasks) || 0;
     const tabs = [
       ['projects', 'ภาพรวมโปรเจกต์'],
+      ['schedule', 'ตารางงาน Excel (P/M/T)'],
+      ['serials', 'Serial No. เครื่องจักร'],
       ['tasks', 'งานทั้งหมด & Gantt' + (blockedCount ? ' (' + blockedCount + ' ปัญหา)' : '')],
       ['kpi', 'KPI ประสิทธิภาพ']
     ].filter(function(t) { return allowed.indexOf(t[0]) > -1; });
@@ -170,11 +172,30 @@
   }
 
   function renderView() {
+    window.__DRD_CTX__ = {
+      state: state,
+      server: server,
+      toast: toast,
+      renderView: renderView,
+      renderDrdSubTabs: renderDrdSubTabs,
+      openModal: openModal,
+      closeModal: closeModal,
+      refreshAll: function(silent) {
+        return server('getBootstrapData', {}).then(function(data) {
+          state.data = data;
+          renderNavigation();
+          renderView();
+        }).catch(function(err) { if (!silent) toast(err.message, 'error'); });
+      }
+    };
     const titles = {
       dashboard:'ภาพรวมระบบ (Executive & Operations)',
       projects:'ควบคุมโปรเจกต์วิศวกรรม & คลังอะไหล่',
+      schedule:'ทะเบียนงานหลัก & Master Schedule (P / M / T)',
+      serials:'ทะเบียน Serial Number เครื่องจักร',
       tasks:'ตารางงานวิศวกรรม & Master Gantt Schedule',
       stock:'จัดการสต๊อกอะไหล่และคลังสินค้า',
+      documents:'ศูนย์เอกสาร & ป้ายพิมพ์ (Print Center)',
       sales:'ใบเสนอราคา & ออเดอร์หน้าเว็บ',
       kpi:'KPI & การประเมินประสิทธิภาพทีมวิศวกรรม',
       admin:'จัดการผู้ปฏิบัติงาน & สิทธิ์การใช้งาน'
@@ -182,7 +203,18 @@
     var pt = document.getElementById('pageTitle');
     if (pt) pt.textContent = titles[state.view] || 'Dashboard';
     const content = document.getElementById('content');
-    const renderers = { dashboard:renderDashboard, projects:renderProjects, tasks:renderTasks, stock:renderStock, sales:renderSales, kpi:renderKpi, admin:renderAdmin };
+    const renderers = {
+      dashboard: renderDashboard,
+      projects: renderProjects,
+      schedule: function() { return window.DrdScheduleModule ? window.DrdScheduleModule.renderScheduleView() : ''; },
+      serials: function() { return window.DrdScheduleModule ? window.DrdScheduleModule.renderSerialsView() : ''; },
+      documents: function() { return window.DrdScheduleModule ? window.DrdScheduleModule.renderDocumentsView() : ''; },
+      tasks: renderTasks,
+      stock: renderStock,
+      sales: renderSales,
+      kpi: renderKpi,
+      admin: renderAdmin
+    };
     content.innerHTML = renderers[state.view] ? renderers[state.view]() : '';
     if (state.view === 'dashboard') {
       animateDashboardInfographics();
@@ -595,12 +627,17 @@
       ['LOW', '⚠️ ใกล้หมด', lowCount],
       ['BOM', '🔧 สูตรอะไหล่ (BOM)', bomItems.length],
       ['PROCUREMENT', '🛒 ใบขอซื้อ/เติมอะไหล่ (PO)', openSpoCount],
+      ['SUPPLIERS', '🏪 ซับฯ & ร้านค้า (เครดิต/เงินสด)', (state.data.suppliers || []).length],
       ['WEB_CATALOG', '🌐 สินค้าหน้าเว็บหลัก', webProducts.length + webSolutions.length]
     ];
 
     const tabBar = '<div class="tab-bar">' + tabs.map(function(t) {
       return '<button type="button" class="tab-btn ' + (tab === t[0] ? 'active' : '') + '" data-action="set-stock-tab" data-tab="' + t[0] + '">' + t[1] + '<span class="tab-pill">' + number(t[2]) + '</span></button>';
     }).join('') + '</div>';
+
+    if (tab === 'SUPPLIERS' && window.DrdScheduleModule) {
+      return window.DrdScheduleModule.renderSuppliersTab(canManage, tabBar);
+    }
 
     if (tab === 'BOM') {
       return renderStockBomTab(canManage, tabBar, bomItems, webSolutions, webProducts);
@@ -1376,7 +1413,8 @@
     const qtHidden = fromQtId
       ? '<input type="hidden" name="from_qt_id" value="' + esc(fromQtId) + '"><input type="hidden" name="sourceType" value="QUOTATION"><input type="hidden" name="sourceRefId" value="' + esc(fromQtId) + '">'
       : '<input type="hidden" name="from_qt_id" value="">';
-    openModal('สร้างโครงการ', '<form data-form="project">' + qtHidden + aiBar + '<div class="form-grid">' + field('name','ชื่อโครงการ', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('projectType','ประเภทงาน', 'text') + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + projectHandoverFieldsHtml(null, true) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','งบประมาณ (ไม่บังคับ)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
+    const jobCatOpts = '<option value="PROJECT">Project (P)</option><option value="MACHINE_PART">Machine Part (M)</option><option value="TRADING">Trading (T)</option>';
+    openModal('สร้างโครงการ / งานใหม่', '<form data-form="project">' + qtHidden + aiBar + '<div class="form-grid">' + selectField('jobCategory','หมวดงาน (P/M/T)', jobCatOpts, true) + field('jobCode','รหัสงาน (เว้นว่าง = Auto รีเซ็ตทุกเดือน)', 'text') + field('name','ชื่อโครงการ / ชิ้นงาน', 'text', '', true) + field('drawingNo','Drawing No.', 'text') + field('customerName','ลูกค้า', 'text', '', true) + field('poNumber','PO No. ลูกค้า', 'text') + field('poDate','PO Date', 'date') + field('foremanName','Foreman (ผู้คุมงาน)', 'text') + field('projectType','ประเภทงานย่อย', 'text') + selectField('status','สถานะ', enumOptions(initialStatuses, state.data.labels.PROJECT_STATUS, 'PLANNING'), true) + selectField('priority','ความสำคัญ', enumOptions(state.data.priorities, {LOW:'ต่ำ',MEDIUM:'ปานกลาง',HIGH:'สูง',CRITICAL:'เร่งด่วน'}, 'MEDIUM')) + projectHandoverFieldsHtml(null, true) + field('source','แหล่งที่มาของงาน', 'text') + selectField('bomTarget','เครื่องจักร / สินค้าที่ผลิต (BOM)', bomTargetOptionsHtml('', true)) + selectField('bomMode','การจัดการอะไหล่ตาม BOM', bomModeOpts) + field('startDate','วันเริ่ม', 'date') + field('dueDate','กำหนดส่ง', 'date', '', true) + field('actualDeliveryDate','วันส่งจริง', 'date') + field('quantity','จำนวนผลิต', 'number', '1') + field('unit','หน่วย', 'text', 'ชิ้น') + field('budget','มูลค่างาน / งบประมาณ (บาท)', 'number') + field('estimatedHours','ชั่วโมงประมาณการ', 'number') + textarea('description','รายละเอียดงาน', true, 'full') + '</div><div class="modal-footer"><button type="button" class="button secondary" data-action="close-modal">ยกเลิก</button><button type="submit" class="button">บันทึก</button></div></form>');
   }
 
   function modalAiAssistBarHtml(actionName, title, placeholder) {

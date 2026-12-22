@@ -22,6 +22,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Middleware\CheckMaster;
+use App\Http\Middleware\CheckMasterII;
 
 /*
 |--------------------------------------------------------------------------
@@ -167,6 +168,20 @@ Route::middleware([CheckMaster::class])->group(function () {
         Route::get('/backend/global-search', 'b_dashboardController@global_search');
     });
 
+    /* DRD Print Center & Schedule Excel Export (บาร์โค้ด 80x50, ฉลากที่อยู่, DO, Service Report, CSV) */
+    Route::middleware('backend.access:documents')->group(function () {
+        Route::get('/backend/drd/export/jobs.csv', 'DrdDocumentController@exportJobsCsv')->name('backend.drd.export_jobs_csv');
+        Route::get('/backend/drd/print/barcode', 'DrdDocumentController@printBarcodeLabel')->name('backend.drd.print_barcode');
+        Route::get('/backend/drd/print/address-label/{id}', 'DrdDocumentController@printAddressLabel')->name('backend.drd.print_address_label');
+        Route::get('/backend/drd/print/delivery-order/{id}', 'DrdDocumentController@printDeliveryOrder')->name('backend.drd.print_delivery_order');
+        Route::get('/backend/drd/print/service-report/{id}', 'DrdDocumentController@printServiceReport')->name('backend.drd.print_service_report');
+    });
+
+    /* DRD Schedule Excel Importer (Dry-run Preview & Commit — เฉพาะ ADMIN / PROGRAMMER) */
+    Route::middleware('backend.access:staff')->group(function () {
+        Route::post('/backend/drd/import-schedule-excel', 'DrdDocumentController@importScheduleExcel')->name('backend.drd.import_schedule_excel');
+    });
+
     /* Staff Self-Profile (หน้าข้อมูลส่วนตัวและเปลี่ยนรหัสผ่านของพนักงานทุก role) */
     Route::middleware('backend.access:profile')->group(function () {
         Route::get('/backend/staff_profile', 'b_staffController@profile');
@@ -310,6 +325,29 @@ Route::middleware([CheckMaster::class])->group(function () {
         Route::post('/backend/ai-assistant/autofill-project', 'b_typhoonController@autofillProject')->middleware('throttle:30,1');
         Route::post('/backend/ai-assistant/project-assist', 'b_typhoonController@projectAssist')->middleware('throttle:30,1');
     });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Backend II routes (DRD Schedule Plan & Operations Console)
+|--------------------------------------------------------------------------
+| โซนหลังบ้านยุคใหม่แทน Excel 20 ชีต ใช้ session/API/RBAC ร่วมกับ /backend เดิม
+*/
+Route::get('/backendII', 'BackendIIController@entry')->name('backend_ii.entry_alias');
+Route::get('/backend_II', 'BackendIIController@entry')->name('backend_ii.entry');
+Route::get('/backend_II/login', 'BackendIIController@showLogin')->name('backend_ii.login');
+Route::post('/backend_II/login', 'BackendIIController@login')->middleware('throttle:5,1')->name('backend_ii.login.post');
+Route::get('/backend_II/logout', function () {
+    return redirect('/backend_II/login');
+});
+Route::post('/backend_II/logout', 'BackendIIController@logout')->name('backend_ii.logout');
+
+Route::middleware([CheckMasterII::class])->group(function () {
+    Route::get('/backend_II/dashboard', 'BackendIIController@dashboard')
+        ->middleware('backend.access:dashboard')
+        ->name('backend_ii.dashboard');
+    Route::post('/backend_II/target', 'BackendIIController@saveTarget')
+        ->name('backend_ii.save_target');
 });
 
 /**

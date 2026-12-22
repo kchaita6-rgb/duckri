@@ -25,6 +25,7 @@ if (!defined('DRD_LARAVEL_BRIDGE') && !headers_sent()) {
 }
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/bom_procurement.php';
+require_once __DIR__ . '/schedule_ops.php';
 
 if (!function_exists('sanitizeUser')) {
 /**
@@ -92,7 +93,16 @@ function normalizeProjectRow(array $row, array $tasks, string $userRole): array
     $row['startDate'] = $row['startDate'] ?? '';
     $row['dueDate'] = $row['dueDate'] ?? '';
     $row['deliveryDate'] = $row['deliveryDate'] ?? '';
-    $row['budget'] = ($userRole === 'STAFF' || $row['budget'] === null) ? '' : (float)$row['budget'];
+    $row['budget'] = (!canViewProjectBudget($userRole) || $row['budget'] === null || $row['budget'] === '') ? '' : (float)$row['budget'];
+    $row['jobCode'] = (string)($row['jobCode'] ?? '');
+    $row['jobCategory'] = normalizeJobCategory((string)($row['jobCategory'] ?? 'PROJECT'));
+    $row['poNumber'] = (string)($row['poNumber'] ?? '');
+    $row['poDate'] = $row['poDate'] ?? '';
+    $row['actualDeliveryDate'] = $row['actualDeliveryDate'] ?? '';
+    $row['foremanUserId'] = (string)($row['foremanUserId'] ?? '');
+    $row['foremanName'] = (string)($row['foremanName'] ?? '');
+    $row['excelStatusNote'] = (string)($row['excelStatusNote'] ?? '');
+    $row['timingStatus'] = computeScheduleTimingStatus($row);
     $row['assigneeUserId'] = (string)($row['assigneeUserId'] ?? ($row['projectManagerId'] ?? ''));
     $row['assigneeUserName'] = (string)($row['assigneeUserName'] ?? ($row['projectManagerName'] ?? ''));
     $row['assigneeUserEmail'] = (string)($row['assigneeUserEmail'] ?? ($row['projectManagerEmail'] ?? ''));
@@ -328,6 +338,7 @@ function ensureErpSchema(PDO $pdo): void
         }
     }
     ensureBomAndProcurementSchema($pdo);
+    ensureSchedulePlanSchema($pdo);
 }
 
 function resolveProjectOwnershipAndHandover(PDO $pdo, array $payload, array $fallbackOwner, ?array $existing = null): array
@@ -786,6 +797,16 @@ try {
                 'purchaseOrders'        => $purchaseOrders,
                 'users'                 => $users,
                 'departments'           => $departments,
+                'canViewBudget'         => canViewProjectBudget((string)$user['role']),
+                'jobRollups'            => getJobRollupSummary($projects, canViewProjectBudget((string)$user['role'])),
+                'customers'             => $user['role'] === 'STAFF' ? [] : getScheduleCustomers($pdo),
+                'holidays'              => getCompanyHolidays($pdo),
+                'machineSerials'        => in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true) ? getMachineSerials($pdo) : [],
+                'suppliers'             => in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'STORE'], true) ? getSuppliers($pdo) : [],
+                'deliveryOrders'        => in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true) ? getDeliveryOrders($pdo) : [],
+                'serviceReports'        => in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true) ? getServiceReports($pdo) : [],
+                'addressLabels'         => in_array($user['role'], ['ADMIN', 'PROGRAMMER', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE'], true) ? getAddressLabels($pdo) : [],
+                'barcodeTemplates'      => drdBarcodeTemplates(),
             ], JSON_UNESCAPED_UNICODE);
             break;
 
@@ -828,22 +849,49 @@ try {
 
             $sourceType = !empty($payload['sourceType']) ? strtoupper(cleanText($payload['sourceType'])) : null;
             $sourceRefId = !empty($payload['sourceRefId']) ? (int)$payload['sourceRefId'] : null;
+            $jobCategory = normalizeJobCategory((string)($payload['jobCategory'] ?? 'PROJECT'));
+            $poDate = cleanDate($payload['poDate'] ?? '');
+            $actualDeliveryDate = cleanDate($payload['actualDeliveryDate'] ?? '');
+            $poNumber = cleanText($payload['poNumber'] ?? '');
+            $foremanUserId = cleanText($payload['foremanUserId'] ?? '');
+            $foremanName = cleanText($payload['foremanName'] ?? '');
+            if ($foremanUserId !== '' && $foremanName === '') {
+                $fmUser = findEmployee($pdo, $foremanUserId);
+                if ($fmUser) {
+                    $foremanName = (string)$fmUser['fullName'];
+                }
+            }
+            $excelStatusNote = cleanText($payload['excelStatusNote'] ?? '');
 
             $pdo->beginTransaction();
+            $jobCode = strtoupper(cleanText($payload['jobCode'] ?? ''));
+            if ($jobCode === '') {
+                $jobCode = generateDrdSequenceCode($pdo, $jobCategory, $poDate ?: date('Y-m-d'));
+            } elseif (preg_match('/^([PMT])(\d{4})(\d{3,})$/', $jobCode, $jm)) {
+                syncDrdSequenceHighWaterMark($pdo, 'JOB_' . $jm[1] . '_' . $jm[2], (int)$jm[3]);
+            }
             $stmt = $pdo->prepare(
-                "INSERT INTO drd_projects (id, name, drawingNo, customerId, customerName, projectType, source, sourceType, sourceRefId, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName, assigneeUserId, assigneeUserName, assigneeUserEmail, isHandedOver, handoverToUserId, handoverToName, handoverToEmail, handoverNote, handedOverAt, handoverKpiSplit)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO drd_projects (id, jobCode, jobCategory, name, drawingNo, customerId, customerName, projectType, source, sourceType, sourceRefId, poNumber, poDate, actualDeliveryDate, foremanUserId, foremanName, excelStatusNote, bomTargetType, bomTargetId, bomAutoDeduct, bomStatus, status, priority, health, projectManagerEmail, startDate, dueDate, deliveryDate, quantity, unit, budget, currency, estimatedHours, progress, description, driveFolderUrl, isArchived, projectManagerId, projectManagerName, assigneeUserId, assigneeUserName, assigneeUserEmail, isHandedOver, handoverToUserId, handoverToName, handoverToEmail, handoverNote, handedOverAt, handoverKpiSplit)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NONE', ?, ?, 'GREEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
             $stmt->execute([
                 $id,
+                $jobCode,
+                $jobCategory,
                 cleanText($payload['name']),
                 cleanText($payload['drawingNo'] ?? ''),
                 cleanText($payload['customerId'] ?? ''),
                 cleanText($payload['customerName']),
-                cleanText($payload['projectType'] ?? ''),
+                cleanText($payload['projectType'] ?? '') ?: $jobCategory,
                 cleanText($payload['source'] ?? ''),
                 $sourceType,
                 $sourceRefId,
+                $poNumber,
+                $poDate,
+                $actualDeliveryDate,
+                $foremanUserId,
+                $foremanName,
+                $excelStatusNote,
                 $bomTargetType,
                 $bomTargetId,
                 $bomAutoDeduct,
@@ -958,6 +1006,7 @@ try {
             $pdo->prepare(
                 'UPDATE drd_projects
                  SET name = ?, drawingNo = ?, customerId = ?, customerName = ?, projectType = ?, source = ?,
+                     jobCategory = ?, poNumber = ?, poDate = ?, actualDeliveryDate = ?, foremanUserId = ?, foremanName = ?, excelStatusNote = ?,
                      bomTargetType = ?, bomTargetId = ?, bomAutoDeduct = ?, status = ?, priority = ?, health = ?, progress = ?,
                      projectManagerEmail = ?, projectManagerId = ?, projectManagerName = ?,
                      assigneeUserId = ?, assigneeUserName = ?, assigneeUserEmail = ?,
@@ -972,6 +1021,13 @@ try {
                 cleanText($payload['customerName']),
                 cleanText($payload['projectType'] ?? ''),
                 cleanText($payload['source'] ?? ''),
+                array_key_exists('jobCategory', $payload) ? normalizeJobCategory((string)$payload['jobCategory']) : normalizeJobCategory((string)($project['jobCategory'] ?? 'PROJECT')),
+                array_key_exists('poNumber', $payload) ? cleanText($payload['poNumber']) : (string)($project['poNumber'] ?? ''),
+                array_key_exists('poDate', $payload) ? cleanDate($payload['poDate']) : ($project['poDate'] ?? null),
+                array_key_exists('actualDeliveryDate', $payload) ? cleanDate($payload['actualDeliveryDate']) : ($project['actualDeliveryDate'] ?? null),
+                array_key_exists('foremanUserId', $payload) ? cleanText($payload['foremanUserId']) : (string)($project['foremanUserId'] ?? ''),
+                array_key_exists('foremanName', $payload) ? cleanText($payload['foremanName']) : (string)($project['foremanName'] ?? ''),
+                array_key_exists('excelStatusNote', $payload) ? cleanText($payload['excelStatusNote']) : (string)($project['excelStatusNote'] ?? ''),
                 $bomTargetType,
                 $bomTargetId,
                 $bomAutoDeduct,
@@ -2492,6 +2548,562 @@ try {
                 'logs'        => $logs,
                 'taskUpdates' => $taskUpdates,
             ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        // ============================================================
+        // SCHEDULE PLAN, SERIAL, SUPPLIER, DO, SERVICE REPORT, LABELS
+        // ============================================================
+        case 'previewNextCode':
+            $user = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            $kind = (string)($payload['kind'] ?? 'PROJECT');
+            $refDate = cleanDate($payload['refDate'] ?? '') ?: date('Y-m-d');
+            echo json_encode(drdNextSequenceNumber($pdo, $kind, $refDate, false), JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'inlineUpdateJob':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['id']);
+            $id = (string)$payload['id'];
+            $pStmt = $pdo->prepare('SELECT * FROM drd_projects WHERE id = ?');
+            $pStmt->execute([$id]);
+            $project = $pStmt->fetch();
+            if (!$project) {
+                throw new RuntimeException('ไม่พบโครงการ/งานที่ต้องการแก้ไข');
+            }
+            $updates = [];
+            $params = [];
+            if (array_key_exists('status', $payload)) {
+                $st = strtoupper(trim((string)$payload['status']));
+                if (!in_array($st, DRD_CONFIG['PROJECT_STATUS'], true)) {
+                    throw new RuntimeException('สถานะไม่ถูกต้อง');
+                }
+                $updates[] = 'status = ?';
+                $params[] = $st;
+                if (in_array($st, ['COMPLETED', 'DELIVERED'], true)) {
+                    $updates[] = 'progress = 100';
+                    $updates[] = 'closedAt = ?';
+                    $params[] = $project['closedAt'] ?: nowTimestamp();
+                } else {
+                    $updates[] = 'closedAt = NULL';
+                }
+            }
+            if (array_key_exists('jobCategory', $payload)) {
+                $updates[] = 'jobCategory = ?';
+                $params[] = normalizeJobCategory((string)$payload['jobCategory']);
+            }
+            if (array_key_exists('poNumber', $payload)) {
+                $updates[] = 'poNumber = ?';
+                $params[] = cleanText($payload['poNumber']);
+            }
+            if (array_key_exists('foremanName', $payload)) {
+                $updates[] = 'foremanName = ?';
+                $params[] = cleanText($payload['foremanName']);
+            }
+            if (array_key_exists('foremanUserId', $payload)) {
+                $updates[] = 'foremanUserId = ?';
+                $params[] = cleanText($payload['foremanUserId']);
+            }
+            if (array_key_exists('poDate', $payload)) {
+                $updates[] = 'poDate = ?';
+                $params[] = cleanDate($payload['poDate']);
+            }
+            if (array_key_exists('dueDate', $payload)) {
+                $dd = cleanDate($payload['dueDate']);
+                if ($dd) {
+                    $updates[] = 'dueDate = ?';
+                    $params[] = $dd;
+                    $updates[] = 'deliveryDate = ?';
+                    $params[] = $dd;
+                }
+            }
+            if (array_key_exists('actualDeliveryDate', $payload)) {
+                $updates[] = 'actualDeliveryDate = ?';
+                $params[] = cleanDate($payload['actualDeliveryDate']);
+            }
+            if (array_key_exists('budget', $payload) && canViewProjectBudget((string)$actor['role'])) {
+                $rawB = str_replace([',', ' '], '', trim((string)$payload['budget']));
+                $updates[] = 'budget = ?';
+                $params[] = ($rawB === '' ? null : (float)$rawB);
+            }
+            if (array_key_exists('excelStatusNote', $payload)) {
+                $updates[] = 'excelStatusNote = ?';
+                $params[] = cleanText($payload['excelStatusNote']);
+            }
+            if (array_key_exists('name', $payload) && trim((string)$payload['name']) !== '') {
+                $updates[] = 'name = ?';
+                $params[] = cleanText($payload['name']);
+            }
+            if (!$updates) {
+                throw new RuntimeException('ไม่มีฟิลด์ที่ต้องการอัปเดต');
+            }
+            $updates[] = 'updatedAt = ?';
+            $params[] = nowTimestamp();
+            $params[] = $id;
+            $pdo->prepare('UPDATE drd_projects SET ' . implode(', ', $updates) . ' WHERE id = ?')->execute($params);
+            $pStmt->execute([$id]);
+            $after = $pStmt->fetch();
+            $tStmt = $pdo->prepare('SELECT * FROM drd_tasks WHERE projectId = ?');
+            $tStmt->execute([$id]);
+            $taskRows = $tStmt->fetchAll();
+            logActivity($pdo, $actor['email'], 'PROJECT', $id, 'INLINE_UPDATE', 'แก้ไขด่วนในตาราง ' . ($after['jobCode'] ?: $after['name']), $project, $after);
+            echo json_encode(normalizeProjectRow($after, $taskRows, $actor['role']), JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveCompanyHoliday':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER']);
+            validateRequired($payload, ['holidayDate', 'title']);
+            $hDate = cleanDate($payload['holidayDate']);
+            if (!$hDate) {
+                throw new RuntimeException('รูปแบบวันที่ไม่ถูกต้อง');
+            }
+            $title = cleanText($payload['title']);
+            $st = $pdo->prepare('SELECT id FROM drd_company_holidays WHERE holidayDate = ? LIMIT 1');
+            $st->execute([$hDate]);
+            $ex = $st->fetch();
+            if ($ex) {
+                $pdo->prepare('UPDATE drd_company_holidays SET title = ?, isActive = 1 WHERE id = ?')->execute([$title, $ex['id']]);
+            } else {
+                $pdo->prepare('INSERT INTO drd_company_holidays (id, holidayDate, title, isActive, createdAt) VALUES (?, ?, ?, 1, ?)')->execute([uuid4(), $hDate, $title, nowTimestamp()]);
+            }
+            echo json_encode(['holidays' => getCompanyHolidays($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'deleteCompanyHoliday':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER']);
+            validateRequired($payload, ['id']);
+            $pdo->prepare('DELETE FROM drd_company_holidays WHERE id = ?')->execute([(string)$payload['id']]);
+            echo json_encode(['holidays' => getCompanyHolidays($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveMachineSerial':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            $id = cleanText($payload['id'] ?? '');
+            $pdo->beginTransaction();
+            $serialNo = strtoupper(cleanText($payload['serialNo'] ?? ''));
+            if ($serialNo === '') {
+                $serialNo = generateDrdSequenceCode($pdo, 'SERIAL', cleanDate($payload['poDate'] ?? '') ?: date('Y-m-d'));
+            } elseif (preg_match('/^(\d{3})\d{4}$/', $serialNo, $sm)) {
+                syncDrdSequenceHighWaterMark($pdo, 'MC_SERIAL_GLOBAL', (int)$sm[1]);
+            }
+            $status = in_array(strtoupper((string)($payload['status'] ?? '')), ['RESERVED', 'IN_PRODUCTION', 'COMPLETED', 'DELIVERED'], true)
+                ? strtoupper((string)$payload['status'])
+                : 'IN_PRODUCTION';
+            $fields = [
+                $serialNo,
+                cleanText($payload['machineName'] ?? ''),
+                cleanText($payload['machineCode'] ?? ''),
+                cleanText($payload['projectId'] ?? '') ?: null,
+                cleanText($payload['customerId'] ?? '') ?: null,
+                cleanText($payload['customerName'] ?? ''),
+                cleanText($payload['poNumber'] ?? ''),
+                cleanDate($payload['poDate'] ?? ''),
+                cleanText($payload['deliveryLabel'] ?? ''),
+                $status,
+                cleanText($payload['note'] ?? ''),
+            ];
+            if ($id !== '') {
+                $fields[] = nowTimestamp();
+                $fields[] = $id;
+                $pdo->prepare(
+                    'UPDATE drd_machine_serials SET serialNo=?, machineName=?, machineCode=?, projectId=?, customerId=?, customerName=?, poNumber=?, poDate=?, deliveryLabel=?, status=?, note=?, updatedAt=? WHERE id=?'
+                )->execute($fields);
+            } else {
+                $id = uuid4();
+                array_unshift($fields, $id);
+                $fields[] = nowTimestamp();
+                $fields[] = nowTimestamp();
+                $pdo->prepare(
+                    'INSERT INTO drd_machine_serials (id, serialNo, machineName, machineCode, projectId, customerId, customerName, poNumber, poDate, deliveryLabel, status, note, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                )->execute($fields);
+            }
+            logActivity($pdo, $actor['email'], 'MACHINE_SERIAL', $id, 'SAVE', 'บันทึก Serial No. ' . $serialNo);
+            $pdo->commit();
+            echo json_encode(['machineSerials' => getMachineSerials($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'reserveMachineSerials':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER']);
+            $count = max(1, min(20, (int)($payload['count'] ?? 1)));
+            $refDate = cleanDate($payload['refDate'] ?? '') ?: date('Y-m-d');
+            $created = [];
+            $pdo->beginTransaction();
+            for ($i = 0; $i < $count; $i++) {
+                $sn = generateDrdSequenceCode($pdo, 'SERIAL', $refDate);
+                $pdo->prepare(
+                    "INSERT INTO drd_machine_serials (id, serialNo, machineName, machineCode, customerName, poNumber, deliveryLabel, status, note, createdAt, updatedAt)
+                     VALUES (?, ?, '', '', '', '', '', 'RESERVED', ?, ?, ?)"
+                )->execute([uuid4(), $sn, cleanText($payload['note'] ?? 'จองเลข Serial ล่วงหน้า'), nowTimestamp(), nowTimestamp()]);
+                $created[] = $sn;
+            }
+            logActivity($pdo, $actor['email'], 'MACHINE_SERIAL', implode(',', $created), 'RESERVE', 'จองเลข Serial ' . count($created) . ' เลข');
+            $pdo->commit();
+            echo json_encode(['created' => $created, 'machineSerials' => getMachineSerials($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'deleteMachineSerial':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER']);
+            validateRequired($payload, ['id']);
+            $pdo->prepare('DELETE FROM drd_machine_serials WHERE id = ?')->execute([(string)$payload['id']]);
+            echo json_encode(['machineSerials' => getMachineSerials($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveSupplier':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'STORE']);
+            validateRequired($payload, ['name']);
+            $id = cleanText($payload['id'] ?? '');
+            $creditStatus = strtoupper(trim((string)($payload['creditStatus'] ?? 'CASH_NO_CREDIT'))) === 'CREDIT' ? 'CREDIT' : 'CASH_NO_CREDIT';
+            $creditDays = $creditStatus === 'CREDIT' ? max(0, (int)($payload['creditDays'] ?? 30)) : 0;
+            if ($id !== '') {
+                $pdo->prepare(
+                    'UPDATE drd_suppliers SET name=?, specialty=?, creditStatus=?, creditDays=?, contactName=?, phone=?, address=?, taxId=?, note=?, updatedAt=? WHERE id=?'
+                )->execute([
+                    cleanText($payload['name']),
+                    cleanText($payload['specialty'] ?? ''),
+                    $creditStatus,
+                    $creditDays,
+                    cleanText($payload['contactName'] ?? ''),
+                    cleanText($payload['phone'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['taxId'] ?? ''),
+                    cleanText($payload['note'] ?? ''),
+                    nowTimestamp(),
+                    $id,
+                ]);
+            } else {
+                $id = uuid4();
+                $pdo->prepare(
+                    'INSERT INTO drd_suppliers (id, name, specialty, creditStatus, creditDays, contactName, phone, address, taxId, note, isActive, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)'
+                )->execute([
+                    $id,
+                    cleanText($payload['name']),
+                    cleanText($payload['specialty'] ?? ''),
+                    $creditStatus,
+                    $creditDays,
+                    cleanText($payload['contactName'] ?? ''),
+                    cleanText($payload['phone'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['taxId'] ?? ''),
+                    cleanText($payload['note'] ?? ''),
+                    nowTimestamp(),
+                    nowTimestamp(),
+                ]);
+            }
+            logActivity($pdo, $actor['email'], 'SUPPLIER', $id, 'SAVE', 'บันทึกซัพพลายเออร์ ' . cleanText($payload['name']));
+            echo json_encode(['suppliers' => getSuppliers($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'toggleSupplierStatus':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'STORE']);
+            validateRequired($payload, ['id']);
+            $id = (string)$payload['id'];
+            $st = $pdo->prepare('SELECT isActive FROM drd_suppliers WHERE id = ?');
+            $st->execute([$id]);
+            $cur = $st->fetch();
+            if (!$cur) {
+                throw new RuntimeException('ไม่พบซัพพลายเออร์');
+            }
+            $pdo->prepare('UPDATE drd_suppliers SET isActive = ?, updatedAt = ? WHERE id = ?')->execute([(int)$cur['isActive'] ? 0 : 1, nowTimestamp(), $id]);
+            echo json_encode(['suppliers' => getSuppliers($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveCustomer':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'STORE']);
+            validateRequired($payload, ['name']);
+            $id = cleanText($payload['id'] ?? '');
+            $aliases = is_array($payload['aliases'] ?? null) ? array_values(array_filter(array_map('trim', $payload['aliases']))) : [];
+            $labelTpl = strtoupper(trim((string)($payload['labelTemplate'] ?? 'STANDARD')));
+            if (!array_key_exists($labelTpl, drdBarcodeTemplates())) {
+                $labelTpl = 'STANDARD';
+            }
+            if ($id !== '') {
+                $pdo->prepare(
+                    'UPDATE drd_customers SET name=?, shortCode=?, aliasesJson=?, contactName=?, phone=?, fax=?, email=?, taxId=?, address=?, placeDelivery=?, labelTemplate=?, updatedAt=? WHERE id=?'
+                )->execute([
+                    cleanText($payload['name']),
+                    cleanText($payload['shortCode'] ?? ''),
+                    json_encode($aliases, JSON_UNESCAPED_UNICODE),
+                    cleanText($payload['contactName'] ?? ''),
+                    cleanText($payload['phone'] ?? ''),
+                    cleanText($payload['fax'] ?? ''),
+                    cleanEmail($payload['email'] ?? ''),
+                    cleanText($payload['taxId'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['placeDelivery'] ?? ''),
+                    $labelTpl,
+                    nowTimestamp(),
+                    $id,
+                ]);
+            } else {
+                $id = uuid4();
+                $pdo->prepare(
+                    'INSERT INTO drd_customers (id, name, shortCode, aliasesJson, contactName, phone, fax, email, taxId, address, placeDelivery, labelTemplate, isActive, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)'
+                )->execute([
+                    $id,
+                    cleanText($payload['name']),
+                    cleanText($payload['shortCode'] ?? ''),
+                    json_encode($aliases, JSON_UNESCAPED_UNICODE),
+                    cleanText($payload['contactName'] ?? ''),
+                    cleanText($payload['phone'] ?? ''),
+                    cleanText($payload['fax'] ?? ''),
+                    cleanEmail($payload['email'] ?? ''),
+                    cleanText($payload['taxId'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['placeDelivery'] ?? ''),
+                    $labelTpl,
+                    nowTimestamp(),
+                    nowTimestamp(),
+                ]);
+            }
+            echo json_encode(['customers' => getScheduleCustomers($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'mergeCustomers':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER']);
+            validateRequired($payload, ['sourceId', 'targetId']);
+            $srcId = (string)$payload['sourceId'];
+            $tgtId = (string)$payload['targetId'];
+            if ($srcId === $tgtId) {
+                throw new RuntimeException('ไม่สามารถรวมลูกค้ารายเดียวกันได้');
+            }
+            $st = $pdo->prepare('SELECT * FROM drd_customers WHERE id = ?');
+            $st->execute([$srcId]);
+            $src = $st->fetch();
+            $st->execute([$tgtId]);
+            $tgt = $st->fetch();
+            if (!$src || !$tgt) {
+                throw new RuntimeException('ไม่พบข้อมูลลูกค้าที่ต้องการรวม');
+            }
+            $pdo->beginTransaction();
+            $pdo->prepare('UPDATE drd_projects SET customerId = ?, customerName = ? WHERE customerId = ? OR UPPER(customerName) = UPPER(?)')
+                ->execute([$tgtId, $tgt['name'], $srcId, $src['name']]);
+            $pdo->prepare('UPDATE drd_machine_serials SET customerId = ?, customerName = ? WHERE customerId = ? OR UPPER(customerName) = UPPER(?)')
+                ->execute([$tgtId, $tgt['name'], $srcId, $src['name']]);
+            $pdo->prepare('UPDATE drd_delivery_orders SET customerId = ?, customerName = ? WHERE customerId = ? OR UPPER(customerName) = UPPER(?)')
+                ->execute([$tgtId, $tgt['name'], $srcId, $src['name']]);
+            $srcAliases = json_decode((string)($src['aliasesJson'] ?? '[]'), true) ?: [];
+            $tgtAliases = json_decode((string)($tgt['aliasesJson'] ?? '[]'), true) ?: [];
+            $mergedAliases = array_values(array_unique(array_merge($tgtAliases, $srcAliases, [$src['name']])));
+            $pdo->prepare('UPDATE drd_customers SET aliasesJson = ?, updatedAt = ? WHERE id = ?')
+                ->execute([json_encode($mergedAliases, JSON_UNESCAPED_UNICODE), nowTimestamp(), $tgtId]);
+            $pdo->prepare('UPDATE drd_customers SET isActive = 0, updatedAt = ? WHERE id = ?')->execute([nowTimestamp(), $srcId]);
+            logActivity($pdo, $actor['email'], 'CUSTOMER', $tgtId, 'MERGE', 'รวมลูกค้า ' . $src['name'] . ' → ' . $tgt['name']);
+            $pdo->commit();
+            echo json_encode(['customers' => getScheduleCustomers($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveDeliveryOrder':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['customerName']);
+            $id = cleanText($payload['id'] ?? '');
+            $issueDate = cleanDate($payload['issueDate'] ?? '') ?: date('Y-m-d');
+            $copyMode = in_array(strtoupper((string)($payload['copyMode'] ?? '')), ['ORIGINAL', 'CUSTOMER', 'BOTH'], true)
+                ? strtoupper((string)$payload['copyMode'])
+                : 'ORIGINAL';
+            $status = in_array(strtoupper((string)($payload['status'] ?? '')), ['DRAFT', 'ISSUED', 'DELIVERED', 'CANCELLED'], true)
+                ? strtoupper((string)$payload['status'])
+                : 'ISSUED';
+            $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
+            $pdo->beginTransaction();
+            if ($id !== '') {
+                $doNumber = cleanText($payload['doNumber'] ?? '');
+                $pdo->prepare(
+                    'UPDATE drd_delivery_orders SET issueDate=?, projectId=?, customerId=?, customerName=?, customerAddress=?, customerTel=?, customerFax=?, placeDelivery=?, refPo=?, copyMode=?, status=?, note=?, updatedAt=? WHERE id=?'
+                )->execute([
+                    $issueDate,
+                    cleanText($payload['projectId'] ?? '') ?: null,
+                    cleanText($payload['customerId'] ?? '') ?: null,
+                    cleanText($payload['customerName']),
+                    cleanText($payload['customerAddress'] ?? ''),
+                    cleanText($payload['customerTel'] ?? ''),
+                    cleanText($payload['customerFax'] ?? ''),
+                    cleanText($payload['placeDelivery'] ?? ''),
+                    cleanText($payload['refPo'] ?? ''),
+                    $copyMode,
+                    $status,
+                    cleanText($payload['note'] ?? ''),
+                    nowTimestamp(),
+                    $id,
+                ]);
+                $pdo->prepare('DELETE FROM drd_delivery_order_items WHERE deliveryOrderId = ?')->execute([$id]);
+            } else {
+                $id = uuid4();
+                $doNumber = cleanText($payload['doNumber'] ?? '') ?: generateDrdSequenceCode($pdo, 'DO', $issueDate);
+                $pdo->prepare(
+                    'INSERT INTO drd_delivery_orders (id, doNumber, issueDate, projectId, customerId, customerName, customerAddress, customerTel, customerFax, placeDelivery, refPo, copyMode, status, note, createdByEmail, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                )->execute([
+                    $id,
+                    $doNumber,
+                    $issueDate,
+                    cleanText($payload['projectId'] ?? '') ?: null,
+                    cleanText($payload['customerId'] ?? '') ?: null,
+                    cleanText($payload['customerName']),
+                    cleanText($payload['customerAddress'] ?? ''),
+                    cleanText($payload['customerTel'] ?? ''),
+                    cleanText($payload['customerFax'] ?? ''),
+                    cleanText($payload['placeDelivery'] ?? ''),
+                    cleanText($payload['refPo'] ?? ''),
+                    $copyMode,
+                    $status,
+                    cleanText($payload['note'] ?? ''),
+                    $actor['email'],
+                    nowTimestamp(),
+                    nowTimestamp(),
+                ]);
+            }
+            $ord = 1;
+            $insItem = $pdo->prepare(
+                'INSERT INTO drd_delivery_order_items (id, deliveryOrderId, itemOrder, description, qty, unit, remark) VALUES (?,?,?,?,?,?,?)'
+            );
+            foreach ($items as $it) {
+                $desc = cleanText($it['description'] ?? '');
+                if ($desc === '') {
+                    continue;
+                }
+                $insItem->execute([uuid4(), $id, $ord++, $desc, (float)($it['qty'] ?? 1), cleanText($it['unit'] ?? 'PCS') ?: 'PCS', cleanText($it['remark'] ?? '')]);
+            }
+            logActivity($pdo, $actor['email'], 'DELIVERY_ORDER', $id, 'SAVE', 'บันทึกใบส่งของ ' . $doNumber);
+            $pdo->commit();
+            echo json_encode(['id' => $id, 'doNumber' => $doNumber, 'deliveryOrders' => getDeliveryOrders($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'updateDeliveryOrderStatus':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['id', 'status']);
+            $st = strtoupper((string)$payload['status']);
+            if (!in_array($st, ['DRAFT', 'ISSUED', 'DELIVERED', 'CANCELLED'], true)) {
+                throw new RuntimeException('สถานะใบส่งของไม่ถูกต้อง');
+            }
+            $pdo->prepare('UPDATE drd_delivery_orders SET status = ?, updatedAt = ? WHERE id = ?')->execute([$st, nowTimestamp(), (string)$payload['id']]);
+            echo json_encode(['deliveryOrders' => getDeliveryOrders($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveServiceReport':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['customerName']);
+            $id = cleanText($payload['id'] ?? '');
+            $purposes = is_array($payload['purposes'] ?? null) ? array_values($payload['purposes']) : [];
+            $partsUsed = is_array($payload['partsUsed'] ?? null) ? array_values($payload['partsUsed']) : [];
+            $logs = is_array($payload['logs'] ?? null) ? array_values($payload['logs']) : [];
+            $partFee = in_array(strtoupper((string)($payload['partFeeType'] ?? '')), ['CHARGE', 'FREE', 'NONE'], true) ? strtoupper((string)$payload['partFeeType']) : 'NONE';
+            $svcFee = in_array(strtoupper((string)($payload['serviceFeeType'] ?? '')), ['CHARGE', 'FREE', 'NONE'], true) ? strtoupper((string)$payload['serviceFeeType']) : 'NONE';
+            $status = in_array(strtoupper((string)($payload['status'] ?? '')), ['DRAFT', 'COMPLETED', 'SIGNED'], true) ? strtoupper((string)$payload['status']) : 'DRAFT';
+
+            $pdo->beginTransaction();
+            if ($id !== '') {
+                $reportNo = cleanText($payload['reportNo'] ?? '');
+                $pdo->prepare(
+                    'UPDATE drd_service_reports SET projectId=?, machineSerialId=?, customerName=?, requestedBy=?, address=?, telephone=?, machineType=?, machineNo=?, machineDetail=?, purposesJson=?, partFeeType=?, serviceFeeType=?, partsUsedJson=?, serviceEngineerName=?, acceptedByName=?, status=?, updatedAt=? WHERE id=?'
+                )->execute([
+                    cleanText($payload['projectId'] ?? '') ?: null,
+                    cleanText($payload['machineSerialId'] ?? '') ?: null,
+                    cleanText($payload['customerName']),
+                    cleanText($payload['requestedBy'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['telephone'] ?? ''),
+                    cleanText($payload['machineType'] ?? ''),
+                    cleanText($payload['machineNo'] ?? ''),
+                    cleanText($payload['machineDetail'] ?? ''),
+                    json_encode($purposes, JSON_UNESCAPED_UNICODE),
+                    $partFee,
+                    $svcFee,
+                    json_encode($partsUsed, JSON_UNESCAPED_UNICODE),
+                    cleanText($payload['serviceEngineerName'] ?? ''),
+                    cleanText($payload['acceptedByName'] ?? ''),
+                    $status,
+                    nowTimestamp(),
+                    $id,
+                ]);
+                $pdo->prepare('DELETE FROM drd_service_report_logs WHERE serviceReportId = ?')->execute([$id]);
+            } else {
+                $id = uuid4();
+                $reportNo = cleanText($payload['reportNo'] ?? '') ?: generateDrdSequenceCode($pdo, 'SR', date('Y-m-d'));
+                $pdo->prepare(
+                    'INSERT INTO drd_service_reports (id, reportNo, projectId, machineSerialId, customerName, requestedBy, address, telephone, machineType, machineNo, machineDetail, purposesJson, partFeeType, serviceFeeType, partsUsedJson, serviceEngineerName, acceptedByName, status, createdByEmail, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                )->execute([
+                    $id,
+                    $reportNo,
+                    cleanText($payload['projectId'] ?? '') ?: null,
+                    cleanText($payload['machineSerialId'] ?? '') ?: null,
+                    cleanText($payload['customerName']),
+                    cleanText($payload['requestedBy'] ?? ''),
+                    cleanText($payload['address'] ?? ''),
+                    cleanText($payload['telephone'] ?? ''),
+                    cleanText($payload['machineType'] ?? ''),
+                    cleanText($payload['machineNo'] ?? ''),
+                    cleanText($payload['machineDetail'] ?? ''),
+                    json_encode($purposes, JSON_UNESCAPED_UNICODE),
+                    $partFee,
+                    $svcFee,
+                    json_encode($partsUsed, JSON_UNESCAPED_UNICODE),
+                    cleanText($payload['serviceEngineerName'] ?? ''),
+                    cleanText($payload['acceptedByName'] ?? ''),
+                    $status,
+                    $actor['email'],
+                    nowTimestamp(),
+                    nowTimestamp(),
+                ]);
+            }
+            $ord = 1;
+            $insLog = $pdo->prepare(
+                'INSERT INTO drd_service_report_logs (id, serviceReportId, workDate, startTime, finishTime, workingTimeLabel, description, isComplete, sortOrder) VALUES (?,?,?,?,?,?,?,?,?)'
+            );
+            foreach ($logs as $lg) {
+                $desc = cleanText($lg['description'] ?? '');
+                $wDate = cleanDate($lg['workDate'] ?? '');
+                if ($desc === '' && !$wDate) {
+                    continue;
+                }
+                $insLog->execute([
+                    uuid4(),
+                    $id,
+                    $wDate,
+                    cleanText($lg['startTime'] ?? ''),
+                    cleanText($lg['finishTime'] ?? ''),
+                    cleanText($lg['workingTimeLabel'] ?? ''),
+                    $desc,
+                    !empty($lg['isComplete']) ? 1 : 0,
+                    $ord++,
+                ]);
+            }
+            logActivity($pdo, $actor['email'], 'SERVICE_REPORT', $id, 'SAVE', 'บันทึก Service Report ' . $reportNo);
+            $pdo->commit();
+            echo json_encode(['id' => $id, 'reportNo' => $reportNo, 'serviceReports' => getServiceReports($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'updateServiceReportStatus':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['id', 'status']);
+            $st = strtoupper((string)$payload['status']);
+            if (!in_array($st, ['DRAFT', 'COMPLETED', 'SIGNED'], true)) {
+                throw new RuntimeException('สถานะ Service Report ไม่ถูกต้อง');
+            }
+            $pdo->prepare('UPDATE drd_service_reports SET status = ?, updatedAt = ? WHERE id = ?')->execute([$st, nowTimestamp(), (string)$payload['id']]);
+            echo json_encode(['serviceReports' => getServiceReports($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'saveAddressLabel':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER', 'STORE']);
+            validateRequired($payload, ['name']);
+            $id = cleanText($payload['id'] ?? '');
+            $type = in_array(strtoupper((string)($payload['labelType'] ?? '')), ['COMPANY_PROFILE', 'SENDER', 'RECIPIENT'], true)
+                ? strtoupper((string)$payload['labelType'])
+                : 'RECIPIENT';
+            if ($id !== '') {
+                $pdo->prepare('UPDATE drd_address_labels SET labelType=?, title=?, name=?, phone=?, addressLines=?, taxId=?, isDefault=?, updatedAt=? WHERE id=?')
+                    ->execute([$type, cleanText($payload['title'] ?? ''), cleanText($payload['name']), cleanText($payload['phone'] ?? ''), trim((string)($payload['addressLines'] ?? '')), cleanText($payload['taxId'] ?? ''), !empty($payload['isDefault']) ? 1 : 0, nowTimestamp(), $id]);
+            } else {
+                $id = uuid4();
+                $pdo->prepare('INSERT INTO drd_address_labels (id, labelType, title, name, phone, addressLines, taxId, isDefault, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+                    ->execute([$id, $type, cleanText($payload['title'] ?? ''), cleanText($payload['name']), cleanText($payload['phone'] ?? ''), trim((string)($payload['addressLines'] ?? '')), cleanText($payload['taxId'] ?? ''), !empty($payload['isDefault']) ? 1 : 0, nowTimestamp(), nowTimestamp()]);
+            }
+            echo json_encode(['addressLabels' => getAddressLabels($pdo)], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'deleteAddressLabel':
+            $actor = requireRole($pdo, ['ADMIN', 'PROJECT_MANAGER']);
+            validateRequired($payload, ['id']);
+            $pdo->prepare('DELETE FROM drd_address_labels WHERE id = ?')->execute([(string)$payload['id']]);
+            echo json_encode(['addressLabels' => getAddressLabels($pdo)], JSON_UNESCAPED_UNICODE);
             break;
 
         default:

@@ -109,6 +109,7 @@ class BackendRole
         'projects' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::TEAM_LEADER],
         'tasks' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::TEAM_LEADER, self::STAFF],
         'kpi' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::TEAM_LEADER],
+        'documents' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::TEAM_LEADER, self::STORE],
         'stock' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::STORE],
         'orders' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::STORE],
         'products' => [self::ADMIN, self::PROGRAMMER, self::PROJECT_MANAGER, self::STORE],

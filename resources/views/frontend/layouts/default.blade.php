@@ -286,10 +286,42 @@
       opacity: 1 !important;
       visibility: visible !important;
     }
+
+    /* Interactive Fading Dot Grid & Tap Ripple Background (shared with /backend_II) */
+    html {
+      background-color: #ffffff;
+    }
+    body.goto-here {
+      position: relative;
+      isolation: isolate;
+      background-color: #ffffff;
+    }
+    .dr-dot-grid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      display: block;
+    }
+    /* Keep light alternating sections slightly translucent so the dot grid & ripples flow seamlessly */
+    .dr-desktop-content .ftco-section.bg-light,
+    #drDesktopMain .ftco-section.bg-light {
+      background-color: rgba(248, 249, 250, 0.72) !important;
+    }
+    @media (max-width: 767.98px) and (orientation: portrait) {
+      .dr-mp-page,
+      body.dr-mp-hybrid .dr-desktop-content,
+      body:not(.dr-has-mp-page) .dr-desktop-content {
+        background-color: transparent !important;
+      }
+    }
   </style>
 </head>
 
 <body class="goto-here @hasSection('mobile_portrait_content') dr-has-mp-page @endif @hasSection('mp_hybrid') dr-mp-hybrid @endif @hasSection('mp_custom_header') dr-mp-has-ctx-header @endif">
+  <canvas class="dr-dot-grid-canvas" id="iiDotGridCanvas" data-dot-mode="frontend" aria-hidden="true"></canvas>
 @php $gtmNoScriptId = trim((string) config('services.tracking.gtm_id', '')); @endphp
 @if($gtmNoScriptId !== '')
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ urlencode($gtmNoScriptId) }}"
@@ -392,164 +424,238 @@
     background-color: #fff;
     background-clip: padding-box;
 } */
+  </style>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-    #loginModal .modal-dialog {
-      max-width: 420px;
+    body.dr-auth-open .modal-backdrop.show {
+      background: radial-gradient(circle at 50% 38%, rgba(2, 82, 28, 0.24) 0%, rgba(11, 20, 15, 0.56) 65%, rgba(6, 12, 9, 0.66) 100%);
+      opacity: 1 !important;
+      backdrop-filter: blur(6px) saturate(120%);
+      -webkit-backdrop-filter: blur(6px) saturate(120%);
     }
 
-    #loginModal .modal-content {
-      background: rgba(255, 255, 255, 0.96) !important;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(220, 226, 220, 0.9);
-      border-radius: 20px;
-      box-shadow: 0 24px 60px -12px rgba(17, 28, 21, 0.35), 0 4px 12px -2px rgba(17, 28, 21, 0.08);
+    .dr-auth-modal .modal-dialog {
+      max-width: 430px;
+      margin: 1.5rem auto;
+    }
+
+    .dr-auth-modal .modal-content {
+      position: relative;
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.68) 0%,
+          rgba(244, 249, 246, 0.48) 52%,
+          rgba(255, 252, 247, 0.58) 100%
+        ) !important;
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-right-color: rgba(255, 255, 255, 0.42);
+      border-bottom-color: rgba(255, 255, 255, 0.42);
+      border-radius: 24px;
+      box-shadow:
+        0 30px 70px -16px rgba(9, 20, 14, 0.46),
+        0 10px 28px -8px rgba(9, 20, 14, 0.20),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.30);
       overflow: hidden;
-      color: #111C15;
+      isolation: isolate;
+      color: #0F1F16;
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
     }
 
-    #loginModal .dr-fe-header {
+    /* Ambient glass refraction tint & specular sheen */
+    .dr-auth-modal .modal-content::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(280px circle at 12% 8%, rgba(236, 122, 14, 0.22) 0%, transparent 62%),
+        radial-gradient(300px circle at 92% 18%, rgba(2, 122, 54, 0.20) 0%, transparent 64%),
+        radial-gradient(260px circle at 78% 95%, rgba(255, 255, 255, 0.38) 0%, transparent 65%),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.06) 36%, transparent 58%);
+    }
+
+    .dr-auth-modal .dr-fe-header,
+    .dr-auth-modal .modal-body,
+    .dr-auth-modal .modal-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dr-auth-modal .dr-fe-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 24px 28px 0;
+      padding: 26px 30px 0;
     }
 
-    #loginModal .dr-fe-brand {
+    .dr-auth-modal .dr-fe-brand {
       display: inline-flex;
       align-items: baseline;
       gap: 4px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: #02521C;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
     }
 
-    #loginModal .dr-fe-brand span:first-child {
-      color: #EC7A0E;
+    .dr-auth-modal .dr-fe-brand span:first-child {
+      color: #DC6803;
     }
 
-    #loginModal .dr-fe-close {
-      width: 34px;
-      height: 34px;
-      border: 0;
+    .dr-auth-modal .dr-fe-close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 9999px;
-      background: #F2F4F1;
-      color: #5B6B60;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #2B3D32;
       font-size: 20px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+      box-shadow:
+        0 4px 12px -4px rgba(15, 31, 22, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: background-color 160ms ease, color 160ms ease, transform 160ms ease, border-color 160ms ease;
     }
 
-    #loginModal .dr-fe-close:hover {
-      background: #E4EAE4;
-      color: #111C15;
+    .dr-auth-modal .dr-fe-close:hover {
+      background: rgba(255, 255, 255, 0.80);
+      border-color: rgba(255, 255, 255, 0.95);
+      color: #0F1F16;
+      transform: scale(1.04);
     }
 
-    #loginModal .modal-body {
-      padding: 18px 28px 24px;
+    .dr-auth-modal .dr-fe-close:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(2, 82, 28, 0.28);
+    }
+
+    .dr-auth-modal .modal-body {
+      padding: 18px 30px 26px;
       text-align: left;
     }
 
-    #loginModal .dr-fe-title {
-      font-size: 22px;
+    .dr-auth-modal .dr-fe-title {
+      font-size: 23px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #111C15;
+      color: #0F1F16;
       margin: 0 0 4px;
     }
 
-    #loginModal .dr-fe-subtitle {
+    .dr-auth-modal .dr-fe-subtitle {
       font-size: 13.5px;
-      color: #5B6B60;
+      color: #36493E;
       margin: 0 0 22px;
     }
 
-    #loginModal .dr-fe-alert {
+    .dr-auth-modal .dr-fe-alert {
       display: flex;
       align-items: flex-start;
       gap: 10px;
       padding: 11px 14px;
-      border-radius: 12px;
-      background: #FEF3F2;
-      border: 1px solid rgba(217, 45, 32, 0.22);
+      border-radius: 14px;
+      background: rgba(254, 243, 242, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(217, 45, 32, 0.30);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
       color: #912018;
       font-size: 13px;
       line-height: 1.45;
       margin-bottom: 18px;
     }
 
-    #loginModal .dr-fe-alert[hidden] {
+    .dr-auth-modal .dr-fe-alert[hidden] {
       display: none;
     }
 
-    #loginModal .dr-fe-field {
+    .dr-auth-modal .dr-fe-field {
       margin-bottom: 16px;
     }
 
-    #loginModal .dr-fe-label {
+    .dr-auth-modal .dr-fe-label {
       display: block;
       font-size: 13px;
       font-weight: 600;
-      color: #111C15;
+      color: #16291E;
       margin-bottom: 6px;
     }
 
-    #loginModal .dr-fe-box {
+    .dr-auth-modal .dr-fe-box {
       position: relative;
       display: flex;
       align-items: center;
-      height: 46px;
-      background: #F8FAF7;
-      border: 1.5px solid #DCE2DC;
-      border-radius: 12px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      border-radius: 14px;
+      box-shadow:
+        0 1px 2px rgba(15, 31, 22, 0.06),
+        inset 0 1.5px 3px rgba(15, 31, 22, 0.05),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.55);
       transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
     }
 
-    #loginModal .dr-fe-box:focus-within {
-      background: #FFFFFF;
-      border-color: #02521C;
-      box-shadow: 0 0 0 3.5px rgba(2, 82, 28, 0.11);
+    .dr-auth-modal .dr-fe-box:hover {
+      background: rgba(255, 255, 255, 0.68);
     }
 
-    #loginModal .dr-fe-box.is-invalid {
-      background: #FFFFFF;
-      border-color: #D92D20;
+    .dr-auth-modal .dr-fe-box:focus-within {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(2, 82, 28, 0.68);
+      box-shadow:
+        0 0 0 3.5px rgba(2, 82, 28, 0.14),
+        0 6px 18px -8px rgba(2, 82, 28, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90);
     }
 
-    #loginModal .dr-fe-box.is-invalid:focus-within {
-      box-shadow: 0 0 0 3.5px rgba(217, 45, 32, 0.12);
+    .dr-auth-modal .dr-fe-box.is-invalid {
+      background: rgba(255, 248, 247, 0.85);
+      border-color: rgba(217, 45, 32, 0.72);
     }
 
-    #loginModal .dr-fe-box.is-valid {
-      border-color: #02521C;
+    .dr-auth-modal .dr-fe-box.is-invalid:focus-within {
+      box-shadow: 0 0 0 3.5px rgba(217, 45, 32, 0.14);
     }
 
-    #loginModal .dr-fe-input {
+    .dr-auth-modal .dr-fe-box.is-valid {
+      border-color: rgba(2, 82, 28, 0.62);
+    }
+
+    .dr-auth-modal .dr-fe-input {
       width: 100%;
       height: 100%;
-      padding: 0 44px 0 14px;
+      padding: 0 46px 0 15px;
       border: 0;
       outline: none;
       background: transparent;
       font-size: 14.5px;
       font-weight: 500;
-      color: #111C15;
-      border-radius: 12px;
+      color: #0F1F16;
+      border-radius: 14px;
     }
 
-    #loginModal .dr-fe-input::placeholder {
-      color: #96A399;
+    .dr-auth-modal .dr-fe-input::placeholder {
+      color: #627569;
       font-weight: 400;
     }
 
-    #loginModal .dr-fe-status {
+    .dr-auth-modal .dr-fe-status {
       position: absolute;
       right: 11px;
       top: 50%;
@@ -567,22 +673,22 @@
       transition: opacity 200ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    #loginModal .dr-fe-box.is-valid .dr-fe-status {
+    .dr-auth-modal .dr-fe-box.is-valid .dr-fe-status {
       opacity: 1;
       transform: translateY(-50%) scale(1);
     }
 
-    #loginModal .dr-fe-check-svg path {
+    .dr-auth-modal .dr-fe-check-svg path {
       stroke-dasharray: 20;
       stroke-dashoffset: 20;
       transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 70ms;
     }
 
-    #loginModal .dr-fe-box.is-valid .dr-fe-check-svg path {
+    .dr-auth-modal .dr-fe-box.is-valid .dr-fe-check-svg path {
       stroke-dashoffset: 0;
     }
 
-    #loginModal .dr-fe-hint-collapse {
+    .dr-auth-modal .dr-fe-hint-collapse {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
@@ -592,17 +698,17 @@
                   transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #loginModal .dr-fe-hint-collapse.is-visible {
+    .dr-auth-modal .dr-fe-hint-collapse.is-visible {
       grid-template-rows: 1fr;
       opacity: 1;
       transform: translateY(0);
     }
 
-    #loginModal .dr-fe-hint-inner {
+    .dr-auth-modal .dr-fe-hint-inner {
       overflow: hidden;
     }
 
-    #loginModal .dr-fe-hint-text {
+    .dr-auth-modal .dr-fe-hint-text {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -612,7 +718,7 @@
       color: #D92D20;
     }
 
-    #loginModal .dr-fe-hint-dot {
+    .dr-auth-modal .dr-fe-hint-dot {
       width: 6px;
       height: 6px;
       border-radius: 9999px;
@@ -621,18 +727,18 @@
     }
 
     /* Password Monospace & Dot-to-Letter Cascade */
-    #loginModal .dr-fe-pw-input {
+    .dr-auth-modal .dr-fe-pw-input {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14.5px;
       letter-spacing: 0.04em;
     }
 
-    #loginModal .dr-fe-pw-input.is-animating-mask {
+    .dr-auth-modal .dr-fe-pw-input.is-animating-mask {
       color: transparent !important;
       caret-color: transparent !important;
     }
 
-    #loginModal .dr-fe-pw-track {
+    .dr-auth-modal .dr-fe-pw-track {
       position: absolute;
       left: 14px;
       right: 44px;
@@ -651,11 +757,11 @@
       opacity: 0;
     }
 
-    #loginModal .dr-fe-pw-track.is-active {
+    .dr-auth-modal .dr-fe-pw-track.is-active {
       opacity: 1;
     }
 
-    #loginModal .dr-fe-pw-char {
+    .dr-auth-modal .dr-fe-pw-char {
       display: inline-block;
       min-width: 0.6ch;
       text-align: center;
@@ -663,12 +769,12 @@
       transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), opacity 90ms ease;
     }
 
-    #loginModal .dr-fe-pw-char.is-flipping {
+    .dr-auth-modal .dr-fe-pw-char.is-flipping {
       opacity: 0.15;
       transform: translateY(-4px) scale(0.72);
     }
 
-    #loginModal .dr-fe-pw-char.is-popping {
+    .dr-auth-modal .dr-fe-pw-char.is-popping {
       animation: drFeCharPop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
@@ -677,7 +783,7 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    #loginModal .dr-fe-eye-btn {
+    .dr-auth-modal .dr-fe-eye-btn {
       position: absolute;
       right: 6px;
       top: 50%;
@@ -685,9 +791,9 @@
       width: 34px;
       height: 34px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 10px;
       background: transparent;
-      color: #5B6B60;
+      color: #3B4F43;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -695,58 +801,66 @@
       transition: background-color 150ms ease, color 150ms ease;
     }
 
-    #loginModal .dr-fe-eye-btn:hover {
-      background: rgba(17, 28, 21, 0.06);
-      color: #111C15;
+    .dr-auth-modal .dr-fe-eye-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
+      color: #0F1F16;
     }
 
-    #loginModal .dr-fe-eye-slash {
+    .dr-auth-modal .dr-fe-eye-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2.5px rgba(2, 82, 28, 0.25);
+    }
+
+    .dr-auth-modal .dr-fe-eye-slash {
       stroke-dasharray: 24;
       stroke-dashoffset: 0;
       transition: stroke-dashoffset 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #loginModal .dr-fe-eye-btn.is-revealed .dr-fe-eye-slash {
+    .dr-auth-modal .dr-fe-eye-btn.is-revealed .dr-fe-eye-slash {
       stroke-dashoffset: 24;
     }
 
-    #loginModal .dr-fe-forgot-row {
+    .dr-auth-modal .dr-fe-forgot-row {
       display: flex;
       justify-content: flex-end;
       margin: -4px 0 20px;
     }
 
-    #loginModal .dr-fe-forgot-link {
+    .dr-auth-modal .dr-fe-forgot-link {
       font-size: 13px;
       font-weight: 500;
-      color: #5B6B60;
+      color: #2B4235;
       text-decoration: none;
       transition: color 150ms ease;
     }
 
-    #loginModal .dr-fe-forgot-link:hover {
+    .dr-auth-modal .dr-fe-forgot-link:hover {
       color: #02521C;
       text-decoration: underline;
     }
 
     /* Pill -> Circle -> Spin 1.1s -> Fill & Check */
-    #loginModal .dr-fe-submit-stage {
+    .dr-auth-modal .dr-fe-submit-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    #loginModal .dr-fe-pill-btn {
+    .dr-auth-modal .dr-fe-pill-btn {
       position: relative;
       width: 100%;
-      height: 48px;
+      height: 50px;
       padding: 0 24px;
-      border: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 9999px;
-      background: #111C15;
+      background: linear-gradient(135deg, rgba(13, 46, 26, 0.94) 0%, rgba(2, 82, 28, 0.92) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #FFFFFF;
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 600;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -757,25 +871,39 @@
         background-color 260ms ease,
         transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
         box-shadow 200ms ease;
-      box-shadow: 0 6px 16px -6px rgba(17, 28, 21, 0.35);
+      box-shadow:
+        0 12px 26px -10px rgba(2, 82, 28, 0.56),
+        0 4px 10px -4px rgba(15, 31, 22, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30);
     }
 
-    #loginModal .dr-fe-pill-btn:hover:not(:disabled) {
-      background: #1B2D22;
+    .dr-auth-modal .dr-fe-pill-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(17, 62, 34, 0.98) 0%, rgba(4, 102, 36, 0.96) 100%);
       transform: translateY(-1px);
+      box-shadow:
+        0 16px 32px -10px rgba(2, 82, 28, 0.64),
+        0 6px 14px -4px rgba(15, 31, 22, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
 
-    #loginModal .dr-fe-pill-btn.is-circle {
-      width: 48px !important;
+    .dr-auth-modal .dr-fe-pill-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 4px rgba(2, 82, 28, 0.25),
+        0 12px 26px -10px rgba(2, 82, 28, 0.56);
+    }
+
+    .dr-auth-modal .dr-fe-pill-btn.is-circle {
+      width: 50px !important;
       padding: 0;
       transform: none;
     }
 
-    #loginModal .dr-fe-pill-btn.is-success {
-      width: 48px !important;
+    .dr-auth-modal .dr-fe-pill-btn.is-success {
+      width: 50px !important;
       padding: 0;
-      background: #02521C;
-      box-shadow: 0 8px 20px -4px rgba(2, 82, 28, 0.45);
+      background: linear-gradient(135deg, #036924 0%, #02521C 100%);
+      box-shadow: 0 10px 24px -4px rgba(2, 82, 28, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       animation: drFeSuccessPulse 360ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
@@ -785,7 +913,7 @@
       100% { transform: scale(1); }
     }
 
-    #loginModal .dr-fe-pill-btn.is-shake {
+    .dr-auth-modal .dr-fe-pill-btn.is-shake {
       animation: drFeBtnShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
@@ -796,19 +924,19 @@
       40%, 60% { transform: translateX(6px); }
     }
 
-    #loginModal .dr-fe-btn-label {
+    .dr-auth-modal .dr-fe-btn-label {
       white-space: nowrap;
       transition: opacity 150ms ease, transform 180ms ease;
     }
 
-    #loginModal .dr-fe-pill-btn.is-circle .dr-fe-btn-label,
-    #loginModal .dr-fe-pill-btn.is-success .dr-fe-btn-label {
+    .dr-auth-modal .dr-fe-pill-btn.is-circle .dr-fe-btn-label,
+    .dr-auth-modal .dr-fe-pill-btn.is-success .dr-fe-btn-label {
       opacity: 0;
       transform: scale(0.85);
       pointer-events: none;
     }
 
-    #loginModal .dr-fe-btn-spinner {
+    .dr-auth-modal .dr-fe-btn-spinner {
       position: absolute;
       width: 22px;
       height: 22px;
@@ -817,7 +945,7 @@
       transition: opacity 160ms ease;
     }
 
-    #loginModal .dr-fe-pill-btn.is-spinning .dr-fe-btn-spinner {
+    .dr-auth-modal .dr-fe-pill-btn.is-spinning .dr-fe-btn-spinner {
       opacity: 1;
       animation: drFeSpin 720ms linear infinite;
     }
@@ -827,7 +955,7 @@
       to { transform: rotate(360deg); }
     }
 
-    #loginModal .dr-fe-btn-check {
+    .dr-auth-modal .dr-fe-btn-check {
       position: absolute;
       width: 22px;
       height: 22px;
@@ -835,21 +963,21 @@
       pointer-events: none;
     }
 
-    #loginModal .dr-fe-pill-btn.is-success .dr-fe-btn-check {
+    .dr-auth-modal .dr-fe-pill-btn.is-success .dr-fe-btn-check {
       opacity: 1;
     }
 
-    #loginModal .dr-fe-btn-check path {
+    .dr-auth-modal .dr-fe-btn-check path {
       stroke-dasharray: 26;
       stroke-dashoffset: 26;
       transition: stroke-dashoffset 300ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
     }
 
-    #loginModal .dr-fe-pill-btn.is-success .dr-fe-btn-check path {
+    .dr-auth-modal .dr-fe-pill-btn.is-success .dr-fe-btn-check path {
       stroke-dashoffset: 0;
     }
 
-    #loginModal .dr-fe-status-caption {
+    .dr-auth-modal .dr-fe-status-caption {
       min-height: 18px;
       margin-top: 8px;
       font-size: 12.5px;
@@ -859,31 +987,108 @@
       transition: opacity 200ms ease;
     }
 
-    #loginModal .dr-fe-status-caption.is-visible {
+    .dr-auth-modal .dr-fe-status-caption.is-visible {
       opacity: 1;
     }
 
-    #loginModal .modal-footer {
-      background: #F8FAF7;
-      border-top: 1px solid #E6ECE6;
-      padding: 14px 28px;
+    .dr-auth-modal .modal-footer {
+      background: rgba(255, 255, 255, 0.30);
+      border-top: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 0 1px 0 rgba(15, 31, 22, 0.05);
+      padding: 15px 30px;
       font-size: 13.5px;
-      color: #5B6B60;
+      color: #2E4237;
     }
 
-    #loginModal .dr-fe-signup-link {
+    .dr-auth-modal .dr-fe-signup-link {
       color: #02521C;
       font-weight: 600;
       text-decoration: none;
     }
 
-    #loginModal .dr-fe-signup-link:hover {
-      color: #EC7A0E;
+    .dr-auth-modal .dr-fe-signup-link:hover {
+      color: #DC6803;
       text-decoration: underline;
     }
 
+    .dr-auth-modal .dr-fe-alert--success {
+      background: rgba(236, 253, 243, 0.86);
+      border-color: rgba(2, 122, 54, 0.32);
+      color: #054F31;
+    }
+
+    .dr-auth-modal .dr-fe-alert-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dr-auth-modal .dr-fe-alert-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .dr-auth-modal .dr-fe-alert-close {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      opacity: 0.65;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .dr-auth-modal .dr-fe-alert-close:hover {
+      opacity: 1;
+    }
+
+    #registerModal .dr-fe-subtitle {
+      margin-bottom: 18px;
+    }
+
+    #registerModal .dr-fe-field {
+      margin-bottom: 14px;
+    }
+
+    #registerModal .dr-fe-box {
+      height: 46px;
+    }
+
+    #registerModal .dr-fe-submit-stage {
+      margin-top: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .dr-auth-modal .modal-dialog {
+        margin: 1rem;
+      }
+
+      .dr-auth-modal .dr-fe-header {
+        padding: 22px 22px 0;
+      }
+
+      .dr-auth-modal .modal-body {
+        padding: 16px 22px 22px;
+      }
+
+      .dr-auth-modal .modal-footer {
+        padding: 14px 22px;
+      }
+    }
+
+    @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+      .dr-auth-modal .modal-content {
+        background: rgba(248, 251, 249, 0.96) !important;
+      }
+
+      .dr-auth-modal .dr-fe-box {
+        background: rgba(255, 255, 255, 0.92);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #loginModal *, #loginModal *::before, #loginModal *::after {
+      .dr-auth-modal *, .dr-auth-modal *::before, .dr-auth-modal *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -891,7 +1096,7 @@
     }
   </style>
   {{-- Modal เข้าสู่ระบบสมาชิก --}}
-  <div class="modal fade" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="feLoginModalTitle" aria-hidden="true">
+  <div class="modal fade dr-auth-modal" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="feLoginModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="dr-fe-header">
@@ -918,7 +1123,7 @@
             </div>
 
             <div class="dr-fe-field">
-              <label class="dr-fe-label" for="email">{{ __('frontend.auth.email_label') }}</label>
+              <label class="dr-fe-label" for="loginEmail">{{ __('frontend.auth.email_label') }}</label>
               <div id="feEmailBox" class="dr-fe-box">
                 <input type="email" class="dr-fe-input" name="email" id="loginEmail" placeholder="{{ __('frontend.auth.email_placeholder') }}" autocomplete="email" required aria-describedby="feEmailHint">
                 <span class="dr-fe-status" aria-hidden="true">
@@ -978,64 +1183,114 @@
     </div>
   </div>
   {{-- Modal สมัครสมาชิกใหม่ --}}
-  <div class="modal fade" id="registerModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal fade dr-auth-modal" id="registerModal" tabindex="-1" role="dialog" aria-labelledby="feRegisterModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
-        <div class="modal-header border-bottom-0">
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <div class="dr-fe-header">
+          <div class="dr-fe-brand">
+            <span>Duck</span><span>Rider</span>
+          </div>
+          <button type="button" class="dr-fe-close" data-dismiss="modal" aria-label="{{ dr_is_en() ? 'Close create account dialog' : 'ปิดหน้าต่างสมัครสมาชิก' }}">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
         <div class="modal-body">
-          <div class="form-title text-center">
-            <h4 class="text-black py-3">{{ __('frontend.auth.register_title') }}</h4>
-            <!-- <img style="width:45%;" class="mb-3" src="/frontend/img/p12.png"> -->
-          </div>
-          <div class="d-flex flex-column text-center">
-          <form action="/register" method="post">
-              @csrf
-              @if("" != session()->get('register_err'))
-              <div class="alert alert-danger alert-dismissable" role="alert">
-                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                  </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-exclamation-triangle"></i> {{ __('frontend.common.warning') }}</h5>
-                  <p class="mb-0">{{ session()->get('register_err') }}</p>
-              </div>
-              @endif  
-              @if("" != session()->get('register_success'))
-              <div class="alert alert-success alert-dismissable" role="alert">
-                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                  </button>
-                  <h5 class="alert-heading font-w300 my-2"><i class="fa fa-check-circle"></i> {{ __('frontend.common.success') }}</h5>
-                  <p class="mb-0">{{ session()->get('register_success') }}</p>
-              </div>
-              @endif  
+          <h4 id="feRegisterModalTitle" class="dr-fe-title">{{ __('frontend.auth.register_title') }}</h4>
+          <p class="dr-fe-subtitle">{{ dr_is_en() ? 'Create your account to request quotes and track orders' : 'สร้างบัญชีเพื่อขอใบเสนอราคาและติดตามคำสั่งซื้อ' }}</p>
 
-              <div class="form-group text-left mb-3">
-                <label for="registerEmail" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.email_label') }}:</label>
-                <input type="email" class="form-control" id="registerEmail" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}" required style="min-height: 44px;">
+          <form id="feRegisterForm" action="/register" method="post">
+            @csrf
+            @if("" != session()->get('register_err'))
+            <div class="dr-fe-alert alert-dismissable" role="alert">
+              <svg style="flex-shrink:0;margin-top:2px;color:#D92D20;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <div class="dr-fe-alert-body">
+                <div class="dr-fe-alert-title">{{ __('frontend.common.warning') }}</div>
+                <div>{{ session()->get('register_err') }}</div>
               </div>
-              <div class="form-group text-left mb-3">
-                <label for="phone" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.register_phone') }}:</label>
-                <input type="text" class="form-control justNum" maxlength="10" id="phone" name="phone" placeholder="08X-XXX-XXXX" required style="min-height: 44px;">
+              <button type="button" class="dr-fe-alert-close" data-dismiss="alert" aria-label="{{ dr_is_en() ? 'Dismiss alert' : 'ปิดแจ้งเตือน' }}">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            @endif
+            @if("" != session()->get('register_success'))
+            <div class="dr-fe-alert dr-fe-alert--success alert-dismissable" role="alert">
+              <svg style="flex-shrink:0;margin-top:2px;color:#027A48;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+              <div class="dr-fe-alert-body">
+                <div class="dr-fe-alert-title">{{ __('frontend.common.success') }}</div>
+                <div>{{ session()->get('register_success') }}</div>
               </div>
-              <div class="form-group text-left mb-3">
-                <label for="registerPassword" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.password_label') }}:</label>
-                <input type="password" class="form-control" minlength="8" id="registerPassword" name="password" placeholder="{{ __('frontend.auth.password_placeholder') }}" required style="min-height: 44px;">
-              </div>
-              <div class="form-group text-left mb-4">
-                <label for="confirm_password" class="font-weight-bold small mb-1 d-block">{{ __('frontend.auth.register_confirm_pw') }}:</label>
-                <input type="password" class="form-control" minlength="8" id="confirm_password" name="confirm_password" placeholder="{{ __('frontend.auth.password_placeholder') }}" required style="min-height: 44px;">
-              </div>
-              <button type="submit" class="btn btn-main btn-block btn-round text-black" style="min-height: 46px;">{{ __('frontend.auth.register_submit') }}</button>
-            </form>
+              <button type="button" class="dr-fe-alert-close" data-dismiss="alert" aria-label="{{ dr_is_en() ? 'Dismiss alert' : 'ปิดแจ้งเตือน' }}">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            @endif
 
-          </div>
+            <div class="dr-fe-field">
+              <label class="dr-fe-label" for="registerEmail">{{ __('frontend.auth.email_label') }}</label>
+              <div id="feRegEmailBox" class="dr-fe-box">
+                <input type="email" class="dr-fe-input" id="registerEmail" name="email" placeholder="{{ __('frontend.auth.email_placeholder') }}" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="dr-fe-field">
+              <label class="dr-fe-label" for="phone">{{ __('frontend.auth.register_phone') }}</label>
+              <div class="dr-fe-box">
+                <input type="text" class="dr-fe-input justNum" maxlength="10" inputmode="numeric" id="phone" name="phone" placeholder="08X-XXX-XXXX" autocomplete="tel" required>
+              </div>
+            </div>
+
+            <div class="dr-fe-field">
+              <label class="dr-fe-label" for="registerPassword">{{ __('frontend.auth.password_label') }}</label>
+              <div class="dr-fe-box">
+                <input type="password" class="dr-fe-input dr-fe-pw-input" minlength="8" id="registerPassword" name="password" placeholder="{{ __('frontend.auth.password_placeholder') }}" autocomplete="new-password" required>
+                <button type="button" class="dr-fe-eye-btn dr-reg-eye-btn" data-target="registerPassword" aria-label="{{ __('frontend.auth.toggle_pw_show') }}" aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <line class="dr-fe-eye-slash" x1="3" y1="3" x2="21" y2="21"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="dr-fe-field">
+              <label class="dr-fe-label" for="confirm_password">{{ __('frontend.auth.register_confirm_pw') }}</label>
+              <div id="feConfirmPwBox" class="dr-fe-box">
+                <input type="password" class="dr-fe-input dr-fe-pw-input" minlength="8" id="confirm_password" name="confirm_password" placeholder="{{ __('frontend.auth.password_placeholder') }}" autocomplete="new-password" required aria-describedby="feConfirmPwHint">
+                <button type="button" class="dr-fe-eye-btn dr-reg-eye-btn" data-target="confirm_password" aria-label="{{ __('frontend.auth.toggle_pw_show') }}" aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <line class="dr-fe-eye-slash" x1="3" y1="3" x2="21" y2="21"></line>
+                  </svg>
+                </button>
+              </div>
+              <div id="feConfirmPwHintCollapse" class="dr-fe-hint-collapse" aria-live="polite">
+                <div class="dr-fe-hint-inner">
+                  <div id="feConfirmPwHint" class="dr-fe-hint-text">
+                    <span class="dr-fe-hint-dot" aria-hidden="true"></span>
+                    <span>{{ dr_is_en() ? 'Passwords do not match' : 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dr-fe-submit-stage">
+              <button type="submit" class="dr-fe-pill-btn">
+                <span class="dr-fe-btn-label">{{ __('frontend.auth.register_submit') }}</span>
+              </button>
+            </div>
+          </form>
         </div>
         <div class="modal-footer d-flex justify-content-center">
-          <div class="signup-section text-black">{{ dr_is_en() ? 'Already have an account?' : 'มี Account ?' }} <a href="#" onclick="$('#registerModal').modal('hide');" data-toggle="modal" data-target="#loginModal" class="text-info"> {{ __('frontend.auth.login_submit') }}</a>.</div>
+          <div>{{ dr_is_en() ? 'Already have an account?' : 'มีบัญชีแล้ว?' }} <a href="#" onclick="$('#registerModal').modal('hide');" data-toggle="modal" data-target="#loginModal" class="dr-fe-signup-link">{{ __('frontend.auth.login_submit') }}</a></div>
         </div>
       </div>
     </div>
@@ -1237,11 +1492,11 @@
       const form = document.getElementById('feLoginForm');
       if (!modal || !form) return;
 
-      const emailInput = document.getElementById('email');
+      const emailInput = document.getElementById('loginEmail');
       const emailBox = document.getElementById('feEmailBox');
       const emailHintCollapse = document.getElementById('feEmailHintCollapse');
 
-      const passwordInput = document.getElementById('password');
+      const passwordInput = document.getElementById('loginPassword');
       const passwordBox = document.getElementById('fePasswordBox');
       const passwordTrack = document.getElementById('fePasswordTrack');
       const eyeToggle = document.getElementById('feEyeToggle');
@@ -1473,10 +1728,80 @@
         }
       });
 
-      if (window.jQuery) {
+      function bindModalEvents() {
+        if (!window.jQuery) return;
+        const $authModals = window.jQuery('.dr-auth-modal');
+        $authModals.on('show.bs.modal', function () {
+          document.body.classList.add('dr-auth-open');
+        });
+        $authModals.on('hidden.bs.modal', function () {
+          if (!document.querySelector('.dr-auth-modal.show')) {
+            document.body.classList.remove('dr-auth-open');
+          }
+        });
         window.jQuery(modal).on('shown.bs.modal', function () {
           emailInput.focus();
         });
+        const regModal = document.getElementById('registerModal');
+        const regEmail = document.getElementById('registerEmail');
+        if (regModal && regEmail) {
+          window.jQuery(regModal).on('shown.bs.modal', function () {
+            regEmail.focus();
+          });
+        }
+      }
+
+      if (window.jQuery) {
+        bindModalEvents();
+      } else {
+        document.addEventListener('DOMContentLoaded', bindModalEvents);
+      }
+
+      // Sign-up modal password visibility toggles & confirm match hint
+      const regPwInput = document.getElementById('registerPassword');
+      const regConfirmInput = document.getElementById('confirm_password');
+      const regConfirmBox = document.getElementById('feConfirmPwBox');
+      const regConfirmHint = document.getElementById('feConfirmPwHintCollapse');
+
+      document.querySelectorAll('#registerModal .dr-reg-eye-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-target');
+          const input = targetId ? document.getElementById(targetId) : null;
+          if (!input) return;
+          const revealed = input.type === 'password';
+          input.type = revealed ? 'text' : 'password';
+          btn.classList.toggle('is-revealed', revealed);
+          btn.setAttribute('aria-pressed', String(revealed));
+          btn.setAttribute('aria-label', revealed ? @json(__('frontend.auth.toggle_pw_hide')) : @json(__('frontend.auth.toggle_pw_show')));
+        });
+      });
+
+      function checkRegPasswordMatch() {
+        if (!regPwInput || !regConfirmInput || !regConfirmBox || !regConfirmHint) return;
+        const pw = regPwInput.value;
+        const cf = regConfirmInput.value;
+        if (!cf.length) {
+          regConfirmBox.classList.remove('is-invalid', 'is-valid');
+          regConfirmHint.classList.remove('is-visible');
+          regConfirmInput.setCustomValidity('');
+          return;
+        }
+        if (pw === cf) {
+          regConfirmBox.classList.remove('is-invalid');
+          regConfirmBox.classList.add('is-valid');
+          regConfirmHint.classList.remove('is-visible');
+          regConfirmInput.setCustomValidity('');
+        } else {
+          regConfirmBox.classList.remove('is-valid');
+          regConfirmBox.classList.add('is-invalid');
+          regConfirmHint.classList.add('is-visible');
+          regConfirmInput.setCustomValidity(@json(dr_is_en() ? 'Passwords do not match' : 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน'));
+        }
+      }
+
+      if (regPwInput && regConfirmInput) {
+        regPwInput.addEventListener('input', checkRegPasswordMatch);
+        regConfirmInput.addEventListener('input', checkRegPasswordMatch);
       }
     })();
   </script>
@@ -1488,6 +1813,7 @@
   </div>
   {{-- โหลดสคริปต์ติดตาม Conversion และ UTM Attribution ท้ายหน้า --}}
   @include('frontend.partials.tracking_scripts')
+  <script defer src="{{ asset('backend_ii_assets/js/backend_ii_dots.js') }}?v=20261221q"></script>
 </body>
 
 </html>
