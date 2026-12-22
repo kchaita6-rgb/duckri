@@ -1,8 +1,12 @@
-{{-- หน้ารวมสินค้าและแคตตาล็อก (Products Catalog) — มี SEO Meta/Schema กรองหมวดหมู่/แบรนด์ ค้นหาสินค้า การ์ดข้อมูลแบรนด์ FujiMAC และ TOYO Robotics และระบบแบ่งหน้า (รองรับ Desktop และ Mobile Portrait) --}}
+{{-- หน้ารวมสินค้าและแคตตาล็อก (Products Catalog — Application-First 2-Layer Architecture) --}}
+{{-- ใช้ Header/Footer และ Hero เดิม ปรับปรุงเฉพาะ section เนื้อหาภายในหน้า /products รองรับทั้ง Desktop และ Mobile Portrait --}}
 @php
-	$selectedType = strtolower(request('type') ?? request('category') ?? request('brand') ?? '');
-	$isFujiMacSelected = ($selectedType === 'fujimac');
-	$isToyoSelected = ($selectedType === 'toyo_robotics');
+	$selectedType = strtolower(trim((string) (request('type') ?? request('category') ?? '')));
+	$selectedBrandParam = strtolower(trim((string) request('brand', '')));
+	$selectedAppParam = strtolower(trim((string) request('app', '')));
+	$initialSearchQuery = trim((string) request('q', ''));
+	$isFujiMacSelected = ($selectedType === 'fujimac' || $selectedBrandParam === 'fujimac');
+	$isToyoSelected = ($selectedType === 'toyo_robotics' || $selectedBrandParam === 'toyo_robotics');
 
 	if (dr_is_en()) {
 		$productsTitle = $isFujiMacSelected
@@ -15,7 +19,7 @@
 			? 'Authorized supplier of Made-in-Japan FujiMAC diaphragm air pumps (40RⅡ–300RⅡ). Ready local stock, fast quotation, genuine spare parts, and engineering support by Duck Riders.'
 			: ($isToyoSelected
 				? 'TOYO Robotics Electric Actuators (GTH, ETH, ETB, Rod Type, CGTH, CHG2) with micron-level precision. Ready stock and custom integration by Duck Riders.'
-				: 'Shop industrial automation components, FujiMAC diaphragm air pumps, TOYO Robotics actuators, sensors, inverters, and machine spare parts from Duck Riders.');
+				: 'Shop industrial automation components, FujiMAC diaphragm air pumps, TOYO Robotics actuators, SHIROTA air tools, sensors, inverters, and machine spare parts from Duck Riders.');
 	} else {
 		$productsTitle = $isFujiMacSelected
 			? 'ปั๊มลม FujiMAC ของแท้ ทุกรุ่น (40RⅡ–300RⅡ) มีสต็อกพร้อมส่ง | Duck Riders'
@@ -27,7 +31,7 @@
 			? 'จำหน่ายเครื่องเติมอากาศและปั๊มลมไดอะแฟรม FujiMAC (Made in Japan) ทุกรุ่น มีสต็อกพร้อมส่ง ออกใบเสนอราคาไว พร้อมทีมวิศวกรให้คำปรึกษาและบริการอะไหล่แท้โดย Duck Riders'
 			: ($isToyoSelected
 				? 'ตัวแทนจำหน่าย TOYO Robotics Electric Actuator (GTH, ETH, ETB, Rod Type, CGTH, CHG2) ความแม่นยำสูงระดับไมครอน มีสต็อกพร้อมส่ง ทีมวิศวกรให้คำปรึกษาและออกแบบระบบโดย Duck Riders'
-				: 'รวมสินค้าและอุปกรณ์ระบบอัตโนมัติอุตสาหกรรม ปั๊มลมระบบไดอะแฟรม FujiMAC เครื่องเติมอากาศ เซนเซอร์ อินเวอร์เตอร์ และอะไหล่เครื่องจักร โดย Duck Riders');
+				: 'รวมสินค้าและอุปกรณ์ระบบอัตโนมัติอุตสาหกรรม ปั๊มลมระบบไดอะแฟรม FujiMAC เครื่องมือลม SHIROTA เซนเซอร์ อินเวอร์เตอร์ และอะไหล่เครื่องจักร โดย Duck Riders');
 	}
 
 	$productsCanonical = $isFujiMacSelected
@@ -70,596 +74,10 @@
 			],
 		],
 	];
-@endphp
-{{-- ตั้งค่า SEO Meta Tags และ JSON-LD Schema สำหรับหน้าแคตตาล็อกสินค้า --}}
-@extends('frontend.layouts.default')
-@section('title', $productsTitle)
-@section('meta_description', $productsDesc)
-@section('canonical')
-	<link rel="canonical" href="{{ $productsCanonical }}" />
-	<meta property="og:title" content="{{ $productsTitle }}" />
-	<meta property="og:description" content="{{ $productsDesc }}" />
-	<meta property="og:url" content="{{ $productsCanonical }}" />
-	<meta property="og:image" content="{{ $productsOgImg }}" />
-	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
-@endsection
-@section('schema')
-	<script type="application/ld+json">{!! json_encode($productsSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
-@endsection
 
-@section('content')
-	<style>
-		.page-title {
-			font-size: 1.5em;
-			color: #444444;
-			margin: 0px;
-		}
-
-		.shop-control-bar {
-			display: flex;
-			/* justify-content: flex-end; */
-			align-items: center;
-			font-size: 0.938em;
-			border-bottom: 1px solid #ebebeb;
-			padding-bottom: 0.2em;
-			margin-bottom: 10px;
-			flex-wrap: wrap;
-		}
-
-		.f_2em {
-			font-size: 1em;
-		}
-
-		.sidebar-box-2 .heading {
-			padding: 8px 12px !important;
-			overflow: hidden;
-		}
-
-		.head_menu {
-			padding: 0;
-			flex-shrink: 0;
-			margin-left: 8px;
-		}
-
-		.head_menu span {
-			display: inline-block;
-			border-radius: 6px;
-			background: #f5f5f5;
-			color: #222;
-			padding: 4px 10px;
-			font-size: 0.8rem;
-			line-height: 1.4;
-			white-space: nowrap;
-			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-		}
-
-		.sidebar-box-2 .span_deactive {
-			/* background-color: #ffa65fbd; */
-		}
-
-		.sidebar-box-2 .active .span_deactive {
-			/* background-color: #f5f5f5; */
-		}
-
-		.heading-fujimac,
-		.heading-fujimac.active,
-		.heading-fujimac:hover {
-			background: linear-gradient(90deg, #d8ccff 0%, #d0e4ff 50%, #c4f0fb 100%) !important;
-			color: #1a1a1a !important;
-		}
-
-		.heading-toyo,
-		.heading-toyo.active,
-		.heading-toyo:hover {
-			background: linear-gradient(90deg, #ffe0cc 0%, #ffd0b0 50%, #ffc499 100%) !important;
-			color: #1a1a1a !important;
-			cursor: pointer !important;
-		}
-
-		.search {
-			position: relative;
-			box-shadow: 0 0 40px rgba(51, 51, 51, .1);
-
-		}
-
-		.search input {
-
-			height: 60px;
-			text-indent: 25px;
-			border: 2px solid #d6d4d4;
-
-
-		}
-
-
-		.search input:focus {
-
-			box-shadow: none;
-			border: 2px solid #d5d5d5;
-
-
-		}
-
-		.search .fa-search {
-
-			position: absolute;
-			top: 20px;
-			left: 16px;
-
-		}
-
-		.search button {
-
-			position: absolute;
-			top: 5px;
-			right: 5px;
-			height: 50px;
-			width: 110px;
-			background: blue;
-
-		}
-
-		.hide {
-			display: none;
-		}
-
-		/* Mobile Collapsible Sidebar & Motion */
-		.mobile-sidebar-toggle-bar {
-			display: none;
-		}
-
-		.sidebar-box-2 ul li a.active-sub {
-			color: #e67e22 !important;
-			font-weight: 600;
-		}
-
-		@keyframes subListReveal {
-			from {
-				opacity: 0;
-				transform: translateY(-4px);
-			}
-			to {
-				opacity: 1;
-				transform: translateY(0);
-			}
-		}
-
-		.sidebar-box-2 ul:not(.hide) {
-			animation: subListReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-		}
-
-		@media (max-width: 767.98px) {
-			.mobile-sidebar-toggle-bar {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				width: 100%;
-				background: #ffffff;
-				border: 1px solid #e2e8f0;
-				border-left: 4px solid #ffa45c;
-				border-radius: 10px;
-				padding: 10px 14px;
-				margin-bottom: 12px;
-				box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-				cursor: pointer;
-				text-align: left;
-				transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-			}
-
-			.mobile-sidebar-toggle-bar:active {
-				transform: scale(0.99);
-			}
-
-			.mobile-sidebar-toggle-bar.is-open {
-				border-color: #ffa45c;
-				box-shadow: 0 4px 14px rgba(255, 164, 92, 0.18);
-			}
-
-			.mobile-toggle-info {
-				display: flex;
-				flex-direction: column;
-				min-width: 0;
-				flex: 1;
-				padding-right: 10px;
-			}
-
-			.mobile-toggle-kicker {
-				font-size: 0.72rem;
-				color: #64748b;
-				line-height: 1.2;
-				margin-bottom: 2px;
-			}
-
-			.mobile-toggle-current {
-				font-size: 0.88rem;
-				font-weight: 600;
-				color: #1e293b;
-				display: -webkit-box;
-				-webkit-line-clamp: 2;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-				line-height: 1.3;
-			}
-
-			.toggle-action-pill {
-				display: inline-flex;
-				align-items: center;
-				gap: 6px;
-				flex-shrink: 0;
-				background: #fff7ed;
-				color: #c2410c;
-				border: 1px solid #fed7aa;
-				border-radius: 999px;
-				padding: 5px 12px;
-				font-size: 0.78rem;
-				font-weight: 600;
-				transition: background-color 0.2s ease, color 0.2s ease;
-			}
-
-			.mobile-sidebar-toggle-bar.is-open .toggle-action-pill {
-				background: #c2410c;
-				color: #ffffff;
-				border-color: #c2410c;
-			}
-
-			.toggle-chevron {
-				display: inline-block;
-				transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-				font-size: 0.9rem;
-				line-height: 1;
-			}
-
-			.mobile-sidebar-toggle-bar.is-open .toggle-chevron {
-				transform: rotate(180deg);
-			}
-
-			.mobile-sidebar-drawer {
-				display: grid;
-				grid-template-rows: 0fr;
-				opacity: 0;
-				transform: translateY(-6px);
-				margin-bottom: 0;
-				pointer-events: none;
-				transition:
-					grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-					opacity 0.26s ease,
-					transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-					margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-			}
-
-			.mobile-sidebar-drawer.is-open {
-				grid-template-rows: 1fr;
-				opacity: 1;
-				transform: translateY(0);
-				margin-bottom: 14px;
-				pointer-events: auto;
-			}
-
-			.mobile-sidebar-drawer-inner {
-				overflow: hidden;
-			}
-
-			.sidebar-box-2 {
-				margin-bottom: 10px;
-			}
-
-			.sidebar-box-2 .heading {
-				margin-bottom: 6px !important;
-			}
-
-			.sidebar-box-2 ul li {
-				padding: 8px 10px;
-			}
-
-			/* Mobile Page Layout & 2-Column Product Grid */
-			.ftco-section {
-				padding-top: 14px !important;
-				padding-bottom: 28px !important;
-			}
-
-			.breadcrumb {
-				padding: 8px 12px;
-				margin-bottom: 10px;
-				font-size: 0.8rem;
-				border-radius: 8px;
-			}
-
-			.search-form .form-group {
-				margin-bottom: 10px;
-			}
-
-			.search-form .form-group input {
-				height: 44px;
-				font-size: 0.85rem;
-				border-radius: 10px;
-				border-color: #cbd5e1;
-				padding-left: 14px;
-				padding-right: 42px;
-			}
-
-			.search-form .icon {
-				right: 6px;
-				padding: 10px !important;
-			}
-
-			.shop-control-bar {
-				margin-bottom: 12px;
-				padding-bottom: 6px;
-			}
-
-			.page-title {
-				font-size: 1.15rem;
-				font-weight: 600;
-				line-height: 1.35;
-			}
-
-			.fujimac-info-box {
-				padding: 14px 16px;
-				margin-bottom: 14px;
-				border-radius: 10px;
-			}
-
-			.fujimac-card-title {
-				font-size: 1.05rem;
-				margin-bottom: 8px;
-			}
-
-			.fujimac-card-desc,
-			.fujimac-card-subdesc {
-				font-size: 0.84rem;
-				line-height: 1.6;
-				text-align: left;
-			}
-
-			#main_products {
-				margin-left: -6px;
-				margin-right: -6px;
-			}
-
-			#main_products > [class*="col-"] {
-				padding-left: 6px;
-				padding-right: 6px;
-				display: flex;
-			}
-
-			#main_products .product {
-				display: flex;
-				flex-direction: column;
-				width: 100%;
-				margin-bottom: 12px;
-				border-radius: 10px;
-				border: 1px solid #e2e8f0;
-				background: #ffffff;
-				overflow: hidden;
-				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-			}
-
-			#main_products .product .img-prod {
-				padding: 8px;
-				background: #ffffff;
-			}
-
-			#main_products .img-product {
-				min-height: 115px;
-				max-height: 115px;
-				width: 100%;
-				object-fit: contain;
-			}
-
-			#main_products .product .img-prod span.status {
-				top: 6px;
-				left: 0;
-				padding: 2px 8px;
-				font-size: 0.72rem;
-				border-radius: 0 4px 4px 0;
-			}
-
-			#main_products .product .text {
-				padding: 10px 8px 12px !important;
-				display: flex;
-				flex-direction: column;
-				flex: 1;
-				justify-content: space-between;
-			}
-
-			#main_products .product .text h3 {
-				font-size: 0.82rem;
-				line-height: 1.35;
-				letter-spacing: 0.2px;
-				margin-bottom: 6px;
-				display: -webkit-box;
-				-webkit-line-clamp: 2;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-
-			#main_products .product .text p.price {
-				font-size: 0.84rem;
-				margin-bottom: 6px !important;
-			}
-
-			#main_products .product .text .badge {
-				font-size: 0.7rem !important;
-				padding: 4px 8px !important;
-				white-space: normal;
-				line-height: 1.25;
-			}
-
-			#main_products .product .text .btn-sm {
-				width: 100%;
-				font-size: 0.76rem;
-				padding: 6px 8px;
-				border-radius: 6px;
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				gap: 4px;
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			.mobile-sidebar-drawer,
-			.toggle-chevron,
-			.sidebar-box-2 ul:not(.hide) {
-				transition: none !important;
-				animation: none !important;
-			}
-		}
-
-		/* FujiMAC Brand Card Styles */
-		.fujimac-info-box {
-			background: #ffffff;
-			border: 1px solid #e2e8f0;
-			border-radius: 12px;
-			padding: 22px 24px;
-			margin-bottom: 25px;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-		}
-
-		.fujimac-card-title {
-			font-size: 1.3rem;
-			font-weight: 700;
-			color: #1e293b;
-			margin-bottom: 12px;
-			line-height: 1.4;
-		}
-
-		.fujimac-card-desc {
-			font-size: 0.94rem;
-			line-height: 1.75;
-			color: #475569;
-			margin-bottom: 10px;
-			text-align: justify;
-		}
-
-		@media (max-width: 991.98px) {
-			.fujimac-card-desc {
-				text-align: left;
-			}
-			#main_products .btn-add-cart,
-			#main_products .btn {
-				min-height: 44px;
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-			}
-		}
-
-		@media (max-width: 767.98px) {
-			.fujimac-info-box.is-collapsed-mobile .fujimac-card-desc,
-			.fujimac-info-box.is-collapsed-mobile .fujimac-card-subdesc,
-			.fujimac-info-box.is-collapsed-mobile ul,
-			.fujimac-info-box.is-collapsed-mobile h3 {
-				display: none;
-			}
-			.fujimac-mobile-toggle-btn {
-				display: inline-flex !important;
-				align-items: center;
-				justify-content: center;
-				min-height: 40px;
-				margin-top: 8px;
-				padding: 6px 14px;
-				font-size: 0.85rem;
-				font-weight: 600;
-				color: #c2410c;
-				background: #fff7ed;
-				border: 1px solid #fed7aa;
-				border-radius: 999px;
-				cursor: pointer;
-			}
-		}
-
-		.fujimac-mobile-toggle-btn {
-			display: none;
-		}
-
-		.fujimac-card-subdesc {
-			font-size: 0.92rem;
-			line-height: 1.7;
-			color: #64748b;
-			margin-bottom: 12px;
-		}
-
-		.fujimac-card-badges {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
-		}
-
-		.fujimac-badge {
-			display: inline-flex;
-			align-items: center;
-			background: #f8fafc;
-			color: #334155;
-			border: 1px solid #e2e8f0;
-			border-radius: 20px;
-			padding: 4px 12px;
-			font-size: 0.82rem;
-			font-weight: 500;
-		}
-	</style>
-
-	<?php
-	$index_brand = -1;
-
-	$index = 0;
-	//Define
-	$typeNmae = [];
-	$typeId = [];
-	$typeStyle = [];
-	$data = [];
-	$product_list = [];
-
-	// Resolve optional DB custom sidebar styles for FujiMAC & TOYO
-	$fujimacDbStyle = '';
-	$toyoDbStyle = '';
-	if (isset($product_type)) {
-		foreach ($product_type as $ptRow) {
-			$ptRawLower = strtolower(trim((string) ($ptRow->raw_name ?? $ptRow->name ?? '')));
-			$ptCleanStyle = \App\Models\product_type::sanitizeSidebarStyle($ptRow->sidebar_style ?? '');
-			if ($ptRawLower === 'fujimac' && $ptCleanStyle !== '') {
-				$fujimacDbStyle = $ptCleanStyle;
-			} elseif (strpos($ptRawLower, 'toyo') !== false && $ptCleanStyle !== '') {
-				$toyoDbStyle = $ptCleanStyle;
-			}
-		}
-	}
-
-	//Menu
-	//Index 0
-	$typeNmae[] = __('catalog.products.all_products');
-	$typeId[] = 'All';
-	$typeStyle[] = '';
-	$data[$index] = [];
-	$product_list[$index] = [];
-	$index++;
-
-	//Index 1
-	// $typeNmae[] = "สินค้าใหม่ (New product)"; 
-	// $typeId[] = 'New'; 
-	// $data[$index] = [];
-	// $product_list[$index] = [];
-	// $index++;
-
-	/*
-	//Preserved old Brands code (Hidden as requested)
-	$index_brand = 1;
-	$typeNmae[] = "แบรนด์ (Brands)"; 
-	$typeId[] = 'Brands'; //2
-	$data[$index] = [];
-	$product_list[$index] = [];
-	// foreach($product_brand as $item){
-	// 	$data[$index][] = $item->name;
-	// }
-	$index++;
-	*/
-
-	// Category 'FujiMAC'
-	$fujimac_index = $index;
-	$typeNmae[] = 'FujiMAC - ' . __('catalog.products.fujimac_sidebar_sub');
-	$typeId[] = 'fujimac';
-	$typeStyle[] = $fujimacDbStyle;
+	// ============================================================
+	// รวมข้อมูลสินค้า (คงลำดับ FujiMAC 40..48, TOYO 49..54, SHIROTA 55..59 และรายการอื่นจาก DB)
+	// ============================================================
 	$fujimacDefs = [
 		40 => [90, 'FujiMAC 40RⅡ', 'fujimac_40r2_thumb.png', 'เครื่องเติมอากาศ ปั๊มลมระบบไดอะแฟรม FujiMAC 40RⅡ คุณภาพสูง ประหยัดพลังงาน ทนทาน และเสียงเงียบ ผลิตในประเทศญี่ปุ่น'],
 		41 => [91, 'FujiMAC 60RⅡ', 'MAC60RII.png', 'เครื่องเติมอากาศ MAC60RII Production with high quality materials, Made in JAPAN อัตราลม 60L/min แรงดัน 15 Kpa กำลังไฟฟ้า 35 W ระดับเสียง 35 db'],
@@ -671,15 +89,6 @@
 		47 => [97, 'FujiMAC 250RⅡ', 'MAC250RII.png', 'เครื่องเติมอากาศ MAC250RII ผลิตและนำเข้าจากประเทศญี่ปุ่น ด้วยวัสดุคุณภาพสูง อัตราลม 250L/min แรงดัน 20 kPa กำลังไฟฟ้า 186 W ระดับเสียง 48 db'],
 		48 => [98, 'FujiMAC 300RⅡ', 'MAC300RII.png', 'เครื่องเติมอากาศ MAC300RII ผลิตและนำเข้าจากประเทศญี่ปุ่น ด้วยวัสดุคุณภาพสูง อัตราลม 300L/min แรงดัน 20 kPa กำลังไฟฟ้า 250 W ระดับเสียง 50 db'],
 	];
-	$data[$index] = []; // Subcategories: None (แสดงเฉพาะหมวดหมู่หลัก FujiMAC)
-	$product_list[$index] = [];
-	$index++;
-
-	// Category 'TOYO Robotics' right below FujiMAC
-	$toyo_index = $index;
-	$typeNmae[] = 'TOYO Robotics - ' . __('catalog.products.toyo_sidebar_sub');
-	$typeId[] = 'toyo_robotics';
-	$typeStyle[] = $toyoDbStyle;
 	$toyoDefs = [
 		49 => [99, 'GTH Series Ball Screw Actuator', 'GTH8@2x.webp', 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูอุตสาหกรรม TOYO GTH Series ความแม่นยำสูง ±0.005 มม. โครงสร้างแข็งแกร่ง รองรับงานหนัก'],
 		50 => [100, 'ETH Series Ball Screw Actuator', 'ETH.webp', 'แอคชูเอเตอร์ขับเคลื่อนด้วยบอลสกรูมาตรฐาน TOYO ETH Series โครงสร้างทนทาน สำหรับงานประกอบและวางตำแหน่ง'],
@@ -688,18 +97,7 @@
 		53 => [103, 'CGTH Series Motor Integrated Actuators', 'CGTH5@2x.webp', 'แอคชูเอเตอร์แบบมีมอเตอร์และไดร์ฟเวอร์ในตัว TOYO CGTH Series กะทัดรัด ประหยัดพื้นที่ ปิดลูปแม่นยำระดับไมครอน'],
 		54 => [104, 'CHG2 Series Electric Gripper', 'CHG2@2x.webp', 'มือจับไฟฟ้าความเร็วสูง TOYO CHG2 Series ควบคุมแรงจับได้แม่นยำ ขนาดกะทัดรัด น้ำหนักเบา ความแม่นยำ ±0.05 มม.'],
 	];
-	$data[$index] = [
-		99 => ['id' => 99, 'name' => 'GTH Series'],
-		100 => ['id' => 100, 'name' => 'ETH Series'],
-		101 => ['id' => 101, 'name' => 'Rod Type Actuator'],
-		102 => ['id' => 102, 'name' => 'ETB Series'],
-		103 => ['id' => 103, 'name' => 'CGTH Series'],
-		104 => ['id' => 104, 'name' => 'CHG2 Series'],
-	];
-	$product_list[$index] = [];
-	$index++;
 
-	// Map existing DB products and build FujiMAC 40..48 and TOYO 49..54 in order
 	$existingById = [];
 	$otherProducts = [];
 	if (isset($product)) {
@@ -711,6 +109,7 @@
 			}
 		}
 	}
+
 	$localizeProductItem = function ($itemP) {
 		if (!is_object($itemP)) {
 			return $itemP;
@@ -731,11 +130,12 @@
 		return $clone;
 	};
 
+	$fujiList = [];
 	foreach ($fujimacDefs as $fid => $fdef) {
 		if (isset($existingById[$fid])) {
-			$itemObj = $localizeProductItem($existingById[$fid]);
+			$fujiList[] = $localizeProductItem($existingById[$fid]);
 		} else {
-			$itemObj = (object) [
+			$fujiList[] = (object) [
 				'id' => $fid,
 				'original_price' => 0,
 				'sale_price' => 0,
@@ -749,17 +149,25 @@
 				'product_brand_name' => 'FujiMAC',
 				'img' => $fdef[2],
 				'about' => $fdef[3],
-				'description' => '<p>' . $fdef[3] . '</p>'
+				'description' => '<p>' . $fdef[3] . '</p>',
 			];
 		}
-		$product_list[$fujimac_index][] = $itemObj;
 	}
 
+	$toyoList = [];
+	$toyoSeriesMap = [
+		49 => 'GTH Series',
+		50 => 'ETH Series',
+		51 => 'Rod Type Actuator',
+		52 => 'ETB Series',
+		53 => 'CGTH Series',
+		54 => 'CHG2 Series',
+	];
 	foreach ($toyoDefs as $tid => $tdef) {
 		if (isset($existingById[$tid])) {
-			$itemObj = $localizeProductItem($existingById[$tid]);
+			$toyoList[] = $localizeProductItem($existingById[$tid]);
 		} else {
-			$itemObj = (object) [
+			$toyoList[] = (object) [
 				'id' => $tid,
 				'original_price' => 0,
 				'sale_price' => 0,
@@ -768,15 +176,14 @@
 				'product_type_id' => 18,
 				'product_type_name' => 'TOYO Robotics',
 				'product_category_id' => $tdef[0],
-				'product_category_name' => $data[$toyo_index][$tdef[0]]['name'],
+				'product_category_name' => $toyoSeriesMap[$tid] ?? $tdef[1],
 				'product_brand_id' => 61,
 				'product_brand_name' => 'TOYO Robotics',
 				'img' => $tdef[2],
 				'about' => $tdef[3],
-				'description' => '<p>' . $tdef[3] . '</p>'
+				'description' => '<p>' . $tdef[3] . '</p>',
 			];
 		}
-		$product_list[$toyo_index][] = $itemObj;
 	}
 
 	$shirotaProducts = [];
@@ -794,59 +201,1327 @@
 	usort($shirotaProducts, function ($a, $b) {
 		return ((int) ($a->id ?? 0)) <=> ((int) ($b->id ?? 0));
 	});
-	$product = array_merge($product_list[$fujimac_index], $product_list[$toyo_index], $shirotaProducts, $otherNonShirota);
 
-	$brands = [];
-	//Other types (place SHIROTA immediately after TOYO Robotics at position #3)
-	if (isset($product_type)) {
-		$shirotaTypes = [];
-		$remainingTypes = [];
-		foreach ($product_type as $item) {
-			$rawPtName = (string) ($item->raw_name ?? $item->name ?? '');
-			if (strtolower($rawPtName) == 'fujimac' || stripos($rawPtName, 'toyo') !== false) {
-				continue;
+	$allProducts = array_merge($fujiList, $toyoList, $shirotaProducts, $otherNonShirota);
+	$totalCatalogCount = count($allProducts);
+
+	// Helper: ระบุกลุ่มสินค้า (type slug) เพื่อรองรับ URL เดิม ?type=fujimac, ?type=toyo_robotics, ?type=19 ฯลฯ
+	$resolveTypeKey = function ($pItem) {
+		$pid = (int) ($pItem->id ?? 0);
+		$tid = (int) ($pItem->product_type_id ?? 0);
+		$tname = strtolower((string) ($pItem->product_type_name ?? ''));
+		if ($tid === 17 || ($pid >= 40 && $pid <= 48) || strpos($tname, 'fujimac') !== false) {
+			return 'fujimac';
+		}
+		if ($tid === 18 || ($pid >= 49 && $pid <= 54) || strpos($tname, 'toyo') !== false) {
+			return 'toyo_robotics';
+		}
+		return (string) $tid;
+	};
+
+	// ============================================================
+	// ชั้นที่ 1: หมวดหมู่ตามลักษณะงาน (Industry / Application)
+	// ============================================================
+	$appTranslations = __('catalog.products.app_categories');
+	$appDefinitions = [
+		'industrial' => [
+			'key' => 'industrial',
+			'title' => $appTranslations['industrial']['title'] ?? 'อุตสาหกรรมและโรงงาน',
+			'desc' => $appTranslations['industrial']['desc'] ?? 'ระบบอัตโนมัติ หุ่นยนต์ และเซ็นเซอร์',
+			'img' => '/frontend/img/categories/cat-industrial.jpg',
+			'type_keys' => ['toyo_robotics', '11', '13', '14'],
+		],
+		'construction' => [
+			'key' => 'construction',
+			'title' => $appTranslations['construction']['title'] ?? 'เครื่องมือช่างและงานก่อสร้าง',
+			'desc' => $appTranslations['construction']['desc'] ?? 'เครื่องมือคุณภาพ สำหรับงานมืออาชีพ',
+			'img' => '/frontend/img/categories/cat-construction.jpg',
+			'type_keys' => ['19', '15'],
+		],
+		'automotive' => [
+			'key' => 'automotive',
+			'title' => $appTranslations['automotive']['title'] ?? 'ยานยนต์และศูนย์บริการ',
+			'desc' => $appTranslations['automotive']['desc'] ?? 'เครื่องมือลมและอุปกรณ์ซ่อมบำรุง',
+			'img' => '/frontend/img/categories/cat-automotive.jpg',
+			'type_keys' => ['19', '16'],
+		],
+		'wastewater' => [
+			'key' => 'wastewater',
+			'title' => $appTranslations['wastewater']['title'] ?? 'การบำบัดน้ำเสียและสิ่งแวดล้อม',
+			'desc' => $appTranslations['wastewater']['desc'] ?? 'เครื่องเติมอากาศ FujiMAC และระบบจัดการน้ำ',
+			'img' => '/frontend/img/categories/cat-wastewater.jpg',
+			'type_keys' => ['fujimac'],
+		],
+		'home' => [
+			'key' => 'home',
+			'title' => $appTranslations['home']['title'] ?? 'บ้านและชีวิตประจำวัน',
+			'desc' => $appTranslations['home']['desc'] ?? 'หมวดสำหรับขยายกลุ่มสินค้าในอนาคต',
+			'img' => '/frontend/img/categories/cat-home.jpg',
+			'type_keys' => [],
+			'coming_soon' => true,
+		],
+	];
+
+	// สร้างรายการสเปกย่อสำหรับการ์ดสินค้าแนะนำ + ข้อมูลสินค้า JSON
+	$fujiSpecsMap = __('catalog.products.mp_fuji_specs');
+	$toyoSpecsMap = __('catalog.products.mp_toyo_specs');
+	$shirotaSpecsMap = __('catalog.products.mp_shirota_specs');
+
+	$normalizedProducts = [];
+	$typeCounts = [];
+	$typeLabels = [
+		'fujimac' => 'FujiMAC',
+		'toyo_robotics' => 'TOYO Robotics',
+	];
+	$brandStats = [];
+
+	foreach ($allProducts as $idx => $pItem) {
+		$pid = (int) ($pItem->id ?? 0);
+		$tKey = $resolveTypeKey($pItem);
+		$bId = (int) ($pItem->product_brand_id ?? 0);
+		$bName = trim((string) ($pItem->product_brand_name ?? ''));
+		$tName = trim((string) ($pItem->product_type_name ?? ''));
+		if ($tKey === 'fujimac') {
+			$tName = 'FujiMAC';
+			$bName = $bName ?: 'FujiMAC';
+		} elseif ($tKey === 'toyo_robotics') {
+			$tName = 'TOYO Robotics';
+			$bName = $bName ?: 'TOYO Robotics';
+		} elseif ($tKey === '19') {
+			$tName = 'SHIROTA';
+			$bName = $bName ?: 'SHIROTA';
+		}
+		if (!isset($typeLabels[$tKey]) && $tName !== '') {
+			$typeLabels[$tKey] = $tName;
+		}
+		$typeCounts[$tKey] = ($typeCounts[$tKey] ?? 0) + 1;
+
+		$brandKey = $bName !== '' ? strtolower(preg_replace('/\s+/', '_', $bName)) : ('brand_' . $bId);
+		if ($bName !== '') {
+			if (!isset($brandStats[$brandKey])) {
+				$brandStats[$brandKey] = ['key' => $brandKey, 'id' => $bId, 'name' => $bName, 'count' => 0];
 			}
-			if ((int) ($item->id ?? 0) === 19 || stripos($rawPtName, 'shirota') !== false) {
-				$shirotaTypes[] = $item;
-			} else {
-				$remainingTypes[] = $item;
+			$brandStats[$brandKey]['count']++;
+		}
+
+		// ผูก Application tags (1 สินค้าอยู่ได้หลายกลุ่มงาน)
+		$appKeys = [];
+		foreach ($appDefinitions as $appKey => $appDef) {
+			if (in_array($tKey, $appDef['type_keys'], true)) {
+				$appKeys[] = $appKey;
 			}
 		}
-		foreach (array_merge($shirotaTypes, $remainingTypes) as $item) {
-			$typeNmae[] = dr_t_field($item, 'name');
-			$typeId[] = $item->id;
-			$typeStyle[] = \App\Models\product_type::sanitizeSidebarStyle($item->sidebar_style ?? '');
-			$product_list[$index] = [];
 
-			$data[$index] = [];
-			//For each type
-			if (isset($product)) {
-				foreach ($product as $itemP) {
-					if (isset($itemP->product_type_id) && $item->id == $itemP->product_type_id) {
-						$data[$index][$itemP->product_category_id] = array('id' => $itemP->product_category_id, 'name' => $itemP->product_category_name);
-						$product_list[$index][] = $itemP;
-					}
-					if ($index_brand >= 0 && isset($itemP->product_brand_id)) {
-						$data[$index_brand][$itemP->product_brand_id] = array('id' => $itemP->product_brand_id, 'name' => $itemP->product_brand_name);
-					}
-				}
+		$isToyoProd = ($tKey === 'toyo_robotics');
+		$isFujiProd = ($tKey === 'fujimac');
+		$isShirotaProd = ($tKey === '19' || stripos($bName, 'shirota') !== false);
+		$specLine = $fujiSpecsMap[$pid] ?? ($toyoSpecsMap[$pid] ?? ($shirotaSpecsMap[$pid] ?? ($pItem->product_category_name ?? $tName)));
+		$origPrice = (float) ($pItem->original_price ?? 0);
+		$salePrice = (float) ($pItem->sale_price ?? 0);
+
+		$normalizedProducts[] = [
+			'id' => $pid,
+			'order' => $idx,
+			'name' => (string) ($pItem->name ?? ''),
+			'about' => trim(strip_tags((string) ($pItem->about ?? ''))),
+			'spec' => (string) $specLine,
+			'img' => (string) ($pItem->img ?? ''),
+			'original_price' => $origPrice,
+			'sale_price' => $salePrice,
+			'type_key' => $tKey,
+			'type_id' => (int) ($pItem->product_type_id ?? 0),
+			'type_name' => $tName,
+			'cat_id' => (int) ($pItem->product_category_id ?? 0),
+			'cat_name' => (string) ($pItem->product_category_name ?? ''),
+			'brand_id' => $bId,
+			'brand_key' => $brandKey,
+			'brand_name' => $bName,
+			'app_keys' => $appKeys,
+			'is_fujimac' => $isFujiProd,
+			'is_toyo' => $isToyoProd,
+			'is_shirota' => $isShirotaProd,
+		];
+	}
+
+	// นับจำนวนสินค้าจริงในแต่ละหมวดหมู่ชั้นที่ 1
+	foreach ($appDefinitions as $appKey => &$appDef) {
+		$cnt = 0;
+		foreach ($normalizedProducts as $np) {
+			if (in_array($appKey, $np['app_keys'], true)) {
+				$cnt++;
 			}
-			$index++;
+		}
+		$appDef['count'] = $cnt;
+	}
+	unset($appDef);
+
+	// สร้างรายการ Type ชั้นที่ 2 (เรียงตามความสำคัญ: FujiMAC, TOYO Robotics, SHIROTA และกลุ่มอื่นที่มีสินค้า)
+	$priorityTypeKeys = ['fujimac', 'toyo_robotics', '19', '11', '13', '16', '14', '15'];
+	$orderedTypeGroups = [];
+	foreach ($priorityTypeKeys as $ptk) {
+		if (isset($typeCounts[$ptk]) && $typeCounts[$ptk] > 0) {
+			$orderedTypeGroups[] = [
+				'key' => $ptk,
+				'label' => $typeLabels[$ptk] ?? $ptk,
+				'count' => $typeCounts[$ptk],
+			];
+		}
+	}
+	foreach ($typeCounts as $tk => $tc) {
+		$tkStr = (string) $tk;
+		if (!in_array($tkStr, $priorityTypeKeys, true) && $tc > 0) {
+			$orderedTypeGroups[] = [
+				'key' => $tkStr,
+				'label' => $typeLabels[$tkStr] ?? $tkStr,
+				'count' => $tc,
+			];
 		}
 	}
 
-	$initialIndex = 0;
-	if (!empty($selectedType)) {
-		foreach ($typeId as $k => $tid) {
-			if (strtolower($tid) === $selectedType || (isset($typeNmae[$k]) && strtolower($typeNmae[$k]) === $selectedType)) {
-				$initialIndex = $k;
+	// เรียงแบรนด์ชั้นที่ 2 ตามจำนวนสินค้ามากไปน้อย
+	$orderedBrandGroups = array_values($brandStats);
+	usort($orderedBrandGroups, function ($a, $b) {
+		if ($a['count'] === $b['count']) {
+			return strcmp($a['name'], $b['name']);
+		}
+		return $b['count'] <=> $a['count'];
+	});
+
+	// สินค้าแนะนำ (Featured Products — สลับแท็บได้ตามแบรนด์หลัก)
+	$featuredTabGroups = [
+		'all' => ['label' => __('catalog.products.featured_all'), 'ids' => [40, 49, 55]],
+		'fujimac' => ['label' => 'FujiMAC', 'ids' => [40, 41, 43]],
+		'toyo_robotics' => ['label' => 'TOYO Robotics', 'ids' => [49, 50, 54]],
+		'19' => ['label' => 'SHIROTA', 'ids' => [55, 56, 58]],
+		'16' => ['label' => 'Maintenance Tools', 'ids' => [19, 20, 13]],
+	];
+	$byIdNorm = [];
+	foreach ($normalizedProducts as $np) {
+		$byIdNorm[$np['id']] = $np;
+	}
+	$featuredShortLabels = [
+		40 => dr_is_en() ? 'Quiet diaphragm air pump for industry & ponds' : 'ปั๊มเติมอากาศ สำหรับงานอุตสาหกรรมและบ่อปลา',
+		41 => dr_is_en() ? '60 L/min low-power Japanese aerator' : 'ปั๊มเติมอากาศ 60 L/min ประหยัดไฟ เสียงเงียบ',
+		43 => dr_is_en() ? '100 L/min continuous-duty wastewater pump' : 'ปั๊มเติมอากาศ 100 L/min สำหรับระบบบำบัดน้ำเสีย',
+		49 => dr_is_en() ? 'High-precision ball screw linear actuator' : 'แอคชูเอเตอร์คุณภาพสูง ความแม่นยำ ±0.005 มม.',
+		50 => dr_is_en() ? 'Standard ball screw actuator for assembly' : 'แอคชูเอเตอร์บอลสกรูมาตรฐาน สำหรับงานประกอบ',
+		54 => dr_is_en() ? 'Compact electric parallel gripper' : 'มือจับไฟฟ้าความเร็วสูง ควบคุมแรงจับแม่นยำ',
+		55 => dr_is_en() ? 'Twin hammer pneumatic impact wrench (1/2")' : 'บล็อกลมคุณภาพสูง แรงบิด 450 N-m (4 หุน)',
+		56 => dr_is_en() ? 'Heavy-duty 1/2" impact wrench (850 N-m)' : 'บล็อกลม 4 หุน งานหนัก แรงบิด 850 N-m',
+		58 => dr_is_en() ? 'Compact 3/8" air ratchet wrench' : 'ด้ามฟรีลม 3 หุน น้ำหนักเบา คล่องตัวสูง',
+		19 => dr_is_en() ? 'LED signal tower light for machines' : 'ไฟสัญญาณแจ้งเตือนสถานะเครื่องจักร LED',
+		20 => dr_is_en() ? 'DIN-rail industrial power supply 24V' : 'แหล่งจ่ายไฟสวิตชิ่งอุตสาหกรรม 24VDC',
+		13 => dr_is_en() ? '3-phase earth leakage circuit breaker' : 'เบรกเกอร์กันดูดอุตสาหกรรม 3P 75A',
+	];
+
+	// ค่าเริ่มต้นของตัวกรองจาก URL
+	$initialApp = isset($appDefinitions[$selectedAppParam]) ? $selectedAppParam : '';
+	$initialType = '';
+	if ($selectedType !== '') {
+		if ($selectedType === 'fujimac' || $selectedType === '17') {
+			$initialType = 'fujimac';
+		} elseif ($selectedType === 'toyo_robotics' || $selectedType === '18') {
+			$initialType = 'toyo_robotics';
+		} elseif ($selectedType === 'shirota' || $selectedType === '19') {
+			$initialType = '19';
+		} else {
+			foreach ($orderedTypeGroups as $tg) {
+				if (strtolower($tg['key']) === $selectedType || strtolower($tg['label']) === $selectedType) {
+					$initialType = $tg['key'];
+					break;
+				}
+			}
+		}
+	}
+	$initialBrand = '';
+	if ($selectedBrandParam !== '') {
+		foreach ($orderedBrandGroups as $bg) {
+			if ($bg['key'] === $selectedBrandParam || (string) $bg['id'] === $selectedBrandParam || strtolower($bg['name']) === $selectedBrandParam) {
+				$initialBrand = $bg['key'];
 				break;
 			}
 		}
+		if ($initialBrand === '' && $initialType === '') {
+			if ($selectedBrandParam === 'fujimac') $initialType = 'fujimac';
+			if ($selectedBrandParam === 'toyo_robotics') $initialType = 'toyo_robotics';
+		}
 	}
+@endphp
 
-		?>
-	{{-- ส่วน Hero Banner และ Breadcrumb --}}
+{{-- ตั้งค่า SEO Meta Tags และ JSON-LD Schema สำหรับหน้าแคตตาล็อกสินค้า --}}
+@extends('frontend.layouts.default')
+@section('title', $productsTitle)
+@section('meta_description', $productsDesc)
+@section('canonical')
+	<link rel="canonical" href="{{ $productsCanonical }}" />
+	<meta property="og:title" content="{{ $productsTitle }}" />
+	<meta property="og:description" content="{{ $productsDesc }}" />
+	<meta property="og:url" content="{{ $productsCanonical }}" />
+	<meta property="og:image" content="{{ $productsOgImg }}" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
+@endsection
+@section('schema')
+	<script type="application/ld+json">{!! json_encode($productsSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+@endsection
+
+@section('content')
+	<style>
+		/* =================================================================
+		   Duck Riders /products — Application-First 2-Layer Catalog
+		   ใช้โทนสีส้มตามธีมแบรนด์: Primary Orange #c2410c, Hover #9a3412, Warm #ea580c / #fff7ed
+		   ================================================================= */
+		.dr-catalog-section {
+			background: #faf8f6 !important;
+			padding: 28px 0 64px !important;
+		}
+		.dr-catalog-section .breadcrumb {
+			background: transparent;
+			padding: 0 0 12px;
+			margin-bottom: 14px;
+			font-size: 0.86rem;
+		}
+		.dr-catalog-section .breadcrumb-item a {
+			color: #c2410c;
+			font-weight: 500;
+		}
+		.dr-catalog-section .breadcrumb-item.active {
+			color: #475569;
+		}
+
+		/* Top Discovery & Prominent Search Bar */
+		.dr-discovery-box {
+			background: #ffffff;
+			border: 1px solid #e7e2dc;
+			border-radius: 16px;
+			padding: 22px 24px;
+			margin-bottom: 28px;
+			box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+		}
+		.dr-discovery-head {
+			display: flex;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: 16px;
+			flex-wrap: wrap;
+			margin-bottom: 16px;
+		}
+		.dr-discovery-title {
+			font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0 0 4px;
+			line-height: 1.3;
+		}
+		.dr-discovery-sub {
+			font-size: 0.92rem;
+			color: #475569;
+			margin: 0;
+		}
+		.dr-discovery-links {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+		.dr-link-pill-primary {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			background: #c2410c;
+			color: #ffffff !important;
+			border: 1px solid #c2410c;
+			border-radius: 999px;
+			padding: 8px 16px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: background-color 0.18s ease, transform 0.15s ease;
+		}
+		.dr-link-pill-primary:hover {
+			background: #9a3412;
+			border-color: #9a3412;
+			transform: translateY(-1px);
+		}
+		.dr-link-pill-ghost {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			background: #ffffff;
+			color: #0f172a !important;
+			border: 1px solid #cbd5e1;
+			border-radius: 999px;
+			padding: 8px 15px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+		}
+		.dr-link-pill-ghost:hover,
+		.dr-link-pill-ghost.is-open {
+			border-color: #c2410c;
+			color: #c2410c !important;
+			background: #fff7ed;
+		}
+
+		.dr-search-wrap {
+			position: relative;
+			display: flex;
+			align-items: center;
+		}
+		.dr-search-icon {
+			position: absolute;
+			left: 18px;
+			font-size: 1.2rem;
+			color: #c2410c;
+			pointer-events: none;
+			line-height: 1;
+		}
+		.dr-search-input {
+			width: 100%;
+			height: 52px;
+			padding: 10px 128px 10px 48px;
+			font-size: 0.96rem;
+			color: #0f172a;
+			background: #fcfaf8;
+			border: 1.5px solid #cbd5e1;
+			border-radius: 999px;
+			transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+		}
+		.dr-search-input:focus {
+			outline: none;
+			background: #ffffff;
+			border-color: #c2410c;
+			box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.12);
+		}
+		.dr-search-actions {
+			position: absolute;
+			right: 6px;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.dr-search-clear {
+			display: none;
+			background: #e2e8f0;
+			color: #334155;
+			border: 0;
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			font-size: 1rem;
+			line-height: 1;
+			cursor: pointer;
+			align-items: center;
+			justify-content: center;
+		}
+		.dr-search-clear.is-visible {
+			display: inline-flex;
+		}
+		.dr-search-submit {
+			height: 40px;
+			padding: 0 18px;
+			border: 0;
+			border-radius: 999px;
+			background: #c2410c;
+			color: #ffffff;
+			font-size: 0.88rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: background-color 0.18s ease;
+		}
+		.dr-search-submit:hover {
+			background: #9a3412;
+		}
+
+		/* Section Headings with Orange Vertical Accent Bar */
+		.dr-section-bar-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			flex-wrap: wrap;
+			margin-bottom: 16px;
+		}
+		.dr-section-bar-title {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			font-size: 1.32rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0;
+			line-height: 1.3;
+		}
+		.dr-section-bar-title::before {
+			content: "";
+			display: inline-block;
+			width: 4px;
+			height: 22px;
+			border-radius: 999px;
+			background: #ea580c;
+			flex-shrink: 0;
+		}
+
+		/* Layer 1: Application Category Cards (5 cards: 3 top + 2 bottom balanced on desktop) */
+		.dr-app-grid {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 16px;
+			margin-bottom: 34px;
+		}
+		.dr-app-card {
+			grid-column: span 2;
+			display: grid;
+			grid-template-columns: 44% 1fr;
+			align-items: stretch;
+			width: 100%;
+			padding: 8px;
+			background: #ffffff;
+			border: 1.5px solid #e2e8f0;
+			border-radius: 14px;
+			text-align: left;
+			cursor: pointer;
+			box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+			transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease, background-color 0.18s ease;
+		}
+		.dr-app-card:nth-child(n+4) {
+			grid-column: span 3;
+			grid-template-columns: 36% 1fr;
+		}
+		.dr-app-card:hover {
+			border-color: #ea580c;
+			box-shadow: 0 8px 22px rgba(194, 65, 12, 0.11);
+			transform: translateY(-2px);
+		}
+		.dr-app-card.is-active {
+			border-color: #c2410c;
+			background: #fff7ed;
+			box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+		}
+		.dr-app-card:focus-visible,
+		.dr-pill-btn:focus-visible,
+		.dr-brand-tile:focus-visible,
+		.dr-link-pill-primary:focus-visible,
+		.dr-link-pill-ghost:focus-visible {
+			outline: 2px solid #c2410c;
+			outline-offset: 2px;
+		}
+		.dr-app-card__media {
+			position: relative;
+			overflow: hidden;
+			border-radius: 10px;
+			background: #f5f2ee;
+			min-height: 118px;
+		}
+		.dr-app-card__media img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+			transition: transform 0.3s ease;
+		}
+		.dr-app-card:hover .dr-app-card__media img {
+			transform: scale(1.04);
+		}
+		.dr-app-card__body {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			padding: 8px 10px 8px 14px;
+			min-width: 0;
+		}
+		.dr-app-card__title {
+			font-size: 0.98rem;
+			font-weight: 700;
+			color: #0f172a;
+			line-height: 1.32;
+			margin: 0 0 4px;
+		}
+		.dr-app-card__desc {
+			font-size: 0.78rem;
+			color: #475569;
+			line-height: 1.42;
+			margin: 0 0 8px;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		.dr-app-card__footer {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			margin-top: auto;
+		}
+		.dr-app-card__cta {
+			display: inline-flex;
+			align-items: center;
+			gap: 3px;
+			font-size: 0.8rem;
+			font-weight: 700;
+			color: #c2410c;
+		}
+		.dr-app-card__count {
+			font-size: 0.72rem;
+			font-weight: 600;
+			color: #475569;
+			background: #f1f5f9;
+			border-radius: 999px;
+			padding: 2px 8px;
+			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
+		}
+		.dr-app-card.is-active .dr-app-card__count {
+			background: #ffedd5;
+			color: #9a3412;
+		}
+		.dr-app-card__count.is-soon {
+			background: #fff7ed;
+			color: #c2410c;
+		}
+
+		/* Featured Products Band */
+		.dr-featured-block {
+			margin-bottom: 30px;
+		}
+		.dr-featured-bar-left {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			flex-wrap: wrap;
+		}
+		.dr-featured-pills {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		.dr-pill-btn {
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			color: #334155;
+			border-radius: 999px;
+			padding: 6px 15px;
+			font-size: 0.82rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.16s ease;
+			white-space: nowrap;
+		}
+		.dr-pill-btn:hover {
+			border-color: #ea580c;
+			color: #c2410c;
+		}
+		.dr-pill-btn.is-active {
+			background: #c2410c;
+			border-color: #c2410c;
+			color: #ffffff;
+		}
+		.dr-brand-shortcut-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			border: 0;
+			background: transparent;
+			color: #0f172a;
+			font-size: 0.86rem;
+			font-weight: 700;
+			cursor: pointer;
+			padding: 6px 8px;
+			border-radius: 8px;
+			transition: color 0.16s ease, background-color 0.16s ease;
+		}
+		.dr-brand-shortcut-link:hover {
+			color: #c2410c;
+			background: #fff7ed;
+		}
+		.dr-featured-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 16px;
+		}
+		.dr-featured-card {
+			display: grid;
+			grid-template-columns: 42% 1fr;
+			gap: 12px;
+			align-items: center;
+			background: #ffffff;
+			border: 1px solid #e7e2dc;
+			border-radius: 14px;
+			padding: 16px;
+			box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+			transition: border-color 0.18s ease, box-shadow 0.18s ease;
+		}
+		.dr-featured-card:hover {
+			border-color: #ea580c;
+			box-shadow: 0 8px 20px rgba(194, 65, 12, 0.1);
+		}
+		.dr-featured-card__img {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: 142px;
+			padding: 6px;
+			background: #ffffff;
+			border-radius: 10px;
+			text-decoration: none;
+		}
+		.dr-featured-card__img img {
+			max-width: 100%;
+			max-height: 100%;
+			object-fit: contain;
+		}
+		.dr-featured-card__body {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			min-width: 0;
+		}
+		.dr-featured-card__title {
+			font-size: 0.96rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0;
+			line-height: 1.3;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		.dr-featured-card__title a {
+			color: inherit;
+			text-decoration: none;
+		}
+		.dr-featured-card__title a:hover {
+			color: #c2410c;
+		}
+		.dr-featured-card__desc {
+			font-size: 0.78rem;
+			color: #475569;
+			margin: 0;
+			line-height: 1.4;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		.dr-stock-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			width: fit-content;
+			font-size: 0.74rem;
+			font-weight: 600;
+			color: #9a3412;
+			background: #fff7ed;
+			border-radius: 999px;
+			padding: 3px 10px;
+		}
+		.dr-stock-badge::before {
+			content: "✓";
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 14px;
+			height: 14px;
+			border-radius: 50%;
+			background: #ea580c;
+			color: #ffffff;
+			font-size: 0.65rem;
+			font-weight: 700;
+		}
+		.dr-featured-outline-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			margin-top: 6px;
+			padding: 7px 14px;
+			border-radius: 999px;
+			border: 1.5px solid #c2410c;
+			background: #ffffff;
+			color: #c2410c !important;
+			font-size: 0.82rem;
+			font-weight: 700;
+			text-decoration: none !important;
+			transition: background-color 0.16s ease, color 0.16s ease;
+		}
+		.dr-featured-outline-btn:hover {
+			background: #c2410c;
+			color: #ffffff !important;
+		}
+
+		/* Layer 2: Collapsible Brand & Product Type Drawer (secondary filter) */
+		.dr-brand-panel {
+			display: none;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			border-top: 3px solid #ea580c;
+			border-radius: 14px;
+			padding: 20px 22px;
+			margin-bottom: 28px;
+			box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+		}
+		.dr-brand-panel.is-open {
+			display: block;
+		}
+		.dr-brand-panel__head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 14px;
+		}
+		.dr-brand-panel__title {
+			font-size: 1.02rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0 0 2px;
+		}
+		.dr-brand-panel__sub {
+			font-size: 0.83rem;
+			color: #475569;
+			margin: 0;
+		}
+		.dr-brand-group-label {
+			font-size: 0.8rem;
+			font-weight: 700;
+			color: #475569;
+			margin: 12px 0 8px;
+		}
+		.dr-brand-grid {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.dr-brand-tile {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			border: 1px solid #e7e2dc;
+			background: #fcfaf8;
+			color: #1e293b;
+			border-radius: 10px;
+			padding: 7px 13px;
+			font-size: 0.82rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.15s ease;
+		}
+		.dr-brand-tile:hover {
+			border-color: #ea580c;
+			background: #fff7ed;
+			color: #c2410c;
+		}
+		.dr-brand-tile.is-active {
+			background: #c2410c;
+			border-color: #c2410c;
+			color: #ffffff;
+		}
+		.dr-brand-tile__cnt {
+			font-size: 0.72rem;
+			padding: 1px 6px;
+			border-radius: 999px;
+			background: rgba(15, 23, 42, 0.08);
+			font-variant-numeric: tabular-nums;
+		}
+		.dr-brand-tile.is-active .dr-brand-tile__cnt {
+			background: rgba(255, 255, 255, 0.24);
+			color: #ffffff;
+		}
+
+		/* Results Toolbar (Layer 2 Contextual Chips + Sort + Active Filter Tags) */
+		.dr-results-card {
+			background: #ffffff;
+			border: 1px solid #e7e2dc;
+			border-radius: 14px;
+			padding: 18px 20px;
+			margin-bottom: 20px;
+		}
+		.dr-results-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			flex-wrap: wrap;
+			margin-bottom: 12px;
+		}
+		.dr-results-heading-wrap {
+			display: flex;
+			align-items: baseline;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+		.dr-results-title {
+			font-size: 1.24rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0;
+		}
+		.dr-results-count {
+			font-size: 0.85rem;
+			color: #475569;
+			font-weight: 500;
+			font-variant-numeric: tabular-nums;
+		}
+		.dr-sort-wrap {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 0.84rem;
+			color: #475569;
+		}
+		.dr-sort-select {
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			color: #0f172a;
+			border-radius: 8px;
+			padding: 6px 10px;
+			font-size: 0.84rem;
+			font-weight: 500;
+			min-height: 36px;
+		}
+		.dr-layer2-chips {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+			padding-top: 12px;
+			border-top: 1px solid #f1ece6;
+		}
+		.dr-active-filters {
+			display: none;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+			margin-top: 12px;
+			padding-top: 12px;
+			border-top: 1px dashed #cbd5e1;
+		}
+		.dr-active-filters.has-filters {
+			display: flex;
+		}
+		.dr-active-tag {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			background: #fff7ed;
+			color: #9a3412;
+			border: 1px solid #fed7aa;
+			border-radius: 999px;
+			padding: 4px 10px 4px 12px;
+			font-size: 0.8rem;
+			font-weight: 600;
+		}
+		.dr-active-tag button {
+			border: 0;
+			background: transparent;
+			color: #9a3412;
+			font-size: 1rem;
+			line-height: 1;
+			padding: 0 2px;
+			cursor: pointer;
+		}
+		.dr-reset-link {
+			border: 0;
+			background: transparent;
+			color: #c2410c;
+			font-size: 0.82rem;
+			font-weight: 700;
+			cursor: pointer;
+			text-decoration: underline;
+			padding: 4px 6px;
+		}
+
+		/* Product Grid Cards */
+		#main_products {
+			row-gap: 0;
+		}
+		#main_products > [class*="col-"] {
+			display: flex;
+			margin-bottom: 18px;
+		}
+		#main_products .product {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			margin-bottom: 0;
+			background: #ffffff;
+			border: 1px solid #e7e2dc;
+			border-radius: 14px;
+			overflow: hidden;
+			box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+			transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+		}
+		#main_products .product:hover {
+			border-color: #ea580c;
+			box-shadow: 0 10px 24px rgba(194, 65, 12, 0.1);
+			transform: translateY(-2px);
+		}
+		#main_products .product .img-prod {
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: #ffffff;
+			padding: 18px 16px 12px;
+			min-height: 185px;
+			border-bottom: 1px solid #f4f1ed;
+		}
+		#main_products .img-product {
+			max-height: 155px;
+			min-height: 155px;
+			width: 100%;
+			object-fit: contain;
+			text-align: center;
+		}
+		#main_products .product .img-prod span.status {
+			position: absolute;
+			top: 12px;
+			left: 12px;
+			background: #c2410c;
+			color: #ffffff;
+			border-radius: 999px;
+			padding: 3px 10px;
+			font-size: 0.75rem;
+			font-weight: 700;
+		}
+		#main_products .product .img-prod span.dr-card-badge-brand {
+			position: absolute;
+			top: 12px;
+			right: 12px;
+			background: #f1f5f9;
+			color: #334155;
+			border-radius: 999px;
+			padding: 3px 9px;
+			font-size: 0.7rem;
+			font-weight: 700;
+		}
+		#main_products .product .text {
+			display: flex;
+			flex-direction: column;
+			flex: 1;
+			padding: 14px 16px 16px !important;
+			text-align: left !important;
+		}
+		#main_products .dr-prod-type-meta {
+			font-size: 0.72rem;
+			font-weight: 700;
+			color: #c2410c;
+			margin-bottom: 4px;
+		}
+		#main_products .product .text h3 {
+			font-size: 0.94rem;
+			font-weight: 700;
+			line-height: 1.38;
+			margin-bottom: 6px;
+			min-height: 2.6em;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		#main_products .product .text h3 a {
+			color: #0f172a;
+			text-decoration: none;
+		}
+		#main_products .product .text h3 a:hover {
+			color: #c2410c;
+		}
+		#main_products .dr-prod-spec {
+			font-size: 0.79rem;
+			color: #64748b;
+			margin-bottom: 10px;
+			line-height: 1.4;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		#main_products .product .text .pricing {
+			width: 100% !important;
+			margin-top: auto;
+			text-align: left !important;
+		}
+		#main_products .price {
+			width: 100% !important;
+			margin-bottom: 10px !important;
+			font-variant-numeric: tabular-nums;
+		}
+		#main_products .price-sale {
+			color: #c2410c;
+			font-weight: 700;
+			font-size: 1rem;
+		}
+		#main_products .price-dc {
+			color: #94a3b8;
+			font-size: 0.85rem;
+			text-decoration: line-through;
+		}
+		.dr-prod-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.dr-prod-actions .btn-add-cart {
+			flex: 1 1 auto;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 5px;
+			min-height: 38px;
+			background: #c2410c;
+			border: 1px solid #c2410c;
+			color: #ffffff !important;
+			border-radius: 999px;
+			font-size: 0.82rem;
+			font-weight: 600;
+			padding: 6px 12px;
+			cursor: pointer;
+			transition: background-color 0.16s ease, border-color 0.16s ease;
+		}
+		.dr-prod-actions .btn-add-cart:hover {
+			background: #9a3412 !important;
+			border-color: #9a3412 !important;
+			color: #ffffff !important;
+			transform: none;
+		}
+		.dr-prod-actions .dr-btn-detail {
+			flex: 1 1 auto;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 4px;
+			min-height: 38px;
+			background: #ffffff;
+			border: 1.5px solid #c2410c;
+			color: #c2410c !important;
+			border-radius: 999px;
+			font-size: 0.82rem;
+			font-weight: 700;
+			padding: 6px 12px;
+			text-decoration: none !important;
+			transition: background-color 0.16s ease, color 0.16s ease;
+		}
+		.dr-prod-actions .dr-btn-detail:hover {
+			background: #fff7ed;
+			color: #9a3412 !important;
+		}
+		.product .text .bottom-area,
+		.product:hover .text .bottom-area,
+		.product .img-prod .overlay,
+		.product:hover .img-prod .overlay {
+			display: none !important;
+			opacity: 0 !important;
+		}
+
+		/* Empty state */
+		.dr-empty-state {
+			background: #ffffff;
+			border: 1.5px dashed #cbd5e1;
+			border-radius: 16px;
+			padding: 40px 24px;
+			text-align: center;
+			width: 100%;
+		}
+		.dr-empty-state__title {
+			font-size: 1.12rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin: 0 0 8px;
+		}
+		.dr-empty-state__desc {
+			font-size: 0.9rem;
+			color: #475569;
+			margin: 0 auto 18px;
+			max-width: 520px;
+			line-height: 1.6;
+		}
+		.dr-empty-state__actions {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		/* FujiMAC / TOYO SEO Brand Info Card (Clean borderless-left card per feedback) */
+		.fujimac-info-box {
+			background: #ffffff;
+			border: 1px solid #e7e2dc;
+			border-radius: 14px;
+			padding: 20px 24px;
+			margin-bottom: 20px;
+			box-shadow: 0 3px 14px rgba(15, 23, 42, 0.03);
+		}
+		.fujimac-card-title {
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin-bottom: 10px;
+			line-height: 1.38;
+		}
+		.fujimac-card-desc {
+			font-size: 0.92rem;
+			line-height: 1.7;
+			color: #475569;
+			margin-bottom: 8px;
+		}
+		.fujimac-card-subdesc {
+			font-size: 0.9rem;
+			line-height: 1.65;
+			color: #475569;
+			margin-bottom: 10px;
+		}
+		.fujimac-card-badges {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.fujimac-badge {
+			display: inline-flex;
+			align-items: center;
+			background: #fff7ed;
+			color: #9a3412;
+			border: 1px solid #fed7aa;
+			border-radius: 999px;
+			padding: 4px 12px;
+			font-size: 0.8rem;
+			font-weight: 600;
+		}
+		.fujimac-mobile-toggle-btn {
+			display: none;
+		}
+
+		/* Pagination tweaks matching orange theme */
+		.block-27 ul li.active a,
+		.block-27 ul li.active span {
+			background: #c2410c !important;
+			color: #ffffff !important;
+			border-color: #c2410c !important;
+		}
+		.block-27 ul li a {
+			color: #0f172a;
+			border-color: #cbd5e1;
+		}
+
+		/* Responsive */
+		@media (max-width: 1199.98px) {
+			.dr-app-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			.dr-app-card,
+			.dr-app-card:nth-child(n+4) {
+				grid-column: span 1;
+				grid-template-columns: 44% 1fr;
+			}
+			.dr-featured-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+		@media (max-width: 767.98px) {
+			.dr-catalog-section {
+				padding: 18px 0 40px !important;
+			}
+			.dr-discovery-box {
+				padding: 16px;
+			}
+			.dr-search-input {
+				padding: 10px 92px 10px 42px;
+				font-size: 0.88rem;
+				height: 46px;
+			}
+			.dr-search-submit {
+				height: 36px;
+				padding: 0 12px;
+				font-size: 0.82rem;
+			}
+			.dr-app-grid,
+			.dr-featured-grid {
+				grid-template-columns: 1fr;
+			}
+			.dr-app-card,
+			.dr-app-card:nth-child(n+4) {
+				grid-column: span 1;
+				grid-template-columns: 116px 1fr;
+			}
+			.dr-app-card__media {
+				min-height: 98px;
+			}
+			.dr-featured-card {
+				grid-template-columns: 112px 1fr;
+				padding: 12px;
+			}
+			.dr-featured-card__img {
+				height: 112px;
+			}
+			#main_products {
+				margin-left: -6px;
+				margin-right: -6px;
+			}
+			#main_products > [class*="col-"] {
+				padding-left: 6px;
+				padding-right: 6px;
+				margin-bottom: 12px;
+			}
+			#main_products .product .img-prod {
+				min-height: 132px;
+				padding: 12px 10px 8px;
+			}
+			#main_products .img-product {
+				min-height: 110px;
+				max-height: 110px;
+			}
+			#main_products .product .img-prod span.dr-card-badge-brand {
+				display: none;
+			}
+			#main_products .product .text {
+				padding: 10px !important;
+			}
+			#main_products .product .text h3 {
+				font-size: 0.84rem;
+			}
+			.dr-prod-actions .btn-add-cart,
+			.dr-prod-actions .dr-btn-detail {
+				width: 100%;
+				min-height: 40px;
+				font-size: 0.78rem;
+			}
+			.fujimac-info-box.is-collapsed-mobile .fujimac-card-desc,
+			.fujimac-info-box.is-collapsed-mobile .fujimac-card-subdesc,
+			.fujimac-info-box.is-collapsed-mobile ul,
+			.fujimac-info-box.is-collapsed-mobile h3 {
+				display: none;
+			}
+			.fujimac-mobile-toggle-btn {
+				display: inline-flex !important;
+				align-items: center;
+				justify-content: center;
+				min-height: 38px;
+				margin-top: 8px;
+				padding: 6px 14px;
+				font-size: 0.82rem;
+				font-weight: 600;
+				color: #c2410c;
+				background: #fff7ed;
+				border: 1px solid #fed7aa;
+				border-radius: 999px;
+				cursor: pointer;
+			}
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.dr-app-card,
+			.dr-app-card__media img,
+			.dr-featured-card,
+			#main_products .product {
+				transition: none !important;
+			}
+		}
+	</style>
+
+	{{-- ส่วน Hero Banner เดิม (คงไว้ตามคำขอ) --}}
 	<div class="hero-wrap hero-bread" style="background-image: url('/frontend/img/bg_title.webp');">
 		<div class="container">
 			<div class="row no-gutters slider-text align-items-center justify-content-center">
@@ -858,777 +1533,977 @@
 		</div>
 	</div>
 
-	{{-- ส่วนหลักแคตตาล็อก: Sidebar หมวดหมู่ + ค้นหา + การ์ดแบรนด์ + กริดสินค้า + แบ่งหน้า --}}
-	<section class="ftco-section bg-light pt-4">
+	{{-- ส่วนเนื้อหาหลักที่ปรับปรุงใหม่ (แทน Sidebar เดิมด้วยระบบ 2 ชั้นภายในหน้า /products) --}}
+	<section class="ftco-section dr-catalog-section">
 		<div class="container">
 
+			{{-- Breadcrumb --}}
 			<nav aria-label="breadcrumb">
 				<ol class="breadcrumb">
 					<li class="breadcrumb-item"><a href="/">{{ __('frontend.nav.home') }}</a></li>
-					<li class="breadcrumb-item"><a href="#"
-							id='header_type'>{{ $initialIndex > 0 ? $typeNmae[$initialIndex] : '' }}</a></li>
-					<li id='header_sub' class="breadcrumb-item active" aria-current="page"></li>
+					<li class="breadcrumb-item"><a href="/products" id="drBreadcrumbRoot">{{ __('catalog.products.breadcrumb_current') }}</a></li>
+					<li class="breadcrumb-item active" id="drBreadcrumbActive" aria-current="page">{{ __('catalog.products.all_products') }}</li>
 				</ol>
 			</nav>
 
-			<div class="row">
-				<div class="col-md-4 col-lg-3 sidebar">
-					<button type="button" id="mobileSidebarToggle" class="mobile-sidebar-toggle-bar"
-						aria-expanded="false" aria-controls="mobileSidebarDrawer" onclick="toggleMobileSidebar()">
-						<div class="mobile-toggle-info">
-							<span class="mobile-toggle-kicker"><i class="ion-ios-options mr-1"></i>{{ __('catalog.products.mobile_cat_kicker') }}</span>
-							<span id="mobileActiveCategoryLabel" class="mobile-toggle-current">
-								{{ $initialIndex > 0 ? $typeNmae[$initialIndex] : $typeNmae[0] }}
-							</span>
-						</div>
-						<span class="toggle-action-pill">
-							<span class="toggle-text">{{ __('catalog.products.mobile_choose_cat') }}</span>
-							<i class="ion-ios-arrow-down toggle-chevron"></i>
-						</span>
-					</button>
-
-					<div id="mobileSidebarDrawer" class="mobile-sidebar-drawer">
-						<div class="mobile-sidebar-drawer-inner">
-					@for($i = 0; $i < sizeof($typeNmae); $i++)
-						@php
-							$rawTypeName = trim($typeNmae[$i] ?? '');
-							if ($rawTypeName === '' || $rawTypeName === 'ชื่อประเภทสินค้า') {
-								continue;
-							}
-							$isFujimac = ($typeId[$i] === 'fujimac');
-							$isToyo = ($typeId[$i] === 'toyo_robotics');
-							$customStyle = trim((string) ($typeStyle[$i] ?? ''));
-						@endphp
-						<div class="sidebar-box-2">
-							<h4 id="type_{{ $i }}"
-								class="heading mb-4 {{ ($isFujimac && $customStyle === '') ? 'heading-fujimac' : '' }} {{ ($isToyo && $customStyle === '') ? 'heading-toyo' : '' }}"
-								@if($customStyle !== '')
-									style="{{ $customStyle }}"
-								@elseif($isFujimac)
-									style="background: linear-gradient(90deg, #d8ccff 0%, #d0e4ff 50%, #c4f0fb 100%) !important; color: #1a1a1a;"
-								@elseif($isToyo)
-									style="background: linear-gradient(90deg, #ffe0cc 0%, #ffd0b0 50%, #ffc499 100%) !important; color: #1a1a1a; cursor: pointer;"
-								@endif>
-								<div class="d-flex align-items-center justify-content-between w-100" onclick="type_active({{ $i }}, true, true)" style="cursor: pointer;">
-									<div class="pr-2" style="min-width: 0; flex: 1; @if(($isFujimac || $isToyo) && $customStyle === '') color: #1a1a1a; @elseif($customStyle !== '') color: inherit; @endif">
-										@if($isFujimac)
-											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">FUJIMAC
-											</div>
-											<div
-												style="font-size: 0.72rem; line-height: 1.25; margin-top: 2px; font-weight: 500; @if($customStyle !== '') color: inherit; opacity: 0.85; @else color: #333; @endif">
-												{{ __('catalog.products.fujimac_sidebar_sub') }}</div>
-										@elseif($isToyo)
-											<div class="font-weight-bold" style="font-size: 0.95rem; letter-spacing: 0.5px;">TOYO ROBOTICS
-											</div>
-											<div
-												style="font-size: 0.72rem; line-height: 1.25; margin-top: 2px; font-weight: 500; @if($customStyle !== '') color: inherit; opacity: 0.85; @else color: #333; @endif">
-												{{ __('catalog.products.toyo_sidebar_sub') }}</div>
-										@else
-											{{ $typeNmae[$i] }}
-										@endif
-									</div>
-									<div class="text-right head_menu">
-										<span id="status_{{ $i }}" class="f_2em span_deactive">{{ __('catalog.products.show') }}</span>
-									</div>
-								</div>
-							</h4>
-							<ul id="sub_{{ $i }}" class="hide">
-								@if(isset($data[$i]) && count($data[$i]) > 0)
-									@foreach($data[$i] as $cat)
-										<li><a onclick="setNameSub('{{ $typeNmae[$i] }}','{{ $cat['name'] }}','{{ $i }}','{{ $cat['id']  }}','{{ ($i == $index_brand) ? $cat['id'] : ''  }}', true, this)"
-												href="javascript:;">{{ $cat['name'] }}</a></li>
-									@endforeach
-								@endif
-
-							</ul>
-						</div>
-					@endfor
-						</div>
+			{{-- Discovery Question + Prominent Search Bar --}}
+			<div class="dr-discovery-box">
+				<div class="dr-discovery-head">
+					<div>
+						<h2 class="dr-discovery-title">{{ __('catalog.products.question_heading') }}</h2>
+						<p class="dr-discovery-sub">{{ __('catalog.products.question_subtitle') }}</p>
 					</div>
-
-				</div>
-
-				<div class="col-md-8 col-lg-9">
-
-
-					<div class="row">
-						<div class="col-md-12">
-							<div class="search-form">
-								<div class="form-group">
-									<span class="icon ion-ios-search p-3" style="cursor: pointer;"
-										onclick="searchP()"></span>
-									<input style="text-transform: none;" type="text" id="searchP" class="form-control"
-										placeholder="{{ __('catalog.products.search_placeholder') }}">
-								</div>
-							</div>
-						</div>
-						<div class="col-sm-12 col-md-12 col-lg-12">
-							<div class="shop-control-bar">
-								<h1 id="item_sub" class="page-title">{{ $initialIndex > 0 ? $typeNmae[$initialIndex] : '' }}
-								</h1>
-							</div>
-						</div>
-
-						{{-- การ์ดแนะนำแบรนด์ FujiMAC (แสดงเมื่อเลือกหมวด fujimac) --}}
-						<!-- FujiMAC Brand Information Card -->
-						<div id="fujimac_brand_card" class="col-12"
-							style="{{ $isFujiMacSelected ? '' : 'display: none;' }}">
-							<div class="fujimac-info-box shadow-sm is-collapsed-mobile" id="fujimacInfoBox">
-								<h2 class="fujimac-card-title">{{ __('catalog.products.fujimac_card_title') }}</h2>
-								<p class="fujimac-card-desc">
-									{!! __('catalog.products.fujimac_card_p1') !!}
-								</p>
-								<p class="fujimac-card-subdesc">
-									{!! __('catalog.products.fujimac_card_p2') !!}
-								</p>
-								<div class="fujimac-card-badges">
-									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_1') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_2') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_3') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_4') }}</span>
-								</div>
-								<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
-									<i class="fa fa-book text-success mr-1" aria-hidden="true"></i>
-									<a href="/blog/fujimac_drd" style="color: #0d9444; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
-								</div>
-								<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('fujimacInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
-							</div>
-						</div>
-
-						{{-- การ์ดแนะนำแบรนด์ TOYO Robotics (แสดงเมื่อเลือกหมวด toyo_robotics) --}}
-						<!-- TOYO Robotics Brand Information Card -->
-						<div id="toyo_brand_card" class="col-12"
-							style="{{ $isToyoSelected ? '' : 'display: none;' }}">
-							<div class="fujimac-info-box shadow-sm is-collapsed-mobile" id="toyoInfoBox">
-								<h2 class="fujimac-card-title">{{ __('catalog.products.toyo_card_title') }}</h2>
-								<p class="fujimac-card-desc mb-3">
-									{!! __('catalog.products.toyo_card_p1') !!}
-								</p>
-
-								<h3 class="h6 font-weight-bold text-dark mb-2" style="font-size: 1.05rem;">{{ __('catalog.products.toyo_card_h3') }}</h3>
-								<ul class="mb-3 pl-3 text-muted" style="font-size: 0.91rem; line-height: 1.75; color: #475569 !important;">
-									<li class="mb-2">
-										<strong>{{ __('catalog.products.toyo_drives_label') }}</strong>
-										<ul class="pl-3 mt-1" style="list-style-type: circle;">
-											<li>{!! __('catalog.products.toyo_drive_1') !!}</li>
-											<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
-											<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
-											<li>{!! __('catalog.products.toyo_drive_4') !!}</li>
-										</ul>
-									</li>
-									<li class="mb-2">
-										{!! __('catalog.products.toyo_acc_label') !!}
-									</li>
-									<li>
-										{!! __('catalog.products.toyo_app_label') !!}
-									</li>
-								</ul>
-
-								<div class="fujimac-card-badges">
-									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_1') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_2') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_3') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_4') }}</span>
-									<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_5') }}</span>
-								</div>
-								<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('toyoInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
-							</div>
-						</div>
-						<div class="col-md-12">
-							{{-- พื้นที่แสดงรายการสินค้า (อัปเดตผ่าน JS / AJAX ตามตัวกรอง) --}}
-							<div class="row" id="main_products">
-								<div class="col-6 col-sm-6 col-md-6 col-lg-4">
-									<div class="product">
-										<a href="/product/40" class="img-prod">
-											<img class="img-fluid"
-												src="/backend/img/products/product_40/product_image_40/fujimac_40r2_thumb.png"
-												alt="FujiMAC 40RⅡ (FujiMAC 40R2) ปั๊มลมไดอะแฟรม เครื่องเติมอากาศ">
-										</a>
-										<div class="text py-3 px-3">
-											<h3><a href="/product/40">FujiMAC 40RⅡ ปั๊มลมไดอะแฟรม
-													เครื่องเติมอากาศ</a></h3>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row mt-5">
-						<div class="col text-center">
-							<div class="block-27">
-								<ul id="controlPage">
-								</ul>
-							</div>
-						</div>
+					<div class="dr-discovery-links">
+						<button type="button" class="dr-link-pill-primary" onclick="drCatalogResetAll(true)">
+							{{ __('catalog.products.browse_all_btn') }} ({{ $totalCatalogCount }}) <span aria-hidden="true">›</span>
+						</button>
+						<button type="button" class="dr-link-pill-ghost" id="drToggleBrandPanelBtn" aria-expanded="false" aria-controls="drBrandPanel" onclick="drToggleBrandPanel()">
+							{{ __('catalog.products.browse_by_brand_btn') }} <span aria-hidden="true">⌄</span>
+						</button>
 					</div>
 				</div>
 
-
+				<form class="dr-search-wrap" onsubmit="drHandleSearchSubmit(event)" role="search">
+					<span class="ion-ios-search dr-search-icon" aria-hidden="true"></span>
+					<input
+						type="text"
+						id="searchP"
+						class="dr-search-input"
+						value="{{ $initialSearchQuery }}"
+						placeholder="{{ __('catalog.products.search_hero_placeholder') }}"
+						aria-label="{{ __('catalog.products.search_hero_placeholder') }}"
+					>
+					<div class="dr-search-actions">
+						<button type="button" id="drSearchClearBtn" class="dr-search-clear {{ $initialSearchQuery !== '' ? 'is-visible' : '' }}" aria-label="{{ __('catalog.products.search_clear') }}" onclick="drClearSearch()">×</button>
+						<button type="submit" class="dr-search-submit">{{ dr_is_en() ? 'Search' : 'ค้นหา' }}</button>
+					</div>
+				</form>
 			</div>
+
+			{{-- ชั้นที่ 1: เลือกสินค้าตามลักษณะงาน (Industry / Application Cards) --}}
+			<div class="dr-section-bar-head">
+				<h2 class="dr-section-bar-title">{{ __('catalog.products.app_section_heading') }}</h2>
+			</div>
+			<div class="dr-app-grid" role="group" aria-label="{{ __('catalog.products.app_section_heading') }}">
+				@foreach($appDefinitions as $appDef)
+					@php $isSoon = !empty($appDef['coming_soon']); @endphp
+					<button
+						type="button"
+						class="dr-app-card {{ $initialApp === $appDef['key'] ? 'is-active' : '' }}"
+						data-app="{{ $appDef['key'] }}"
+						aria-pressed="{{ $initialApp === $appDef['key'] ? 'true' : 'false' }}"
+						onclick="drSelectApp('{{ $appDef['key'] }}', true)"
+					>
+						<div class="dr-app-card__media">
+							<img src="{{ $appDef['img'] }}" alt="{{ $appDef['title'] }}" loading="lazy">
+						</div>
+						<div class="dr-app-card__body">
+							<h3 class="dr-app-card__title">{{ $appDef['title'] }}</h3>
+							<p class="dr-app-card__desc">{{ $appDef['desc'] }}</p>
+							<div class="dr-app-card__footer">
+								<span class="dr-app-card__cta">{{ __('catalog.products.app_view_products') }} <span aria-hidden="true">›</span></span>
+								@if($isSoon)
+									<span class="dr-app-card__count is-soon">{{ __('catalog.products.app_coming_soon_short') }}</span>
+								@else
+									<span class="dr-app-card__count">{{ $appDef['count'] }} {{ __('catalog.products.app_items_unit') }}</span>
+								@endif
+							</div>
+						</div>
+					</button>
+				@endforeach
+			</div>
+
+			{{-- สินค้าแนะนำ (Featured Products + Quick Secondary Brand Filter Pills) --}}
+			<div class="dr-featured-block">
+				<div class="dr-section-bar-head">
+					<div class="dr-featured-bar-left">
+						<h2 class="dr-section-bar-title">{{ __('catalog.products.featured_heading') }}</h2>
+						<div class="dr-featured-pills" role="tablist" aria-label="{{ __('catalog.products.featured_heading') }}">
+							@foreach($featuredTabGroups as $tabKey => $tabInfo)
+								<button
+									type="button"
+									class="dr-pill-btn {{ $tabKey === 'all' ? 'is-active' : '' }}"
+									data-feat-tab="{{ $tabKey }}"
+									role="tab"
+									aria-selected="{{ $tabKey === 'all' ? 'true' : 'false' }}"
+									onclick="drSwitchFeaturedTab('{{ $tabKey }}')"
+								>{{ $tabInfo['label'] }}</button>
+							@endforeach
+						</div>
+					</div>
+					<button type="button" class="dr-brand-shortcut-link" onclick="drToggleBrandPanel(true)">
+						{{ __('catalog.products.browse_by_brand_btn') }} <span aria-hidden="true">›</span>
+					</button>
+				</div>
+
+				@foreach($featuredTabGroups as $tabKey => $tabInfo)
+					<div class="dr-featured-grid" data-feat-panel="{{ $tabKey }}" @if($tabKey !== 'all') style="display: none;" @endif>
+						@foreach($tabInfo['ids'] as $fid)
+							@if(isset($byIdNorm[$fid]))
+								@php $fp = $byIdNorm[$fid]; @endphp
+								<article class="dr-featured-card">
+									<a href="/product/{{ $fp['id'] }}" target="_blank" class="dr-featured-card__img">
+										<img src="/backend/img/products/product_{{ $fp['id'] }}/product_image_{{ $fp['id'] }}/{{ $fp['img'] }}" alt="{{ $fp['name'] }}" loading="lazy">
+									</a>
+									<div class="dr-featured-card__body">
+										<h3 class="dr-featured-card__title">
+											<a href="/product/{{ $fp['id'] }}" target="_blank">{{ $fp['name'] }}</a>
+										</h3>
+										<p class="dr-featured-card__desc">{{ $featuredShortLabels[$fid] ?? $fp['spec'] }}</p>
+										<span class="dr-stock-badge">{{ __('catalog.products.featured_in_stock') }}</span>
+										<a href="/product/{{ $fp['id'] }}" target="_blank" class="dr-featured-outline-btn">
+											{{ __('catalog.products.featured_details_btn') }} <span aria-hidden="true">›</span>
+										</a>
+									</div>
+								</article>
+							@endif
+						@endforeach
+					</div>
+				@endforeach
+			</div>
+
+			{{-- ชั้นที่ 2: แผงเลือกตามแบรนด์ / ประเภทสินค้า (ตัวเลือกขั้นรองสำหรับลูกค้าเดิม) --}}
+			<div id="drBrandPanel" class="dr-brand-panel" aria-label="{{ __('catalog.products.brand_panel_heading') }}">
+				<div class="dr-brand-panel__head">
+					<div>
+						<h3 class="dr-brand-panel__title">{{ __('catalog.products.brand_panel_heading') }}</h3>
+						<p class="dr-brand-panel__sub">{{ __('catalog.products.brand_panel_sub') }}</p>
+					</div>
+					<button type="button" class="dr-link-pill-ghost" onclick="drToggleBrandPanel(false)">
+						{{ __('catalog.products.hide_brand_panel_btn') }} ×
+					</button>
+				</div>
+
+				<div class="dr-brand-group-label">{{ __('catalog.products.brand_group_types') }}</div>
+				<div class="dr-brand-grid" id="drPanelTypes">
+					@foreach($orderedTypeGroups as $tg)
+						<button
+							type="button"
+							class="dr-brand-tile {{ $initialType === $tg['key'] ? 'is-active' : '' }}"
+							data-type-key="{{ $tg['key'] }}"
+							onclick="drSelectType('{{ $tg['key'] }}', true)"
+						>
+							<span>{{ $tg['label'] }}</span>
+							<span class="dr-brand-tile__cnt">{{ $tg['count'] }}</span>
+						</button>
+					@endforeach
+				</div>
+
+				<div class="dr-brand-group-label">{{ __('catalog.products.brand_group_brands') }}</div>
+				<div class="dr-brand-grid" id="drPanelBrands">
+					@foreach($orderedBrandGroups as $bg)
+						<button
+							type="button"
+							class="dr-brand-tile {{ $initialBrand === $bg['key'] ? 'is-active' : '' }}"
+							data-brand-key="{{ $bg['key'] }}"
+							onclick="drSelectBrand('{{ $bg['key'] }}', true)"
+						>
+							<span>{{ $bg['name'] }}</span>
+							<span class="dr-brand-tile__cnt">{{ $bg['count'] }}</span>
+						</button>
+					@endforeach
+				</div>
+			</div>
+
+			{{-- พื้นที่แสดงผลลัพธ์แคตตาล็อก (กรองแบบ Real-time ในหน้า /products เดิม) --}}
+			<div id="drCatalogResults" class="dr-results-card">
+				<div class="dr-results-top">
+					<div class="dr-results-heading-wrap">
+						<h2 id="item_sub" class="dr-results-title">{{ __('catalog.products.catalog_results_heading') }}</h2>
+						<span id="drResultsCount" class="dr-results-count"></span>
+					</div>
+					<div class="dr-sort-wrap">
+						<label for="drSortSelect" class="mb-0">{{ __('catalog.products.catalog_sort_label') }}</label>
+						<select id="drSortSelect" class="dr-sort-select" onchange="drHandleSortChange(this.value)">
+							<option value="featured">{{ __('catalog.products.catalog_sort_featured') }}</option>
+							<option value="name">{{ __('catalog.products.catalog_sort_name') }}</option>
+							<option value="price_asc">{{ __('catalog.products.catalog_sort_price_asc') }}</option>
+							<option value="price_desc">{{ __('catalog.products.catalog_sort_price_desc') }}</option>
+						</select>
+					</div>
+				</div>
+
+				{{-- ชั้นที่ 2 แบบเร็ว (แสดงตามกลุ่มงานที่เลือก หรือแสดงกลุ่มแบรนด์หลักทั้งหมด) --}}
+				<div class="dr-layer2-chips" id="drLayer2QuickChips" aria-label="{{ __('catalog.products.brand_group_types') }}"></div>
+
+				{{-- แท็กตัวกรองที่กำลังใช้งาน + ปุ่มล้างทั้งหมด --}}
+				<div class="dr-active-filters" id="drActiveFilters"></div>
+			</div>
+
+			{{-- การ์ดแนะนำแบรนด์ FujiMAC (แสดงเมื่อกรอง FujiMAC หรือหมวดบำบัดน้ำเสีย) --}}
+			<div id="fujimac_brand_card" style="{{ $isFujiMacSelected ? '' : 'display: none;' }}">
+				<div class="fujimac-info-box is-collapsed-mobile" id="fujimacInfoBox">
+					<h2 class="fujimac-card-title">{{ __('catalog.products.fujimac_card_title') }}</h2>
+					<p class="fujimac-card-desc">{!! __('catalog.products.fujimac_card_p1') !!}</p>
+					<p class="fujimac-card-subdesc">{!! __('catalog.products.fujimac_card_p2') !!}</p>
+					<div class="fujimac-card-badges">
+						<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_1') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_2') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_3') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.fujimac_badge_4') }}</span>
+					</div>
+					<div class="mt-2 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+						<i class="fa fa-book mr-1" style="color: #c2410c;" aria-hidden="true"></i>
+						<a href="/blog/fujimac_drd" style="color: #c2410c; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+					</div>
+					<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('fujimacInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
+				</div>
+			</div>
+
+			{{-- การ์ดแนะนำแบรนด์ TOYO Robotics (แสดงเมื่อกรอง TOYO Robotics หรือหมวดอุตสาหกรรมและโรงงาน) --}}
+			<div id="toyo_brand_card" style="{{ ($isToyoSelected || ($initialApp === 'industrial' && !$initialType && !$initialBrand)) ? '' : 'display: none;' }}">
+				<div class="fujimac-info-box is-collapsed-mobile" id="toyoInfoBox">
+					<h2 class="fujimac-card-title">{{ __('catalog.products.toyo_card_title') }}</h2>
+					<p class="fujimac-card-desc mb-3">{!! __('catalog.products.toyo_card_p1') !!}</p>
+					<h3 class="h6 font-weight-bold text-dark mb-2" style="font-size: 1rem;">{{ __('catalog.products.toyo_card_h3') }}</h3>
+					<ul class="mb-3 pl-3 text-muted" style="font-size: 0.9rem; line-height: 1.7; color: #475569 !important;">
+						<li class="mb-2">
+							<strong>{{ __('catalog.products.toyo_drives_label') }}</strong>
+							<ul class="pl-3 mt-1" style="list-style-type: circle;">
+								<li>{!! __('catalog.products.toyo_drive_1') !!}</li>
+								<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
+								<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
+								<li>{!! __('catalog.products.toyo_drive_4') !!}</li>
+							</ul>
+						</li>
+						<li class="mb-2">{!! __('catalog.products.toyo_acc_label') !!}</li>
+						<li>{!! __('catalog.products.toyo_app_label') !!}</li>
+					</ul>
+					<div class="fujimac-card-badges">
+						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_1') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_2') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_3') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_4') }}</span>
+						<span class="fujimac-badge">{{ __('catalog.products.toyo_badge_5') }}</span>
+					</div>
+					<button type="button" class="fujimac-mobile-toggle-btn" onclick="var box=document.getElementById('toyoInfoBox'); box.classList.toggle('is-collapsed-mobile'); this.textContent = box.classList.contains('is-collapsed-mobile') ? @json(__('catalog.products.read_more_btn')) : @json(__('catalog.products.collapse_btn'));">{{ __('catalog.products.read_more_btn') }}</button>
+				</div>
+			</div>
+
+			{{-- กริดสินค้า (Desktop 3 คอลัมน์ / Mobile 2 คอลัมน์) --}}
+			<div class="row" id="main_products">
+				{{-- Fallback SSR สำหรับ SEO/no-JS ก่อน JS เรนเดอร์รายการเต็ม --}}
+				@foreach(array_slice($normalizedProducts, 0, 6) as $ssrP)
+					<div class="col-6 col-md-4">
+						<div class="product">
+							<a href="/product/{{ $ssrP['id'] }}" class="img-prod">
+								<img class="img-fluid img-product" src="/backend/img/products/product_{{ $ssrP['id'] }}/product_image_{{ $ssrP['id'] }}/{{ $ssrP['img'] }}" alt="{{ $ssrP['name'] }}">
+							</a>
+							<div class="text">
+								<h3><a href="/product/{{ $ssrP['id'] }}">{{ $ssrP['name'] }}</a></h3>
+							</div>
+						</div>
+					</div>
+				@endforeach
+			</div>
+
+			{{-- Pagination --}}
+			<div class="row mt-4">
+				<div class="col text-center">
+					<div class="block-27">
+						<ul id="controlPage"></ul>
+					</div>
+				</div>
+			</div>
+
 		</div>
 	</section>
-	{{-- สคริปต์จัดการตัวกรองหมวดหมู่ ค้นหา และแบ่งหน้าสินค้า (Desktop) --}}
+
+	{{-- สคริปต์จัดการระบบจัดหมวดหมู่ 2 ชั้น (Industry/Application → Brand/Product Type) --}}
 	<script>
-		var DR_PROD_I18N = @json(__('catalog.products'));
-		var typeId = [<?php echo json_encode($typeId); ?>][0];
-		var typeNmae = [<?php echo json_encode($typeNmae); ?>][0];
-		var size_data = 7;
-		var products = [<?php echo json_encode($product_list); ?>][0];
-		var products_all = [<?php echo json_encode($product); ?>][0];
-		var buffer_search = [];
-		var currect_p = {
-			typeId: '',
-			catId: '',
-			brandId: '',
-			searchP: '',
-			offset: 0,
-			totalPage: 0,
-			totalProduct: 0,
-			perPage: 15,
-		}
+		(function () {
+			var DR_I18N = @json(__('catalog.products'));
+			var DR_PRODUCTS = @json($normalizedProducts);
+			var DR_APPS = @json($appDefinitions);
+			var DR_TYPES = @json($orderedTypeGroups);
+			var DR_BRANDS = @json($orderedBrandGroups);
 
-		console.log(products, products_all);
+			var DR_STATE = {
+				app: @json($initialApp),
+				type: @json($initialType),
+				brand: @json($initialBrand),
+				search: @json($initialSearchQuery).toLowerCase(),
+				sort: 'featured',
+				offset: 0,
+				perPage: 12,
+				totalFiltered: 0,
+				totalPages: 0
+			};
 
-		function searchP() {
-			setTimeout(function () {
-				setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase());
-				currect_p.searchP = $("#searchP").val().toLowerCase();
-			}, 10);
-		}
+			function escapeHtml(str) {
+				return String(str == null ? '' : str)
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#039;');
+			}
 
-		document.getElementById("searchP")
-			.addEventListener("keyup", function (event) {
-				event.preventDefault();
-				if (event.keyCode === 13) {
-					setTimeout(function () {
-						setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase());
-						currect_p.searchP = $("#searchP").val().toLowerCase();
-					}, 10);
+			function getTypeLabel(typeKey) {
+				for (var i = 0; i < DR_TYPES.length; i++) {
+					if (String(DR_TYPES[i].key) === String(typeKey)) return DR_TYPES[i].label;
+				}
+				return typeKey;
+			}
+
+			function getBrandLabel(brandKey) {
+				for (var i = 0; i < DR_BRANDS.length; i++) {
+					if (String(DR_BRANDS[i].key) === String(brandKey)) return DR_BRANDS[i].name;
+				}
+				return brandKey;
+			}
+
+			function scrollToResults() {
+				var target = document.getElementById('drCatalogResults');
+				if (target) {
+					var y = target.getBoundingClientRect().top + window.pageYOffset - 88;
+					window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+				}
+			}
+
+			function syncUrl() {
+				try {
+					var params = new URLSearchParams();
+					if (DR_STATE.app) params.set('app', DR_STATE.app);
+					if (DR_STATE.type) params.set('type', DR_STATE.type);
+					if (DR_STATE.brand) params.set('brand', DR_STATE.brand);
+					var rawQ = ($("#searchP").val() || '').trim();
+					if (rawQ) params.set('q', rawQ);
+					var qs = params.toString();
+					window.history.replaceState({
+						app: DR_STATE.app,
+						type: DR_STATE.type,
+						brand: DR_STATE.brand,
+						q: rawQ
+					}, '', '/products' + (qs ? '?' + qs : ''));
+				} catch (e) {}
+			}
+
+			function getFilteredProducts() {
+				var list = DR_PRODUCTS.filter(function (p) {
+					if (DR_STATE.app) {
+						if (!p.app_keys || p.app_keys.indexOf(DR_STATE.app) === -1) return false;
+					}
+					if (DR_STATE.type) {
+						if (String(p.type_key) !== String(DR_STATE.type)) return false;
+					}
+					if (DR_STATE.brand) {
+						if (String(p.brand_key) !== String(DR_STATE.brand)) return false;
+					}
+					if (DR_STATE.search) {
+						var hay = (p.name + ' ' + p.about + ' ' + p.spec + ' ' + p.type_name + ' ' + p.brand_name + ' ' + p.cat_name).toLowerCase();
+						if (hay.indexOf(DR_STATE.search) === -1) return false;
+					}
+					return true;
+				});
+
+				if (DR_STATE.sort === 'name') {
+					list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+				} else if (DR_STATE.sort === 'price_asc') {
+					list.sort(function (a, b) {
+						var pa = a.sale_price > 0 ? a.sale_price : Number.MAX_SAFE_INTEGER;
+						var pb = b.sale_price > 0 ? b.sale_price : Number.MAX_SAFE_INTEGER;
+						return pa - pb;
+					});
+				} else if (DR_STATE.sort === 'price_desc') {
+					list.sort(function (a, b) {
+						return (b.sale_price || 0) - (a.sale_price || 0);
+					});
+				} else {
+					list.sort(function (a, b) { return a.order - b.order; });
+				}
+				return list;
+			}
+
+			function renderLayer2QuickChips() {
+				var container = document.getElementById('drLayer2QuickChips');
+				if (!container) return;
+
+				var candidateTypes = [];
+				if (DR_STATE.app && DR_APPS[DR_STATE.app]) {
+					var allowedKeys = DR_APPS[DR_STATE.app].type_keys || [];
+					candidateTypes = DR_TYPES.filter(function (t) {
+						return allowedKeys.indexOf(String(t.key)) !== -1;
+					});
+				} else {
+					candidateTypes = DR_TYPES.slice();
+				}
+
+				if (DR_STATE.app === 'home' && candidateTypes.length === 0) {
+					container.style.display = 'none';
+					container.innerHTML = '';
+					return;
+				}
+				container.style.display = 'flex';
+
+				var html = '<button type="button" class="dr-pill-btn ' + (!DR_STATE.type && !DR_STATE.brand ? 'is-active' : '') + '" onclick="drSelectType(\'\', false)">' +
+					escapeHtml(DR_STATE.app ? DR_I18N.layer2_all_in_app : DR_I18N.featured_all) + '</button>';
+
+				candidateTypes.forEach(function (t) {
+					var active = (String(DR_STATE.type) === String(t.key));
+					html += '<button type="button" class="dr-pill-btn ' + (active ? 'is-active' : '') + '" onclick="drSelectType(\'' + escapeHtml(t.key) + '\', false)">' +
+						escapeHtml(t.label) + ' <span style="opacity:0.75;font-weight:500;">(' + t.count + ')</span></button>';
+				});
+
+				container.innerHTML = html;
+			}
+
+			function renderActiveFilters() {
+				var box = document.getElementById('drActiveFilters');
+				if (!box) return;
+
+				var tags = [];
+				if (DR_STATE.app && DR_APPS[DR_STATE.app]) {
+					tags.push('<span class="dr-active-tag">' + escapeHtml(DR_I18N.catalog_filter_label_app) + ' ' + escapeHtml(DR_APPS[DR_STATE.app].title) +
+						' <button type="button" aria-label="remove" onclick="drSelectApp(\'\', false)">×</button></span>');
+				}
+				if (DR_STATE.type) {
+					tags.push('<span class="dr-active-tag">' + escapeHtml(DR_I18N.catalog_filter_label_type) + ' ' + escapeHtml(getTypeLabel(DR_STATE.type)) +
+						' <button type="button" aria-label="remove" onclick="drSelectType(\'\', false)">×</button></span>');
+				}
+				if (DR_STATE.brand) {
+					tags.push('<span class="dr-active-tag">' + escapeHtml(DR_I18N.catalog_filter_label_brand) + ' ' + escapeHtml(getBrandLabel(DR_STATE.brand)) +
+						' <button type="button" aria-label="remove" onclick="drSelectBrand(\'\', false)">×</button></span>');
+				}
+				var rawQ = ($("#searchP").val() || '').trim();
+				if (rawQ) {
+					tags.push('<span class="dr-active-tag">' + escapeHtml(DR_I18N.catalog_filter_label_search) + ' "' + escapeHtml(rawQ) + '"' +
+						' <button type="button" aria-label="remove" onclick="drClearSearch()">×</button></span>');
+				}
+
+				if (tags.length > 0) {
+					box.classList.add('has-filters');
+					box.innerHTML = tags.join('') + '<button type="button" class="dr-reset-link" onclick="drCatalogResetAll(false)">' + escapeHtml(DR_I18N.catalog_reset_filters) + '</button>';
+				} else {
+					box.classList.remove('has-filters');
+					box.innerHTML = '';
+				}
+			}
+
+			function buildProductCardHtml(p) {
+				var isNoPrice = p.is_toyo || p.is_fujimac || !p.sale_price || p.sale_price <= 0;
+				var discountPct = (!isNoPrice && p.original_price && p.original_price > p.sale_price)
+					? Math.round(((p.original_price - p.sale_price) / p.original_price) * 100)
+					: 0;
+
+				var html = '<div class="col-6 col-sm-6 col-md-4 col-lg-4">';
+				html += '<article class="product">';
+				html += '<a target="_blank" href="/product/' + p.id + '" class="img-prod">';
+				html += '<img class="img-fluid img-product" loading="lazy" src="/backend/img/products/product_' + p.id + '/product_image_' + p.id + '/' + encodeURIComponent(p.img) + '" alt="' + escapeHtml(p.name) + '">';
+				if (discountPct > 0) {
+					html += '<span class="status">-' + discountPct + '%</span>';
+				}
+				if (p.brand_name) {
+					html += '<span class="dr-card-badge-brand">' + escapeHtml(p.brand_name) + '</span>';
+				}
+				html += '</a>';
+				html += '<div class="text">';
+				html += '<div class="dr-prod-type-meta">' + escapeHtml(p.type_name || p.brand_name) + '</div>';
+				html += '<h3><a target="_blank" href="/product/' + p.id + '">' + escapeHtml(p.name) + '</a></h3>';
+				if (p.spec) {
+					html += '<p class="dr-prod-spec">' + escapeHtml(p.spec) + '</p>';
+				}
+				html += '<div class="pricing">';
+				if (isNoPrice) {
+					html += '<p class="price"><span class="dr-stock-badge">' + escapeHtml(p.is_toyo ? DR_I18N.mp_thai_stock : DR_I18N.js_ship_1_2) + '</span></p>';
+				} else {
+					html += '<p class="price">';
+					if (p.original_price && p.original_price > p.sale_price) {
+						html += '<span class="mr-2 price-dc">' + Number(p.original_price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span>';
+					}
+					html += '<span class="price-sale">' + Number(p.sale_price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿</span>';
+					html += '</p>';
+				}
+				html += '<div class="dr-prod-actions">';
+				html += '<button type="button" onclick="addToCartAjax(' + p.id + ', this, event)" class="btn-add-cart">';
+				html += '<i class="ion-ios-cart" aria-hidden="true"></i> ' + escapeHtml(DR_I18N.js_add_cart_short);
+				html += '</button>';
+				html += '<a target="_blank" href="/product/' + p.id + '" class="dr-btn-detail">' + escapeHtml(DR_I18N.mp_details_short) + ' ›</a>';
+				html += '</div></div></div></article></div>';
+				return html;
+			}
+
+			function renderPagination() {
+				var html = '';
+				if (DR_STATE.totalPages > 1) {
+					if (DR_STATE.offset > 0) {
+						html += '<li><a href="javascript:;" onclick="drSetPage(' + (DR_STATE.offset - 1) + ')">&lt;</a></li>';
+					}
+					for (var i = 0; i < DR_STATE.totalPages; i++) {
+						html += '<li class="' + (i === DR_STATE.offset ? 'active' : '') + '"><a href="javascript:;" onclick="drSetPage(' + i + ')">' + (i + 1) + '</a></li>';
+					}
+					if (DR_STATE.offset + 1 < DR_STATE.totalPages) {
+						html += '<li><a href="javascript:;" onclick="drSetPage(' + (DR_STATE.offset + 1) + ')">&gt;</a></li>';
+					}
+				}
+				$("#controlPage").html(html);
+			}
+
+			function renderCatalog() {
+				var filtered = getFilteredProducts();
+				DR_STATE.totalFiltered = filtered.length;
+				DR_STATE.totalPages = Math.ceil(filtered.length / DR_STATE.perPage);
+				if (DR_STATE.offset >= DR_STATE.totalPages && DR_STATE.totalPages > 0) {
+					DR_STATE.offset = 0;
+				}
+
+				// อัปเดต active state บนการ์ดชั้นที่ 1
+				var appCards = document.querySelectorAll('.dr-app-card');
+				for (var i = 0; i < appCards.length; i++) {
+					var isAct = appCards[i].getAttribute('data-app') === DR_STATE.app;
+					appCards[i].classList.toggle('is-active', isAct);
+					appCards[i].setAttribute('aria-pressed', isAct ? 'true' : 'false');
+				}
+
+				// อัปเดต active state ในแผง Brand/Type ชั้นที่ 2
+				var typeBtns = document.querySelectorAll('#drPanelTypes .dr-brand-tile');
+				for (var j = 0; j < typeBtns.length; j++) {
+					typeBtns[j].classList.toggle('is-active', typeBtns[j].getAttribute('data-type-key') === String(DR_STATE.type));
+				}
+				var brandBtns = document.querySelectorAll('#drPanelBrands .dr-brand-tile');
+				for (var k = 0; k < brandBtns.length; k++) {
+					brandBtns[k].classList.toggle('is-active', brandBtns[k].getAttribute('data-brand-key') === String(DR_STATE.brand));
+				}
+
+				// อัปเดตหัวข้อ + Breadcrumb + Count
+				var heading = DR_I18N.catalog_results_heading;
+				if (DR_STATE.brand) {
+					heading = getBrandLabel(DR_STATE.brand);
+				} else if (DR_STATE.type) {
+					heading = getTypeLabel(DR_STATE.type);
+				} else if (DR_STATE.app && DR_APPS[DR_STATE.app]) {
+					heading = DR_APPS[DR_STATE.app].title;
+				}
+				$("#item_sub").text(heading);
+				$("#drBreadcrumbActive").text(heading);
+
+				var start = DR_STATE.offset * DR_STATE.perPage;
+				var slice = filtered.slice(start, start + DR_STATE.perPage);
+				var countText = DR_I18N.catalog_showing_count
+					.replace(':shown', slice.length)
+					.replace(':total', filtered.length);
+				$("#drResultsCount").text(countText);
+
+				// แสดง/ซ่อน Brand Info Card (FujiMAC / TOYO)
+				var showFuji = (DR_STATE.type === 'fujimac' || DR_STATE.brand === 'fujimac' || DR_STATE.app === 'wastewater');
+				var showToyo = (DR_STATE.type === 'toyo_robotics' || DR_STATE.brand === 'toyo_robotics' || (DR_STATE.app === 'industrial' && !DR_STATE.type && !DR_STATE.brand));
+				$("#fujimac_brand_card").toggle(showFuji);
+				$("#toyo_brand_card").toggle(showToyo);
+
+				// แสดงรายการสินค้า หรือ Empty State
+				if (filtered.length === 0) {
+					var isHomeComingSoon = (DR_STATE.app === 'home' && !DR_STATE.search && !DR_STATE.type && !DR_STATE.brand);
+					var eTitle = isHomeComingSoon ? DR_I18N.empty_home_title : DR_I18N.empty_search_title;
+					var eDesc = isHomeComingSoon ? DR_I18N.empty_home_desc : DR_I18N.empty_search_desc;
+					var emptyHtml = '<div class="col-12"><div class="dr-empty-state">';
+					emptyHtml += '<h3 class="dr-empty-state__title">' + escapeHtml(eTitle) + '</h3>';
+					emptyHtml += '<p class="dr-empty-state__desc">' + escapeHtml(eDesc) + '</p>';
+					emptyHtml += '<div class="dr-empty-state__actions">';
+					emptyHtml += '<button type="button" class="dr-link-pill-primary" onclick="drCatalogResetAll(false)">' + escapeHtml(DR_I18N.catalog_reset_filters) + '</button>';
+					emptyHtml += '<a href="/contact" class="dr-link-pill-ghost">' + escapeHtml(DR_I18N.contact_team_btn) + '</a>';
+					emptyHtml += '</div></div></div>';
+					$("#main_products").html(emptyHtml);
+				} else {
+					$("#main_products").html(slice.map(buildProductCardHtml).join(''));
+				}
+
+				renderLayer2QuickChips();
+				renderActiveFilters();
+				renderPagination();
+				$("#drSearchClearBtn").toggleClass('is-visible', ($("#searchP").val() || '').trim().length > 0);
+			}
+
+			// Expose handlers
+			window.drSelectApp = function (appKey, shouldScroll) {
+				DR_STATE.app = (appKey && DR_STATE.app === appKey && shouldScroll) ? '' : (appKey || '');
+				DR_STATE.type = '';
+				DR_STATE.brand = '';
+				DR_STATE.offset = 0;
+				syncUrl();
+				renderCatalog();
+				if (shouldScroll && DR_STATE.app) {
+					scrollToResults();
+				}
+			};
+
+			window.drSelectType = function (typeKey, shouldScroll) {
+				DR_STATE.type = typeKey || '';
+				DR_STATE.brand = '';
+				DR_STATE.offset = 0;
+				syncUrl();
+				renderCatalog();
+				if (shouldScroll) {
+					scrollToResults();
+				}
+			};
+
+			window.drSelectBrand = function (brandKey, shouldScroll) {
+				DR_STATE.brand = brandKey || '';
+				DR_STATE.type = '';
+				DR_STATE.app = '';
+				DR_STATE.offset = 0;
+				syncUrl();
+				renderCatalog();
+				if (shouldScroll) {
+					scrollToResults();
+				}
+			};
+
+			window.drCatalogResetAll = function (shouldScroll) {
+				DR_STATE.app = '';
+				DR_STATE.type = '';
+				DR_STATE.brand = '';
+				DR_STATE.search = '';
+				DR_STATE.offset = 0;
+				$("#searchP").val('');
+				syncUrl();
+				renderCatalog();
+				if (shouldScroll) {
+					scrollToResults();
+				}
+			};
+
+			window.drHandleSearchSubmit = function (e) {
+				if (e) e.preventDefault();
+				DR_STATE.search = ($("#searchP").val() || '').trim().toLowerCase();
+				DR_STATE.offset = 0;
+				syncUrl();
+				renderCatalog();
+				scrollToResults();
+			};
+
+			window.drClearSearch = function () {
+				$("#searchP").val('');
+				DR_STATE.search = '';
+				DR_STATE.offset = 0;
+				syncUrl();
+				renderCatalog();
+			};
+
+			window.drHandleSortChange = function (val) {
+				DR_STATE.sort = val || 'featured';
+				DR_STATE.offset = 0;
+				renderCatalog();
+			};
+
+			window.drSetPage = function (pageIndex) {
+				DR_STATE.offset = pageIndex;
+				renderCatalog();
+				scrollToResults();
+			};
+
+			window.drSwitchFeaturedTab = function (tabKey) {
+				var tabs = document.querySelectorAll('[data-feat-tab]');
+				for (var i = 0; i < tabs.length; i++) {
+					var act = tabs[i].getAttribute('data-feat-tab') === tabKey;
+					tabs[i].classList.toggle('is-active', act);
+					tabs[i].setAttribute('aria-selected', act ? 'true' : 'false');
+				}
+				var panels = document.querySelectorAll('[data-feat-panel]');
+				for (var j = 0; j < panels.length; j++) {
+					panels[j].style.display = (panels[j].getAttribute('data-feat-panel') === tabKey) ? 'grid' : 'none';
+				}
+			};
+
+			window.drToggleBrandPanel = function (forceOpen) {
+				var panel = document.getElementById('drBrandPanel');
+				var btn = document.getElementById('drToggleBrandPanelBtn');
+				if (!panel) return;
+				var willOpen = (typeof forceOpen === 'boolean') ? forceOpen : !panel.classList.contains('is-open');
+				panel.classList.toggle('is-open', willOpen);
+				if (btn) {
+					btn.classList.toggle('is-open', willOpen);
+					btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+				}
+				if (willOpen && forceOpen === true) {
+					var y = panel.getBoundingClientRect().top + window.pageYOffset - 88;
+					window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+				}
+			};
+
+			var searchDebounce = null;
+			var searchInput = document.getElementById('searchP');
+			if (searchInput) {
+				searchInput.addEventListener('input', function () {
+					var val = (this.value || '').trim().toLowerCase();
+					$("#drSearchClearBtn").toggleClass('is-visible', val.length > 0);
+					clearTimeout(searchDebounce);
+					searchDebounce = setTimeout(function () {
+						DR_STATE.search = val;
+						DR_STATE.offset = 0;
+						syncUrl();
+						renderCatalog();
+					}, 220);
+				});
+			}
+
+			$(document).ready(function () {
+				renderCatalog();
+				if (DR_STATE.app || DR_STATE.type || DR_STATE.brand || DR_STATE.search) {
+					// คงตำแหน่งด้านบนหากผู้ใช้เปิดหน้าแรก หรือเลื่อนเมื่อกดมาจากลิงก์กรองเฉพาะทาง
 				}
 			});
 
-		function isMobileViewport() {
-			return window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches;
-		}
-
-		function toggleMobileSidebar(forceOpen) {
-			var $drawer = $("#mobileSidebarDrawer");
-			var $toggle = $("#mobileSidebarToggle");
-			if (!$drawer.length) return;
-
-			var shouldOpen = (typeof forceOpen === 'boolean') ? forceOpen : !$drawer.hasClass('is-open');
-			$drawer.toggleClass('is-open', shouldOpen);
-			$toggle.toggleClass('is-open', shouldOpen);
-			$toggle.attr('aria-expanded', shouldOpen ? 'true' : 'false');
-			$toggle.find('.toggle-text').text(shouldOpen ? DR_PROD_I18N.hide : DR_PROD_I18N.mobile_choose_cat);
-		}
-
-		function type_active(id_, updateUrl, isUserAction) {
-			for (let i = 0; i < typeId.length; i++) {
-				setLeftMenu(i, 0);
-			}
-			setLeftMenu(id_, 1);
-			currect_p.offset = 0;
-
-			if (updateUrl !== false) {
-				try {
-					var newUrl = '/products';
-					if (id_ !== 0 && typeId[id_]) {
-						newUrl += '?type=' + encodeURIComponent(typeId[id_]);
-					}
-					window.history.replaceState({ typeId: id_ }, '', newUrl);
-				} catch (e) { }
-			}
-
-			// On mobile: if user clicked a heading without sub-items, auto-hide sidebar immediately to show products
-			if (isUserAction && isMobileViewport()) {
-				var hasSubItems = $("#sub_" + id_ + " li").length > 0;
-				if (!hasSubItems) {
-					toggleMobileSidebar(false);
-				}
-			}
-		}
-
-		function setLeftMenu(id_, mode) {
-			if (mode == 0) {
-				$("#status_" + id_).text(DR_PROD_I18N.show);
-				$("#sub_" + id_).addClass('hide');
-				$("#type_" + id_).removeClass('active');
-
-			} else if (mode == 1) {
-				$("#status_" + id_).text(DR_PROD_I18N.hide);
-				$("#sub_" + id_).removeClass('hide');
-				$("#type_" + id_).addClass('active');
-				setNameSub(typeNmae[id_], '', id_, '', '');
-			} else {
-				var data = $("#status_" + id_).text();
-				if (data == DR_PROD_I18N.show) {
-					$("#status_" + id_).text(DR_PROD_I18N.hide);
-					$("#sub_" + id_).removeClass('hide');
-					$("#type_" + id_).addClass('active');
-				} else {
-					$("#status_" + id_).text(DR_PROD_I18N.show);
-					$("#sub_" + id_).addClass('hide');
-					$("#type_" + id_).removeClass('active');
-				}
-			}
-		}
-
-		function setNameSub(name_type, name_sub, typeId, catId, brandId, fromSubClick, linkEl) {
-			var displaySub = (name_sub && name_sub !== '') ? name_sub : name_type;
-			$("#item_sub").text(displaySub);
-			$("#header_sub").text(name_sub);
-			$("#header_type").text(name_type);
-			$("#mobileActiveCategoryLabel").text(displaySub);
-
-			// Highlight active subcategory link
-			$(".sidebar-box-2 ul li a").removeClass('active-sub');
-			if (linkEl) {
-				$(linkEl).addClass('active-sub');
-			}
-
-			// Toggle Brand Cards
-			var curTypeStr = '';
-			if (window.typeId && window.typeId[typeId] !== undefined) {
-				curTypeStr = String(window.typeId[typeId]).toLowerCase();
-			} else if (typeof typeId === 'string') {
-				curTypeStr = typeId.toLowerCase();
-			}
-
-			if (curTypeStr === 'fujimac') {
-				$("#fujimac_brand_card").show();
-				$("#toyo_brand_card").hide();
-			} else if (curTypeStr === 'toyo_robotics') {
-				$("#fujimac_brand_card").hide();
-				$("#toyo_brand_card").show();
-			} else {
-				$("#fujimac_brand_card").hide();
-				$("#toyo_brand_card").hide();
-			}
-
-			currect_p.offset = 0;
-			setProductList(typeId, catId, brandId, '');
-			currect_p.typeId = typeId;
-			currect_p.catId = catId;
-			currect_p.brandId = brandId;
-			currect_p.searchP = '';
-			currect_p.offset = 0;
-
-			// On mobile: auto-hide sidebar immediately when a subcategory (li) is selected
-			if (fromSubClick && isMobileViewport()) {
-				toggleMobileSidebar(false);
-			}
-		}
-
-		function setProductList(typeId, catId, brandId, search) {
-			var str = '';
-			console.log('setProductList', "A" + typeId, "B" + catId, "C" + brandId);
-
-			currect_p.totalProduct = 0;
-			if (typeId == 0) {
-				for (var i = 0; i < products_all.length; i++) {
-					var itemP = products_all[i];
-					var searchTarget = (itemP.name + ' ' + (itemP.about || '') + ' ' + (itemP.product_type_name || '') + ' ' + (itemP.product_brand_name || '')).toLowerCase();
-					if (search == '' || searchTarget.indexOf(search) > -1) {
-						if (((currect_p.offset * currect_p.perPage) <= currect_p.totalProduct) && (((currect_p.offset + 1) * currect_p.perPage) > currect_p.totalProduct)) {
-							str += getHtmlProduct(itemP.id, itemP.name, itemP.img, itemP.original_price, itemP.sale_price);
-						}
-						currect_p.totalProduct++;
-					}
-				}
-
-			} else {
-				if (products && products[typeId] && products[typeId].length > 0) {
-					for (var i = 0; i < products[typeId].length; i++) {
-						var item = products[typeId][i];
-						var matchCat = (catId == '' || catId == item.product_category_id || catId == item.id);
-						var searchTarget = (item.name + ' ' + (item.about || '') + ' ' + (item.product_type_name || '') + ' ' + (item.product_brand_name || '')).toLowerCase();
-						var matchSearch = (search == '' || searchTarget.indexOf(search) > -1);
-						if (matchCat && matchSearch) {
-							if (((currect_p.offset * currect_p.perPage) <= currect_p.totalProduct) && (((currect_p.offset + 1) * currect_p.perPage) > currect_p.totalProduct)) {
-								str += getHtmlProduct(item.id, item.name, item.img, item.original_price, item.sale_price);
-							}
-							currect_p.totalProduct++;
-						}
-					}
-				}
-			}
-			currect_p.totalPage = parseInt(currect_p.totalProduct / currect_p.perPage);
-			if ((currect_p.totalProduct % currect_p.perPage) > 0) {
-				currect_p.totalPage++;
-			}
-
-			$("#main_products").html(str);
-			setcontrolPage();
-		}
-
-		function setcontrolPage() {
-			var str = ''
-			if (currect_p.totalPage > 0 && currect_p.offset > 0) {
-				str += '<li><a  onclick="setOffset(' + (currect_p.offset - 1) + ')" href="javascript:;">&lt;</a></li>'
-			}
-			for (let i = 0; i < currect_p.totalPage; i++) {
-				if (i == currect_p.offset) {
-					str += '<li class="active"><a  onclick="setOffset(' + (i) + ')" href="javascript:;">' + (i + 1) + '</a></li>'
-				} else {
-					str += '<li class=""><a  onclick="setOffset(' + (i) + ')" href="javascript:;">' + (i + 1) + '</a></li>'
-				}
-			}
-			if ((currect_p.offset + 1) < currect_p.totalPage) {
-				str += '<li><a onclick="setOffset(' + (currect_p.offset + 1) + ')" href="javascript:;">&gt;</a></li>'
-			}
-
-			$("#controlPage").html(str);
-		}
-
-		function setOffset(offset) {
-			currect_p.offset = offset;
-			setProductList(currect_p.typeId, currect_p.catId, currect_p.brandId, $("#searchP").val().toLowerCase());
-		}
-
-		function getHtmlProduct(id, name, img, original_price, sale_price) {
-			var str = '';
-			var isToyoProd = (id >= 49 && id <= 54) || (name && (name.indexOf('GTH') !== -1 || name.indexOf('ETH') !== -1 || name.indexOf('ETB') !== -1 || name.indexOf('CGTH') !== -1 || name.indexOf('CHG2') !== -1 || name.indexOf('Rod Type') !== -1 || name.indexOf('TOYO') !== -1));
-			var isNoPrice = isToyoProd || (id == 40 || (name && name.indexOf('FujiMAC') !== -1) || !sale_price || sale_price <= 0);
-			str += '<div class="col-6 col-sm-6 col-md-6 col-lg-4 ">'
-			str += '<div class="product">'
-			str += '<a target="_blank" href="/product/' + id + '" class="img-prod text-center bg-white"><img class="img-fluid img-product" src="/backend/img/products/product_' + id + '/product_image_' + id + '/' + img + '" alt="' + name + '">'
-			if (!isNoPrice && original_price && sale_price && original_price > sale_price) {
-				str += '<span class="status">' + Number(((original_price - sale_price) / original_price) * 100).toFixed(0) + '%</span>'
-			}
-			str += '</a>'
-			str += '<div class="text py-3 px-3 text-center">'
-			str += '<h3><a target="_blank" href="/product/' + id + '">' + name + '</a></h3>'
-			str += '<div class="d-flex text-center">'
-			str += '<div class="pricing">'
-			if (isNoPrice) {
-				if (!isToyoProd) {
-					str += '<p class="price my-2">'
-					str += '<span class="badge badge-warning px-3 py-2" style="font-size: 0.9em; background-color: #ffa45c; color: #fff; border-radius: 20px; font-weight: 500;">' + DR_PROD_I18N.js_ship_1_2 + '</span>'
-					str += '</p>'
-				}
-				str += '<div class="d-flex flex-wrap justify-content-center mt-2" style="gap: 6px;">'
-				str += '<button type="button" onclick="addToCartAjax(' + id + ', this, event)" class="btn btn-dark btn-sm text-center color-main px-2 btn-add-cart">';
-				str += '<i class="ion-ios-cart mr-1"></i>';
-				str += '<b> ' + DR_PROD_I18N.js_add_cart_short + ' </b>';
-				str += '</button>';
-				str += '<a target="_blank" href="/product/' + id + '" class="btn btn-sm text-center px-2" style="background-color: #ffa45c; color: #fff; font-weight: 600;">';
-				str += '<i class="ion-ios-information-circle-outline mr-1"></i> ' + DR_PROD_I18N.js_view_details;
-				str += '</a>';
-				str += '</div>';
-			} else {
-				str += '<p class="price">'
-				if (original_price != sale_price) {
-					str += '<span class="mr-2 price-dc">' + Number(original_price).toFixed(2) + '</span>'
-					str += '<span class="price-sale price">' + Number(sale_price).toFixed(2) + '</span>'
-				} else {
-					str += '<span class="price-sale price">' + Number(sale_price).toFixed(2) + '</span>'
-				}
-				str += '</p>'
-
-				str += '<button type="button" onclick="addToCartAjax(' + id + ', this, event)" class="btn btn-dark btn-sm text-center color-main px-3 btn-add-cart">';
-				str += '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">';
-				str += '<path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>';
-				str += '</svg> ';
-				str += '<b> ' + DR_PROD_I18N.js_add_cart + ' </b>';
-				str += '</button>';
-			}
-
-			str += '</div>'
-			str += '</div>'
-			str += '</div>'
-			str += '</div>'
-			str += '</div>'
-			return str;
-		}
-
-		function getTargetTypeIndex() {
-			try {
+			window.addEventListener('popstate', function () {
 				var urlParams = new URLSearchParams(window.location.search);
-				var targetType = urlParams.get('type') || urlParams.get('category') || urlParams.get('brand') || window.location.hash.replace('#', '');
-				if (targetType) {
-					targetType = targetType.toLowerCase();
-					for (var i = 0; i < typeId.length; i++) {
-						if (String(typeId[i]).toLowerCase() === targetType || String(typeNmae[i]).toLowerCase() === targetType) {
-							return i;
-						}
-					}
-				}
-			} catch (e) { }
-			return {{ $initialIndex }};
-		}
-
-		$(document).ready(function () {
-			type_active(getTargetTypeIndex(), false);
-		});
-
-		window.addEventListener('popstate', function () {
-			type_active(getTargetTypeIndex(), false);
-		});
-
+				DR_STATE.app = (urlParams.get('app') || '').toLowerCase();
+				DR_STATE.type = (urlParams.get('type') || '').toLowerCase();
+				DR_STATE.brand = (urlParams.get('brand') || '').toLowerCase();
+				var q = (urlParams.get('q') || '').trim();
+				$("#searchP").val(q);
+				DR_STATE.search = q.toLowerCase();
+				DR_STATE.offset = 0;
+				renderCatalog();
+			});
+		})();
 	</script>
+@endsection
+
+{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (รองรับระบบจัดหมวดหมู่ 2 ชั้นแบบกะทัดรัด) --}}
+@section('mobile_portrait_content')
 	<style>
-		.img-product {
-			max-height: 150px;
-			min-height: 150px;
-			text-align: center;
-			object-fit: contain;
+		.dr-mp-app-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
 		}
-
-		.product .text .pricing,
-		.product .text .rating {
-			width: 100% !important;
-		}
-
-		.price {
-			width: 100% !important;
-		}
-
-		.color-main {
-			color: #ffa45c;
-		}
-
-		.product .text .bottom-area,
-		.product:hover .text .bottom-area {
-			display: none !important;
-		}
-
-		.product .img-prod .overlay,
-		.product:hover .img-prod .overlay {
-			display: none !important;
-			opacity: 0 !important;
-		}
-
-		.product .img-prod {
+		.dr-mp-app-tile {
+			display: flex;
+			flex-direction: column;
+			background: #ffffff;
+			border: 1.5px solid #e7e2dc;
+			border-radius: 12px;
+			overflow: hidden;
+			padding: 0;
+			text-align: left;
 			cursor: pointer;
 		}
-
-		.btn-add-cart {
-			cursor: pointer;
-			border: 1px solid #343a40;
-			border-radius: 4px;
-			transition: all 0.2s ease-in-out;
+		.dr-mp-app-tile.is-active {
+			border-color: #c2410c;
+			background: #fff7ed;
+			box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16);
 		}
-
-		.btn-add-cart:hover {
-			background-color: #23272b !important;
-			border-color: #1d2124 !important;
-			color: #ff9238 !important;
-			transform: translateY(-1px);
+		.dr-mp-app-tile img {
+			width: 100%;
+			height: 68px;
+			object-fit: cover;
+			display: block;
+		}
+		.dr-mp-app-tile__txt {
+			padding: 7px 8px;
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+		.dr-mp-app-tile__title {
+			font-size: 12px;
+			font-weight: 700;
+			color: #0f172a;
+			line-height: 1.25;
+		}
+		.dr-mp-app-tile__cnt {
+			font-size: 10.5px;
+			font-weight: 600;
+			color: #c2410c;
+		}
+		.dr-mp-catalog-orange .dr-mp-chip.is-active {
+			background: #c2410c !important;
+			border-color: #c2410c !important;
+			color: #ffffff !important;
+		}
+		.dr-mp-catalog-orange .dr-mp-btn-add {
+			background: #c2410c !important;
+			border-color: #c2410c !important;
+		}
+		.dr-mp-catalog-orange .dr-mp-btn-emerald {
+			background: #c2410c !important;
+			border-color: #c2410c !important;
 		}
 	</style>
-@endsection
-
-{{-- เลย์เอาต์เฉพาะมุมมอง Mobile Portrait (แคตตาล็อก 2 คอลัมน์ + ชิปกรอง) --}}
-@section('mobile_portrait_content')
-	@php
-		$mpAllProducts = $product ?? [];
-		$mpInitialQ = trim((string) request('q', ''));
-		$mpExtraTypes = [];
-		foreach ($mpAllProducts as $mpP) {
-			$tid = strtolower((string) ($mpP->product_type_id ?? ''));
-			$tname = (string) ($mpP->product_type_name ?? '');
-			if ($tid !== '' && $tid !== '17' && $tid !== '18' && stripos($tname, 'fujimac') === false && stripos($tname, 'toyo') === false) {
-				$mpExtraTypes['type_' . $tid] = $tname ?: ($tid);
-			}
-		}
-		$mpInitialCat = 'all';
-		if ($selectedType === 'fujimac') {
-			$mpInitialCat = 'fujimac';
-		} elseif ($selectedType === 'toyo_robotics') {
-			$mpInitialCat = 'toyo_robotics';
-		} elseif (!empty($selectedType)) {
-			if (isset($mpExtraTypes['type_' . $selectedType])) {
-				$mpInitialCat = 'type_' . $selectedType;
-			} else {
-				foreach ($mpExtraTypes as $extraKey => $extraLabel) {
-					if (strtolower((string) $extraLabel) === $selectedType) {
-						$mpInitialCat = $extraKey;
-						break;
-					}
-				}
-				if ($mpInitialCat === 'all') {
-					$mpInitialCat = $selectedType;
-				}
-			}
-		}
-		$mpFujiSpecs = __('catalog.products.mp_fuji_specs');
-		$mpToyoSpecs = __('catalog.products.mp_toyo_specs');
-		$mpShirotaSpecs = __('catalog.products.mp_shirota_specs');
-	@endphp
 
-	{{-- Dark Navy Catalog Header Card --}}
+	<div class="dr-mp-catalog-orange" style="display: flex; flex-direction: column; gap: 12px;">
+	{{-- Header + Prominent Search Card --}}
 	<section class="dr-mp-navy-card" style="display: flex; flex-direction: column; gap: 10px;">
 		<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-			<span class="dr-mp-badge-emerald">{{ __('catalog.products.mp_ready_badge') }}</span>
-			<span id="drMpCatalogCount" class="dr-mp-tabular" style="font-size: 11.5px; font-weight: 600; color: #7bda93;">{{ count($mpAllProducts) }}{{ __('catalog.products.mp_count_suffix') }}</span>
+			<span class="dr-mp-badge-emerald" style="background: rgba(234, 88, 12, 0.24); color: #fed7aa; border-color: rgba(251, 146, 60, 0.45);">{{ __('catalog.products.mp_ready_badge') }}</span>
+			<span id="drMpCatalogCount" class="dr-mp-tabular" style="font-size: 11.5px; font-weight: 600; color: #fdba74;">{{ $totalCatalogCount }}{{ __('catalog.products.mp_count_suffix') }}</span>
 		</div>
-		<h1 id="drMpCatalogHeading" style="margin: 0; font-size: 21px; font-weight: 700; color: #ffffff;">{{ __('catalog.products.mp_heading_all') }}</h1>
+		<h1 id="drMpCatalogHeading" style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.3;">{{ __('catalog.products.question_heading') }}</h1>
 		<form id="drMpCatalogSearchForm" role="search" style="display: flex; align-items: center; width: 100%; border-radius: 9999px; background: #ffffff; padding: 4px 6px 4px 12px; gap: 6px;">
-			<input id="drMpCatalogSearchInput" type="search" value="{{ $mpInitialQ }}" aria-label="{{ __('frontend.mobile_header.search_input_aria') }}" placeholder="{{ __('catalog.products.mp_search_placeholder') }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 13px; color: #191c1c; padding: 5px 0;">
-			<button type="submit" aria-label="{{ __('frontend.mobile_header.search_submit_aria') }}" style="width: 32px; height: 32px; border-radius: 9999px; border: 0; background: #e8611a; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
+			<input id="drMpCatalogSearchInput" type="search" value="{{ $initialSearchQuery }}" aria-label="{{ __('frontend.mobile_header.search_input_aria') }}" placeholder="{{ __('catalog.products.mp_search_placeholder') }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 13px; color: #191c1c; padding: 5px 0;">
+			<button type="submit" aria-label="{{ __('frontend.mobile_header.search_submit_aria') }}" style="width: 32px; height: 32px; border-radius: 9999px; border: 0; background: #c2410c; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
 				<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">search</span>
 			</button>
 		</form>
 	</section>
 
-	{{-- Collection Filter Chips --}}
-	<div class="dr-mp-chips-row" role="group" aria-label="{{ __('catalog.products.mobile_cat_kicker') }}">
-		<button type="button" data-cat="all" class="dr-mp-chip {{ $mpInitialCat === 'all' ? 'is-active' : '' }}">{{ __('catalog.products.mp_all_chip', ['count' => count($mpAllProducts)]) }}</button>
-		<button type="button" data-cat="fujimac" class="dr-mp-chip {{ $mpInitialCat === 'fujimac' ? 'is-active' : '' }}">FujiMAC (Japan)</button>
-		<button type="button" data-cat="toyo_robotics" class="dr-mp-chip {{ $mpInitialCat === 'toyo_robotics' ? 'is-active' : '' }}">TOYO Robotics</button>
-		@foreach($mpExtraTypes as $extraKey => $extraLabel)
-			<button type="button" data-cat="{{ $extraKey }}" class="dr-mp-chip {{ $mpInitialCat === $extraKey ? 'is-active' : '' }}">{{ $extraLabel }}</button>
+	{{-- Layer 1: Application Cards (2-col compact mobile grid) --}}
+	<section aria-label="{{ __('catalog.products.app_section_heading') }}">
+		<div style="display: flex; align-items: center; justify-content: space-between; margin: 2px 0 8px;">
+			<h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; border-left: 3px solid #ea580c; padding-left: 8px;">{{ __('catalog.products.app_section_heading') }}</h2>
+			<button type="button" id="drMpAllResetTop" style="border: 0; background: transparent; color: #c2410c; font-size: 12px; font-weight: 700; cursor: pointer;">{{ __('catalog.products.featured_all') }} ({{ $totalCatalogCount }})</button>
+		</div>
+		<div class="dr-mp-app-grid">
+			@foreach($appDefinitions as $appDef)
+				<button type="button" class="dr-mp-app-tile {{ $initialApp === $appDef['key'] ? 'is-active' : '' }}" data-mp-app="{{ $appDef['key'] }}">
+					<img src="{{ $appDef['img'] }}" alt="{{ $appDef['title'] }}" loading="lazy">
+					<div class="dr-mp-app-tile__txt">
+						<span class="dr-mp-app-tile__title">{{ $appDef['title'] }}</span>
+						<span class="dr-mp-app-tile__cnt">{{ !empty($appDef['coming_soon']) ? __('catalog.products.app_coming_soon_short') : ($appDef['count'] . ' ' . __('catalog.products.app_items_unit')) }}</span>
+					</div>
+				</button>
+			@endforeach
+		</div>
+	</section>
+
+	{{-- Layer 2: Secondary Brand / Type Filter Chips --}}
+	<div class="dr-mp-chips-row" role="group" aria-label="{{ __('catalog.products.brand_group_types') }}">
+		<button type="button" data-cat="all" class="dr-mp-chip {{ ($initialType === '' && $initialApp === '') ? 'is-active' : '' }}">{{ __('catalog.products.mp_all_chip', ['count' => $totalCatalogCount]) }}</button>
+		@foreach($orderedTypeGroups as $tg)
+			<button type="button" data-cat="{{ $tg['key'] }}" class="dr-mp-chip {{ $initialType === $tg['key'] ? 'is-active' : '' }}">{{ $tg['label'] }}</button>
 		@endforeach
 	</div>
 
-	{{-- Brand Info Cards --}}
-	<section id="drMpFujimacInfoCard" @if($mpInitialCat !== 'fujimac') hidden @endif class="dr-mp-card" style="border-left: 4px solid #005f2e;">
+	{{-- Brand Info Cards (clean card without thick left color bar) --}}
+	<section id="drMpFujimacInfoCard" @if($initialType !== 'fujimac' && $initialApp !== 'wastewater') hidden @endif class="dr-mp-card">
 		<details>
-			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">
-				{{ __('catalog.products.fujimac_card_title') }}
-			</summary>
+			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">{{ __('catalog.products.fujimac_card_title') }}</summary>
 			<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #3f493f; line-height: 1.55;">
-				<p style="margin: 0;">
-					{!! __('catalog.products.fujimac_card_p1') !!}
-				</p>
-				<p style="margin: 0;">
-					{!! __('catalog.products.fujimac_card_p2') !!}
-				</p>
-				<div style="display: flex; flex-wrap: wrap; gap: 4px;">
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_1') }}</span>
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_2') }}</span>
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.fujimac_badge_4') }}</span>
-				</div>
-				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #becabc;">
-					<a href="/blog/fujimac_drd" style="color: #005f2e; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
+				<p style="margin: 0;">{!! __('catalog.products.fujimac_card_p1') !!}</p>
+				<p style="margin: 0;">{!! __('catalog.products.fujimac_card_p2') !!}</p>
+				<div style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #fed7aa;">
+					<a href="/blog/fujimac_drd" style="color: #c2410c; font-weight: 700; text-decoration: underline;">{{ __('catalog.products.fujimac_blog_link') }}</a>
 				</div>
 			</div>
 		</details>
 	</section>
 
-	<section id="drMpToyoInfoCard" @if($mpInitialCat !== 'toyo_robotics') hidden @endif class="dr-mp-card" style="border-left: 4px solid #e8611a;">
+	<section id="drMpToyoInfoCard" @if($initialType !== 'toyo_robotics' && $initialApp !== 'industrial') hidden @endif class="dr-mp-card">
 		<details>
-			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">
-				{{ __('catalog.products.toyo_card_title') }}
-			</summary>
+			<summary style="font-size: 14px; font-weight: 700; color: #191c1c; cursor: pointer;">{{ __('catalog.products.toyo_card_title') }}</summary>
 			<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #3f493f; line-height: 1.55;">
-				<p style="margin: 0;">
-					{!! __('catalog.products.toyo_card_p1') !!}
-				</p>
+				<p style="margin: 0;">{!! __('catalog.products.toyo_card_p1') !!}</p>
 				<ul style="margin: 0; padding-left: 16px;">
 					<li>{!! __('catalog.products.toyo_drive_1') !!}</li>
 					<li>{!! __('catalog.products.toyo_drive_2') !!}</li>
 					<li>{!! __('catalog.products.toyo_drive_3') !!}</li>
 				</ul>
-				<div style="display: flex; flex-wrap: wrap; gap: 4px;">
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_1') }}</span>
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_2') }}</span>
-					<span class="dr-mp-chip" style="font-size: 11px; padding: 3px 8px;">{{ __('catalog.products.toyo_badge_3') }}</span>
-				</div>
 			</div>
 		</details>
 	</section>
 
 	{{-- 2-Column Mobile Product Grid --}}
 	<section aria-label="{{ __('catalog.products.hero_title') }}" id="drMpCatalogGrid" class="dr-mp-grid-2">
-		@foreach($mpAllProducts as $pItem)
+		@foreach($normalizedProducts as $mpP)
 			@php
-				$pId = (int) ($pItem->id ?? 0);
-				$pName = (string) ($pItem->name ?? '');
-				$pTypeName = (string) ($pItem->product_type_name ?? '');
-				$pBrandName = (string) ($pItem->product_brand_name ?? '');
-				$pOrig = (float) ($pItem->original_price ?? 0);
-				$pSale = (float) ($pItem->sale_price ?? 0);
-				$pIsToyo = ($pId >= 49 && $pId <= 54) || stripos($pName, 'TOYO') !== false || stripos($pTypeName, 'toyo') !== false || stripos($pName, 'GTH') !== false || stripos($pName, 'ETH') !== false || stripos($pName, 'ETB') !== false || stripos($pName, 'CGTH') !== false || stripos($pName, 'CHG2') !== false || stripos($pName, 'Rod Type') !== false;
-				$pIsFujimac = !$pIsToyo && (($pId >= 40 && $pId <= 48) || stripos($pName, 'FujiMAC') !== false || stripos($pTypeName, 'fujimac') !== false);
-				$pIsShirota = !$pIsToyo && !$pIsFujimac && (($pId >= 55 && $pId <= 59) || stripos($pBrandName, 'shirota') !== false || stripos($pTypeName, 'shirota') !== false);
-				$pCatKey = $pIsFujimac ? 'fujimac' : ($pIsToyo ? 'toyo_robotics' : ('type_' . ($pItem->product_type_id ?? 'other')));
-				$pImg = (string) ($pItem->img ?? '');
-				$pSpecLine = $mpFujiSpecs[$pId] ?? ($mpToyoSpecs[$pId] ?? ($mpShirotaSpecs[$pId] ?? ($pItem->product_category_name ?? $pTypeName)));
-				$pDiscountPct = (!$pIsToyo && !$pIsFujimac && $pOrig > $pSale && $pSale > 0) ? round((($pOrig - $pSale) / $pOrig) * 100) : 0;
+				$pDiscountPct = (!$mpP['is_toyo'] && !$mpP['is_fujimac'] && $mpP['original_price'] > $mpP['sale_price'] && $mpP['sale_price'] > 0)
+					? round((($mpP['original_price'] - $mpP['sale_price']) / $mpP['original_price']) * 100)
+					: 0;
 			@endphp
-			<article data-cat="{{ $pCatKey }}" class="dr-mp-product-card dr-mp-catalog-card">
-				<a href="/product/{{ $pId }}" style="text-decoration: none; display: flex; flex-direction: column; gap: 5px;">
+			<article data-cat="{{ $mpP['type_key'] }}" data-apps="{{ implode(',', $mpP['app_keys']) }}" class="dr-mp-product-card dr-mp-catalog-card">
+				<a href="/product/{{ $mpP['id'] }}" style="text-decoration: none; display: flex; flex-direction: column; gap: 5px;">
 					<div class="dr-mp-product-media">
-						<img src="/backend/img/products/product_{{ $pId }}/product_image_{{ $pId }}/{{ $pImg }}" alt="{{ $pName }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
+						<img src="/backend/img/products/product_{{ $mpP['id'] }}/product_image_{{ $mpP['id'] }}/{{ $mpP['img'] }}" alt="{{ $mpP['name'] }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';">
 						@if($pDiscountPct > 0)
-							<span class="dr-mp-ship-badge" style="background: #e8611a; color: #ffffff;">-{{ $pDiscountPct }}%</span>
+							<span class="dr-mp-ship-badge" style="background: #c2410c; color: #ffffff;">-{{ $pDiscountPct }}%</span>
 						@else
-							<span class="dr-mp-ship-badge">{{ $pIsToyo ? __('catalog.products.mp_thai_stock') : ($pIsFujimac ? __('catalog.products.mp_ship_short') : ($pSale > 0 ? __('catalog.products.mp_in_stock') : __('catalog.products.mp_quote_badge'))) }}</span>
+							<span class="dr-mp-ship-badge">{{ $mpP['is_toyo'] ? __('catalog.products.mp_thai_stock') : ($mpP['is_fujimac'] ? __('catalog.products.mp_ship_short') : ($mpP['sale_price'] > 0 ? __('catalog.products.mp_in_stock') : __('catalog.products.mp_quote_badge'))) }}</span>
 						@endif
 					</div>
-					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #005f2e;">
-						{{ $pIsFujimac ? 'FUJIMAC • JAPAN' : ($pIsToyo ? 'TOYO ROBOTICS' : ($pIsShirota ? 'SHIROTA • JAPAN' : strtoupper($pBrandName ?: $pTypeName ?: 'INDUSTRIAL'))) }}
+					<span class="dr-mp-mono" style="font-size: 10.5px; font-weight: 600; color: #c2410c;">
+						{{ $mpP['is_fujimac'] ? 'FUJIMAC • JAPAN' : ($mpP['is_toyo'] ? 'TOYO ROBOTICS' : ($mpP['is_shirota'] ? 'SHIROTA • JAPAN' : strtoupper($mpP['brand_name'] ?: $mpP['type_name']))) }}
 					</span>
-					<h2 class="dr-mp-product-title">{{ $pName }}</h2>
-					@if(!$pIsToyo && !$pIsFujimac && $pSale > 0)
+					<h2 class="dr-mp-product-title">{{ $mpP['name'] }}</h2>
+					@if(!$mpP['is_toyo'] && !$mpP['is_fujimac'] && $mpP['sale_price'] > 0)
 						<div style="display: flex; align-items: baseline; gap: 6px;">
-							@if($pOrig > $pSale)
-								<span class="dr-mp-tabular" style="font-size: 11px; color: #6f7a6f; text-decoration: line-through;">{{ number_format($pOrig, 0) }}</span>
+							@if($mpP['original_price'] > $mpP['sale_price'])
+								<span class="dr-mp-tabular" style="font-size: 11px; color: #6f7a6f; text-decoration: line-through;">{{ number_format($mpP['original_price'], 0) }}</span>
 							@endif
-							<span class="dr-mp-tabular" style="font-size: 13px; font-weight: 700; color: #a43d00;">{{ number_format($pSale, 0) }} {{ __('frontend.common.thb') }}</span>
+							<span class="dr-mp-tabular" style="font-size: 13px; font-weight: 700; color: #c2410c;">{{ number_format($mpP['sale_price'], 0) }} {{ __('frontend.common.thb') }}</span>
 						</div>
 					@else
-						<p class="dr-mp-product-spec dr-mp-tabular">{{ $pSpecLine }}</p>
+						<p class="dr-mp-product-spec dr-mp-tabular">{{ $mpP['spec'] }}</p>
 					@endif
 				</a>
 				<div class="dr-mp-card-actions">
-					<button type="button" class="dr-mp-btn-add" onclick="drMpAddToCart({{ $pId }}, {{ json_encode($pName) }}, 1, this)">{{ __('catalog.products.js_add_cart_short') }}</button>
-					<a href="{{ ($pIsToyo || $pIsFujimac || $pSale <= 0) ? '/product/' . $pId : '/request-quote?product_id=' . $pId }}" class="dr-mp-btn-quote-sm">{{ ($pIsToyo || $pIsFujimac || $pSale <= 0) ? __('catalog.products.mp_details_short') : __('catalog.products.mp_quote_badge') }}</a>
+					<button type="button" class="dr-mp-btn-add" onclick="drMpAddToCart({{ $mpP['id'] }}, {{ json_encode($mpP['name']) }}, 1, this)">{{ __('catalog.products.js_add_cart_short') }}</button>
+					<a href="{{ ($mpP['is_toyo'] || $mpP['is_fujimac'] || $mpP['sale_price'] <= 0) ? '/product/' . $mpP['id'] : '/request-quote?product_id=' . $mpP['id'] }}" class="dr-mp-btn-quote-sm">{{ ($mpP['is_toyo'] || $mpP['is_fujimac'] || $mpP['sale_price'] <= 0) ? __('catalog.products.mp_details_short') : __('catalog.products.mp_quote_badge') }}</a>
 				</div>
 			</article>
 		@endforeach
 	</section>
 
 	<div id="drMpCatalogEmpty" hidden class="dr-mp-card" style="text-align: center; padding: 24px;">
-		<p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #191c1c;">{{ __('catalog.products.mp_empty') }}</p>
+		<p id="drMpEmptyTitle" style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #0f172a;">{{ __('catalog.products.mp_empty') }}</p>
+		<p id="drMpEmptyDesc" style="margin: 0 0 12px; font-size: 12px; color: #475569;"></p>
 		<button type="button" id="drMpCatalogResetBtn" class="dr-mp-btn-emerald">{{ __('catalog.products.mp_reset') }}</button>
+	</div>
 	</div>
 
 	<script>
 		(function () {
 			var mpI18n = @json(__('catalog.products'));
+			var appTiles = document.querySelectorAll('[data-mp-app]');
 			var chips = document.querySelectorAll('.dr-mp-chips-row .dr-mp-chip');
 			var cards = document.querySelectorAll('.dr-mp-catalog-card');
 			var searchInput = document.getElementById('drMpCatalogSearchInput');
 			var searchForm = document.getElementById('drMpCatalogSearchForm');
 			var countEl = document.getElementById('drMpCatalogCount');
-			var headingEl = document.getElementById('drMpCatalogHeading');
 			var fujiCard = document.getElementById('drMpFujimacInfoCard');
 			var toyoCard = document.getElementById('drMpToyoInfoCard');
 			var emptyEl = document.getElementById('drMpCatalogEmpty');
+			var emptyTitle = document.getElementById('drMpEmptyTitle');
+			var emptyDesc = document.getElementById('drMpEmptyDesc');
 			var resetBtn = document.getElementById('drMpCatalogResetBtn');
-			var activeCat = @json($mpInitialCat);
+			var resetTopBtn = document.getElementById('drMpAllResetTop');
+
+			var activeApp = @json($initialApp);
+			var activeCat = @json($initialType ?: 'all');
 
 			function applyFilter() {
 				var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
 				var visible = 0;
 				cards.forEach(function (card) {
-					var cat = card.getAttribute('data-cat');
+					var cat = card.getAttribute('data-cat') || '';
+					var apps = (card.getAttribute('data-apps') || '').split(',').filter(Boolean);
 					var txt = (card.textContent || '').toLowerCase();
+					var appOk = !activeApp || apps.indexOf(activeApp) !== -1;
 					var catOk = activeCat === 'all' || cat === activeCat;
 					var qOk = !q || txt.indexOf(q) !== -1;
-					var show = catOk && qOk;
+					var show = appOk && catOk && qOk;
 					card.hidden = !show;
 					if (show) visible++;
 				});
-				if (fujiCard) fujiCard.hidden = (activeCat !== 'fujimac');
-				if (toyoCard) toyoCard.hidden = (activeCat !== 'toyo_robotics');
-				if (headingEl) {
-					if (activeCat === 'fujimac') headingEl.textContent = mpI18n.mp_heading_fujimac;
-					else if (activeCat === 'toyo_robotics') headingEl.textContent = mpI18n.mp_heading_toyo;
-					else headingEl.textContent = mpI18n.mp_heading_all;
-				}
+				if (fujiCard) fujiCard.hidden = !(activeCat === 'fujimac' || activeApp === 'wastewater');
+				if (toyoCard) toyoCard.hidden = !(activeCat === 'toyo_robotics' || (activeApp === 'industrial' && activeCat === 'all'));
 				if (countEl) countEl.textContent = visible + mpI18n.mp_count_suffix;
-				if (emptyEl) emptyEl.hidden = visible > 0;
+				if (emptyEl) {
+					emptyEl.hidden = visible > 0;
+					if (activeApp === 'home' && !q) {
+						emptyTitle.textContent = mpI18n.empty_home_title;
+						emptyDesc.textContent = mpI18n.empty_home_desc;
+					} else {
+						emptyTitle.textContent = mpI18n.mp_empty;
+						emptyDesc.textContent = mpI18n.empty_search_desc;
+					}
+				}
+				appTiles.forEach(function (t) { t.classList.toggle('is-active', t.getAttribute('data-mp-app') === activeApp); });
+				chips.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-cat') === activeCat && (!activeApp || activeCat !== 'all')); });
 			}
+
+			appTiles.forEach(function (tile) {
+				tile.addEventListener('click', function () {
+					var k = tile.getAttribute('data-mp-app') || '';
+					activeApp = (activeApp === k) ? '' : k;
+					activeCat = 'all';
+					applyFilter();
+				});
+			});
 
 			chips.forEach(function (chip) {
 				chip.addEventListener('click', function () {
 					activeCat = chip.getAttribute('data-cat') || 'all';
-					chips.forEach(function (c) { c.classList.remove('is-active'); });
-					chip.classList.add('is-active');
+					if (activeCat !== 'all') activeApp = '';
 					applyFilter();
 				});
 			});
@@ -1640,16 +2515,14 @@
 					applyFilter();
 				});
 			}
-			if (resetBtn) {
-				resetBtn.addEventListener('click', function () {
-					activeCat = 'all';
-					if (searchInput) searchInput.value = '';
-					chips.forEach(function (c) {
-						c.classList.toggle('is-active', c.getAttribute('data-cat') === 'all');
-					});
-					applyFilter();
-				});
+			function resetAll() {
+				activeApp = '';
+				activeCat = 'all';
+				if (searchInput) searchInput.value = '';
+				applyFilter();
 			}
+			if (resetBtn) resetBtn.addEventListener('click', resetAll);
+			if (resetTopBtn) resetTopBtn.addEventListener('click', resetAll);
 
 			applyFilter();
 		})();
