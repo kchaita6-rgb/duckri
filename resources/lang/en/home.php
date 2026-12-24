@@ -90,7 +90,7 @@ return [
     'why' => [
         'heading' => 'Why Industrial Plants Choose Duck Riders',
         'subheading' => 'Proven automation engineering paired with genuine Japanese industrial components',
-        'c1_val' => '10+ Yrs',
+        'c1_val' => '15+ Yrs',
         'c1_title' => 'Machine Design Experience',
         'c1_desc' => 'End-to-end custom design, fabrication, and assembly of automation machines and control panels.',
         'c2_val' => '3 Sectors',

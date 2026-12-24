@@ -447,6 +447,58 @@
     <meta property="og:site_name" content="Duck Riders Development Co., Ltd." />
 @endsection
 @section('schema')
+    @if($isIchinen)
+    @php
+        // Quote-only B2B products: use ItemPage + Thing (no Product/Offer without a real price)
+        // to satisfy Google Search Console Product snippets guidelines without fake price=0.
+        $ichinenIdentifiers = [
+            ['@type' => 'PropertyValue', 'name' => 'SKU', 'value' => 'ICHINEN-' . $modelName],
+            ['@type' => 'PropertyValue', 'name' => 'MPN', 'value' => $ichinenSeo['jip'] ?? $modelName],
+        ];
+        if (!empty($ichinenSeo['props'])) {
+            foreach ($ichinenSeo['props'] as $pair) {
+                $ichinenIdentifiers[] = [
+                    '@type' => 'PropertyValue',
+                    'name' => $pair[0],
+                    'value' => $pair[1],
+                ];
+            }
+        }
+        $ichinenPageSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemPage',
+            '@id' => $canonicalUrl . '#webpage',
+            'url' => $canonicalUrl,
+            'name' => $prodDisplayName,
+            'description' => $seoDescription,
+            'inLanguage' => dr_is_en() ? 'en' : 'th',
+            'primaryImageOfPage' => [
+                '@type' => 'ImageObject',
+                'url' => $primaryImgUrl,
+            ],
+            'about' => [
+                '@type' => 'Thing',
+                'name' => $prodDisplayName,
+                'alternateName' => $ichinenSeo['alt_names'] ?? [$prodDisplayName, 'ICHINEN ' . $modelName],
+                'description' => $seoDescription,
+                'image' => $primaryImgUrl,
+                'identifier' => $ichinenIdentifiers,
+            ],
+            'mentions' => [
+                [
+                    '@type' => 'Brand',
+                    'name' => 'ICHINEN Chemicals',
+                ],
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Duck Riders Development Co., Ltd.',
+                'url' => 'https://www.duckriders.co.th/',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($ichinenPageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+    @else
     <script type="application/ld+json">
     {
       "@context": "https://schema.org/",
@@ -477,42 +529,21 @@
           "alternateName": ["{{ $prodDisplayName }}", "SHIROTA {{ $modelName }}", "ชิโรต้า {{ $modelName }}"],
           "sku": "SHIROTA-{{ $modelName }}",
           "mpn": "{{ $modelName }}",
-      @elseif($isIchinen)
-          "alternateName": {!! json_encode($ichinenSeo['alt_names'] ?? [$prodDisplayName, 'ICHINEN ' . $modelName], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!},
-          "sku": "ICHINEN-{{ $modelName }}",
-          "mpn": "{{ $ichinenSeo['jip'] ?? $modelName }}",
-          @if(!empty($ichinenSeo['props']))
-          "additionalProperty": {!! json_encode(array_map(function ($pair) { return ['@type' => 'PropertyValue', 'name' => $pair[0], 'value' => $pair[1]]; }, $ichinenSeo['props']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!},
-          @endif
       @else
           "sku": "DR-PROD-{{ $product->id ?? '' }}",
           @if(!empty($modelName))
           "mpn": "{{ $modelName }}",
           @endif
       @endif
-      "category": "{{ $isToyo ? 'Linear Actuator / Robotics' : ($ichinenSeo['cat_schema'] ?? ($prodDisplayCategory ?? 'Industrial Equipment')) }}",
+      "category": "{{ $isToyo ? 'Linear Actuator / Robotics' : ($prodDisplayCategory ?? 'Industrial Equipment') }}",
       "image": [
         "{{ $primaryImgUrl }}"
       ],
       "description": "{{ $seoDescription }}",
       "brand": {
         "@type": "Brand",
-        "name": "{{ $isToyo ? 'TOYO Robotics' : ($isShirota ? 'SHIROTA' : ($isIchinen ? 'ICHINEN Chemicals' : ($prodDisplayBrand ?: 'FujiMAC'))) }}"
+        "name": "{{ $isToyo ? 'TOYO Robotics' : ($isShirota ? 'SHIROTA' : ($prodDisplayBrand ?: 'FujiMAC')) }}"
       },
-      @if($isIchinen)
-      "offers": {
-        "@type": "Offer",
-        "url": "{{ $canonicalUrl }}",
-        "priceCurrency": "THB",
-        "availability": "https://schema.org/InStock",
-        "itemCondition": "https://schema.org/NewCondition",
-        "businessFunction": "http://purl.org/goodrelations/v1#Sell",
-        "seller": {
-          "@type": "Organization",
-          "name": "Duck Riders Development Co., Ltd."
-        }
-      }
-      @else
       "offers": {
         "@type": "Offer",
         "url": "{{ $canonicalUrl }}",
@@ -526,9 +557,9 @@
           "name": "Duck Riders Development Co., Ltd."
         }
       }
-      @endif
     }
     </script>
+    @endif
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",

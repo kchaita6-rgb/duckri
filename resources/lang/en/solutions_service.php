@@ -100,7 +100,7 @@ return [
         'cap_sub' => 'Covering mechanical design, PLC/SCADA control panels, industrial robotics, precision leak testing, and production data logging.',
         'customer_title' => 'OUR CUSTOMER',
         'customer_sub' => 'Leading industrial corporations and factories that trust our engineering services',
-        'm1_val' => '10+ Years',
+        'm1_val' => '15+ Years',
         'm1_title' => 'Engineering Experience',
         'm1_sub' => 'Custom automation machine design team',
         'm2_val' => '24+ Clients',
@@ -134,7 +134,7 @@ return [
     'solutions' => [
         'seo_title' => 'Solutions - Turnkey Industrial Automation & Custom Machines | Duck Riders',
         'seo_desc' => 'Duck Riders builds custom industrial automation machines: 3D CAD Design, CNC 3-Axes, Servo Motion, Mitsubishi/Siemens/Yaskawa PLC, Free Flow Conveyors, Pick & Place, Cobots, Helium Leak Test, Industry 4.0 Data Logging, AI Vision & Turnkey Build.',
-        'proof_1_title' => '> 10 Years Design Experience',
+        'proof_1_title' => '> 15 Years Design Experience',
         'proof_1_sub' => 'Custom-built for real factory workflows',
         'proof_2_title' => 'Global-Standard PLC & SCADA',
         'proof_2_sub' => 'Supporting Mitsubishi, Siemens & Yaskawa',
@@ -284,7 +284,7 @@ return [
             'icon' => 'fa-cogs',
             'title' => 'Machine Design & Build',
             'subtitle' => 'Custom Automation Machine Engineering',
-            'description' => '10+ years of mechanical design expertise backed by in-house 3-Axis CNC Vertical Machining Centers for precision factory-grade machine components.',
+            'description' => '15+ years of mechanical design expertise backed by in-house 3-Axis CNC Vertical Machining Centers for precision factory-grade machine components.',
             'tags' => ['3D CAD Design', 'CNC 3-Axes', 'Pipe & L-Bender'],
         ],
         [

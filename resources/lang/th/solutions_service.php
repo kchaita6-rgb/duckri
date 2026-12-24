@@ -100,7 +100,7 @@ return [
         'cap_sub' => 'ครอบคลุมตั้งแต่งานออกแบบกลไก ตู้ควบคุมไฟฟ้า PLC/SCADA หุ่นยนต์อุตสาหกรรม ไปจนถึงระบบทดสอบและเก็บข้อมูลการผลิต',
         'customer_title' => 'OUR CUSTOMER',
         'customer_sub' => 'องค์กรและโรงงานอุตสาหกรรมชั้นนำที่ไว้วางใจเลือกใช้บริการของเรา',
-        'm1_val' => '10+ Years',
+        'm1_val' => '15+ Years',
         'm1_title' => 'Engineering Experience',
         'm1_sub' => 'ประสบการณ์ทีมวิศวกรออกแบบเครื่องจักร',
         'm2_val' => '24+ Clients',
@@ -134,7 +134,7 @@ return [
     'solutions' => [
         'seo_title' => 'Solutions - ออกแบบและสร้างเครื่องจักรอัตโนมัติครบวงจร | Duck Riders',
         'seo_desc' => 'Duck Riders รับออกแบบและสร้างเครื่องจักรอัตโนมัติครบวงจร 3D CAD Design, CNC 3-Axes, Servo Motor, PLC Mitsubishi Siemens S7-1500 Yaskawa, Free Flow Conveyor, Pick & Place, Cobot, Helium Leak Test, Data Logging, Industry 4.0, AI Vision, Auto Inspection, Quality Control และ Turnkey Build',
-        'proof_1_title' => 'ประสบการณ์ทีมออกแบบ > 10 ปี',
+        'proof_1_title' => 'ประสบการณ์ทีมออกแบบ > 15 ปี',
         'proof_1_sub' => 'ออกแบบเครื่องจักรตามโจทย์การผลิตจริง',
         'proof_2_title' => 'PLC & SCADA มาตรฐานสากล',
         'proof_2_sub' => 'รองรับ Mitsubishi, Siemens และ Yaskawa',
@@ -284,7 +284,7 @@ return [
             'icon' => 'fa-cogs',
             'title' => 'Machine Design & Build',
             'subtitle' => 'ออกแบบและสร้างเครื่องจักรอัตโนมัติ',
-            'description' => 'ทีมวิศวกรออกแบบประสบการณ์กว่า 10 ปี พร้อมเครื่อง CNC Vertical Machining Centers 3 Axes ผลิตชิ้นส่วนประกอบเครื่องจักรได้มาตรฐานในโรงงาน',
+            'description' => 'ทีมวิศวกรออกแบบประสบการณ์กว่า 15 ปี พร้อมเครื่อง CNC Vertical Machining Centers 3 Axes ผลิตชิ้นส่วนประกอบเครื่องจักรได้มาตรฐานในโรงงาน',
             'tags' => ['3D CAD Design', 'CNC 3-Axes', 'Pipe & L-Bender'],
         ],
         [

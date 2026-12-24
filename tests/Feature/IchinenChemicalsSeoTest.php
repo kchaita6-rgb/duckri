@@ -8,8 +8,8 @@ use Tests\TestCase;
 
 /**
  * ตรวจสอบ SEO และ AI Search Optimization สำหรับสินค้า ICHINEN Chemicals (ID 60-68)
- * ทั้งภาษาไทยและอังกฤษ: Meta, JSON-LD (Product + additionalProperty + Breadcrumb + FAQPage + ItemList),
- * quote-only (ไม่มีราคาปลอม price=0 / 0.00 ฿), cross-links, sitemap.xml และ llms.txt
+ * ทั้งภาษาไทยและอังกฤษ: Meta, JSON-LD (ItemPage + Thing/PropertyValue + Breadcrumb + FAQPage + ItemList),
+ * quote-only (ไม่มี Product/Offer ที่ขาดราคา และไม่มีราคาปลอม price=0 / 0.00 ฿), cross-links, sitemap.xml และ llms.txt
  */
 class IchinenChemicalsSeoTest extends TestCase
 {
@@ -83,10 +83,13 @@ class IchinenChemicalsSeoTest extends TestCase
                 $html = $res->getContent();
 
                 $this->assertStringContainsString('link rel="canonical" href="https://www.duckriders.co.th/product/' . $id . '"', $html);
+                $this->assertStringContainsString('"@type": "ItemPage"', $html);
                 $this->assertStringContainsString('"ICHINEN Chemicals"', $html);
-                $this->assertStringContainsString('"sku": "ICHINEN-' . $sku . '"', $html);
+                $this->assertStringContainsString('ICHINEN-' . $sku, $html);
                 $this->assertTrue(strpos($html, '"@type":"PropertyValue"') !== false || strpos($html, '"@type": "PropertyValue"') !== false);
                 $this->assertStringContainsString('"@type": "FAQPage"', $html);
+                $this->assertStringNotContainsString('"@type": "Product"', $html);
+                $this->assertStringNotContainsString('"@type": "Offer"', $html);
                 $this->assertStringNotContainsString('"price": "0"', $html);
                 $this->assertStringNotContainsString('0.00 ฿', $html);
                 $this->assertStringNotContainsString('0.00 บาท', $html);
@@ -97,6 +100,8 @@ class IchinenChemicalsSeoTest extends TestCase
                 foreach ($matches[1] as $jsonBlock) {
                     $decoded = json_decode($jsonBlock, true);
                     $this->assertIsArray($decoded, "Invalid JSON-LD on {$url}: " . $jsonBlock);
+                    $this->assertNotSame('Product', $decoded['@type'] ?? null, "Quote-only ICHINEN page must not emit Product schema on {$url}");
+                    $this->assertArrayNotHasKey('offers', $decoded, "Quote-only ICHINEN page must not emit Offer schema on {$url}");
                 }
             }
         }
@@ -121,6 +126,8 @@ class IchinenChemicalsSeoTest extends TestCase
         $this->assertStringContainsString('link rel="canonical" href="https://www.duckriders.co.th/products?app=chemicals"', $html);
         $this->assertStringContainsString('"@type": "ItemList"', $html);
         $this->assertStringContainsString('"@type": "FAQPage"', $html);
+        $this->assertStringNotContainsString('"@type": "Product"', $html);
+        $this->assertStringNotContainsString('"@type": "Offer"', $html);
         $this->assertStringNotContainsString('ตารางสรุปรุ่นเคมีภัณฑ์ ICHINEN Chemicals', $html);
         $this->assertStringNotContainsString('000258', $html);
         $this->assertStringNotContainsString('000360', $html);

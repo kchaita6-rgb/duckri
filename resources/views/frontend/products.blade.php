@@ -538,35 +538,11 @@
 		$ichinenItemList = [];
 		foreach ($ichinenProducts as $idxI => $ip) {
 			$ipId = (int) ($ip->id ?? 0);
-			$ipImg = (string) ($ip->img ?? ($ichinenDefs[$ipId][3] ?? 'JIP107_Rust_Jet_420ml.png'));
-			$ipModel = (string) ($ip->model_name ?? ($ichinenDefs[$ipId][6] ?? ''));
 			$ichinenItemList[] = [
 				'@type' => 'ListItem',
 				'position' => $idxI + 1,
-				'item' => [
-					'@type' => 'Product',
-					'name' => (string) ($ip->name ?? ''),
-					'sku' => 'ICHINEN-' . $ipModel,
-					'mpn' => $ipModel,
-					'url' => 'https://www.duckriders.co.th/product/' . $ipId,
-					'image' => 'https://www.duckriders.co.th/backend/img/products/product_' . $ipId . '/product_image_' . $ipId . '/' . $ipImg,
-					'description' => trim(strip_tags((string) ($ip->about ?? ''))),
-					'brand' => [
-						'@type' => 'Brand',
-						'name' => 'ICHINEN Chemicals',
-					],
-					'offers' => [
-						'@type' => 'Offer',
-						'url' => 'https://www.duckriders.co.th/product/' . $ipId,
-						'priceCurrency' => 'THB',
-						'availability' => 'https://schema.org/InStock',
-						'itemCondition' => 'https://schema.org/NewCondition',
-						'seller' => [
-							'@type' => 'Organization',
-							'name' => 'Duck Riders Development Co., Ltd.',
-						],
-					],
-				],
+				'url' => 'https://www.duckriders.co.th/product/' . $ipId,
+				'name' => (string) ($ip->name ?? ''),
 			];
 		}
 		$productsSchemaGraph[] = [
