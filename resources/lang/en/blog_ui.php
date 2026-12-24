@@ -80,7 +80,7 @@ return [
         'mp_cta_default_desc' => 'Send your project requirements for free engineering consultation and official quotation.',
         'mp_cta_btn' => 'Consult Engineer / Quote',
         'cta_headline' => 'Your trusted automation engineering partner to elevate factory productivity',
-        'cta_contact_phone' => '02-103-4404 / 082-554-1269 (Khun Apichai)',
+        'cta_contact_phone' => 'Office: 02-103-4404 / Sales: 090-908-9678',
         'cta_default_btn' => 'Contact Us Now',
         'lightbox_aria' => 'Enlarged image viewer',
         'lightbox_close' => 'Close',

@@ -1807,13 +1807,13 @@
   </script>
   <!-- Mobile Sticky Bottom Action Bar (< 768px) -->
   <div class="dr-mobile-sticky-bar d-md-none" role="region" aria-label="{{ __('frontend.sticky_bar.aria') }}">
-    <a href="tel:021034404" class="dr-sticky-call"><i class="fa fa-phone"></i> {{ __('frontend.sticky_bar.call') }}</a>
-    <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-sticky-line"><i class="fa fa-comment"></i> {{ __('frontend.sticky_bar.line') }}</a>
-    <a href="/request-quote" class="dr-sticky-quote"><i class="fa fa-file-text-o"></i> {{ __('frontend.sticky_bar.quote') }}</a>
+    <a href="tel:0909089678" class="dr-sticky-call" data-drd-track="contact_click" data-drd-track-channel="phone" data-drd-track-location="mobile_sticky_bar"><i class="fa fa-phone"></i> {{ __('frontend.sticky_bar.call') }}</a>
+    <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-sticky-line" data-drd-track="contact_click" data-drd-track-channel="line" data-drd-track-location="mobile_sticky_bar"><i class="fa fa-comment"></i> {{ __('frontend.sticky_bar.line') }}</a>
+    <a href="/request-quote" class="dr-sticky-quote" data-drd-track="internal_cta" data-drd-track-channel="quote_btn" data-drd-track-location="mobile_sticky_bar"><i class="fa fa-file-text-o"></i> {{ __('frontend.sticky_bar.quote') }}</a>
   </div>
-  {{-- โหลดสคริปต์ติดตาม Conversion และ UTM Attribution ท้ายหน้า --}}
+  {{-- โหลดสคริปต์ติดตาม Conversion และจัดการ Event คลิก CTA / ติดต่อ --}}
   @include('frontend.partials.tracking_scripts')
-  <script defer src="{{ asset('backend_ii_assets/js/backend_ii_dots.js') }}?v=20261221q"></script>
+  <script defer src="{{ asset('frontend/js/dot_grid_bg.js') }}?v=20261224a"></script>
 </body>
 
 </html>

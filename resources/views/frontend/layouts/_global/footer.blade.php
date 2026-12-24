@@ -162,7 +162,9 @@
             	<div class="block-23 mb-3">
 	              <ul>
 	                <li><span class="icon icon-map-marker"></span><span class="text">{{ __('frontend.footer.address') }}</span></li>
-	                <li><a href="tel:+6621034404"><span class="icon icon-phone"></span><span class="text">{{ __('frontend.footer.phone_display') }}</span></a></li>
+	                <li><a href="tel:+6621034404"><span class="icon icon-phone"></span><span class="text">{{ __('frontend.footer.office_display') }}</span></a></li>
+	                <li><a href="tel:+66909089678"><span class="icon icon-phone"></span><span class="text">{{ __('frontend.footer.sales_display') }}</span></a></li>
+	                <li><a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><span class="icon icon-comment"></span><span class="text">LINE: @duckriders (090-908-9678)</span></a></li>
 	                <li><a href="mailto:center@duckriders.co.th"><span class="icon icon-envelope"></span><span class="text">center@duckriders.co.th</span></a></li>
                   <!-- <li><a href="#"><span class="icon icon-envelope"></span><span class="text">sales@duckriders.co.th</span></a></li> -->
 	              </ul>

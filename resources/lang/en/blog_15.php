@@ -29,7 +29,7 @@ return [
     'compare' => [
         ['id' => 49, 'series' => 'GTH Series', 'drive' => 'Ball Screw (Clean/Rigid)', 'acc' => '±0.005 mm', 'feature' => 'Ultra-rigid chassis handling high moments and heavy payloads', 'use' => 'Heavy assembly, pressing, high-precision positioning'],
         ['id' => 50, 'series' => 'ETH Series', 'drive' => 'Ball Screw (Standard)', 'acc' => '±0.01 mm', 'feature' => 'Cost-effective industrial standard with easy maintenance', 'use' => 'General positioning, Pick & Place, factory transfer'],
-        ['id' => 51, 'series' => 'Rod Type Actuator', 'drive' => 'Ball Screw (Electric Piston)', 'acc' => '±0.02 mm', 'feature' => 'Compact piston rod body, 50–600 mm stroke, up to 40 kg load', 'use' => 'Direct pneumatic cylinder replacement, pushing, pressing'],
+        ['id' => 51, 'series' => 'Rod Type Actuator (Electric Piston)', 'drive' => 'Ball Screw (Electric Cylinder)', 'acc' => '±0.01 mm', 'feature' => 'Compact piston rod body (Y43–Y65), 50–700 mm stroke, up to 110 kg horizontal load', 'use' => 'Direct pneumatic cylinder replacement, pushing, pressing'],
         ['id' => 52, 'series' => 'ETB Series', 'drive' => 'Belt Drive', 'acc' => '±0.04 mm', 'feature' => 'Ultra-fast speed up to 5,000 mm/s with extra-long stroke lengths', 'use' => 'Long-travel transfer requiring fast cycle times'],
         ['id' => 53, 'series' => 'CGTH Series', 'drive' => 'Ball Screw + Motor Built-in', 'acc' => '±0.005 mm', 'feature' => 'Integrated motor & driver saves cabinet footprint and wiring', 'use' => 'Space-constrained machines, cleanrooms, electronics assembly'],
         ['id' => 54, 'series' => 'CHG2 Series', 'drive' => 'Electric Gripper', 'acc' => '±0.05 mm', 'feature' => 'Programmable gripping force & speed in a lightweight 0.35 kg body', 'use' => 'Flexible multi-part gripping at a single cobot/robot station'],
@@ -62,7 +62,7 @@ return [
         ],
         [
             'q' => 'Which TOYO model can directly replace an existing pneumatic air cylinder?',
-            'a' => 'The TOYO Rod Type Actuator offers a compact piston-rod profile with 50–600 mm strokes and up to 40 kg load capacity, ideal for retrofitting pneumatic cylinders with precise force and position control.',
+            'a' => 'The TOYO Rod Type Actuator (Electric Piston Cylinder) Y43, Y50, Y62, and Y65 series offers 50–700 mm strokes, 40–110 kg max horizontal payload, and ±0.01 mm repeatability—ideal for retrofitting pneumatic cylinders with precise force and position control.',
         ],
         [
             'q' => 'Can TOYO Electric Actuators work with third-party servo motors?',
@@ -70,7 +70,7 @@ return [
         ],
         [
             'q' => 'How can I request catalogs, 3D CAD files, or free sizing from DRD?',
-            'a' => 'Share your payload weight, horizontal/vertical mounting orientation, stroke length, and target cycle time with Duck Riders (DRD) via our Quote Request page, phone +66 2 103 4404, or Line: @duckriders for free engineering sizing and official documentation.',
+            'a' => 'Share your payload weight, horizontal/vertical mounting orientation, stroke length, and target cycle time with Duck Riders (DRD) via our Quote Request page, phone Office: 02-103-4404 / Sales: 090-908-9678, or Line: @duckriders (090-908-9678) for free engineering sizing and official documentation.',
         ],
     ],
     'flow_aria' => 'DRD TOYO Robotics Engineering Process',

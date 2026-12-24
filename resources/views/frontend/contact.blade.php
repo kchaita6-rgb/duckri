@@ -28,7 +28,9 @@
           <p class=" bg-light p-2 br-radius">
             <img class="img-fluid max-width1 pb-2" src="/frontend/phone-call.png" alt="phone-call">
             <br>
-            <span class="icon icon-phone"></span> <a href="tel:+6621034404">02-103-4404</a>
+            <span class="icon icon-phone"></span> Office: <a href="tel:+6621034404">02-103-4404</a>
+            <br>
+            <span class="icon icon-phone"></span> Sales: <a href="tel:+66909089678">090-908-9678</a>
           </p>
         </div>
 
@@ -44,7 +46,7 @@
           <p class=" bg-light p-2 br-radius">
             <img class="img-fluid max-width1 pb-2" src="/frontend/line.png" alt="line">
             <br>
-            <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">@duckriders</a>
+            <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">@duckriders (090-908-9678)</a>
           </p>
         </div>
       </div>
@@ -73,7 +75,7 @@
         <div class="col-12 col-md-6 col-lg-3 p-2">
           <p class="font-weight-bold mb-2">{{ __('pages.contact.contact_heading') }}</p>
           <p class="mb-1"><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/DuckRiders"><img src="/frontend/img/facebook.png" width="16" height="16" alt="Facebook" class="lazy loaded"> DuckRiders</a></p>
-          <p class="mb-1"><a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><img src="/frontend/img/line.png" width="16" height="16" alt="Line" class="lazy loaded"> @duckriders</a></p>
+          <p class="mb-1"><a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"><img src="/frontend/img/line.png" width="16" height="16" alt="Line" class="lazy loaded"> @duckriders (090-908-9678)</a></p>
           <p class="mb-1"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL"><img src="/frontend/img/youtube.png" width="16" height="16" alt="YouTube" class="lazy loaded"> @DUCKRIDERSOFFICIAL</a></p>
           <p class="mb-0"><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@duckridersofficial"><img src="/frontend/img/tik-tok.png" width="16" height="16" alt="TikTok" class="lazy loaded"> @duckridersofficial</a></p>
         </div>
@@ -224,10 +226,10 @@
 
 	{{-- 2. Quick 3 Contact Cards --}}
 	<section aria-label="{{ __('pages.contact.contact_heading') }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
-		<a href="tel:+6621034404" class="dr-mp-card" style="padding: 10px 6px; text-decoration: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;">
+		<a href="tel:+66909089678" class="dr-mp-card" style="padding: 10px 6px; text-decoration: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;">
 			<img src="/frontend/phone-call.png" alt="Phone" style="width: 28px; height: 28px; object-fit: contain;">
-			<span style="font-size: 11px; font-weight: 700; color: #191c1c;">{{ __('pages.contact.mp_call_now') }}</span>
-			<span class="dr-mp-tabular" style="font-size: 10.5px; color: #005f2e; font-weight: 600;">02-103-4404</span>
+			<span style="font-size: 11px; font-weight: 700; color: #191c1c;">{{ __('pages.contact.mp_call_now') }} (Sales)</span>
+			<span class="dr-mp-tabular" style="font-size: 10.5px; color: #005f2e; font-weight: 600;">090-908-9678</span>
 		</a>
 		<a href="https://web.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" class="dr-mp-card" style="padding: 10px 6px; text-decoration: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;">
 			<img src="/frontend/facebook.png" alt="Facebook" style="width: 28px; height: 28px; object-fit: contain;">
@@ -237,7 +239,7 @@
 		<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-card" style="padding: 10px 6px; text-decoration: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;">
 			<img src="/frontend/line.png" alt="LINE" style="width: 28px; height: 28px; object-fit: contain;">
 			<span style="font-size: 11px; font-weight: 700; color: #191c1c;">LINE Official</span>
-			<span style="font-size: 10.5px; color: #005f2e; font-weight: 600;">@duckriders</span>
+			<span style="font-size: 10px; color: #005f2e; font-weight: 600; line-height: 1.25;">@duckriders<br>090-908-9678</span>
 		</a>
 	</section>
 
@@ -275,13 +277,23 @@
 			</div>
 		</a>
 
+		<a href="tel:+66909089678" class="dr-mp-card" style="padding: 12px; display: flex; align-items: center; gap: 12px; text-decoration: none;">
+			<div class="dr-mp-mint-circle" style="width: 42px; height: 42px;">
+				<span class="material-symbols-outlined" style="font-size: 21px;" aria-hidden="true">support_agent</span>
+			</div>
+			<div style="display: flex; flex-direction: column;">
+				<span style="font-size: 11px; font-weight: 600; color: #3f493f;">{{ __('pages.contact.mp_sales_tel_label') }}</span>
+				<span class="dr-mp-tabular" style="font-size: 16px; font-weight: 700; color: #005f2e;">090-908-9678</span>
+			</div>
+		</a>
+
 		<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-card" style="padding: 12px; display: flex; align-items: center; gap: 12px; text-decoration: none;">
 			<div class="dr-mp-mint-circle" style="width: 42px; height: 42px;">
 				<span class="material-symbols-outlined" style="font-size: 21px;" aria-hidden="true">chat</span>
 			</div>
 			<div style="display: flex; flex-direction: column;">
 				<span style="font-size: 11px; font-weight: 600; color: #3f493f;">{{ __('pages.contact.mp_line_label') }}</span>
-				<span style="font-size: 16px; font-weight: 700; color: #005f2e;">@duckriders</span>
+				<span style="font-size: 15px; font-weight: 700; color: #005f2e;">@duckriders (090-908-9678)</span>
 			</div>
 		</a>
 
@@ -329,7 +341,7 @@
 		<h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #191c1c;">{{ __('pages.contact.mp_social_title') }}</h2>
 		<div class="dr-mp-grid-2">
 			<a href="https://web.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="justify-content: flex-start; padding: 8px 10px; font-size: 12px;">Facebook • DuckRiders</a>
-			<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="justify-content: flex-start; padding: 8px 10px; font-size: 12px;">LINE • @duckriders</a>
+			<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="justify-content: flex-start; padding: 8px 10px; font-size: 11.5px;">LINE • @duckriders (090-908-9678)</a>
 			<a href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="justify-content: flex-start; padding: 8px 10px; font-size: 12px;">YouTube Official</a>
 			<a href="https://www.tiktok.com/@duckridersofficial" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="justify-content: flex-start; padding: 8px 10px; font-size: 12px;">TikTok Official</a>
 		</div>

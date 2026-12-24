@@ -37,6 +37,28 @@
 			<p class="mb-0">{!! session()->get('success') !!}</p>
 		</div>
 		@endif
+		@if(session('solution_quote_success'))
+		@php $sqs = session('solution_quote_success'); @endphp
+		<script>
+			(function () {
+				function fireSolutionLead() {
+					if (window.__drdSolutionLeadFired) return;
+					if (typeof window.drdTrackEvent !== 'function') return;
+					window.__drdSolutionLeadFired = true;
+					window.drdTrackEvent('generate_lead', {
+						lead_type: 'solution_request',
+						quote_ref: @json($sqs['ref'] ?? ''),
+						solution_id: @json((int) ($sqs['solution_id'] ?? 0))
+					});
+				}
+				if (document.readyState === 'loading') {
+					document.addEventListener('DOMContentLoaded', fireSolutionLead);
+				} else {
+					fireSolutionLead();
+				}
+			})();
+		</script>
+		@endif
 	<nav aria-label="breadcrumb">
 			<ol class="breadcrumb">
 				<li class="breadcrumb-item"><a href="/">{{ __('frontend.nav.home') }}</a></li>

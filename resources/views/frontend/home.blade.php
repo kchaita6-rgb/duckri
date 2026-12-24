@@ -307,7 +307,7 @@
 									<div class="col-md-4 col-lg-3 text-center mb-3 mb-md-0">
 										<a href="/blog/{{ $blogUrlSlug }}" class="d-inline-block blog-img-wrap">
 											@if(!empty($value->img))
-												@php $blogImg = '/backend/img/blogs/blog_' . $value->id . '/' . $value->img; @endphp
+												@php $blogImg = ((int)$value->id === 16) ? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg' : ('/backend/img/blogs/blog_' . $value->id . '/' . $value->img); @endphp
 												<picture>
 													<source srcset="{{ dr_webp_url($blogImg) }}" type="image/webp">
 													<img src="{{ $blogImg }}"
@@ -451,7 +451,7 @@
 								<div class="mt-3">
 									<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer"
 										class="btn btn-outline-success py-2 px-3 mx-1" style="border-radius: 20px;">
-										<i class="fa fa-comment mr-1"></i> Line: @duckriders
+										<i class="fa fa-comment mr-1"></i> Line: @duckriders (090-908-9678)
 									</a>
 									<a href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" target="_blank"
 										rel="noopener noreferrer" class="btn btn-outline-danger py-2 px-3 mx-1"
@@ -1149,7 +1149,7 @@
 						<div style="display: flex; gap: 10px; align-items: flex-start;">
 							<a href="/blog/{{ $mpBlogUrlSlug }}" style="flex-shrink: 0;">
 								@if(!empty($b->img))
-									@php $mpBlogImg = '/backend/img/blogs/blog_' . $b->id . '/' . $b->img; @endphp
+									@php $mpBlogImg = ((int)$b->id === 16) ? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg' : ('/backend/img/blogs/blog_' . $b->id . '/' . $b->img); @endphp
 									<picture>
 										<source srcset="{{ dr_webp_url($mpBlogImg) }}" type="image/webp">
 										<img src="{{ $mpBlogImg }}" alt="{{ dr_t_field($b, 'title') }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: #f2f4f3; padding: 4px;">
@@ -1250,7 +1250,7 @@
 			<span>facebook.com/DuckRiders</span>
 		</a>
 		<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-			<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="width: 100%;">Line: @duckriders</a>
+			<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="width: 100%; font-size: 11.5px;">Line: @duckriders (090-908-9678)</a>
 			<a href="https://www.youtube.com/@DUCKRIDERSOFFICIAL" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="width: 100%; border-color: #ba1a1a; color: #ba1a1a !important;">YouTube</a>
 		</div>
 	</section>

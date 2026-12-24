@@ -366,7 +366,7 @@
       </div>
 
       @include('frontend.partials.blog_cta', [
-        'ctaUrl' => '/products?type=19',
+        'ctaUrl' => '/products?type=shirota',
         'ctaLabel' => $b19En ? 'Browse All SHIROTA Air Tools' : 'ดูสินค้า SHIROTA ทั้งหมด',
       ])
 

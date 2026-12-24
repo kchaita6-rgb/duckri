@@ -442,7 +442,7 @@ ON DUPLICATE KEY UPDATE
   `status` = VALUES(`status`),
   `updated_at` = VALUES(`updated_at`);
 
--- 5. Product Pictures (270 - 279: type=1 product image, type=2 catalog spec sheet)
+-- 5. Product Pictures (270 - 282: type=1 product image, type=2 catalog spec sheet & Twin Hammer mechanism diagram)
 INSERT INTO `product_picture` (`id`, `product_id`, `type`, `name`) VALUES
 (270, 55, 1, 'TSW-416P.jpg'),
 (271, 55, 2, 'shirota_catalog_sheet.jpg'),
@@ -453,7 +453,10 @@ INSERT INTO `product_picture` (`id`, `product_id`, `type`, `name`) VALUES
 (276, 58, 1, 'TSR-320.jpg'),
 (277, 58, 2, 'shirota_catalog_sheet.jpg'),
 (278, 59, 1, 'TSR-480.jpg'),
-(279, 59, 2, 'shirota_catalog_sheet.jpg')
+(279, 59, 2, 'shirota_catalog_sheet.jpg'),
+(280, 55, 2, 'twin_hammer_mechanism.png'),
+(281, 56, 2, 'twin_hammer_mechanism.png'),
+(282, 57, 2, 'twin_hammer_mechanism.png')
 ON DUPLICATE KEY UPDATE
   `product_id` = VALUES(`product_id`),
   `type` = VALUES(`type`),

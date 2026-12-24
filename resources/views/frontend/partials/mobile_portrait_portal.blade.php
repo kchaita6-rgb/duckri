@@ -61,7 +61,7 @@
 			@else
 				<article class="dr-mp-card" style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
 					<h2 style="margin: 0; font-size: 14.5px; font-weight: 700; color: #93000a;">{{ __('commerce.portal.not_found_title', ['code' => $mpSearchCode]) }}</h2>
-					<p style="margin: 0; font-size: 12px; color: #3f493f;">{{ __('commerce.portal.not_found_desc') }} 02-103-4404</p>
+					<p style="margin: 0; font-size: 12px; color: #3f493f;">{{ __('commerce.portal.not_found_desc') }} <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" style="color: #005f2e; font-weight: 600;">LINE @duckriders (090-908-9678)</a></p>
 					<a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" class="dr-mp-btn-outline-emerald" style="padding: 7px 12px; font-size: 12px; width: fit-content;">
 						<span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">chat</span>
 						<span>{{ __('commerce.quote.mp_line_btn') }}</span>

@@ -22,7 +22,6 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Middleware\CheckMaster;
-use App\Http\Middleware\CheckMasterII;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +77,9 @@ Route::get('/product/{id}', 'fn_page_control@product');
 Route::get('/products', 'fn_page_control@products');
 Route::get('/fujimac', function () {
     return redirect('/products?type=fujimac');
+});
+Route::get('/shirota', function () {
+    return redirect('/products?type=shirota', 301);
 });
 Route::get('/service', 'fn_page_control@service');
 Route::redirect('/services', '/service', 301);
@@ -326,29 +328,6 @@ Route::middleware([CheckMaster::class])->group(function () {
         Route::post('/backend/ai-assistant/autofill-project', 'b_typhoonController@autofillProject')->middleware('throttle:30,1');
         Route::post('/backend/ai-assistant/project-assist', 'b_typhoonController@projectAssist')->middleware('throttle:30,1');
     });
-});
-
-/*
-|--------------------------------------------------------------------------
-| Backend II routes (DRD Schedule Plan & Operations Console)
-|--------------------------------------------------------------------------
-| โซนหลังบ้านยุคใหม่แทน Excel 20 ชีต ใช้ session/API/RBAC ร่วมกับ /backend เดิม
-*/
-Route::get('/backendII', 'BackendIIController@entry')->name('backend_ii.entry_alias');
-Route::get('/backend_II', 'BackendIIController@entry')->name('backend_ii.entry');
-Route::get('/backend_II/login', 'BackendIIController@showLogin')->name('backend_ii.login');
-Route::post('/backend_II/login', 'BackendIIController@login')->middleware('throttle:5,1')->name('backend_ii.login.post');
-Route::get('/backend_II/logout', function () {
-    return redirect('/backend_II/login');
-});
-Route::post('/backend_II/logout', 'BackendIIController@logout')->name('backend_ii.logout');
-
-Route::middleware([CheckMasterII::class])->group(function () {
-    Route::get('/backend_II/dashboard', 'BackendIIController@dashboard')
-        ->middleware('backend.access:dashboard')
-        ->name('backend_ii.dashboard');
-    Route::post('/backend_II/target', 'BackendIIController@saveTarget')
-        ->name('backend_ii.save_target');
 });
 
 /**

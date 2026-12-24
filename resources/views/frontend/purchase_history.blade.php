@@ -129,7 +129,7 @@
                                 </div>
                             @else
                                 <div class="alert alert-warning mb-0" style="border-radius: 10px;">
-                                    <strong>{{ __('commerce.portal.not_found_title', ['code' => $searchCode]) }}</strong> — {{ __('commerce.portal.not_found_desc') }} <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">LINE Official</a>
+                                    <strong>{{ __('commerce.portal.not_found_title', ['code' => $searchCode]) }}</strong> — {{ __('commerce.portal.not_found_desc') }} <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">LINE @duckriders (090-908-9678)</a>
                                 </div>
                             @endif
                         </div>

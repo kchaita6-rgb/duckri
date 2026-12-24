@@ -445,7 +445,8 @@
                class="drd-hero-meta-item"
                style="color: #E8611A; font-weight: 700; text-decoration: none;"
                data-drd-track="game_cta"
-               data-drd-track-channel="fujimac_hero_link">
+               data-drd-track-channel="fujimac_hero_link"
+               data-drd-track-location="blog9_hero_game">
               <i class="fa fa-gamepad"></i> เกม Air Flow
             </a>
             <span class="drd-hero-meta-divider">|</span>
@@ -453,7 +454,8 @@
                class="drd-hero-meta-item"
                style="color: #005F2E; font-weight: 700; text-decoration: none;"
                data-drd-track="game_cta"
-               data-drd-track-channel="fujimac_match_pull_hero">
+               data-drd-track-channel="fujimac_match_pull_hero"
+               data-drd-track-location="blog9_hero_game">
               <i class="fa fa-diamond"></i> เกม Match &amp; Pull
             </a>
           </div>
@@ -994,24 +996,23 @@
                  rel="noopener noreferrer"
                  class="btn btn-success btn-sm font-weight-bold px-3 py-2"
                  style="background-color: #007A33; border-color: #007A33; color: #FFFFFF;"
-                 data-drd-track="lead_cta"
+                 data-drd-track="contact_click"
                  data-drd-track-channel="line"
-                 data-drd-utm-content="blog9_mid_cta">
+                 data-drd-track-location="blog9_mid_cta">
                 <i class="fa fa-commenting mr-1"></i> {{ __('blog_9.mid_cta_line') }}
               </a>
               <a href="/products?type=fujimac"
                  class="btn btn-light btn-sm font-weight-bold px-3 py-2 text-dark"
-                 data-drd-track="lead_cta"
-                 data-drd-track-channel="quote_btn"
-                 data-drd-utm
-                 data-drd-utm-content="blog9_mid_cta">
+                 data-drd-track="internal_cta"
+                 data-drd-track-channel="fujimac_products_btn"
+                 data-drd-track-location="blog9_mid_cta">
                 <i class="fa fa-shopping-bag mr-1"></i> {{ __('blog_9.mid_cta_quote') }}
               </a>
-              <a href="tel:021034404"
+              <a href="tel:0909089678"
                  class="btn btn-outline-light btn-sm font-weight-bold px-3 py-2"
-                 data-drd-track="lead_cta"
+                 data-drd-track="contact_click"
                  data-drd-track-channel="phone"
-                 data-drd-utm-content="blog9_mid_cta">
+                 data-drd-track-location="blog9_mid_cta">
                 <i class="fa fa-phone mr-1"></i> {{ __('blog_9.mid_cta_call') }}
               </a>
             </div>

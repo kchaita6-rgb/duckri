@@ -175,7 +175,7 @@ class EnglishCatalogTranslationSeeder extends Seeder
             ],
             51 => [
                 'name_en' => 'Rod Type Actuator (Electric Piston Actuator)',
-                'about_en' => 'Electric piston rod-type linear actuator with 50–600 mm stroke and up to 40 kg load capacity.',
+                'about_en' => 'TOYO Rod Type Actuator (Electric Piston Cylinder) Y43–Y65 series with 50–700 mm stroke, up to 110 kg horizontal load, and ±0.01 mm repeatability.',
             ],
             52 => [
                 'name_en' => 'ETB Series Belt Drive Actuators',

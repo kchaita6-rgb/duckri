@@ -116,7 +116,9 @@
     <div style="padding-top: 12px; border-top: 1px solid #becabc; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #3f493f;">
       <span style="font-weight: 700; color: #191c1c;">{{ __('frontend.mobile_nav.follow_title') }}</span>
       <span>Facebook • LINE • YouTube • TikTok</span>
-      <a href="tel:+6621034404" style="color: #005f2e; font-weight: 600; text-decoration: none;">{{ __('frontend.mobile_nav.tel_prefix') }} 02-103-4404</a>
+      <a href="tel:+6621034404" style="color: #005f2e; font-weight: 600; text-decoration: none;">Office: 02-103-4404</a>
+      <a href="tel:+66909089678" style="color: #005f2e; font-weight: 600; text-decoration: none;">Sales: 090-908-9678</a>
+      <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer" style="color: #005f2e; font-weight: 600; text-decoration: none;">LINE: @duckriders (090-908-9678)</a>
     </div>
   </nav>
 </div>

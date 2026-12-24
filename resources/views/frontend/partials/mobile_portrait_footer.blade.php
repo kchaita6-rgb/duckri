@@ -6,8 +6,9 @@
   </p>
   <div class="dr-mp-footer-links dr-mp-tabular">
     <a href="tel:+6621034404">{{ __('frontend.mobile_footer.tel') }}</a>
+    <a href="tel:+66909089678">{{ __('frontend.mobile_footer.sales_tel') }}</a>
     <a href="mailto:center@duckriders.co.th">center@duckriders.co.th</a>
-    <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">LINE @duckriders</a>
+    <a href="https://lin.ee/K5zaQxBb" target="_blank" rel="noopener noreferrer">LINE @duckriders (090-908-9678)</a>
     <a href="https://web.facebook.com/DuckRiders" target="_blank" rel="noopener noreferrer">Facebook</a>
   </div>
   <div style="display: flex; gap: 12px; padding-top: 4px; font-size: 11px; color: #6f7a6f;">

@@ -1,20 +1,15 @@
 {{-- Partial แท็บข้อมูลทางเทคนิคของ TOYO Robotics ซีรีส์ Rod Type Actuator แบ่งตามรุ่นย่อย Y43, Y43D, Y43L, Y50, Y50D, Y50L, Y62, Y62D, Y62L, Y65, Y65D, Y65L --}}
 <div class="toyo-tabs-container mt-4">
-    <!-- Top Overview Section as requested -->
+    <!-- Top Overview Section -->
     <div class="card mb-4 border-0 shadow-sm bg-light">
         <div class="card-body p-4">
-            <h3 class="font-weight-bold text-dark mb-3">Rod Type Actuator</h3>
-            <div class="alert alert-white border bg-white p-3 mb-4" style="font-size: 1.05rem; line-height: 1.8;">
-                <p class="mb-3">
-                    A rod type actuator is a type of linear actuator that converts rotational motion into linear motion. It typically consists of a rod or piston attached to a motor or other rotary actuator, which moves in and out of a cylindrical housing.
-                </p>
-                <p class="mb-0">
-                    The electric motor is connected to a lead screw drive mechanism. When the motor rotates, it drives the lead screw, converting the rotational motion into linear motion. The lead screw drive is attached to a rod or piston, which moves linearly as the lead screw rotates.
-                </p>
+            <h2 class="h4 font-weight-bold text-dark mb-3">{{ __('toyo.rod.overview_title') }}</h2>
+            <div class="alert alert-white border bg-white p-3 mb-4" style="font-size: 1.02rem; line-height: 1.8;">
+                <p class="mb-0">{{ __('toyo.rod.intro_en_note') }}</p>
             </div>
 
             <div class="p-3 bg-white rounded border mb-4">
-                <h5 class="font-weight-bold text-dark mb-2"><i class="ion-ios-information-circle text-primary mr-1"></i> {{ __('toyo.rod.th_desc_title') }}</h5>
+                <h3 class="h6 font-weight-bold text-dark mb-2"><i class="ion-ios-information-circle text-primary mr-1"></i> {{ __('toyo.rod.th_desc_title') }}</h3>
                 <p class="mb-0 text-muted" style="line-height: 1.8;">
                     {!! __('toyo.rod.th_desc_body') !!}
                 </p>
@@ -23,23 +18,22 @@
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <div class="card h-100 border-0 shadow-sm p-3 bg-white">
-                        <h5 class="font-weight-bold text-primary mb-3">
-                            <i class="ion-ios-star mr-2"></i>Features
-                        </h5>
-                        <ul class="pl-3 mb-0" style="line-height: 1.9; font-size: 0.95rem;">
-                            <li>Standard stroke <strong>50-600 mm.</strong></li>
-                            <li>Maximum Payload upto <strong>40 Kg</strong></li>
-                            <li>Motor max speed <strong>1200 rpm.</strong></li>
-                            <li>Ensured repeatability of <strong>+/- 0.01 mm.</strong></li>
+                        <h3 class="h6 font-weight-bold text-primary mb-3">
+                            <i class="ion-ios-star mr-2"></i>{{ __('toyo.rod.features_title') }}
+                        </h3>
+                        <ul class="pl-3 mb-0" style="line-height: 1.85; font-size: 0.94rem;">
+                            @foreach(__('toyo.rod.features_list') as $featItem)
+                                <li>{!! $featItem !!}</li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
                 <div class="col-md-4 mb-3">
                     <div class="card h-100 border-0 shadow-sm p-3 bg-white">
-                        <h5 class="font-weight-bold text-success mb-3">
-                            <i class="ion-ios-construct mr-2"></i>Applications
-                        </h5>
-                        <ul class="pl-3 mb-0" style="line-height: 1.9; font-size: 0.95rem;">
+                        <h3 class="h6 font-weight-bold text-success mb-3">
+                            <i class="ion-ios-construct mr-2"></i>{{ __('toyo.rod.apps_title') }}
+                        </h3>
+                        <ul class="pl-3 mb-0" style="line-height: 1.85; font-size: 0.94rem;">
                             @foreach(__('toyo.rod.apps_list') as $appItem)
                                 <li>{{ $appItem }}</li>
                             @endforeach
@@ -48,17 +42,60 @@
                 </div>
                 <div class="col-md-4 mb-3">
                     <div class="card h-100 border-0 shadow-sm p-3 bg-white">
-                        <h5 class="font-weight-bold text-info mb-3">
-                            <i class="ion-ios-business mr-2"></i>Industries
-                        </h5>
-                        <ul class="pl-3 mb-0" style="line-height: 1.9; font-size: 0.95rem;">
-                            <li>Industrial robot industry</li>
-                            <li>TFT display manufacturing</li>
-                            <li>Semi-conductor manufacturing</li>
-                            <li>LED manufacturing</li>
-                            <li>Material handling industry</li>
+                        <h3 class="h6 font-weight-bold text-info mb-3">
+                            <i class="ion-ios-business mr-2"></i>{{ __('toyo.rod.industries_title') }}
+                        </h3>
+                        <ul class="pl-3 mb-0" style="line-height: 1.85; font-size: 0.94rem;">
+                            @foreach(__('toyo.rod.industries_list') as $indItem)
+                                <li>{{ $indItem }}</li>
+                            @endforeach
                         </ul>
                     </div>
+                </div>
+            </div>
+
+            <!-- Crawlable Sub-Series Comparison Table (Y43 / Y50 / Y62 / Y65) -->
+            <div class="mt-3 p-3 bg-white rounded border shadow-sm">
+                <h3 class="h5 font-weight-bold text-dark mb-2"><i class="ion-ios-list-box text-primary mr-2"></i>{{ __('toyo.rod.compare_title') }}</h3>
+                <p class="small text-muted mb-3">{!! __('toyo.rod.compare_desc') !!}</p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-2" style="font-size: 0.9rem;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>{{ __('toyo.rod.compare_th.model') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.stroke') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.horiz') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.vert') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.thrust') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.speed') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.motor') }}</th>
+                                <th>{{ __('toyo.rod.compare_th.mount') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(__('toyo.rod.compare_rows') as $cRow)
+                                <tr>
+                                    <td class="font-weight-bold text-primary">{{ $cRow[0] }}</td>
+                                    <td>{{ $cRow[1] }}</td>
+                                    <td>{{ $cRow[2] }}</td>
+                                    <td>{{ $cRow[3] }}</td>
+                                    <td>{{ $cRow[4] }}</td>
+                                    <td>{{ $cRow[5] }}</td>
+                                    <td>{{ $cRow[6] }}</td>
+                                    <td>{{ $cRow[7] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-muted mb-3">{{ __('toyo.rod.compare_note') }}</p>
+                <div class="d-flex flex-wrap" style="gap: 10px;">
+                    <a href="/request-quote?product_id=51" class="btn btn-sm font-weight-bold px-3 py-2" style="background-color: #ea580c; color: #fff;" data-drd-track="internal_cta" data-drd-track-channel="rod_quote_btn" data-drd-track-location="toyo_rod_tabs">
+                        <i class="ion-ios-document mr-1"></i> {{ __('toyo.rod.cta_quote') }}
+                    </a>
+                    <a href="/blog/ElectricActuator" class="btn btn-sm btn-outline-primary font-weight-bold px-3 py-2" data-drd-track="internal_cta" data-drd-track-channel="rod_guide_link" data-drd-track-location="toyo_rod_tabs">
+                        <i class="ion-ios-book mr-1"></i> {{ __('toyo.rod.cta_guide') }}
+                    </a>
                 </div>
             </div>
         </div>
@@ -119,7 +156,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y43.png" class="img-fluid" style="max-height: 220px;" alt="Y43 series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y43.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y43.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y43 Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43 series</h6>
                     </div>
                 </div>
@@ -151,7 +188,7 @@
 <td>12</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Maximum Rotating Speed(mm/s)</td>
+<td class="colbg" colspan="2">Maximum Rotating Speed(rpm)</td>
 <td>3600</td>
 <td>3600</td>
 <td>3600</td>
@@ -182,7 +219,7 @@
 <td>11</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>854</td>
 <td>284</td>
 <td>142</td>
@@ -238,7 +275,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y43.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43 series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y43.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y43.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y43 Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43 series</small>
             </div>
         </div>
@@ -252,7 +289,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y43D.png" class="img-fluid" style="max-height: 220px;" alt="Y43D series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y43D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y43D.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y43D Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43D series</h6>
                     </div>
                 </div>
@@ -315,7 +352,7 @@
 <td>11</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>854</td>
 <td>284</td>
 <td>142</td>
@@ -375,7 +412,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y43D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43D series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y43D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y43D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y43D Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43D series</small>
             </div>
         </div>
@@ -389,7 +426,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y43L.png" class="img-fluid" style="max-height: 220px;" alt="Y43L series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y43L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y43L.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y43L Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y43L series</h6>
                     </div>
                 </div>
@@ -451,7 +488,7 @@
 <td>11</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>854</td>
 <td>284</td>
 <td>142</td>
@@ -511,7 +548,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y43L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y43L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y43L series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y43L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y43L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y43L Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y43L series</small>
             </div>
         </div>
@@ -525,7 +562,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y50.png" class="img-fluid" style="max-height: 220px;" alt="Y50 series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y50.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y50.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y50 Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50 series</h6>
                     </div>
                 </div>
@@ -577,7 +614,7 @@
 <td>5</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>341</td>
 <td>170</td>
 </tr>
@@ -608,7 +645,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y50.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50 series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y50.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y50.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y50 Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50 series</small>
             </div>
         </div>
@@ -622,7 +659,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y50D.png" class="img-fluid" style="max-height: 220px;" alt="Y50D series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y50D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y50D.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y50D Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50D series</h6>
                     </div>
                 </div>
@@ -674,7 +711,7 @@
 <td>5</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>341</td>
 <td>170</td>
 </tr>
@@ -705,7 +742,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y50D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50D series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y50D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y50D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y50D Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50D series</small>
             </div>
         </div>
@@ -719,7 +756,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y50L.png" class="img-fluid" style="max-height: 220px;" alt="Y50L series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y50L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y50L.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y50L Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y50L series</h6>
                     </div>
                 </div>
@@ -771,7 +808,7 @@
 <td>5</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>341</td>
 <td>170</td>
 </tr>
@@ -802,7 +839,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y50L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y50L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y50L series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y50L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y50L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y50L Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y50L series</small>
             </div>
         </div>
@@ -816,7 +853,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y62.png" class="img-fluid" style="max-height: 220px;" alt="Y62 series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y62.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y62.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y62 Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62 series</h6>
                     </div>
                 </div>
@@ -873,7 +910,7 @@
 <td>30</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1156</td>
 <td>578</td>
 </tr>
@@ -929,7 +966,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y62.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62 series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y62.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y62.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y62 Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62 series</small>
             </div>
         </div>
@@ -943,7 +980,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y62D.png" class="img-fluid" style="max-height: 220px;" alt="Y62D series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y62D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y62D.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y62D Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62D series</h6>
                     </div>
                 </div>
@@ -1000,7 +1037,7 @@
 <td>30</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1156</td>
 <td>578</td>
 </tr>
@@ -1056,7 +1093,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y62D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62D series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y62D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y62D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y62D Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62D series</small>
             </div>
         </div>
@@ -1070,7 +1107,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y62L.png" class="img-fluid" style="max-height: 220px;" alt="Y62L series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y62L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y62L.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y62L Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y62L series</h6>
                     </div>
                 </div>
@@ -1127,7 +1164,7 @@
 <td>30</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1156</td>
 <td>578</td>
 </tr>
@@ -1183,7 +1220,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y62L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y62L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y62L series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y62L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y62L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y62L Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y62L series</small>
             </div>
         </div>
@@ -1197,7 +1234,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y65.png" class="img-fluid" style="max-height: 220px;" alt="Y65 series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y65.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y65.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y65 Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65 series</h6>
                     </div>
                 </div>
@@ -1259,7 +1296,7 @@
 <td>8</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1388</td>
 <td>694</td>
 <td>433</td>
@@ -1292,7 +1329,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65 series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y65.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65 series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y65.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y65.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y65 Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65 series</small>
             </div>
         </div>
@@ -1306,7 +1343,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y65D.png" class="img-fluid" style="max-height: 220px;" alt="Y65D series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y65D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y65D.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y65D Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65D series</h6>
                     </div>
                 </div>
@@ -1368,7 +1405,7 @@
 <td>8</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1388</td>
 <td>694</td>
 <td>433</td>
@@ -1401,7 +1438,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65D series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y65D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65D series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y65D.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y65D.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y65D Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65D series</small>
             </div>
         </div>
@@ -1415,7 +1452,7 @@
             <div class="row my-4">
                 <div class="col-md-5 text-center mb-3">
                     <div class="card p-3 border shadow-sm h-100 justify-content-center align-items-center bg-white">
-                        <img src="/backend/img/products/product_51/product_image_51/Y65L.png" class="img-fluid" style="max-height: 220px;" alt="Y65L series">
+                        <picture><source srcset="/backend/img/products/product_51/product_image_51/Y65L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_image_51/Y65L.png" class="img-fluid" style="max-height: 220px;" loading="lazy" decoding="async" alt="TOYO Rod Type Actuator (Electric Piston) Y65L Series"></picture>
                         <h6 class="font-weight-bold mt-2 text-dark">{{ __('toyo.rod.model_img_prefix') }}Y65L series</h6>
                     </div>
                 </div>
@@ -1477,7 +1514,7 @@
 <td>8</td>
 </tr>
 <tr>
-<td class="colbg" colspan="2">Rated Thurst (N)</td>
+<td class="colbg" colspan="2">Rated Thrust (N)</td>
 <td>1388</td>
 <td>694</td>
 <td>433</td>
@@ -1510,7 +1547,7 @@
 
             <h5 class="font-weight-bold text-dark mt-4 mb-3"><i class="ion-ios-construct text-primary mr-2"></i>{{ __('toyo.rod.diagram_prefix') }}Y65L series</h5>
             <div class="card border p-3 bg-white text-center shadow-sm">
-                <img src="/backend/img/products/product_51/product_spec_51/Y65L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" alt="Parts Diagram Y65L series">
+                <picture><source srcset="/backend/img/products/product_51/product_spec_51/Y65L.webp" type="image/webp"><img src="/backend/img/products/product_51/product_spec_51/Y65L.jpg" class="img-fluid rounded mx-auto" style="max-width: 100%; max-height: 450px;" loading="lazy" decoding="async" alt="Parts Diagram TOYO Rod Type Actuator (Electric Piston) Y65L Series"></picture>
                 <small class="text-muted mt-2 d-block">{{ __('toyo.rod.diagram_caption') }}Y65L series</small>
             </div>
         </div>

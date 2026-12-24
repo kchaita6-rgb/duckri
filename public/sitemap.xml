@@ -37,22 +37,38 @@
   </url>
   <url><loc>https://www.duckriders.co.th/product/49</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/50</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
-  <url><loc>https://www.duckriders.co.th/product/51</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/51</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/52</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/53</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://www.duckriders.co.th/product/54</loc><lastmod>2026-11-08</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <!-- Highlight Products: SHIROTA Air Tools -->
   <url>
-    <loc>https://www.duckriders.co.th/products?type=19</loc>
-    <lastmod>2026-12-15</lastmod>
+    <loc>https://www.duckriders.co.th/products?type=shirota</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url><loc>https://www.duckriders.co.th/product/55</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/56</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/57</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/58</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/59</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <!-- Highlight Products: ICHINEN Chemicals (Quote Only) -->
+  <url>
+    <loc>https://www.duckriders.co.th/products?app=chemicals</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
-  <url><loc>https://www.duckriders.co.th/product/55</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.duckriders.co.th/product/56</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.duckriders.co.th/product/57</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.duckriders.co.th/product/58</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.duckriders.co.th/product/59</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/60</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/61</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/62</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/63</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/64</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/65</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/66</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/67</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.duckriders.co.th/product/68</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url>
     <loc>https://www.duckriders.co.th/products</loc>
     <lastmod>2026-10-19</lastmod>

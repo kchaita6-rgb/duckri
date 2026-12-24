@@ -634,10 +634,13 @@
                                         $blogThumb = !empty($value->img)
                                             ? $value->img
                                             : ((int)$value->id === 15 ? '01_toyo_gth8-rbg.png' : '');
+                                        $blogThumbSrc = ((int)$value->id === 16)
+                                            ? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg'
+                                            : '/backend/img/blogs/blog_' . $value->id . '/' . $blogThumb;
                                     @endphp
                                     <a href="/blog/{{ $blogUrlSlug }}" class="drd-article-thumb-wrap">
                                         <img class="drd-article-thumb"
-                                            src="/backend/img/blogs/blog_{{ $value->id }}/{{ $blogThumb }}"
+                                            src="{{ $blogThumbSrc }}"
                                             @if((int)$value->id === 15) style="object-fit: contain; padding: 0.5rem;" @endif
                                             alt="{{ $bTitle }}">
                                     </a>
@@ -968,13 +971,16 @@
 					$mpBlogThumb = !empty($blogItem->img)
 						? $blogItem->img
 						: ((int)$blogItem->id === 15 ? '01_toyo_gth8-rbg.webp' : '');
+					$mpBlogThumbSrc = ((int)$blogItem->id === 16)
+						? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg'
+						: '/backend/img/blogs/blog_' . $blogItem->id . '/' . $mpBlogThumb;
 					$mpBTitle = dr_t_field($blogItem, 'title');
 					$mpBDesc = dr_t_field($blogItem, 'description');
 				@endphp
 				<article class="dr-mp-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-					@if(!empty($mpBlogThumb))
+					@if(!empty($mpBlogThumb) || (int)$blogItem->id === 16)
 						<a href="/blog/{{ $mpBlogUrlSlug }}" style="display: block; border-radius: 10px; overflow: hidden; background: #f2f4f3; aspect-ratio: 16 / 9;">
-							<img src="/backend/img/blogs/blog_{{ $blogItem->id }}/{{ $mpBlogThumb }}" alt="{{ $mpBTitle }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 100%; height: 100%; object-fit: contain; padding: 6px;">
+							<img src="{{ $mpBlogThumbSrc }}" alt="{{ $mpBTitle }}" onerror="this.onerror=null; this.src='/frontend/img/p12.png';" style="width: 100%; height: 100%; object-fit: contain; padding: 6px;">
 						</a>
 					@endif
 					<span class="dr-mp-mono" style="font-size: 11px; font-weight: 600; color: #005f2e;">{{ date('Y-m-d', strtotime($blogItem->created_at)) }} • DRD BLOG</span>

@@ -85,7 +85,7 @@
 | `partials/anti_bot_fields.blade.php` | ฟิลด์ป้องกันบอท (Honeypot, Timestamp Token และ Cloudflare Turnstile) |
 | `partials/blog_styles.blade.php` | ชุดสไตล์ CSS กลางของหน้าบทความทั้งหมด |
 | `partials/blog_scripts.blade.php` | สคริปต์และ Modal Lightbox สำหรับขยายดูรูปภาพในบทความ |
-| `partials/blog_cta.blade.php` | แบนเนอร์ CTA ท้ายบทความพร้อมลิงก์ติดต่อและตัวติดตาม UTM |
+| `partials/blog_cta.blade.php` | แบนเนอร์ CTA ท้ายบทความพร้อมลิงก์ติดต่อและตัวติดตาม GA4 Event (`internal_cta_click` / `contact_click`) |
 | `partials/facebook_ribbon_ad.blade.php` | แบนเนอร์ริบบิ้นชวนติดตามเพจ Facebook DuckRiders (มีแอนิเมชันคลี่ออก) |
 | `partials/fujimac_game_banner.blade.php` | การ์ดแบนเนอร์แนะนำมินิเกม FujiMAC ทั้ง 2 เกม (สำหรับแทรกในบทความ) |
 | `partials/home_game_showcase.blade.php` | โซนมินิเกม FujiMAC Interactive Challenge ในหน้าแรก พร้อมปุ่มทางลัดลอยมุมขวาล่าง |
@@ -97,7 +97,7 @@
 | `partials/mobile_portrait_portal.blade.php` | Portal สมาชิกสำหรับ Mobile Portrait (รองรับโหมด `tracking`, `profile`, `downloads`, `security`) |
 | `partials/mobile_portrait_portal_header.blade.php` | Header พร้อมปุ่มย้อนกลับสำหรับหน้า Portal ในมุมมอง Mobile Portrait |
 | `partials/tracking_head.blade.php` | โหลดสคริปต์ Tracking (GTM, GA4, Google Ads, Meta Pixel) ใน `<head>` |
-| `partials/tracking_scripts.blade.php` | สคริปต์ติดตาม Conversion และเก็บค่า UTM/gclid/fbclid ลง `localStorage` |
+| `partials/tracking_scripts.blade.php` | สคริปต์ติดตาม GA4 Event (`internal_cta_click`, `contact_click`, `game_cta_click`, `file_download`, `select_content`) และเก็บ External UTM/gclid/fbclid ลง `sessionStorage` โดยไม่เติม UTM ลงลิงก์ภายใน |
 | `partials/tracking_status_card.blade.php` | การ์ดแสดงสถานะใบเสนอราคา (QT) / ใบสั่งซื้อ (PO) พร้อมสีตามโทนสถานะ |
 
 ---

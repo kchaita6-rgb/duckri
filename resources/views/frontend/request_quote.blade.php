@@ -349,6 +349,25 @@
           <a href="/products" class="btn px-4 py-2" style="background: #ea580c; color: #fff; font-weight: 600;">{{ __('commerce.quote.back_products') }}</a>
         </div>
       </div>
+      <script>
+        (function () {
+          function fireQuoteLead() {
+            if (window.__drdQuoteLeadFired) return;
+            if (typeof window.drdTrackEvent !== 'function') return;
+            window.__drdQuoteLeadFired = true;
+            window.drdTrackEvent('generate_lead', {
+              lead_type: 'quote_request',
+              quote_ref: @json($qs['ref'] ?? ''),
+              item_count: @json((int) ($qs['count'] ?? 1))
+            });
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fireQuoteLead);
+          } else {
+            fireQuoteLead();
+          }
+        })();
+      </script>
     @else
       @if($errors->any())
         <div class="alert alert-danger mb-4">

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    DRD Backend II — Interactive Fading Dot Grid with Tap Ripples
    Zero external dependencies. DPR-aware Canvas 2D renderer.
    Works on both /backend_II/login and /backend_II/dashboard.

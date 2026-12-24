@@ -6,8 +6,19 @@
 - [Homepage](https://www.duckriders.co.th/): Company overview, featured automation solutions, best-selling products, and engineering articles.
 - [Products Catalog](https://www.duckriders.co.th/products): Full catalog of industrial automation equipment.
 - [TOYO Robotics](https://www.duckriders.co.th/products?type=toyo_robotics): High-precision linear actuators, ball screw modules, electric cylinders, and grippers.
+- [TOYO Rod Type Actuator (Electric Piston)](https://www.duckriders.co.th/product/51): Electric cylinder / piston actuator (Y43, Y50, Y62, Y65 series; D bottom-folded and L side-folded motor variants), 50–700 mm stroke, 40–110 kg max horizontal payload, up to 1,388 N thrust, ±0.01 mm repeatability, 100W/400W AC servo motor options. Direct pneumatic cylinder replacement in Thailand.
 - [FujiMAC](https://www.duckriders.co.th/products?type=fujimac): Japanese diaphragm air pumps and blowers for wastewater treatment and industrial applications.
-- [SHIROTA](https://www.duckriders.co.th/products?type=19): 100% Made-in-Japan air impact wrenches (TSW-416P, TSW-418P, TSW-624P) and pneumatic ratchet wrenches (TSR-320, TSR-480).
+- [SHIROTA](https://www.duckriders.co.th/products?type=shirota): 100% Made-in-Japan air impact wrenches (TSW-416P, TSW-418P, TSW-624P) and pneumatic ratchet wrenches (TSR-320, TSR-480).
+- [ICHINEN Chemicals](https://www.duckriders.co.th/products?app=chemicals): Japanese industrial maintenance chemicals (9 models, Request-a-Quote pricing — no public prices):
+  - [000107 RUST JET (420 ml)](https://www.duckriders.co.th/product/60): Water-displacing anti-rust spray, >24 months indoor protection, >120 hrs salt spray, safe for electrical contacts.
+  - [000115 STAINLESS CUT F (420 ml)](https://www.duckriders.co.th/product/61): Chlorine-free cutting & tapping lubricant (weld load 3,089 N) for steel, stainless steel, aluminum & titanium.
+  - [000117 Electric Parts Cleaner (420 ml)](https://www.duckriders.co.th/product/62): Fast-drying PCB & electrical contact cleaner, low resin/rubber impact, 2-way nozzle, inverted spray OK.
+  - [000141 Micro Check Cleaner (420 ml)](https://www.duckriders.co.th/product/63): NDT dye penetrant cleaner/remover (steps 1 & 3), colorless liquid, 0–60 °C.
+  - [000143 Micro Check Penetrating Solution (420 ml)](https://www.duckriders.co.th/product/64): NDT red liquid dye penetrant (step 2), 5–6 min dwell, detects down to 1 µm × 10 µm flaws.
+  - [000145 Micro Check Development Solution (420 ml)](https://www.duckriders.co.th/product/65): NDT white powder developer (step 4), JIS Z 2343-2 Level 2.
+  - [000186 Dry Lubricant (65 ml)](https://www.duckriders.co.th/product/66): Non-sticky PTFE dispersion dry-film lubricant, friction coeff. 0.04–0.07, heat resistant to 250 °C.
+  - [000598 Parts & Brake Cleaner 840 (840 ml)](https://www.duckriders.co.th/product/67): Economy jumbo-can degreaser (30 cans/carton), 2/3 cleaning power, inverted spray OK.
+  - [000600 NX600 SUPER-MAX (840 ml)](https://www.duckriders.co.th/product/68): Strong-power jumbo-can parts & brake cleaner (24 cans/carton), 3/3 cleaning power, inverted spray OK.
 - [Automation Solutions](https://www.duckriders.co.th/solutions): Custom factory automation, conveyor systems, leak test overhaul, and machine building.
 - [Engineering Services](https://www.duckriders.co.th/service): Installation, maintenance, and overhaul services.
 - [TOYO Robotics Electric Actuator Guide](https://www.duckriders.co.th/blog/ElectricActuator): Engineering comparison and selection guide for TOYO Robotics GTH, ETH, ETB, Rod Type, CGTH actuators and CHG2 electric grippers.
@@ -17,5 +28,7 @@
 
 ## Contact
 - Email: center@duckriders.co.th
-- Phone: +66 2 103 4404
+- Phone (Office): +66 2 103 4404 (02-103-4404)
+- Phone (Sales): +66 90 908 9678 (090-908-9678)
+- LINE: @duckriders (090-908-9678) — https://lin.ee/K5zaQxBb
 - Facebook: https://web.facebook.com/DuckRiders

@@ -93,9 +93,17 @@ class fn_page_control extends BaseController
     {
         return self::getView($request, $id);
     }
-    /** หน้ารวมสินค้าทั้งหมด */
+    /** หน้ารวมสินค้าทั้งหมด (พร้อม 301 redirect จาก type=19 เดิมไปยัง type=shirota เพื่อ SEO) */
     public function products(Request $request)
     {
+        $rawType = strtolower(trim((string) $request->query('type', '')));
+        $rawCat = strtolower(trim((string) $request->query('category', '')));
+        if ($rawType === '19' || ($rawType === '' && $rawCat === '19')) {
+            $query = $request->query();
+            $query['type'] = 'shirota';
+            unset($query['category']);
+            return redirect('/products?' . http_build_query($query), 301);
+        }
         return self::getView($request, null);
     }
     /** หน้ารายละเอียดเครื่องจักร/โซลูชันตาม id */
@@ -873,7 +881,12 @@ class fn_page_control extends BaseController
         $quatation->save();
         $quatation->quote_number = 'QT-' . str_pad((string) $quatation->id, 5, '0', STR_PAD_LEFT);
         $quatation->save();
-        return back()->with("success", __('commerce.messages.quote_sent') . ' (' . $quatation->quote_number . ')');
+        return back()
+            ->with("success", __('commerce.messages.quote_sent') . ' (' . $quatation->quote_number . ')')
+            ->with('solution_quote_success', [
+                'ref' => $quatation->quote_number,
+                'solution_id' => (int) $quatation->solution_id,
+            ]);
     }
 
     /**
@@ -1339,8 +1352,8 @@ class fn_page_control extends BaseController
                     'id' => 51,
                     'original_price' => 0,
                     'sale_price' => 0,
-                    'about' => 'กระบอกสูบไฟฟ้าลิเนียร์แอคชูเอเตอร์แบบแท่งลูกสูบ Rod Type Actuator ระยะชัก 50-600 มม. รับน้ำหนักสูงสุด 40 กก.',
-                    'about_en' => 'Electric piston rod-type linear actuator with 50–600 mm stroke and up to 40 kg load capacity.',
+                    'about' => 'กระบอกสูบไฟฟ้า TOYO Rod Type Actuator (Electric Piston) รุ่น Y43–Y65 ระยะชัก 50–700 มม. รับโหลดแนวราบสูงสุด 110 กก. แม่นยำ ±0.01 มม.',
+                    'about_en' => 'TOYO Rod Type Actuator (Electric Piston Cylinder) Y43–Y65 series with 50–700 mm stroke, up to 110 kg horizontal load, and ±0.01 mm repeatability.',
                     'name' => 'Rod Type Actuator (Electric Piston Actuator)',
                     'name_en' => 'Rod Type Actuator (Electric Piston Actuator)',
                     'img' => 'Y-SERIES.png',

@@ -79,17 +79,13 @@
 <script>
   /**
    * Unified DRD event dispatcher for GTM dataLayer, GA4/Google Ads gtag, and Meta Pixel fbq.
+   * Let GA4 manage session attribution natively (do NOT inject utm_* parameters onto events).
    */
   window.drdTrackEvent = function(eventName, params) {
     var payload = Object.assign({
       page_path: window.location.pathname,
       page_url: window.location.href
     }, params || {});
-
-    var utm = window.drdGetUtmParams ? window.drdGetUtmParams() : {};
-    Object.keys(utm).forEach(function(k) {
-      if (utm[k] && !payload[k]) payload[k] = utm[k];
-    });
 
     // 1. GTM dataLayer
     window.dataLayer.push(Object.assign({ event: eventName }, payload));
@@ -110,6 +106,7 @@
       view_content: 'ViewContent',
       generate_lead: 'Lead',
       contact: 'Contact',
+      contact_click: 'Contact',
       file_download: 'Lead',
       select_content: 'ViewContent'
     };

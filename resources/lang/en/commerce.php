@@ -136,7 +136,7 @@ return [
         'search_results_title' => 'Search Results for ":code"',
         'search_found' => ':count found',
         'not_found_title' => 'No records found for ":code"',
-        'not_found_desc' => 'Please verify your QT or PO reference number, or contact our sales team at 02-103-4404 /',
+        'not_found_desc' => 'Please verify your QT or PO reference number, or contact our sales team at Office: 02-103-4404 / Sales: 090-908-9678 /',
         'orders_tab' => 'Purchase Orders (PO)',
         'quotes_tab' => 'Quotation Requests (QT)',
         'col_po' => 'Order No. (PO)',

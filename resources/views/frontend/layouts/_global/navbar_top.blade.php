@@ -123,8 +123,8 @@
 					<a title="facebook" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/DuckRiders">
 						<img src="/frontend/img/facebook.png" width="16" height="16" alt="Facebook" data-src="/frontend/img/facebook.png" class="lazy loaded" data-was-processed="true">
 					</a>
-					<!-- @duckriders -->
-					<a title="Line" target="_blank" rel="noopener noreferrer" href="https://lin.ee/K5zaQxBb">
+					<!-- @duckriders (090-908-9678) -->
+					<a title="Line: @duckriders (090-908-9678)" target="_blank" rel="noopener noreferrer" href="https://lin.ee/K5zaQxBb">
 						<img src="/frontend/img/line.png" width="16" height="16" alt="Line" data-src="/frontend/img/line.png" class="lazy loaded" data-was-processed="true">
 					</a>
 					<a title="youtube" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@DUCKRIDERSOFFICIAL">

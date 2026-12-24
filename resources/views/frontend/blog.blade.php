@@ -19,6 +19,8 @@
     $blogSeoTitle = __('blog_ui.article.blog15_seo_title');
     $blogSeoDesc = __('blog_ui.article.blog15_seo_desc');
     $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_15/01_toyo_gth8-rbg.png';
+  } elseif ($blogId === 16) {
+    $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg';
   } elseif ($blogId === 17) {
     $blogOgImage = 'https://www.duckriders.co.th/backend/img/blogs/blog_17/04_fixture_front_3d.jpg';
   } elseif ($blogId === 18) {
@@ -179,16 +181,18 @@
   @php
     $blogDir = public_path('backend/img/blogs/blog_' . $blogId);
     $extraImages = [];
-    if (is_dir($blogDir)) {
+    if ($blogId !== 16 && is_dir($blogDir)) {
       foreach (scandir($blogDir) as $file) {
         if (preg_match('/\.(jpe?g|png|webp)$/i', $file)) {
           $extraImages[] = $file;
         }
       }
     }
-    $heroImage = !empty($myContent['img'])
-      ? '/backend/img/blogs/blog_' . $blogId . '/' . $myContent['img']
-      : (!empty($extraImages) ? '/backend/img/blogs/blog_' . $blogId . '/' . $extraImages[0] : '/frontend/img/bg_title.webp');
+    $heroImage = ($blogId === 16)
+      ? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg'
+      : (!empty($myContent['img'])
+        ? '/backend/img/blogs/blog_' . $blogId . '/' . $myContent['img']
+        : (!empty($extraImages) ? '/backend/img/blogs/blog_' . $blogId . '/' . $extraImages[0] : '/frontend/img/bg_title.webp'));
 
     $autoSections = [];
     $secCounter = 0;
@@ -349,9 +353,11 @@
 				}
 			}
 		}
-		$mpBlogImg = !empty($myContent['img'])
-			? '/backend/img/blogs/blog_' . $mpBlogId . '/' . $myContent['img']
-			: ($mpScannedImg ?: '/frontend/img/bg_title.webp');
+		$mpBlogImg = ($mpBlogId === 16)
+			? '/backend/img/blogs/blog_10/body_marking_machine_ep1.jpg'
+			: (!empty($myContent['img'])
+				? '/backend/img/blogs/blog_' . $mpBlogId . '/' . $myContent['img']
+				: ($mpScannedImg ?: '/frontend/img/bg_title.webp'));
 		$mpBlogDate = !empty($myContent['created_at']) ? date('d/m/Y', strtotime($myContent['created_at'])) : __('blog_ui.article.mp_date_fallback');
 		$mpBlogTag = $mpBlogId === 15
 			? 'TOYO ROBOTICS'
